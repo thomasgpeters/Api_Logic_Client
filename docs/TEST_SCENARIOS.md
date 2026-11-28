@@ -29,16 +29,17 @@ Before: The repository cloned on the Mac; FutureBasic 7 installed.
 4. Switch the Mac between light and dark. -> The logo, the card and the text follow; the card still stands out from the window.
 5. Resize the window, down to its smallest. -> The card and the list stretch; the buttons stay at the right.
 
-### A-02 No licence, then a Lite licence
-Purpose: The Studio runs without a licence, and accepts a Lite licence.
-Before: A test Lite licence: in the repository folder, python3 tools/licence_reference.py --issue lite tester@example.com "Test User"
-1. With no licence entered, open the App Builder menu, Licence... -> The Licence page, in the Studio's window across its width: one sentence on how to get a licence, a large Get the Free Lite Edition button, and Enter Licence...
-2. Click Get the Free Lite Edition. -> The browser opens the Imagery License Server's App Builder page.
-3. Copy the test Lite licence (select it, Command-C), come back to the Studio, open Licence... again. -> "A licence is on your clipboard"; the main button is Use the Licence on the Clipboard.
-4. Click it. -> "Thank you: App Builder Lite edition is licensed to ..."; the page shows who, Lite edition, the licence number, issued, valid until, and what it includes (Professional items locked) - never the key; Upgrade to Professional..., Renew..., Enter Licence...
-5. Open the Project menu. -> New Project from API Logic Server... shows "(Professional)" after its title.
-6. Choose it. -> A message explains it is Professional and offers the upgrade.
-7. App Builder menu. -> One licence item: Licence...
+### A-02 Lite: no licence, nothing Professional shown
+Purpose: Lite works with no licence, and Professional appears only on the Licence page.
+Before: No licence on this Mac (a fresh install, or the Keychain item "App Builder for FutureBasic" removed).
+1. Open App Builder. -> It opens on Recent Projects; nothing asks for a licence.
+2. Create a project from a SQLite database and choose Generate App. -> It generates; nothing asks for a licence.
+3. Open the Project, Model and Generate menus. -> No API Logic Server item, no Pages, no Import / Export Rules, no "(Professional)" anywhere; Generate has only Generate App and Show Generated App in Finder.
+4. Open New Project. -> No API Logic Server Project button.
+5. Right-click an entity in the list. -> Only Show Model Diagram.
+6. Help menu. -> App Builder Help, Show Workspace in Finder, then Upgrade to Professional...
+7. Choose Upgrade to Professional... -> The Licence page: "You are using the Lite edition: free, with no licence needed", what Professional adds (its features listed as Professional), Upgrade to Professional... and Enter Licence...
+8. Press Shift-Command-N (New Project from API Logic Server's shortcut). -> A beep; nothing else.
 
 ### A-03 Professional licence
 Purpose: A Professional licence opens everything.

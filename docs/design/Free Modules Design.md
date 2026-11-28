@@ -13,7 +13,7 @@ Imagery gives three FutureBasic modules away and sells App Builder:
 | **SQL Generator** | free, MIT | its own public repository; downloadable from the GitHub Pages site | statements as dictionaries -> safe, parameterized SQL (`src/SQLGeneratorExample`) |
 | **LogicBank for FutureBasic** | free, MIT | its own public repository; downloadable from the GitHub Pages site | business rules declared once and enforced on every save (`AI Assistant Design.md` -> the module) |
 | **Web Toolkit for FutureBasic** | free, MIT | its own public repository; downloadable from fb.imagery-business-systems.com | web apps in FB behind nginx: widgets, AJAX events, the page lifecycle, XIB layouts and the Layout Tool (`docs/features/WEB_TOOLKIT_FEATURE.md`) |
-| **App Builder for FutureBasic** | licensed: Lite free with registration, Professional paid; resold by Imagery | private; downloaded from the Imagery License Server after registering | a complete app from a database, with its rules (`Licensing Design.md`) |
+| **App Builder for FutureBasic** | Lite free with no licence (author, 2026-11-28), Professional licensed and paid; resold by Imagery | private; downloaded from the Imagery License Server after registering | a complete app from a database, with its rules (`Licensing Design.md`) |
 
 The modules are useful on their own, and they are how FutureBasic programmers meet Imagery. Open-sourcing LogicBank for
 FutureBasic also keeps faith with LogicBank for Python (author, 2026-11-26): it is open source, and ours is inspired by it.

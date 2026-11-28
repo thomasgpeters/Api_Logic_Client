@@ -34,7 +34,7 @@ rules) are created once and never overwritten; the rest is regenerated from the 
 
 | | Lite | Professional |
 |---|---|---|
-| Licence | free, with registration | paid |
+| Licence | free, no licence needed | paid |
 | Start from | a SQLite database | a SQLite database, or an API Logic Server project |
 | The app | runs on the Mac, with its rules | talks to API Logic Server: many users, rules on the server |
 

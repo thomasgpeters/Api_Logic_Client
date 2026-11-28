@@ -52,18 +52,17 @@ FB, and your own code lives in files that regeneration never touches.
 | [FutureBasic](https://www.brilorsoftware.com/fb/) 7 | to build App Builder and the apps it makes |
 | Xcode's command-line tools | FutureBasic compiles with them; they also provide `python3`, which the rules tools use |
 | A data model | a SQLite database file (`.sqlite`, `.db`, `.sqlite3`), or an API Logic Server project |
-| A licence | **Lite** is free: register on Imagery's App Builder page and enter the licence that comes by email. **Professional** adds API Logic Server projects and the rules exchange with Python. |
+| A licence | none for **Lite**: it is free, with no licence or registration. **Professional** needs one. |
 
-Without a licence, App Builder opens on its **Licence** page and you can look around; generating asks
-for one. Getting one takes a minute: **Get the Free Lite Edition** opens the Imagery License Server, and
-your licence comes by email. Copy it from the email and come back: the page offers **Use the Licence on
-the Clipboard**, one click. (Or **Enter Licence…** and paste it.)
+**Lite needs no licence.** Everything the Lite edition does works from the first launch.
 
-*App Builder → Licence…* shows the page at any time: who the licence is for, the edition, the licence
-number, when it was issued and until when, and what it includes - never the key itself - with **Upgrade to
-Professional…** (Lite) and **Renew…**. The licence is kept in your Keychain and checked on your Mac,
-with no network needed. A command your licence does not include shows "(Professional)" after its
-title and explains when you choose it.
+**Help → Upgrade to Professional…** opens the Licence page. It says you are on the Lite edition, lists what
+Professional adds (API Logic Server projects, three-tier apps for many users, the rules exchange with Python, the page
+designer), and has **Upgrade to Professional…**. When you have a Professional licence, copy it and come back: the page
+offers **Use the Licence on the Clipboard**, one click (or **Enter Licence…** and paste it). Professional's commands then
+appear in the menus; until then they are not shown at all. With a Professional licence the item is called
+**Your Licence…**: who it is for, the edition, the licence number, issued and valid until, what it includes - never the
+key itself - and **Renew…**. The licence is kept in your Keychain and checked on your Mac, with no network needed.
 
 ## 3. Getting started
 
@@ -624,9 +623,8 @@ names it), and the Control popup needs an attribute selected in the table.
 
 | Menu | Command | Key | Needs |
 |---|---|---|---|
-| App Builder | Licence… (the Licence page: get, enter, upgrade, renew) | | |
 | Project | New Project… | ⌘N | |
-| | New Project from API Logic Server… | ⇧⌘N | Professional |
+| | New Project from API Logic Server… (shown with Professional) | ⇧⌘N | Professional |
 | | Open Project… | ⌘O | |
 | | Recent Projects | ⌘1 | |
 | | Entity Definitions | ⌘2 | a project |

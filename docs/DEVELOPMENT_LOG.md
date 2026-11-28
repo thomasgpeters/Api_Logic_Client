@@ -6,6 +6,26 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-28 — Lite needs no licence; Professional hidden until it is licensed; the menus cleaned up
+
+- The author changed course: "lite needs no license key, but it should have an upgrade menu in the help menu. we also
+  need to clean-up the menus, so they don't have unnecessary developer type things", then "hide professional features
+  until the user upgrades. the only indication of any professional features will be in the marketing screen" (the
+  Licence page).
+- `Licence.incl`: `LicenceAllows` always allows Lite's features (`_licenceLiteFeatures`, core + the AI Assistant); a
+  licence adds Professional's. `LicenceEdition` says Lite without one; the summary lists only what is on.
+- `Licence Window.incl`: nothing at launch; the Licence page for Lite says it is free with no licence, lists what
+  Professional adds, and offers Upgrade to Professional, the licence on the clipboard and Enter Licence. Professional's
+  menu items (New Project from API Logic Server, Pages, Import / Export Rules and their separator) and the New Project
+  page's API Logic Server button are hidden until a Professional licence is entered (`MenuItemSetHidden`, in place, so
+  no item is renumbered); a gated command reached through a hidden item's shortcut beeps, with no word of Professional.
+- `Menus.incl`: the App Builder menu's Licence item is gone; **Help → Upgrade to Professional…** ("Your Licence…" once
+  Professional). The developer's commands - Generate XIBs, one entity's XIB, the binding code, Update Runtime and
+  Templates, Open API Logic Server Metadata, the entity menu's Generate XIB - are hidden unless `STUDIO_DEBUG_MENU`.
+- The documents follow (user guide, test scenario A-02, the licensing feature and design, editions, the site, the About
+  window in the free modules' examples, the DMG's Read Me). The author noted FB apps can have two menu sets, Lite and
+  Pro: hiding in place gives the same menus and switches the moment a licence is entered.
+
 ## 2026-11-28 — A DMG for App Builder Lite, with or without Apple
 
 - The author parked the Apple enrollment, but: "we should still be able to ship a package installer (DMG)".

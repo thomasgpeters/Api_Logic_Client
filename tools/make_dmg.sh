@@ -82,9 +82,7 @@ $product - Lite edition ($day)
 2. Open it. The first time, macOS may say it cannot check the app for malicious software. Then:
    open System Settings, Privacy & Security, scroll to the message about "$name", and click Open Anyway.
    macOS asks once; after that the app opens as any other.
-3. The Lite edition is free. The app asks for your licence: click Get the Free Lite Edition, register on the
-   Imagery License Server (https://license.imagery-business-systems.com/appbuilder), copy the licence it gives you,
-   and click Use the Licence on the Clipboard.
+3. The Lite edition is free and needs no licence. Help, Upgrade to Professional... says what Professional adds.
 
 You need FutureBasic to build the apps App Builder makes.
 Copyright $(date +%Y) Imagery Business Systems, LLC.

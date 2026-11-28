@@ -6,7 +6,7 @@ which one a project can use (`Licence.incl`, `LicenceAllows`). How licences work
 
 | | Lite | Professional |
 |---|---|---|
-| Licence | free, with registration | paid |
+| Licence | free, no licence needed (author, 2026-11-28) | paid |
 | Tiers | two: the app and its SQLite database | three: the app, an API Logic Server, the database |
 | Data | `App Data Lite.incl`: the app opens the database itself (`Data Records.incl`) | `App Data Professional.incl`: JSON:API calls to the server (`ALS Client.incl`) |
 | Business rules | in the app: LogicBank for FutureBasic, `Studio Rules.incl` and `Rules.incl` | on the server: LogicBank in ALS, `declare_logic.py` exported by App Builder |
