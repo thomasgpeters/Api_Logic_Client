@@ -320,6 +320,17 @@ Server Project; runtime and templates in the workspace.
 4. [x] The gate on every Professional command ("(Professional)" in the menu title, not hidden); no generation without a licence
 4a. [ ] Before release: the production public key in `LICENCE_PUBLIC_KEY` (`LICENCE_SERVER` set, 2026-11-28:
        https://license.imagery-business-systems.com; its `/appbuilder/upgrade` and `/account` pages to build there)
+4c. [ ] **Parked by the author (2026-11-28: "let's backlog this, I am not ready for this much thinking")** - pick up later:
+       - Apple Developer Program for Imagery Business Systems, LLC (an organization enrollment: the LLC's D-U-N-S Number,
+         its legal name and website, the annual fee), then a Developer ID Application certificate and an app-specific
+         password for notarization. Needed for the DMG (4b) and for the App Store.
+       - The Mac App Store, as a second channel after the DMG: needs the App Sandbox (the workspace, the runtime copy,
+         opening projects in the FB editor) and Apple's in-app purchase for Professional; Apple does not allow an
+         external licence or registration to unlock an app, so a Store Lite would run without the License Server's
+         licence (no lead capture there).
+       - Product images: real screenshots framed alike (a Mac window, a soft shadow), a large rendition for each product
+         page and a small one for each License Server tile; the four FutureBasic products first (App Builder's Northwind
+         page from the author's screenshot), then the rest of the catalog as screenshots arrive.
 4b. [ ] **Lite release, a DMG** (author, 2026-11-28: "generate a DMG file of the App Builder lite edition and post it to
        the site, and to license server ... I do not want a backdoor, I really want to let people register and get a
        license"): the runtime and templates inside the app, copied to the workspace on first launch (no repository
