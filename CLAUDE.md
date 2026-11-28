@@ -81,7 +81,7 @@ mode work without extra code).
   (author, 2026-11-24): `Studio Library.incl` copies `src/Runtime` and `src/Templates` into the
   workspace (`workspace/Runtime`, `workspace/Templates`) the first time they are needed, and on
   *Generate > Update Runtime and Templates*, and on every Generate App while the Studio runs from its
-  repository (so apps never get a stale runtime); generation copies from there. The list is `AppRuntimeFiles`:
+  repository (so apps never get a stale runtime) - a released app carries its own copy in `Contents/Resources/Library` (`tools/make_dmg.sh`); generation copies from there. The list is `AppRuntimeFiles`:
   - data runtime — `Data SQLite.incl` (our SQLite declarations, transactions), the author's
     DataObject query builder (`DataObject.glbl`, `DataObject_Super.incl`, `DataObject.incl`,
     kept identical to Test_Xib_View's), `Data Model.incl` (Model.json entities),
@@ -116,6 +116,7 @@ mode work without extra code).
   `rules_bridge.py` (declare_logic.py import / export, Rules.json check, FB rule generation),
   `check_erd_page.py` (test: the model diagram page in headless Chromium),
   `check_app_pages.py` (test: the generated App Pages.incl lints with the runtime),
+  `make_dmg.sh` (on the Mac: the Lite DMG - the runtime and templates inside the app, signed (Developer ID or ad hoc), `dist/`; refuses the TEST licence key),
   `make_app_icon.py` (App Builder's icon, `src/AppBuilder/AppIcon.icns`, and the site's favicon, from the canonical logo's ib mark),
   `make_site.py` (Imagery's FutureBasic site, fb.imagery-business-systems.com, built from the repository into `site/`), `licence_reference.py` (licences: issue, verify, the Mac test program), `logicbank_example_reference.py` (the LogicBank example's model, rules and story on the reference engine), `make_logicbank_svg.py` (its Help diagram),
   `make_sql_generator_svg.py` (draws `docs/design/SQL Generator Object Model.svg`), `svg_to_png.js` (an SVG as a 2x PNG, light colours: the example's Help diagram),

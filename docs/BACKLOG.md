@@ -331,7 +331,10 @@ Server Project; runtime and templates in the workspace.
        - Product images: real screenshots framed alike (a Mac window, a soft shadow), a large rendition for each product
          page and a small one for each License Server tile; the four FutureBasic products first (App Builder's Northwind
          page from the author's screenshot), then the rest of the catalog as screenshots arrive.
-4b. [ ] **Lite release, a DMG** (author, 2026-11-28: "generate a DMG file of the App Builder lite edition and post it to
+4b. [~] **Lite release, a DMG** - 2026-11-28: `tools/make_dmg.sh` (the runtime and templates inside the app, which
+       the Studio now copies from there; signed with a Developer ID when there is one, else ad hoc with a Read Me for
+       Open Anyway; notarized when a profile is given; refuses the TEST key) and the Studio's side (`Studio Library.incl`).
+       Still: the License Server issuing signed Lite licences, the production key; then post the DMG. Original item: (author, 2026-11-28: "generate a DMG file of the App Builder lite edition and post it to
        the site, and to license server ... I do not want a backdoor, I really want to let people register and get a
        license"): the runtime and templates inside the app, copied to the workspace on first launch (no repository
        needed); a release script for the Mac (build, sign with Developer ID, notarize, staple, `hdiutil` DMG); the

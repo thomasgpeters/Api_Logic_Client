@@ -6,6 +6,21 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-28 — A DMG for App Builder Lite, with or without Apple
+
+- The author parked the Apple enrollment, but: "we should still be able to ship a package installer (DMG)".
+  `tools/make_dmg.sh` (run on the Mac after FB builds Studio for FB): copies the app, puts the runtime and templates
+  inside it (`Contents/Resources/Library/Runtime`, `/Templates`), signs it - with a Developer ID when `SIGN_ID` is set,
+  else ad hoc (Apple silicon needs at least that; macOS then asks once, Open Anyway, which the DMG's Read Me shows) -
+  and makes `dist/App-Builder-for-FutureBasic-Lite-<date>.dmg` (the app, a link to Applications, the Read Me);
+  notarized and stapled when `NOTARY_PROFILE` is set too.
+- **It refuses a release with the TEST licence key**: that key's private half is in this repository, so anyone could
+  sign a licence the app accepts - the back door the author does not want. `--test` makes a DMG marked TEST.
+- `Studio Library.incl`: a released Studio (no repository beside it) copies its own runtime and templates from the
+  app, on first launch and every Generate App, as one built from the repository copies from there.
+- Exercised here with stand-ins for macOS's tools (ditto, codesign, hdiutil): the refusal, then a --test DMG with the
+  right contents. The real run is on the Mac.
+
 ## 2026-11-28 — App Builder's icon; the FutureBasic products in the License Server's catalog
 
 - The author: "AppBuilder needs a favicon or an app ICON of the ib logo". `tools/make_app_icon.py` draws it from the
