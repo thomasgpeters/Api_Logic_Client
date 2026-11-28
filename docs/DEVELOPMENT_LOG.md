@@ -6,6 +6,97 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-28 — App Builder's icon; the FutureBasic products in the License Server's catalog
+
+- The author: "AppBuilder needs a favicon or an app ICON of the ib logo". `tools/make_app_icon.py` draws it from the
+  canonical logo (never edited): the ib mark alone (the words cannot be read at Dock size) on a white rounded square
+  with a soft shadow, Apple's proportions (1024 canvas, 824 body), every size from 16 to 1024 in
+  `src/AppBuilder/AppIcon.icns`. The Studio uses it as FB's Build System page says: `resources "AppIcon.icns"` in
+  `data.fbproj` and `#plist CFBundleIconFile @"AppIcon"` in `Studio for FB.main` (without them FB's generic BlueLeaf
+  icon shows). The site has it as its favicon (`docs/design/App Icon 64.png`).
+- The author: "add AppBuilder and the other free modules to the catalogue on Imagery License Server ... you create a
+  script, I will run it". Done in that repository (6514b9d there): App Builder for FutureBasic (`app_builder_fb`,
+  slug `appbuilder`, editions Lite 0x0003 and Professional 0x01FF, the Studio's nine feature bits; inactive until its
+  signed Lite licence exists), SQL Generator, LogicBank and Web Toolkit for FutureBasic (free, no licence check);
+  `scripts/add_futurebasic_products.sh` adds them to the live database (`PATCH_001_futurebasic_products.sql`, safe to
+  run twice, proved on a PostgreSQL 16 copy).
+
+## 2026-11-28 — Page designer: tags assigned and changeable; XIBs per part (designed); inline C, the Mac questions
+
+- **Tags** (author: "auto assign the tag numbers ... but allow the developer to change it"): each part has a
+  `tagBase`, 100 tags of its own (Form at the base, fields after it, List 20000 above), 10000 to 19900 in hundreds so
+  the radio buttons' tags stay under the cards'. `tools/pages_reference.py` (the reference, 6 new checks) and its FB
+  port (`PagesAssignTags`, the check in `PagesCheck`); the Pages view shows each part's tags and takes another base in
+  *Tags from* (empty: assigned again).
+- **XIBs per part** (author: "UI in xibs, auto generated and updated and the developer makes changes ... smaller
+  components such as the individual layouts in multi-entity pages"): designed in `Page Designer Design.md` - a Form and
+  a List XIB per part, regenerated from the model, the developer's changes kept by a merge on the stable tags
+  (proposed, to confirm).
+- **No inline C in generated apps** (author): the runtime's C is ~640 lines in C blocks and 35 one-liners. FB has
+  what most of it needs - `toolbar` / `nibtoolbar` (the author: "we can build the toolbar in FB, and in xib":
+  confirmed in FB's manual), `popover`, `subclass view` (mouse, drag, draw and cursor events, for the splitter), its
+  Cocoa wrappers by tag with `WindowSetOutput`, `kCFNull`, and `def fn ... using` for calls through an address. Two
+  Mac tests answer what the manual leaves open before any rewrite: `src/MacTests/Fn Pointer Test.fb`,
+  `src/MacTests/FB Wrappers Test.fb`.
+- fblint now knows `def fn` names (a prototype, or a call through an address).
+
+## 2026-11-28 — The generated app: CUSTOMIZE: marks where developers change it
+
+- The author: "COMMENTS in the various places within code for developers to understand where they can customize the
+  generated app". One searchable word, `CUSTOMIZE:`, at each place meant for the developer's code: the templates that
+  become theirs (`App Globals.glbl`: logging, globals and keeping them alive; `EventHandlers.incl`: app events, menus,
+  sign-in, a generated control's behaviour before the pages see it, their own controls and free tag ranges;
+  `Menus.incl`; `Rules.incl`; `Theme.incl`, each group of colours) and the generated `Windows.incl` (another theme,
+  their own pages, the first page). Each file's header says to search for it.
+- `App Pages.incl` (overwritten) says not to edit it and where each thing it holds is changed instead (Entity
+  Definitions, Project Settings, EventHandlers, Theme, Rules, Windows / Menus). The README has a *Where to customize*
+  table. Theme.incl and Windows.incl no longer place the theme menu in the header (it is in the toolbar).
+- The templates are written only when missing: existing apps keep their copies.
+
+## 2026-11-28 — The Pages view (page designer 2b); the splitter moves the List and the Form again
+
+- **The Pages view** (`src/AppBuilder/Page Designer.incl`, Project > Pages, command-3, Professional): a page of the
+  Studio's window on a raised card - the pages, the entity palette, the page's parts. Drag an entity onto the parts
+  (or double-click it): a sheet asks Detail / List / List with detail and, after the driver, the part it follows, the
+  proposed link chosen (`PagesProposedLinks`). The selected part's display and link change in place; Remove Part keeps
+  the later parts' links and the page's links to other pages right; pages are added, removed, renamed (their links
+  follow) and reordered by drag; Start from the Model's Pages. Each change is saved to `Pages.json` and checked
+  (`PagesCheck`), the problems under the parts. The view is Cocoa, the model work FB's, called back. Wired as the
+  Licence page is: `_pagesView`, the menu item (ticked when shown, "(Professional)" when not licensed), hidden by every
+  other page, moved with the pages when the entity list shows, a "Pages" crumb.
+- Tried to compile the view's Objective-C here against GNUstep's AppKit: its runtime has no object literals or
+  subscripts, so the check gave only noise - the view waits for the Mac build.
+- **The splitter** (author: "the white background is responsive, but the form elements are not ... same for the
+  grid"): `ShellSplitterMake` found the List and the Form with Cocoa's `viewWithTag:`; a part loaded with `nibview` is the
+  nib's own `NSView`, whose tag FB keeps itself, so only the cards moved. FB now hands over the views
+  (`WindowViewWithTag( _shellWindow, tag )`). The tiles were not affected: they reach the List through FB's tags.
+
+## 2026-11-28 — Page designer, phase 2 begun: its model in FB
+
+- The author: "let's start implementing the forms builder" - the page designer (Professional), confirmed when asked.
+  Phase 2a: `src/AppBuilder/Pages Model.incl`, the FB port of `tools/pages_reference.py` - the tables and join tables
+  of the model, an association's cardinality and proposed name, the links proposed when an entity is dropped on a
+  page (`PagesProposedLinks`: the parts in page order, the same entity, the model's relationships, then many to many
+  through a join table), the associations between two pages (`PagesAssociations`), the model's own pages
+  (`PagesDefault`), a drop (`PagesDrop`), the check (`PagesCheck`, the reference's messages), and `Pages.json` in the
+  project folder (`PagesLoad`, `PagesSave`). In the build order after `Project Workspace.incl`.
+- fblint caught `resources`, an FB keyword: the model's dictionary is `modelResources`, as in `App Generator.incl`.
+- Not built on a Mac yet; nothing calls it until the Pages view (2b).
+
+## 2026-11-28 — The generated app: the theme menu works; the copyright in a centred footer strip
+
+- The author: the toolbar's theme menu "does not function, it does not need a title, and it should have a separator".
+  The menu was made in the window and moved into a toolbar item; there, its choice did not reach the app's `DoDialog`
+  (not confirmed on a Mac why - FB's control events and a view moved into the toolbar). It now answers itself:
+  `AppToolbarThemeWire` (App Toolbar.incl) gives it a Cocoa target that sets the app's appearance and remembers the
+  choice (`App Theme` in the app's defaults), so the app opens in the theme it was left in; `ShellPopupIndex`,
+  `ShellApplyThemeChoice` and the theme branch of `ShellDoDialog` are gone. No label under it ("Theme" stays the
+  palette's name), and a separator before it, the same as the one after Search.
+- The author: "the copyright is needed, in a footer section, centred". The footer is two rows (66 points): the
+  navigator's, and under a line, a strip with the copyright centred, stretching with the window.
+- A toolbar the app already saved (autosaved configuration) keeps its old arrangement: the new separator appears in
+  View > Customize Toolbar; drag the default set back, or remove the app's saved toolbar, to see it in place.
+
 ## 2026-11-28 — The site and the downloads say only what is true today
 
 - The landing page opens with the author's introduction, in the first person, with a sentence on what the site holds.

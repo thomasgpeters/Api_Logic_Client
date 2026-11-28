@@ -295,7 +295,7 @@ def page(title, body, depth, description=''):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} &middot; Imagery Business Systems for FutureBasic</title>
 <meta name="description" content="{html.escape(description or title)}">
-<link rel="stylesheet" href="{up}styles.css"></head>
+<link rel="stylesheet" href="{up}styles.css"><link rel="icon" type="image/png" href="{up}images/favicon.png"></head>
 <body>
 <header><a href="{up}index.html"><picture><source srcset="{up}images/imagery_logo_white.png" media="(prefers-color-scheme: dark)"><img src="{up}images/imagery_logo.png" alt="Imagery Business Systems"></picture></a>
 <a class="site" href="{up}index.html">FutureBasic tools</a>
@@ -393,6 +393,8 @@ def build(out):
     write(out, 'styles.css', CSS)
     for logo in ('imagery_logo.png', 'imagery_logo_white.png'):
         shutil.copy(os.path.join(ROOT, 'src', 'Shared', logo), os.path.join(out, 'images', logo))
+    # the favicon: the app icon at 64 points (tools/make_app_icon.py)
+    shutil.copy(os.path.join(ROOT, 'docs', 'design', 'App Icon 64.png'), os.path.join(out, 'images', 'favicon.png'))
 
     # the modules: README, download, Help. Each download: what it is, then its release date (released()).
     for m in modules:
