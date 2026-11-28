@@ -318,7 +318,15 @@ Server Project; runtime and templates in the workspace.
 3. [x] The Licence window and menu (Licence…, Enter Licence…, Upgrade to Professional…, Manage Licence Online…,
        Remove Licence…), the upgrade offer - [ ] the edition in the About box
 4. [x] The gate on every Professional command ("(Professional)" in the menu title, not hidden); no generation without a licence
-4a. [ ] Before release: the production public key in `LICENCE_PUBLIC_KEY`; confirm `LICENCE_SERVER` and its pages
+4a. [ ] Before release: the production public key in `LICENCE_PUBLIC_KEY` (`LICENCE_SERVER` set, 2026-11-28:
+       https://license.imagery-business-systems.com; its `/appbuilder/upgrade` and `/account` pages to build there)
+4b. [ ] **Lite release, a DMG** (author, 2026-11-28: "generate a DMG file of the App Builder lite edition and post it to
+       the site, and to license server ... I do not want a backdoor, I really want to let people register and get a
+       license"): the runtime and templates inside the app, copied to the workspace on first launch (no repository
+       needed); a release script for the Mac (build, sign with Developer ID, notarize, staple, `hdiutil` DMG); the
+       site's App Builder page with Download Lite and Register (Professional stays Coming Soon). Waits on: the License
+       Server live at that address and issuing signed Lite licences (its backlog), the production key, an Apple
+       Developer ID (author to confirm).
 5. [ ] The `appbuilderfb://` URL scheme and the `.fblicence` document type
 6. [ ] License Server (its own repository): product `app_builder_fb` and its feature bits (Lite `0x0003`,
        Professional `0x01FF`), signed licences (ES256), the `/appbuilder` landing page, registration to download,

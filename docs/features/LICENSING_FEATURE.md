@@ -43,7 +43,9 @@ Status: built here (2026-11-26); not yet built on a Mac. The License Server's si
   the Licence page. `Edition.incl`'s `EditionProfessionalAvailable` is the licence's
   Professional runtime bit.
 - **The License Server's pages:** `LICENCE_SERVER` + `/appbuilder`, `/appbuilder/upgrade?lic=…`, `/account`. The
-  address (`https://license.imagery.com`, from the License Server's documents) is to confirm before release.
+  address is **https://license.imagery-business-systems.com** (author, 2026-11-28). The server routes `/<slug>` to a
+  product's page: `/appbuilder` works once App Builder is in its catalog with that slug; `/appbuilder/upgrade` and
+  `/account` are not built there yet (they fall back to the product list) - its backlog has them.
 
 ## The keys
 
