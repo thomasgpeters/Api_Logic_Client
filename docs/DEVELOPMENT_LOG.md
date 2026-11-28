@@ -6,6 +6,21 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-28 — App Builder's icon; the FutureBasic products in the License Server's catalog
+
+- The author: "AppBuilder needs a favicon or an app ICON of the ib logo". `tools/make_app_icon.py` draws it from the
+  canonical logo (never edited): the ib mark alone (the words cannot be read at Dock size) on a white rounded square
+  with a soft shadow, Apple's proportions (1024 canvas, 824 body), every size from 16 to 1024 in
+  `src/AppBuilder/AppIcon.icns`. The Studio uses it as FB's Build System page says: `resources "AppIcon.icns"` in
+  `data.fbproj` and `#plist CFBundleIconFile @"AppIcon"` in `Studio for FB.main` (without them FB's generic BlueLeaf
+  icon shows). The site has it as its favicon (`docs/design/App Icon 64.png`).
+- The author: "add AppBuilder and the other free modules to the catalogue on Imagery License Server ... you create a
+  script, I will run it". Done in that repository (6514b9d there): App Builder for FutureBasic (`app_builder_fb`,
+  slug `appbuilder`, editions Lite 0x0003 and Professional 0x01FF, the Studio's nine feature bits; inactive until its
+  signed Lite licence exists), SQL Generator, LogicBank and Web Toolkit for FutureBasic (free, no licence check);
+  `scripts/add_futurebasic_products.sh` adds them to the live database (`PATCH_001_futurebasic_products.sql`, safe to
+  run twice, proved on a PostgreSQL 16 copy).
+
 ## 2026-11-28 — Page designer: tags assigned and changeable; XIBs per part (designed); inline C, the Mac questions
 
 - **Tags** (author: "auto assign the tag numbers ... but allow the developer to change it"): each part has a
