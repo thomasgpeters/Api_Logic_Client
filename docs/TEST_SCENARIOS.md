@@ -359,6 +359,26 @@ Purpose: Record files with B-tree indexes, timed against SQLite.
 4. Run again, and Force Quit the app while it runs. Start it and Run once more. -> The run completes; step 7 is sound.
 5. Show the Files. -> The Finder shows the record files, the index files and Comparison.sqlite.
 
+### H-07 The Orders example on a phone, in Safari
+Purpose: Web Toolkit pages fit an iPhone and an iPad, and the On the phone card works in a browser.
+Before: The Orders example running behind nginx on the Mac (H-04); an iPhone on the same network, or Safari's Develop > Enter Responsive Design Mode.
+1. Open the page on the iPhone (or at an iPhone's size). -> One column; nothing wider than the screen; buttons and fields are finger-sized; tapping a field does not zoom the page.
+2. Look at the customers' table. -> Each row is a card: every value beside its column's title.
+3. Open it at an iPad's size. -> The table keeps its columns.
+4. On the phone card, Where am I? -> Safari asks to use the location; allow it. -> "You are at ..." with the latitude, longitude and accuracy.
+5. Take a Photo, take or choose one. -> "Photo received: ... pixels, ... KB" (at most 1280 pixels on its long side).
+6. Scan a Code. -> "Only in the app" (the scanner is in the iPhone app only).
+
+### H-08 The iOS shell on an iPhone
+Purpose: The Swift shell shows the FB app and gives it the phone.
+Before: H-07; Xcode; the Orders example reachable over HTTPS (a tunnel is enough). Follow src/iOSShell/README.md to make the Xcode project.
+1. Build and run on the iPhone. -> The Orders page fills the screen, clear of the notch and the home bar.
+2. Where am I? -> iOS asks once (the Info.plist sentence); then the location as in H-07.
+3. Take a Photo. -> The camera opens; the photo's size is shown.
+4. Scan a Code, point it at a QR code. -> "Scanned: <the code's text> (...)".
+5. Tap a link to another site (if the page has one). -> It opens in Safari, not in the app.
+6. Turn on Airplane Mode and pull down to reload. -> "<name> cannot reach its server", with Retry; Retry after Airplane Mode is off loads the page.
+
 ## I. Checks without a Mac
 
 ### I-01 The repository's tests

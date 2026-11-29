@@ -83,20 +83,22 @@ For a first conversation (the FB team, a post), `Hybrid Simple.svg` has five box
 ### The bridge
 
 ```
-page -> shell   window.webkit.messageHandlers.imagery.postMessage( { id: 7, service: "camera.photo", args: { maxSize: 1600 } } )
-shell -> page   ImageryNative.done( 7, { ok: true, value: { upload: "/upload/3f2a..." } } )
+page -> shell   window.webkit.messageHandlers.imagery.postMessage( { id: 7, service: "scan", args: {} } )
+shell -> page   ImageryNative.done( 7, { ok: true, value: { text: "ABC-123", kind: "VNBarcodeSymbologyQR" } } )
                 ImageryNative.done( 7, { ok: false, error: "The user did not allow the camera." } )
 ```
 
-- `native.js` (a Web Toolkit resource beside `web.js`) offers `ImageryNative.photo()`, `.location()`, `.scan()`, ...
-  each returning a promise. In plain Safari, or any browser, it falls back to what the browser has: a file input with
-  `capture` for the camera, `navigator.geolocation`, nothing for the rest (the widget says so).
-- The shell answers only messages from its own server's origin (`WKScriptMessage.frameInfo.securityOrigin`), and only
-  for services `Shell.json` allows.
-- What reaches the FB app: a photo is uploaded to the FB app (a POST web.js already knows how to make) and arrives as
-  an event with the upload's name; a place, a scanned code, a yes from Face ID arrive as an event's values, exactly as a
-  click does. The FB developer writes no JavaScript: **Web Native.incl** adds widgets (`WebCameraButton`,
-  `WebLocationButton`, `WebScanButton`) whose events name what was captured.
+Built 2026-11-29 (`features/WEB_TOOLKIT_FEATURE.md`, The phone):
+- The page side is in **web.js** itself (`ImageryNative`: `request`, `done`, `inShell`), so no new file is served.
+  Outside the shell it uses what the browser has: `navigator.geolocation`; a file input with `capture` for a photo,
+  decoded in memory (`createImageBitmap`: the page's Content-Security-Policy refuses `blob:` images); `navigator.share`;
+  `navigator.vibrate`; the rest answer "Only in the app".
+- The shell (`src/iOSShell`) answers only its own server's main frame (HTTPS, `WKScriptMessage.frameInfo`), and only
+  the services `Shell.json` lists.
+- What reaches the FB app: the button's **captured** event with the answer as JSON text (a photo as base64 JPEG, at
+  most 1280 pixels, under the 1 MB an event may carry), or **failed** with the reason. The FB developer writes no
+  JavaScript and no Swift: `WebNativeButton` and `WebNativeText` / `WebNativeDouble` / `WebNativePhoto` are FB, in
+  `Web Widgets.incl` (no C).
 
 | Service | iOS | The user is asked (Info.plist) | In a plain browser |
 |---|---|---|---|
@@ -186,8 +188,9 @@ Even with a yes, route 3 gives the logic only; the screens are still rebuilt (ro
 
 ## Recommendation
 
-1. **Now:** route 1, the hybrid app. The Web Toolkit's pages made to fit a phone and an iPad; `native.js` and Web
-   Native.incl; the Swift shell template; the Orders example as the first app inside it, Lite first.
+1. **Now:** route 1, the hybrid app. Built 2026-11-29: pages that fit a phone and an iPad; the bridge in web.js and
+   `WebNativeButton`; the Swift shell template (`src/iOSShell`, not yet built in Xcode); the Orders example's
+   On the phone card. Next: the shell built and tried on an iPhone, then Professional's sign-in and notifications.
 2. **Next, after the neutral expression language:** route 2, Professional first (the phone as an API Logic Server
    client), then Lite (the engine ported to Swift).
 3. **Meanwhile:** route 3 as a conversation with the FB team, with the experiment's result in hand.

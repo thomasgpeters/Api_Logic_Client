@@ -437,13 +437,16 @@ FB cannot build iOS apps (its runtime is AppKit); the model and the rules carry 
 - [ ] Decisions (author): Swift and SwiftUI, or UIKit with generated XIBs; which edition generates iOS apps; iPhone only
   or iPad too; the App Store (needs the Apple Developer Program: Licensing 4c) or TestFlight first
 - Route 1, the hybrid app (now; diagrams `design/Hybrid Lite.svg`, `Hybrid Professional.svg`):
-  - [ ] Web Toolkit pages that fit a phone and an iPad: one column under a breakpoint in `web.css`, the List beside the
-    Form on an iPad, controls large enough to touch, tables that scroll or turn into cards; safe areas (the notch)
-  - [ ] `native.js` (the bridge's page side, promises, browser fall-backs) and `Web Native.incl` (`WebCameraButton`,
-    `WebLocationButton`, `WebScanButton`: their events carry what was captured); photo uploads in the Web Toolkit
-  - [ ] The shell template (Swift, SwiftUI, WKWebView): `Shell.json`, the bridge (own origin only, allowed services),
-    camera, location, scan, Face ID, share, haptics; the offline page; links out to Safari; the Keychain session
-  - [ ] The Orders example inside the shell on an iPhone and an iPad (Lite): every widget and service tried; TEST_SCENARIOS
+  - [x] Web Toolkit pages that fit a phone and an iPad (2026-11-29): safe areas, 44-point controls on touch screens,
+    16px fields, a phone's table rows as cards (`td data-label`), one column on a phone; 20 checks in headless Chromium
+  - [x] The bridge's page side in web.js (`ImageryNative`), browser fall-backs (location, photo, share, haptic), and
+    `WebNativeButton` + `WebNativeText` / `Double` / `Photo` in `Web Widgets.incl` (FB, no C) (2026-11-29)
+  - [x] The shell template (`src/iOSShell`, Swift, SwiftUI, WKWebView): `Shell.json`, the bridge (own origin, allowed
+    services), location, photo, scan, Face ID, share, haptic; a page when the server is out of reach; links out to
+    Safari (2026-11-29) - [ ] built in Xcode and run on an iPhone (it has not been compiled) - [ ] the Keychain session
+  - [x] The Orders example's On the phone card (Where am I?, Take a Photo, Scan a Code) (2026-11-29)
+  - [ ] The Orders example inside the shell on an iPhone and an iPad (Lite): every widget and service tried (TEST_SCENARIOS H-07, H-08)
+  - [ ] The Orders example's own pages on a phone: its forms and tables checked at an iPhone's width
   - [ ] Professional: Face ID unlocks the stored sign-in; push notifications (APNs: a server event -> the shell -> the page named)
   - [ ] App Builder writes `Shell.json` and the icon for a project (later); a web app manifest for *Add to Home Screen*
   - [ ] Shipping: TestFlight first; the App Store's minimum functionality (Guideline 4.2) checked against the first app

@@ -75,6 +75,10 @@ mode work without extra code).
   random-access files, FB's `open "R"`), `Record Index.incl` (B-tree index files; C between the markers "record index
   core", tested by `tools/check_record_index.py`), Customer / Order / Item timed against SQLite. Formats and the App
   Builder option: `docs/design/Record Files Design.md`; `tools/record_files_reference.py` reads both formats.
+- `src/iOSShell/` — Imagery Shell (MIT): a Swift / SwiftUI app with a WKWebView that shows a Web Toolkit app and
+  answers its phone-service buttons (location, photo, scan, Face ID, share, haptic) through the bridge web.js calls;
+  configured by `Shell.json`; made into an Xcode project as its README says (not compiled here). Design:
+  `docs/design/iOS Design.md`. The developer's side stays FB: `WebNativeButton` in `Web Widgets.incl`.
 - `src/MacTests/` — single-file FB programs that answer a question on a Mac before a feature is built on it (`MapKit Points Test.fb`: how FB serves MapKit's point views); see `docs/TESTING.md`.
 - `src/Professional/` — the Professional edition, in this repository for now (author, 2026-11-25; a private
   repository when it is sold): `DataObject_JSONAPI.incl` (the SQL Generator's JSON:API side: the same

@@ -6,6 +6,22 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — The hybrid app, built: pages on the phone, the bridge, the Swift shell
+
+- Author: "move through some steps to get the basis of the Web app built ... a discussion I'm gonna have with Brian
+  and Berni"; "we need comments ... developers can add code that has to be FutureBASIC code ... minimize the C code".
+- Step 1 (69f342a): web.css fits an iPhone and an iPad (safe areas, 44-point controls, 16px fields, a phone's table
+  rows as cards from `td data-label`); Web Render.incl writes `viewport-fit=cover` and the Home Screen tags.
+- Step 2 (69f342a): the bridge's page side in web.js (`ImageryNative`), not a separate native.js (no new file to
+  serve); `WebNativeButton` and its readers in `Web Widgets.incl`, FB with CUSTOMIZE notes, no C. Found by the tests:
+  the page's CSP refuses `blob:` images, so a browser photo is decoded with `createImageBitmap`. An event carries at
+  most 1 MB (the FastCGI core), so photos are sent at 1280 pixels as JPEG, with no upload route needed.
+- Step 3: `src/iOSShell` - the Swift shell (SwiftUI, WKWebView, `Shell.json`, the bridge heard only from its own
+  server's main frame, location, photo, VisionKit scan, Face ID, share, haptic, a page when the server is out of
+  reach). No Swift compiler here: its first build is in Xcode (README: making the project, Info.plist keys).
+- Step 4: the Orders example's On the phone card (Where am I?, Take a Photo, Scan a Code), all FB.
+- Tests: `tools/web_toolkit_reference.py` gains 20 phone checks; TEST_SCENARIOS H-07 (Safari), H-08 (the shell).
+
 ## 2026-11-29 — iOS: the hybrid app, Lite and Professional
 
 - Author: a native shell (Swift or C++, not Wt) using the phone's services, with the FB Web Toolkit app inside, hosted
