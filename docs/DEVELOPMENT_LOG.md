@@ -6,6 +6,13 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — The three ways to deliver, in order
+
+- Author: page 2's picture "focused only on the iPhone and iPad. We need to focus first on standalone applications for
+  the lite edition. Second, professional applications and third mobile applications." `docs/design/Delivery Simple.svg`
+  (`tools/make_hybrid_svg.py`): three rows in that order, App Builder beside them; page 2 of the brief uses it, with
+  its bullets in the same order.
+
 ## 2026-11-29 — The brief stored on the site, unlinked
 
 - Author: "add this document to the site but not visible by any links". imagery-fb-site `briefs/FutureBasic-for-Many-More-People.pdf`

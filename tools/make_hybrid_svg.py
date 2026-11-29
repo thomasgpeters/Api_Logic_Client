@@ -5,6 +5,7 @@ make_hybrid_svg - draws the hybrid iOS app's two architecture diagrams (light an
     docs/design/Hybrid Lite.svg            the native shell on the phone; the FB Web Toolkit app, its rules and SQLite
                                            on a Mac server - every part free and open source
     docs/design/Hybrid Simple.svg          five boxes, for a first conversation (the FB team, a post)
+    docs/design/Delivery Simple.svg        the three ways to deliver, in order: standalone (Lite), Professional, mobile
     docs/design/Hybrid Professional.svg    the same shell; the FB Web Toolkit app as an API Logic Server client; the
                                            rules, sign-in and PostgreSQL on the server tier
 
@@ -308,8 +309,64 @@ def simple():
     return svg
 
 
+def delivery():
+    """Three ways to deliver, in the author's order (2026-11-29): standalone apps (Lite), Professional apps for many
+    users, mobile apps on the iPhone and iPad - with App Builder generating the FutureBasic app in each."""
+    global W, H
+    saved = (W, H)
+    W, H = 1200, 700
+    d = Drawing()
+
+    def centred(x, y, w, h, cls, title, lines, r=12):
+        d.box(x, y, w, h, cls, r)
+        top = y + h / 2 - (len(lines) * 19 + 22) / 2 + 16
+        d.t(x + w / 2, top, title, 'h3', 'middle')
+        for i, line in enumerate(lines):
+            d.t(x + w / 2, top + 24 + i * 19, line, 'small', 'middle')
+
+    d.t(40, 50, 'Delivering business apps with FutureBasic', 'h1')
+    d.t(40, 76, 'One model, three ways to deliver it: standalone on the Mac, Professional for many users, and on the iPhone and iPad.', 'sub')
+
+    # App Builder, beside all three
+    d.box(40, 120, 210, 520, 'native', 14)
+    d.t(145, 330, 'App Builder', 'h3', 'middle')
+    d.t(145, 350, 'for FutureBasic', 'h3', 'middle')
+    for i, line in enumerate(('from a database', 'to a working app:', 'screens, data, rules', '(rules written', 'as sentences)')):
+        d.t(145, 380 + i * 19, line, 'small', 'middle')
+
+    # 1. standalone (Lite)
+    d.t(300, 132, '1  STANDALONE APPS  ·  LITE, FREE', 'col')
+    centred(300, 146, 400, 110, 'server', 'A Mac app, in FutureBasic', ['the screens, the data code and the rules', '(LogicBank for FutureBasic), all in the app'])
+    d.arrow([(700, 201), (790, 201)], 'arr', both=True)
+    centred(790, 146, 370, 110, 'data', 'SQLite database', ['on the same Mac', 'one user, no server needed'])
+    d.arrow([(250, 201), (300, 201)], 'arr2')
+
+    # 2. Professional
+    d.t(300, 302, '2  PROFESSIONAL APPS  ·  MANY USERS', 'col')
+    centred(300, 316, 280, 110, 'server', 'Mac apps and web pages', ['in FutureBasic,', 'for many users at once'])
+    d.arrow([(580, 371), (660, 371)], 'arr', both=True, label='internet', lx=620, ly=361)
+    centred(660, 316, 280, 110, 'pro', 'API Logic Server', ['the rules, sign-in and security,', 'once, for every user'])
+    d.arrow([(940, 371), (990, 371)], 'arr', both=True)
+    centred(990, 316, 170, 110, 'data', 'PostgreSQL', ['one database', 'for everyone'])
+    d.arrow([(250, 371), (300, 371)], 'arr2')
+
+    # 3. mobile
+    d.t(300, 472, '3  MOBILE APPS  ·  IPHONE AND IPAD', 'col')
+    centred(300, 486, 280, 110, 'phone', 'iPhone / iPad', ['a small native wrapper (Swift):', 'camera · location · Face ID'], r=22)
+    d.arrow([(580, 541), (660, 541)], 'arr', both=True, label='internet', lx=620, ly=531)
+    centred(660, 486, 280, 110, 'server', 'A Mac server', ['your FutureBasic app', '(Web Toolkit for FutureBasic)'])
+    d.arrow([(940, 541), (990, 541)], 'arr', both=True)
+    centred(990, 486, 170, 110, 'data', 'Lite or Professional', ['SQLite inside, or', 'API Logic Server'])
+    d.arrow([(250, 620), (800, 620), (800, 596)], 'arr2', label='generates: Mac apps today; the web app next', lx=262, ly=642, anchor='start')
+
+    svg = d.svg('Delivering business apps with FutureBasic')
+    W, H = saved
+    return svg
+
+
 def main():
-    for name, svg in (('Hybrid Lite.svg', lite()), ('Hybrid Professional.svg', professional()), ('Hybrid Simple.svg', simple())):
+    for name, svg in (('Hybrid Lite.svg', lite()), ('Hybrid Professional.svg', professional()), ('Hybrid Simple.svg', simple()),
+                      ('Delivery Simple.svg', delivery())):
         path = os.path.join(ROOT, 'docs', 'design', name)
         with open(path, 'w') as f:
             f.write(svg)

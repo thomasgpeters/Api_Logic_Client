@@ -186,12 +186,15 @@ def page_html():
     today, and let them go live with what they build. I wanted you both to see it first, before I bring anything to
     the list.</p>
   <h2>The idea in one picture</h2>
-  {figure(os.path.join(DESIGN, 'Hybrid Simple.svg'), 'Write the app once in FutureBasic. It runs on a Mac; a small native app puts it on the iPhone and iPad.', 3.6)}
-  <ul>
-    <li><b>Every app is a FutureBasic app.</b> Pages, buttons and events are FB code, built with FB.</li>
-    <li><b>The phone gets the phone's features</b> (camera, location, Face ID, barcodes) through a small Swift app around the FB app.</li>
-    <li><b>Two editions.</b> Lite is free and open source; Professional adds a server for many users, with sign-in and security.</li>
-  </ul>
+  {figure(os.path.join(DESIGN, 'Delivery Simple.svg'), 'One model, three ways to deliver: standalone, Professional, mobile. Every app is written in FutureBasic.', 3.7)}
+  <ol>
+    <li><b>Standalone apps (Lite, free).</b> A native Mac app with its rules and a SQLite database inside it: one Mac,
+      no server.</li>
+    <li><b>Professional apps.</b> Mac apps and web pages for many users at once; API Logic Server enforces the rules,
+      sign-in and security in one place.</li>
+    <li><b>Mobile apps.</b> The FutureBasic web app on the iPhone and iPad, inside a small native wrapper that gives it
+      the camera, location and Face ID.</li>
+  </ol>
 </section>
 
 <section>
