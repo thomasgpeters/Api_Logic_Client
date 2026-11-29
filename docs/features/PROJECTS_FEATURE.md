@@ -49,7 +49,9 @@ author's name; the icon represents the target"; "default project view"; "three c
   generated apps' `Record Tiles.incl`; a few `cln` lines place the views in the card and read the click count.
 - The table stays the list of record: a tile's click selects the same row, so every command on the table's selection
   works on a tile; a double-click opens. `RecentProjectPath` reads what the table shows (it is filtered).
-- `Settings Window.incl`: *App Builder → Settings…* (⌘,), Default project view (user default `Projects View`).
+- `Settings Window.incl`: *App Builder → Settings…* (⌘,), Default project view (user default `Projects View`);
+  Tiles until the user chooses (author, 2026-11-29). The tiles sit in the Welcome page's white rounded card, where the
+  list sits (the card's content view; no background of their own), each tile a light panel on it.
 - `Project.json` gains `created`, `author` (`NSFullUserName`) and `target` (Project Workspace.incl); older projects
   show their folder's creation date. The list keeps 200 projects (was 10).
 - Not yet: the right-click menu on a tile (pick the tile, then the Project menu); a way to set a project's target to

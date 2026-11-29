@@ -82,7 +82,7 @@ Before: A project created earlier; the Studio restarted.
 ### B-04a Projects as tiles, and the search
 Purpose: The Welcome page shows the projects as a list or as tiles, and finds one by typing.
 Before: Three or more projects (for example from the samples' databases).
-1. Click the tiles side of the switch beside Search projects. -> The projects as tiles, three across: an icon (a desktop, or a server for an API Logic Server project) with the name beside it, large and bold; the description; a calendar with the date and a person with your name.
+1. Start App Builder for the first time (or with the Default project view never set). -> The projects as tiles, three across: an icon (a desktop, or a server for an API Logic Server project) with the name beside it, large and bold; the description; a calendar with the date and a person with your name.
 1a. Click the pencil beside a description, type a new one, press Return. -> The tile shows it; Project Settings of that project shows it as the tag-line.
 2. Click a tile, then the Project menu. -> The tile has a ring; Show "<name>" in Finder and Delete "<name>"... name it.
 3. Double-click a tile. -> The project opens.
