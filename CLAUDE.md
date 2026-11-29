@@ -116,6 +116,7 @@ mode work without extra code).
   `rules_bridge.py` (declare_logic.py import / export, Rules.json check, FB rule generation),
   `check_erd_page.py` (test: the model diagram page in headless Chromium),
   `check_app_pages.py` (test: the generated App Pages.incl lints with the runtime),
+  `update.sh` (on the Mac, FB quit: the project files FB rewrites put back, other changes stashed, up to date with main),
   `make_dmg.sh` (on the Mac: the Lite DMG - the runtime and templates inside the app, signed (Developer ID or ad hoc), `dist/`; refuses the TEST licence key),
   `make_app_icon.py` (App Builder's icon, `src/AppBuilder/AppIcon.icns`, and the site's favicon, from the canonical logo's ib mark),
   `make_site.py` (Imagery's FutureBasic site, fb.imagery-business-systems.com, built from the repository into `site/`), `licence_reference.py` (licences: issue, verify, the Mac test program), `logicbank_example_reference.py` (the LogicBank example's model, rules and story on the reference engine), `make_logicbank_svg.py` (its Help diagram),
@@ -210,11 +211,12 @@ These apply to hand-written code **and to everything the generator emits**.
 - Work on branch `claude/dazzling-darwin-awec2o` in each repo; the author merges
   via pull requests. After a merge, bring the branch up to date by merging
   `origin/main` into it (force-pushing is not allowed), then push.
-- If a report repeats errors already fixed, compare its line numbers with the
-  repo: the author's checkout is probably stale. The FB editor rewrites files
-  on open (e.g. converting old comments), so local edits can block `git pull` —
-  suggest `git stash`, then `git fetch origin && git merge --ff-only origin/<branch>`,
-  and give such commands in separate code blocks.
+- **To update the author's Mac after a merge, give one instruction: quit FutureBasic (Command-Q), then
+  `tools/update.sh`** (author, 2026-11-29: "more explicit instructions ... I am in a time crunch"). It refuses while
+  FB runs, puts back the projects' `data.fbproj` / `Window.plist` (FB writes its in-memory file list over them when
+  it saves, dropping files added since: "Unknown function"), stashes other local changes, and fast-forwards to
+  origin/main. If a report repeats errors already fixed, the checkout is stale or FB rewrote the project: the same
+  instruction.
 - Fix root causes in the shared pattern too: a bug found in Test_Xib_View
   usually exists in `src/AppBuilder/` or `src/Runtime/` (and vice versa).
 - Keep the docs current with each change: add or update the feature's
