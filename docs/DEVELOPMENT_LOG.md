@@ -6,6 +6,29 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — PDF Designer: the design
+
+- Author: a new module, "a PDF designer with templates", included in the top edition and sold on its own as a
+  subscription; "migrate it into FutureBASIC and keep it as a module". The C++ version is Imagery ECM's banded engine
+  (`render/`: template spec, expressions and filters, the band walk; about 1,300 lines, MIT, ours; PDFGen public
+  domain). ECM has no visual designer (its TODO planned pdfme): the Designer is new.
+- `docs/design/PDF Designer Design.md`: the runtime (PDF Reports) and the Designer, ECM's template format kept as is
+  (both ways), drawing through a PDF context with FB's AppKit calls (only the four `CGPDFContext` calls declared, FB
+  has no header for them), barcodes through Core Image plus PDFGen's tables, the gallery, App Builder's Reports page,
+  licence bit 10.
+- Author, mid-design: "a template should be able to print with data: the template that a developer designs, and a data
+  format to fill the data in." Every template carries its data format (path, type, sample); the developer fills it with
+  `PDFDataSet` by the same paths, or exports the fill code; Preview uses the samples.
+- Author, then: "This engine should not be shareable ... I could just sell them Imagery ECM, and we just need a client
+  side in the FutureBASIC apps." The design now opens with that choice: A (ECM renders, FB apps call `POST /render`;
+  recommended) or B (the port). Nothing built until the author chooses.
+- Author: "eliminate the Wt libraries from Imagery ECM", the UI in the clients (MyDocuments, App Builder Professional).
+  Feasible: ECM's engines are Wt-free libraries already; Wt is the console (13 pages) and the HTTP layer (7 endpoints as
+  `WResource`s, lightly coupled). Recorded in the design; the plan belongs in ECM's repository. Included in
+  Professional (author), not an Enterprise edition.
+- Learned: FB's view subclass events (`_viewDrawRect`, `_viewMouseDown`, `_viewMouseDragged`) make an FB canvas
+  possible, so the Designer needs no C beyond the PDF context.
+
 ## 2026-11-29 — The Welcome page: tiles, search, Settings
 
 - Author: tiles in a grid (three columns) beside the list, the default chosen in Settings ("default project view"), a
