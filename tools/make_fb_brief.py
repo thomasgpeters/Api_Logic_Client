@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-make_fb_brief - "FutureBasic, for many more people": the off-list brief for Brian and Bernie, as a PDF (at most 5 pages)
+make_fb_brief - "FutureBasic, for many more people": the off-list brief for Brian and Bernie, as a PDF (a title page and 5 pages)
 
     python3 tools/make_fb_brief.py            writes docs/brief/FutureBasic for Many More People.pdf
 
@@ -24,6 +24,13 @@ ROOT = os.path.dirname(HERE)
 BRIEF = os.path.join(ROOT, 'docs', 'brief')
 DESIGN = os.path.join(ROOT, 'docs', 'design')
 OUT = os.path.join(BRIEF, 'FutureBasic for Many More People.pdf')
+LOGO = os.path.join(ROOT, 'src', 'Shared', 'imagery_logo.png')
+# the title page's contact block (the author's own details, for this brief only)
+AUTHOR = 'Thomas Peters'
+COMPANY = 'Imagery Business Systems, LLC'
+EMAIL = 'thomas.g.peters@imagery-business-systems.com'
+SITE = 'FutureBasic site: thomasgpeters.github.io/imagery-fb-site'
+DATE = 'November 2026'
 sys.path.insert(0, HERE)
 
 SHOOT = r"""
@@ -122,11 +129,45 @@ def page_html():
   pre {{ font: 8.5pt/1.45 Menlo, monospace; background:#f3f6fa; border-radius:5pt; padding:7pt 9pt; margin:6pt 0 8pt; white-space:pre-wrap; }}
   .note {{ background:#f3f6fa; border-radius:6pt; padding:9pt 12pt; }}
   .sign {{ color:var(--muted); }}
+  .title-page {{ display:flex; flex-direction:column; height:9.15in; }}
+  .title-page .logo {{ width:1.9in; margin:0.2in 0 0.6in; }}
+  .title-page h1 {{ font-size:32pt; margin:6pt 0 10pt; }}
+  .title-page .subtitle {{ font-size:14pt; color:var(--muted); margin:0 0 0.45in; line-height:1.4; }}
+  .title-page .summary {{ font-size:11.5pt; line-height:1.6; border-left:3pt solid var(--accent); padding-left:14pt; margin:0 0 0.35in; }}
+  .title-page .inside {{ font-size:10pt; color:var(--muted); }}
+  .title-page .inside li {{ margin:0 0 2pt; }}
+  .title-page .contact {{ margin-top:auto; border-top:1px solid var(--line); padding-top:12pt; font-size:10.5pt; line-height:1.55; }}
+  .title-page .contact b {{ font-size:12pt; }}
 </style></head><body>
 
-<section>
+<section class="title-page">
+  <img class="logo" src="file://{html.escape(LOGO)}" alt="Imagery Business Systems">
   <div class="eyebrow">For Brian and Bernie, before anything goes to the list</div>
   <h1>FutureBasic, for many more people</h1>
+  <p class="subtitle">App Builder for FutureBasic, the free modules,<br>and FutureBasic apps on the web, the iPhone and the iPad</p>
+  <p class="summary">FutureBasic already builds real Mac apps. With App Builder for FutureBasic and three free modules,
+    someone who knows their business and their data can start from a database and have a working FutureBasic app the
+    same day: native on the Mac, served on the web, and on the iPhone and iPad through a small native shell. Every app
+    is ordinary FutureBasic, built with the developer's own copy of FB, so each new user of these tools is a new
+    FutureBasic user. This brief shows what exists today, what it looks like, and the design that takes it to the
+    phone, and it asks for half an hour of your time.</p>
+  <ul class="inside">
+    <li>Why I'm writing, and the idea in one picture</li>
+    <li>What exists today, who it brings to FutureBasic, and a few questions</li>
+    <li>Business apps on the Mac; the same apps on the web and the phone</li>
+    <li>The hybrid design: Lite and Professional</li>
+  </ul>
+  <div class="contact">
+    <b>{html.escape(AUTHOR)}</b><br>
+    {html.escape(COMPANY)}<br>
+    {html.escape(EMAIL)}<br>
+    {html.escape(SITE)}<br>
+    <span style="color:var(--muted)">{html.escape(DATE)}</span>
+  </div>
+</section>
+
+<section>
+  <h1 style="font-size:20pt">The conversation I'd like to have</h1>
   <p class="lead">I'd like to talk with you about how FutureBasic could reach a much larger audience: people who know
     their business and their data, and want a real Mac app, on the web and on the phone, without first becoming Cocoa
     experts.</p>
@@ -239,7 +280,7 @@ def main():
         os.remove(src)
     pages = page_count(OUT)
     print(f'wrote {OUT}: {pages} pages')
-    return 0 if pages <= 5 else 1
+    return 0 if pages <= 6 else 1
 
 
 if __name__ == '__main__':
