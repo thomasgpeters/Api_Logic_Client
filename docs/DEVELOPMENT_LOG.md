@@ -6,6 +6,11 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — The brief stored on the site, unlinked
+
+- Author: "add this document to the site but not visible by any links". imagery-fb-site `briefs/FutureBasic-for-Many-More-People.pdf`
+  (no page links to it; anyone with the address can open it). `tools/make_site.py` keeps `briefs/` when it rebuilds.
+
 ## 2026-11-29 — The brief for Brian and Bernie (off list)
 
 - Author: the screenshots and the opener in a single PDF, at most five pages, for Brian and Bernie before the list.
