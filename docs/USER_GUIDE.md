@@ -614,9 +614,11 @@ python3 tools/rules_bridge.py export --rules "<project>/Rules.json" --model "<pr
   brings you back to the list, and *Clear Recent Projects* empties it.
 - **List or tiles:** the switch beside the search field shows the projects as a list or as tiles, three
   across. Each tile has an icon for what the app runs on (a desktop for a desktop app, a server for an
-  enterprise app on API Logic Server, a phone for a mobile app), the app's name, its short description
-  (the tag-line from Project Settings, else the start of the About text), and small text: when it was
-  created and by whom. Click a tile to pick it; double-click to open it. *App Builder → Settings…* (⌘,)
+  enterprise app on API Logic Server, a phone for a mobile app) with the app's name beside it, its short
+  description (the tag-line from Project Settings, else the start of the About text), and at the bottom a
+  calendar with the day it was made and a person with its author. Click the pencil beside the description
+  to edit it right on the tile; Return saves it as the project's tag-line. Click a tile to pick it;
+  double-click to open it. *App Builder → Settings…* (⌘,)
   sets the **Default project view**, the one the page opens with.
 - **Search:** type in *Search projects* to show only the projects whose name, model or folder contain
   the text; clear it to see them all. App Builder remembers your last 200 projects.

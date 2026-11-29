@@ -44,7 +44,8 @@ author's name; the icon represents the target"; "default project view"; "three c
 
 - `Project Tiles.incl`: the search field and a List / Tiles switch at the right of the card's title row; the tiles,
   three across, over the table's place in the same card. A tile: the target's icon (`desktopcomputer`, `server.rack`,
-  `iphone`), the name, the tag-line (else the About text's start), "Desktop app · created … by …". FB, as the
+  `iphone`) with the name beside it, bold; the tag-line (else the About text's start) with a pencil that edits it in
+  place (saved to that project's `Project.json` as its tag-line); a calendar and the day, a person and the author. FB, as the
   generated apps' `Record Tiles.incl`; a few `cln` lines place the views in the card and read the click count.
 - The table stays the list of record: a tile's click selects the same row, so every command on the table's selection
   works on a tile; a double-click opens. `RecentProjectPath` reads what the table shows (it is filtered).
