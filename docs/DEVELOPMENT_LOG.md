@@ -6,6 +6,13 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — iOS: designed
+
+- Author: Brian says FB is not for iOS; can an FB app be transformed into one? `design/iOS Design.md`: FB's runtime
+  is AppKit, so no; the model and the rules carry over. Three routes: the Web Toolkit on the phone now; an iOS target
+  in App Builder (Swift, from the same model, rules from the neutral expressions; Professional first); FB's logic
+  compiled for iOS, a question for the FB team with an experiment to bring. BACKLOG → iOS.
+
 ## 2026-11-29 — Rules as sentences: the Rules page
 
 - Author: "I need to be able to try building rules with natural language". Built the design's steps 3 to 5 (with

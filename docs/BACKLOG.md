@@ -431,6 +431,30 @@ the site, download] -> [post to the list].
 - [ ] Deploying a new version: a short script (copy, `launchctl kickstart -k`) and its notes
 - [ ] The first public app: chosen by the author, built on all of the above
 
+## iOS - FutureBasic apps on the iPhone and iPad (author, 2026-11-29; `design/iOS Design.md`)
+
+FB cannot build iOS apps (its runtime is AppKit); the model and the rules carry over, the screens are rebuilt.
+- [ ] Decisions (author): Swift and SwiftUI, or UIKit with generated XIBs; which edition generates iOS apps; iPhone only
+  or iPad too; the App Store (needs the Apple Developer Program: Licensing 4c) or TestFlight first
+- Route 1, the web (now):
+  - [ ] Web Toolkit pages that fit a phone: one column under a breakpoint in `web.css`, controls large enough to touch,
+    tables that scroll or turn into cards
+  - [ ] A web app manifest and icons, so *Add to Home Screen* gives an app icon and full screen
+  - [ ] The Orders example on an iPhone (Safari, then from the Home Screen): every widget tried; a TEST_SCENARIOS entry
+- Route 2, an iOS target in App Builder (after the neutral expression language):
+  - [ ] Generate > Generate iOS App: an Xcode project in `FBapp-iOS/`, from `Model.json`, `Design.json`, `Pages.json`
+  - [ ] Screens: an entity's List (with search), its Form, lookups as pickers, related lists as navigation, pages as tabs
+  - [ ] Professional first: the app as an API Logic Server client (JSON:API, sign-in), the rules on the server
+  - [ ] Lite: the rules as Swift from the neutral expressions, and LogicBank for FutureBasic's engine in Swift, held to
+    `tools/logic_reference.py`'s scenarios
+  - [ ] A reference and tests here, as for the other generators (the generated Swift checked with `swiftc -parse` where
+    available, else on the Mac)
+- Route 3, FB's logic compiled for iOS (a question for the FB team):
+  - [ ] The experiment on the Mac: `src/LogicBankExample` built in FB, its translated `.m` files compiled with
+    `xcrun -sdk iphonesimulator clang -c -fobjc-arc`; the errors recorded in the design
+  - [ ] Ask Brian and Bernie (or Raul and Ken), with that result: does the translation need FB's macOS runtime library,
+    and may translated code ship inside an iOS app?
+
 ## Record Files for FutureBasic (author, 2026-11-27; `design/Record Files Design.md`)
 
 - [x] The module: record files (FB, `open "R"`) and B-tree indexes (C, tested here); the example on Customer / Order / Item, timed against SQLite
