@@ -618,7 +618,7 @@ python3 tools/rules_bridge.py export --rules "<project>/Rules.json" --model "<pr
   description (the tag-line from Project Settings, else the start of the About text), and at the bottom a
   calendar with the day it was made and a person with its author. Click the pencil beside the description
   to edit it right on the tile; Return saves it as the project's tag-line. Click a tile to pick it;
-  double-click to open it. *App Builder → Settings…* (⌘,)
+  click its name, or double-click the tile, to open it. *App Builder → Settings…* (⌘,)
   sets the **Default project view**, the one the page opens with: Tiles, until you choose List.
 - **Search:** type in *Search projects* to show only the projects whose name, model or folder contain
   the text; clear it to see them all. App Builder remembers your last 200 projects.

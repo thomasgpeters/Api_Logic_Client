@@ -26,6 +26,12 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-11-29 — A tile's name opens its project
+
+- Author: "I presume you've already got the app title in the tile view clickable". It was not (a click picked the tile,
+  a double-click opened it). The name is now a borderless button above the tile's clear button (as the pencil is):
+  one click opens the project; elsewhere on the tile a click still picks it. `ProjectTilesNameClicked`; S-03, B-04a.
+
 ## 2026-11-29 — The Page Designer and the PDF Designer together
 
 - Author: the Page Designer "is a key piece to selling a usable tool ... but we need a PDF designer as well"; "in page

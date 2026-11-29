@@ -42,6 +42,8 @@ Before: S-02; two or three projects already made (any SQLite databases; the samp
 2. Look at one tile. -> An icon for the target (a desktop), the project's name large and bold beside it, a short description, a calendar with the created date, a person with your name.
 3. Switch the Mac to dark mode. -> The tiles stay a step lighter than the window; the text follows.
 4. Click the List / Tiles switch beside the search field, choosing List. -> The list; choose Tiles again -> the tiles.
+5. Click a tile away from its name. -> The tile gets a ring (picked); the project does not open.
+6. Click a tile's name (pointing at it shows "Open <name>"). -> The project opens, as a double-click on the tile does.
 
 ### S-04 A tile's description, edited in place
 Purpose: The pencil changes a project's description.
@@ -257,7 +259,7 @@ Before: Three or more projects (for example from the samples' databases).
 1. Start App Builder for the first time (or with the Default project view never set). -> The projects as tiles, three across: an icon (a desktop, or a server for an API Logic Server project) with the name beside it, large and bold; the description; a calendar with the date and a person with your name.
 1a. Click the pencil beside a description, type a new one, press Return. -> The tile shows it; Project Settings of that project shows it as the tag-line.
 2. Click a tile, then the Project menu. -> The tile has a ring; Show "<name>" in Finder and Delete "<name>"... name it.
-3. Double-click a tile. -> The project opens.
+3. Double-click a tile, or click its name once. -> The project opens.
 4. Back to Projects; type part of a name in Search projects. -> Only the matching projects, in the tiles and in the list. Type something no project has. -> "No project matches ...". Clear it with x. -> All of them again.
 5. App Builder menu, Settings... (Command-,), Default project view: Tiles. Quit and start App Builder. -> The Welcome page opens with tiles. Set it back to List. -> The list.
 
