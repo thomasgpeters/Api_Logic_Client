@@ -97,6 +97,19 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
     anchor did not match (indentation, a `·` written as a character, not an escape) and the assertion stopped the
     script before half a change was written.
 20. **Search case-insensitively before saying "none left"** (the Enterprise rename): `grep -i`.
+22. **A build that "succeeded" but compiled only `_1_Studio_for_FB.m`** (2026-11-29). The project's `data.fbproj` had
+    been emptied on the Mac after the update (the FB editor again), so FB built the main program alone - no error, no
+    resources. **Guard:** `tools/update.sh` counts the project's files and refuses to go on with too few; open the
+    project by double-clicking the `.fbeproj` in Finder and look at its file list before building; a Build Log that
+    compiles one or two parts built nothing.
+23. **"Quoted string expected" in a comment** (2026-11-29, the generated app). Inside a C block, FB's translator wants
+    double quotes in pairs on every line - comments included. A quotation of the author that ran over two lines of a
+    C comment stopped the translation. (In `//` comments and file headers, outside C, it does not matter.) **Guard:**
+    `fblint` reports an unpaired double quote in a C block; keep quotations on one line there, or paraphrase.
+24. **Read a Build Log's compile list before concluding.** FB builds incrementally: a build that compiles one part
+    and links has reused the rest; it is not a build of nothing. (Lesson 22 was written too quickly; the real problem
+    that time was a crash at launch.) **Guard:** when the app does not run, start it from Terminal
+    (`.../Contents/MacOS/<App>`) or read the crash report before guessing.
 21. **The same Build Log after a merge** (2026-11-29). The pull request had been merged before the fix was pushed, so
     `main` did not have it. **Guard:** the hand-over names the latest commit; `tools/update.sh` prints the commit it
     reached; they must match.

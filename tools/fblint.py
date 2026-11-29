@@ -103,6 +103,21 @@ def style_problems(path, text):
     first = next((l.strip() for l in lines if l.strip()), '')
     if not first.startswith(('/*', '//')):
         problems.append(f'{path}:1: style: start the file with a header comment: its name, and what it holds')
+    # in a C block (BeginCFunction / BeginCDeclaration ... EndC) FB's translator wants double quotes in pairs on each
+    # line, comments included (2026-11-29: a quotation over two lines of a C comment - "Quoted string expected").
+    # '"' (a C character) is fine.
+    in_c = False
+    for no, line in enumerate(lines, 1):
+        t = line.strip()
+        if re.match(r'(?i)^BeginC(Function|Declaration)\b', t):
+            in_c = True
+            continue
+        if re.match(r'(?i)^EndC\b', t):
+            in_c = False
+            continue
+        if in_c and len(re.findall(r'(?<![\\\'])"', line)) % 2:
+            problems.append(f'{path}:{no}: an unpaired double quote in a C block - FB\'s translator wants them in pairs on '
+                            'each line, comments too; keep a quotation on one line')
     # FB's translator drops a colon that starts a line - in C blocks too (2026-11-29: a ?: written over three lines
     # reached clang as "expected ':'"). Keep a ternary on one line, or write if / else.
     for no, line in enumerate(lines, 1):
