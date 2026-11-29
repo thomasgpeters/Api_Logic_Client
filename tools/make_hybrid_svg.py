@@ -129,7 +129,7 @@ def phone(d, professional):
 
 def lite():
     d = Drawing()
-    d.t(30, 44, 'The hybrid app - Lite edition', 'h1')
+    d.t(30, 44, 'The hybrid iPhone app (a native wrapper), with the Lite edition', 'h1')
     d.t(30, 70, 'A native shell on the phone; inside it, a FutureBasic Web Toolkit app served from a Mac. The rules run in the FB app, '
                 'over its own SQLite database.', 'sub')
     d.t(30, 90, 'Every part is free and open source (MIT): the Web Toolkit, LogicBank for FutureBasic, the SQL Generator, the shell template.', 'free')
@@ -180,12 +180,12 @@ def lite():
     d.card(744, 818, 762, 74, 'Who it suits', [
         'a team, a shop, a club: tens of users, one Mac, nothing to license',
         'the same model and rules as the Lite Mac app App Builder generates'], 'web')
-    return d.svg('The hybrid app - Lite edition')
+    return d.svg('The hybrid iPhone app (a native wrapper), with the Lite edition')
 
 
 def professional():
     d = Drawing()
-    d.t(30, 44, 'The hybrid app - Professional edition', 'h1')
+    d.t(30, 44, 'The hybrid iPhone app (a native wrapper), with the Professional edition', 'h1')
     d.t(30, 70, 'The same native shell; inside it, the FutureBasic Web Toolkit app as a client of API Logic Server. '
                 'The rules, sign-in and security run on the server tier, for every client at once.', 'sub')
     d.t(30, 90, 'Licensed: App Builder Professional and its runtime. The shell and the Web Toolkit stay open source.', 'free')
@@ -260,7 +260,7 @@ def professional():
         'generates (FB, native)',
         'other systems, through the same API'], 'web')
     d.arrow([(1128, 714), (1090, 714), (1090, 940), (280, 940), (280, 912)], 'arr2', label='push notifications (APNs), around the web tier', lx=685, ly=932)
-    return d.svg('The hybrid app - Professional edition')
+    return d.svg('The hybrid iPhone app (a native wrapper), with the Professional edition')
 
 
 def simple():

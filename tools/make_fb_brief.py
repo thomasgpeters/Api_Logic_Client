@@ -156,7 +156,7 @@ def page_html():
     <li>Why I'm writing, and the idea in one picture</li>
     <li>What exists today, who it brings to FutureBasic, and a few questions</li>
     <li>Business apps on the Mac; the same apps on the web and the phone</li>
-    <li>The hybrid design: Lite and Professional</li>
+    <li>The hybrid design: a native wrapper on the iPhone, with either edition behind it</li>
   </ul>
   <div class="contact">
     <b>{html.escape(AUTHOR)}</b><br>
@@ -258,10 +258,12 @@ fn WebOn( session, @"whereBtn", @"failed", @fn WhereFailed )</pre>
 </section>
 
 <section>
-  <h2>The hybrid design</h2>
-  <p>A small native iPhone app (Swift) shows the FutureBasic app and gives it the phone. The FB app runs on a Mac.</p>
-  {figure(os.path.join(DESIGN, 'Hybrid Lite.svg'), 'Lite: every part free and open source. The rules and a SQLite database live inside the FB app.', 3.75)}
-  {figure(os.path.join(DESIGN, 'Hybrid Professional.svg'), 'Professional: the FB app as a client of API Logic Server, which holds the rules, sign-in and security for every user.', 3.75)}
+  <h2>The hybrid design: a native wrapper on the iPhone</h2>
+  <p>Hybrid means one thing here: a small native iPhone and iPad app (Swift) wraps the FutureBasic web app and gives it
+    the phone's camera, location and the rest. The wrapper is the same whichever edition runs on the Mac server; the
+    two diagrams show it with each.</p>
+  {figure(os.path.join(DESIGN, 'Hybrid Lite.svg'), 'The wrapper with the Lite edition behind it: every part free and open source; the rules and a SQLite database live inside the FB app.', 3.75)}
+  {figure(os.path.join(DESIGN, 'Hybrid Professional.svg'), 'The same wrapper with the Professional edition behind it: the FB app as a client of API Logic Server, which holds the rules, sign-in and security for every user.', 3.75)}
 </section>
 
 </body></html>"""

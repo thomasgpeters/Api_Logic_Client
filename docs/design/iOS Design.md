@@ -59,9 +59,13 @@ shows the FB Web Toolkit app served from a Mac. A **bridge** lets the FB app's p
 location, barcodes, Face ID, notifications. The FB app stays one FB program, on the server, for phones, tablets and
 desktop browsers at once.
 
-![The hybrid app, Lite edition](Hybrid%20Lite.svg)
+**Hybrid means the wrapper** (author, 2026-11-29): a native iPhone app around the FutureBasic web app. It is not a mix
+of Lite and Professional; the wrapper is the same whichever edition runs on the server, and the two diagrams show it
+with each.
 
-![The hybrid app, Professional edition](Hybrid%20Professional.svg)
+![The hybrid iPhone app, with the Lite edition](Hybrid%20Lite.svg)
+
+![The hybrid iPhone app, with the Professional edition](Hybrid%20Professional.svg)
 
 For a first conversation (the FB team, a post), `Hybrid Simple.svg` has five boxes. The diagrams are drawn by
 `tools/make_hybrid_svg.py` (edit the script, not the SVGs).
