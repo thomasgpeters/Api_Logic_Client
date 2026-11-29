@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="FutureBasic apps on the iPhone and iPad">
+<title>FutureBasic apps on the iPhone and iPad</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1d2430; --muted:#5a6473; --panel:#f4f6f9; --line:#c9d1dc; --accent:#2f5d8a;
+          --phone:#e7f0fa; --native:#eef7ef; --web:#ffffff; --server:#fbf1e6; --data:#f6f1e7; --pro:#f7eef6; --free:#2e7d4f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16191d; --fg:#e6e9ee; --muted:#9aa3ae; --panel:#1e2329; --line:#3a434e; --accent:#8db6dd;
+            --phone:#1d2a38; --native:#1f2e24; --web:#232a32; --server:#33291f; --data:#2d281f; --pro:#2f2330; --free:#7fd0a0; }
+  }
+  .bg { fill: var(--bg); }
+  text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; fill: var(--fg); }
+  .h1 { font-size: 24px; font-weight: 600; }
+  .sub { font-size: 13px; fill: var(--muted); }
+  .col { font-size: 12px; font-weight: 600; letter-spacing: .08em; fill: var(--accent); }
+  .h3 { font-size: 14px; font-weight: 600; }
+  .h4 { font-size: 12.5px; font-weight: 600; }
+  .small { font-size: 11.5px; fill: var(--muted); }
+  .tiny { font-size: 10.5px; fill: var(--muted); }
+  .lbl { font-size: 11px; fill: var(--accent); }
+  .free { font-size: 11.5px; font-weight: 600; fill: var(--free); }
+  rect { stroke: var(--line); stroke-width: 1; }
+  .panel { fill: var(--panel); }
+  .phone { fill: var(--phone); stroke: var(--accent); stroke-width: 1.5; }
+  .native { fill: var(--native); } .web { fill: var(--web); } .server { fill: var(--server); }
+  .data { fill: var(--data); } .pro { fill: var(--pro); }
+  .arr, .arr2, .arr3 { fill: none; stroke: var(--accent); stroke-width: 1.4; }
+  .arr2 { stroke-dasharray: 5 3; }
+  .arr3 { stroke: var(--muted); stroke-dasharray: 2 3; }
+  .head { fill: var(--accent); }
+</style>
+<defs>
+  <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="head"/></marker>
+  <marker id="tail" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="head"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="1200" height="560" style="stroke:none"/>
+<text x="40" y="50" class="h1" text-anchor="start">FutureBasic apps on the iPhone and iPad</text>
+<text x="40" y="76" class="sub" text-anchor="start">Write the app once in FutureBasic. It runs on a Mac server; a small native app puts it on the phone.</text>
+<rect x="40" y="120" width="300" height="250" rx="28" class="phone"/>
+<text x="190" y="170" class="h3" text-anchor="middle">iPhone / iPad</text>
+<text x="190" y="196" class="small" text-anchor="middle">a small native app (Swift)</text>
+<text x="190" y="230" class="small" text-anchor="middle">shows the FutureBasic app</text>
+<text x="190" y="250" class="small" text-anchor="middle">and gives it the phone:</text>
+<text x="190" y="276" class="h4" text-anchor="middle">camera · location · Face ID</text>
+<text x="190" y="296" class="h4" text-anchor="middle">barcodes · notifications</text>
+<path d="M 340 245 L 450 245" class="arr" marker-end="url(#head)" marker-start="url(#tail)"/>
+<text x="395" y="235" class="lbl" text-anchor="middle">internet</text>
+<rect x="450" y="120" width="300" height="250" rx="14" class="server"/>
+<text x="600" y="170" class="h3" text-anchor="middle">A Mac server</text>
+<text x="600" y="196" class="small" text-anchor="middle">your FutureBasic app</text>
+<text x="600" y="216" class="small" text-anchor="middle">(Web Toolkit for FutureBasic)</text>
+<text x="600" y="250" class="small" text-anchor="middle">pages, buttons, events:</text>
+<text x="600" y="270" class="h4" text-anchor="middle">all FutureBasic</text>
+<text x="600" y="296" class="small" text-anchor="middle">also in any web browser</text>
+<path d="M 750 200 L 840 160" class="arr" marker-end="url(#head)" marker-start="url(#tail)"/>
+<path d="M 750 290 L 840 330" class="arr" marker-end="url(#head)" marker-start="url(#tail)"/>
+<rect x="840" y="110" width="320" height="110" rx="12" class="data"/>
+<text x="856" y="136" class="h3" text-anchor="start">Lite: free and open source</text>
+<text x="856" y="160" class="small" text-anchor="start">the rules (LogicBank for FutureBasic)</text>
+<text x="856" y="180" class="small" text-anchor="start">and a SQLite database, inside</text>
+<text x="856" y="200" class="small" text-anchor="start">the FutureBasic app</text>
+<rect x="840" y="270" width="320" height="110" rx="12" class="pro"/>
+<text x="856" y="296" class="h3" text-anchor="start">Professional</text>
+<text x="856" y="320" class="small" text-anchor="start">API Logic Server: the rules, sign-in,</text>
+<text x="856" y="340" class="small" text-anchor="start">security, for every user;</text>
+<text x="856" y="360" class="small" text-anchor="start">PostgreSQL</text>
+<rect x="450" y="420" width="300" height="100" rx="12" class="native"/>
+<text x="600" y="452" class="h3" text-anchor="middle">App Builder for FutureBasic</text>
+<text x="600" y="476" class="small" text-anchor="middle">from a database to a working app:</text>
+<text x="600" y="496" class="small" text-anchor="middle">screens, data, rules (written as sentences)</text>
+<path d="M 600 420 L 600 370" class="arr2" marker-end="url(#head)"/>
+<text x="612" y="400" class="lbl" text-anchor="start">generates (Mac apps today; the web app next)</text>
+</svg>

@@ -4,6 +4,7 @@ make_hybrid_svg - draws the hybrid iOS app's two architecture diagrams (light an
 
     docs/design/Hybrid Lite.svg            the native shell on the phone; the FB Web Toolkit app, its rules and SQLite
                                            on a Mac server - every part free and open source
+    docs/design/Hybrid Simple.svg          five boxes, for a first conversation (the FB team, a post)
     docs/design/Hybrid Professional.svg    the same shell; the FB Web Toolkit app as an API Logic Server client; the
                                            rules, sign-in and PostgreSQL on the server tier
 
@@ -262,8 +263,53 @@ def professional():
     return d.svg('The hybrid app - Professional edition')
 
 
+def simple():
+    """Five boxes, for a first conversation: the phone, the Mac server, the data (Lite or Professional), and App Builder."""
+    global W, H
+    saved = (W, H)
+    W, H = 1200, 560
+    d = Drawing()
+    d.t(40, 50, 'FutureBasic apps on the iPhone and iPad', 'h1')
+    d.t(40, 76, 'Write the app once in FutureBasic. It runs on a Mac server; a small native app puts it on the phone.', 'sub')
+    d.box(40, 120, 300, 250, 'phone', 28)
+    d.t(190, 170, 'iPhone / iPad', 'h3', 'middle')
+    d.t(190, 196, 'a small native app (Swift)', 'small', 'middle')
+    d.t(190, 230, 'shows the FutureBasic app', 'small', 'middle')
+    d.t(190, 250, 'and gives it the phone:', 'small', 'middle')
+    d.t(190, 276, 'camera · location · Face ID', 'h4', 'middle')
+    d.t(190, 296, 'barcodes · notifications', 'h4', 'middle')
+    d.arrow([(340, 245), (450, 245)], 'arr', both=True, label='internet', lx=395, ly=235)
+    d.box(450, 120, 300, 250, 'server', 14)
+    d.t(600, 170, 'A Mac server', 'h3', 'middle')
+    d.t(600, 196, 'your FutureBasic app', 'small', 'middle')
+    d.t(600, 216, '(Web Toolkit for FutureBasic)', 'small', 'middle')
+    d.t(600, 250, 'pages, buttons, events:', 'small', 'middle')
+    d.t(600, 270, 'all FutureBasic', 'h4', 'middle')
+    d.t(600, 296, 'also in any web browser', 'small', 'middle')
+    d.arrow([(750, 200), (840, 160)], 'arr', both=True)
+    d.arrow([(750, 290), (840, 330)], 'arr', both=True)
+    d.box(840, 110, 320, 110, 'data', 12)
+    d.t(856, 136, 'Lite: free and open source', 'h3')
+    d.t(856, 160, 'the rules (LogicBank for FutureBasic)', 'small')
+    d.t(856, 180, 'and a SQLite database, inside', 'small')
+    d.t(856, 200, 'the FutureBasic app', 'small')
+    d.box(840, 270, 320, 110, 'pro', 12)
+    d.t(856, 296, 'Professional', 'h3')
+    d.t(856, 320, 'API Logic Server: the rules, sign-in,', 'small')
+    d.t(856, 340, 'security, for every user;', 'small')
+    d.t(856, 360, 'PostgreSQL', 'small')
+    d.box(450, 420, 300, 100, 'native', 12)
+    d.t(600, 452, 'App Builder for FutureBasic', 'h3', 'middle')
+    d.t(600, 476, 'from a database to a working app:', 'small', 'middle')
+    d.t(600, 496, 'screens, data, rules (written as sentences)', 'small', 'middle')
+    d.arrow([(600, 420), (600, 370)], 'arr2', label='generates (Mac apps today; the web app next)', lx=612, ly=400, anchor='start')
+    svg = d.svg('FutureBasic apps on the iPhone and iPad')
+    W, H = saved
+    return svg
+
+
 def main():
-    for name, svg in (('Hybrid Lite.svg', lite()), ('Hybrid Professional.svg', professional())):
+    for name, svg in (('Hybrid Lite.svg', lite()), ('Hybrid Professional.svg', professional()), ('Hybrid Simple.svg', simple())):
         path = os.path.join(ROOT, 'docs', 'design', name)
         with open(path, 'w') as f:
             f.write(svg)

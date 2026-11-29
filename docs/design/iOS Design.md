@@ -63,7 +63,8 @@ desktop browsers at once.
 
 ![The hybrid app, Professional edition](Hybrid%20Professional.svg)
 
-The diagrams are drawn by `tools/make_hybrid_svg.py` (edit the script, not the SVGs).
+For a first conversation (the FB team, a post), `Hybrid Simple.svg` has five boxes. The diagrams are drawn by
+`tools/make_hybrid_svg.py` (edit the script, not the SVGs).
 
 ### The shell (Swift)
 
@@ -125,8 +126,8 @@ shell -> page   ImageryNative.done( 7, { ok: true, value: { upload: "/upload/3f2
 ### Swift on the server: an alternative, not the plan
 
 Swift also runs on servers: **Vapor** (the best known) and **Hummingbird** (lighter) are its web frameworks. A Swift
-server could replace the FB Web Toolkit app in the middle tier, with one language from shell to server. It is not the
-plan, because the point is FutureBasic apps on the phone, written by FB developers in FB: the Web Toolkit, its
+server could replace the FB Web Toolkit app in the middle tier, with one language from shell to server, and it runs
+on Linux, where hosting is cheap; FutureBasic needs a Mac (the author, 2026-11-29). It is not the plan, because the point is FutureBasic apps on the phone, written by FB developers in FB: the Web Toolkit, its
 widgets and LogicBank for FutureBasic are what they know and what App Builder generates. Vapor stays on the list for a
 developer who wants an all-Swift stack, and as the language of route 2's generated code.
 
