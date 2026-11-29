@@ -18,6 +18,8 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    `src/MacTests/` before code depends on it.
 5. What a page or a document promises matches what is built (Available / In testing / In development / Planned).
 6. The instruction to the author is two steps: quit FutureBasic (Command-Q), then `tools/update.sh`.
+7. The hand-over ends with the latest commit's id. `tools/update.sh` prints the commit it reached; if it is not that
+   id, a pull request is still to be merged (entry 21).
 
 ## The build
 
@@ -95,3 +97,6 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
     anchor did not match (indentation, a `·` written as a character, not an escape) and the assertion stopped the
     script before half a change was written.
 20. **Search case-insensitively before saying "none left"** (the Enterprise rename): `grep -i`.
+21. **The same Build Log after a merge** (2026-11-29). The pull request had been merged before the fix was pushed, so
+    `main` did not have it. **Guard:** the hand-over names the latest commit; `tools/update.sh` prints the commit it
+    reached; they must match.
