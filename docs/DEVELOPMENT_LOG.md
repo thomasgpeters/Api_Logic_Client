@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — Quotes in pairs inside C blocks; reading a Build Log
+
+- The Studio runs. The generated app stopped at translation: "Quoted string expected ... line 260 of App Shell.incl" -
+  the comment above `ShellScrollingPart`, inside a C block, quoted the author over two lines. FB's translator wants
+  double quotes in pairs on each line of a C block, comments included. Paraphrased; `fblint` reports an unpaired quote
+  in a C block (it finds the old lines, and none elsewhere). Lessons 23 and 24 (a build that compiles one part reused
+  the rest - incremental, not empty).
+
 ## 2026-11-29 — The generated app's Form scrolls when its card is too short
 
 - The author: "if there are too many fields to fit in the space, e.g. Customer has 11, then the form should have a
