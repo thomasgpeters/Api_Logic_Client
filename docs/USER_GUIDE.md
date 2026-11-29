@@ -202,6 +202,8 @@ Dates are stored as `1996-07-04`, times as `14:30:00`, and dates with times as
   `<project>/Branding/logo.png` and deployed as `FBapp/AppLogo.png`; the app shows it in its
   header, its Dock icon and its About box. Select it and press Delete to remove it. **Without a
   picture, the symbol:** an SF Symbol for the header instead, with a preview beside it.
+  In Finder (and in the Dock before it starts) the app has the Imagery ib icon, `FBapp/AppIcon.icns`: put your own
+  `.icns` in its place to change it; App Builder never overwrites it.
 - **Tag-line**: a short description under the app's name, up to 80 characters.
 - **Copyright**: at the left of the footer (nothing there when it is empty: the app's name is already in its header). Its company also heads the window's title:
   *Imagery Business Systems, LLC | Northwind* (just the app's name when the copyright names no company).

@@ -175,7 +175,9 @@ Checkbox; app and entity icons; the shell with New / Save / Delete / Refresh thr
 - [ ] Generated app toolbar (author): New, Save, Delete, Refresh, Search, Theme, Log In - proposal in `STUDIO_REVIEW.md` 2.6
 - [ ] Window layouts, a project setting (`design/App Shell Design.md`): Single window (built); Multiple windows - a window per entity, Window menu with Stack and Tile; Tabs - one per entity (future)
 - [ ] Users and roles (author, 2026-11-24): sign-in, users, roles (Admin, Editor, Viewer) deciding who may see, edit or delete each entity; Lite: users in the app's SQLite database; Professional: the server's. Then an audit trail (who changed which record, when)
-- [ ] Finder icon: the icon picture as `AppIcon.icns` plus `#plist CFBundleIconFile @"AppIcon"` (FB help, Build System)
+- [x] Finder icon (2026-11-29): `AppIcon.icns` (the ib mark, from Templates, never overwritten) plus `#plist CFBundleIconFile @"AppIcon"`
+- [ ] Make `AppIcon.icns` from the Project Settings picture when there is one (FB: an `NSImage` written as icns, or `iconutil` on the Mac)
+- [ ] Generate > Package for Release (DMG)...: the built `FBapp/<name>.app` signed ad hoc (or with a Developer ID) and put in a DMG with `hdiutil`, from FB (no script)
 - [ ] Navigation bar: scroll when there are more entities than fit (the flipped scroll view left the items at the bottom; removed for now)
 - [ ] Form fields stretch and List tables fill when the window grows (the same masks as the Studio)
 - [ ] Crumb trail and page stack (drill-in replaces the page; back via crumbs)

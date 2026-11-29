@@ -9,6 +9,7 @@ they cannot be read at Dock size) on a white rounded square with a soft shadow, 
 canvas, an 824-point body). Writes:
     src/AppBuilder/AppIcon.icns        the Studio's icon (data.fbproj: resources "AppIcon.icns";
                                        Studio for FB.main: #plist CFBundleIconFile @"AppIcon")
+    src/Templates/App/AppIcon.icns     the same, the generated apps' icon until the developer puts in their own
     docs/design/App Icon.png           the same at 1024 points, to look at
     docs/design/App Icon 64.png        the site's favicon (tools/make_site.py copies it)
 Needs Pillow (a tool that runs here; nothing of it goes into the app).
@@ -47,11 +48,12 @@ def icon():
 
 def main():
     picture = icon()
-    picture.save(os.path.join(ROOT, 'src', 'AppBuilder', 'AppIcon.icns'),
-                 sizes=[(16, 16), (32, 32), (64, 64), (128, 128), (256, 256), (512, 512), (1024, 1024)])
+    for folder in (('src', 'AppBuilder'), ('src', 'Templates', 'App')):
+        picture.save(os.path.join(ROOT, *folder, 'AppIcon.icns'),
+                     sizes=[(16, 16), (32, 32), (64, 64), (128, 128), (256, 256), (512, 512), (1024, 1024)])
     picture.save(os.path.join(ROOT, 'docs', 'design', 'App Icon.png'))
     picture.resize((64, 64), Image.LANCZOS).save(os.path.join(ROOT, 'docs', 'design', 'App Icon 64.png'))
-    print('wrote AppIcon.icns, docs/design/App Icon.png, docs/design/App Icon 64.png')
+    print('wrote both AppIcon.icns, docs/design/App Icon.png, docs/design/App Icon 64.png')
 
 
 if __name__ == '__main__':

@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — The ib icon on generated apps
+
+- Author: "can you apply the same app ICON to the build apps". `src/Templates/App/AppIcon.icns` (written by
+  `tools/make_app_icon.py` with the Studio's), copied into `FBapp/` only when missing, listed in the generated
+  `data.fbproj`, named in the main program (`#plist CFBundleIconFile @"AppIcon"`, with a `CUSTOMIZE:` note).
+- No menu item makes a DMG yet: the Studio's comes from `tools/make_dmg.sh` on the Mac; a Generate > Package for
+  Release item for generated apps is proposed (BACKLOG).
+
 ## 2026-11-29 — Quotes in pairs inside C blocks; reading a Build Log
 
 - The Studio runs. The generated app stopped at translation: "Quoted string expected ... line 260 of App Shell.incl" -
