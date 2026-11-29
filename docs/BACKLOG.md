@@ -29,28 +29,24 @@ Open items and ideas, grouped by area, with a proposed order at the top. The pha
 
 ## PDF Designer (`docs/design/PDF Designer Design.md`)
 
-Started 2026-11-29 (author): a module, included in the top edition and sold on its own as a subscription; the port of
-Imagery ECM's banded PDF engine (C++, MIT, ours) to FB, with a visual designer ECM does not have.
-- [ ] **The route (author):** A, ECM renders and FB apps are clients (recommended: the engine stays unshareable, one
-      engine, sells ECM), or B, the engine ported to FB (offline, Lite). The items below are B's, except the data
-      format, the designer and App Builder's Print button, which A needs too (A adds `ECM Client.incl`).
-- [ ] The author's answers: the runtime's licence (B); the name. (Included in Professional: answered.)
-- [ ] **ECM without Wt** (author's question, feasible): the 7 endpoints onto a small embedded HTTP server, the console
-      removed, administration through ALS's admin app and a command-line tool; the UI in the clients. Planned in Imagery
-      ECM's `tasks/TODO.md` when the author says go.
-- [ ] `tools/pdf_reports_reference.py`: expressions, filters and the band walk, checked against ECM's golden data and
-      its `ecm_render_cli` (built here without Wt).
-- [ ] The runtime in FB: `PDF Template.incl`, `PDF Expressions.incl`, `PDF Data.incl`, `PDF Renderer.incl`,
-      `PDF Barcodes.incl` (`src/PDFDesigner/`).
-- [ ] The data format: each template's fields (path, type, sample); `PDFDataNew` / `PDFDataSet` / `PDFDataAddRow` /
-      `PDFDataCheck`; Export Data Code.
-- [ ] A sample app (`src/PDFDesignerExample/`): Customer / Order / Item in memory, the invoice printed.
-- [ ] The Designer: canvas (FB view subclass), palette, inspector, data panel, preview, check, files, undo, grid.
-- [ ] The gallery: ten templates with their sample data and thumbnails.
-- [ ] App Builder: Project > Reports, the model as the data panel, `<Entity> Report.incl`, the Print button.
-- [ ] Licence bit 10 in `Licence.incl` and on the License Server (product `pdf_designer_fb` for the module alone).
-- [ ] Later: overlay templates and Acrobat forms through PDFKit; propose FB's additions (`data`, `qr`, `columns`, Mac
-      fonts) to ECM's template spec.
+Decided 2026-11-29 (author): Imagery ECM renders (its engine is not shared), ECM drops Wt and becomes headless, and the
+designer moves to the clients: Imagery MyDocuments Professional (Wt) and an FB module App Builder Professional builds
+into generated apps. Every template carries its data format. Included in Professional; also sold on its own.
+- [ ] The author's answers: the name; MyDocuments Professional (a new edition, or the free app for ECM customers);
+      ECM hosted by Imagery for subscribers with no server.
+- [ ] **Imagery ECM** (its repository; plan in its `tasks/TODO.md` first): the 7 endpoints onto a small embedded HTTP
+      server, the Wt console removed, an admin CLI, ALS's admin app for the tables; `data` and `columns` in the spec;
+      the gallery's ten templates.
+- [ ] `ECM Client.incl` (render, templates, versions, publish, documents, content, previews; token in the Keychain) and
+      `tools/ecm_client_reference.py` against a running ECM.
+- [ ] `PDF Data.incl`: `PDFDataNew` / `PDFDataSet` / `PDFDataAddRow` / `PDFDataCheck`; Export Data Code.
+- [ ] A sample app printing the invoice through ECM.
+- [ ] `PDF Designer.incl`: canvas (FB view subclass), palette, inspector, data panel, Preview (ECM's PDF), check, save
+      a version, publish, undo, grid.
+- [ ] App Builder: Project > Reports, the ECM connection in project settings, `<Entity> Report.incl`, the Print button,
+      licence bit 10 (`Licence.incl`, License Server product `pdf_designer_fb`).
+- [ ] **Imagery MyDocuments Professional** (its repository): the template designer and document browser in Wt.
+- [ ] Later: overlay templates and Acrobat form binding in both designers.
 
 ## Web Toolkit for FutureBasic (`docs/features/WEB_TOOLKIT_FEATURE.md`)
 
