@@ -69,7 +69,7 @@ Design: [Logic Engine Design](design/Logic%20Engine%20Design.md).
 | `declare_logic.py` import and export (the Python reference, `tools/rules_bridge.py`) | built; the FB port is next |
 | The Rules page in App Builder: `Rules.json`, the check, Explain | built 2026-11-29 (sentences, Translate, approve); Explain next |
 | Rules from plain sentences, with AI (`design/AI Assistant Design.md`) | Rules page built 2026-11-29, to verify on a Mac; Suggest Rules and Controls designed |
-| iPhone and iPad (`design/iOS Design.md`): the web now, an iOS target in App Builder later | designed |
+| iPhone and iPad (`design/iOS Design.md`): a hybrid app now (a Swift shell around the FB Web Toolkit app, the phone's services through a bridge; Lite and Professional), an iOS target in App Builder later | designed |
 
 ## Phase 6: the free modules and the site
 

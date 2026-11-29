@@ -8,8 +8,9 @@ runtime and event model, but since it's translating it to C, I'm not sure if it 
 
 ## The short answer
 
-FutureBasic cannot build an iOS app, and translating an FB app into one is the wrong route. The right routes are the
-web (today, with the Web Toolkit), and a second target for App Builder that generates a native iPhone app from the
+FutureBasic cannot build an iOS app, and translating an FB app into one is the wrong route. The right routes are a
+hybrid app (a native Swift shell around the FB Web Toolkit app on a server, with the phone's camera, location and the
+rest through a bridge), and a second target for App Builder that generates a native iPhone app from the
 same model and the same rules. A third route, FB's logic compiled for iOS under a Swift interface, is an open question
 only the FB team can settle.
 
@@ -45,16 +46,99 @@ An app App Builder generates has three layers, and only one of them is tied to A
 The model and the rules are what matter, and they are data, not FB. That is the book's thesis (the model is the
 source of truth, the code is disposable, `Domain-Driven-Design-Book` §20.4), and it is what makes route 2 work.
 
-## Route 1: the web, today
+## Route 1: the hybrid app (author, 2026-11-29)
 
-The Web Toolkit (`design/Web Toolkit Design.md`) already serves FB apps to browsers behind nginx. An iPhone opens one
-in Safari, and *Add to Home Screen* makes it look like an app (its own icon, full screen, no address bar).
+The author: "We have to utilize the hybrid technologies so that there's a app shell that could be written in Swift or
+C++ ... I don't want to use Wt for this, but we do want to use a shell that can support utilizing the iOS services such
+as the camera and location services ... inside there will be the Web Toolkit FutureBASIC application that'll be hosted
+on a server ... either the Lite edition, because the Web Toolkit is going to be free and open source, or the
+Professional edition."
 
-- **What it takes:** pages that fit a phone (one column under a breakpoint, controls large enough to touch); a web
-  app manifest and icons; checking each widget on an iPhone (the date fields, the tables, the dialogs).
-- **What it gives:** every FB web app on every phone, with no App Store, no Apple Developer membership and no new
-  runtime. The Mac (or a hosted Mac) is the server.
-- **What it does not give:** working offline, the App Store, the phone's own features beyond what Safari allows.
+A small native app, the **shell**, is what the App Store distributes and the phone installs. Inside it, a web view
+shows the FB Web Toolkit app served from a Mac. A **bridge** lets the FB app's pages use the phone: the camera, the
+location, barcodes, Face ID, notifications. The FB app stays one FB program, on the server, for phones, tablets and
+desktop browsers at once.
+
+![The hybrid app, Lite edition](Hybrid%20Lite.svg)
+
+![The hybrid app, Professional edition](Hybrid%20Professional.svg)
+
+The diagrams are drawn by `tools/make_hybrid_svg.py` (edit the script, not the SVGs).
+
+### The shell (Swift)
+
+- **Swift and SwiftUI**, with Apple's `WKWebView`. Every iOS service is a Swift (or Objective-C) framework, so a
+  shell in C++ would still need Swift or Objective-C around each one; Swift is the shortest path and what Xcode's
+  templates and Apple's documentation use. Not Wt: Wt renders on its server, and the FB Web Toolkit already does that
+  job.
+- **One shell, configured, not one per app.** `Shell.json` in the Xcode project names the app, its icon and colours,
+  the server's address, the hosts it may load, and the services it may use. A new app is a copy of the template with
+  its own `Shell.json` and icon (App Builder can write both later).
+- **What it does itself:** a launch screen; the page to show when the server cannot be reached (Retry); links to other
+  sites open in Safari, never inside the shell; the session kept in the Keychain (Professional: Face ID unlocks a
+  stored sign-in); pull to refresh; the iPad's split view and rotation.
+- **Licence:** the shell template open source (MIT), as the Web Toolkit is (author's decision, below).
+
+### The bridge
+
+```
+page -> shell   window.webkit.messageHandlers.imagery.postMessage( { id: 7, service: "camera.photo", args: { maxSize: 1600 } } )
+shell -> page   ImageryNative.done( 7, { ok: true, value: { upload: "/upload/3f2a..." } } )
+                ImageryNative.done( 7, { ok: false, error: "The user did not allow the camera." } )
+```
+
+- `native.js` (a Web Toolkit resource beside `web.js`) offers `ImageryNative.photo()`, `.location()`, `.scan()`, ...
+  each returning a promise. In plain Safari, or any browser, it falls back to what the browser has: a file input with
+  `capture` for the camera, `navigator.geolocation`, nothing for the rest (the widget says so).
+- The shell answers only messages from its own server's origin (`WKScriptMessage.frameInfo.securityOrigin`), and only
+  for services `Shell.json` allows.
+- What reaches the FB app: a photo is uploaded to the FB app (a POST web.js already knows how to make) and arrives as
+  an event with the upload's name; a place, a scanned code, a yes from Face ID arrive as an event's values, exactly as a
+  click does. The FB developer writes no JavaScript: **Web Native.incl** adds widgets (`WebCameraButton`,
+  `WebLocationButton`, `WebScanButton`) whose events name what was captured.
+
+| Service | iOS | The user is asked (Info.plist) | In a plain browser |
+|---|---|---|---|
+| camera, photos | AVFoundation, PhotosUI | `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription` | file input with `capture` |
+| location | CoreLocation | `NSLocationWhenInUseUsageDescription` | `navigator.geolocation` |
+| barcodes, QR codes | VisionKit | (the camera's) | none |
+| Face ID, Touch ID | LocalAuthentication | `NSFaceIDUsageDescription` | none |
+| notifications | UserNotifications, APNs | asked at first use | none (web push later) |
+| share, files | the share sheet, Files | | download |
+| haptics | UIFeedbackGenerator | | none |
+| contacts, calendar | Contacts, EventKit | `NSContactsUsageDescription`, ... | none |
+
+### The server: Lite and Professional
+
+- **Lite** (every part free and open source): the FB Web Toolkit app holds the data and the rules itself: Web
+  Binding, LogicBank for FutureBasic, Data Records and the SQL Generator, over one SQLite file on the server Mac. The
+  rules are the project's `Rules.json`, as in the Lite Mac app. It suits tens of users on one Mac; SQLite writes one
+  at a time.
+- **Professional** (licensed): the FB app holds no data. Its data layer is App Data Professional and the SQL
+  Generator's JSON:API side; API Logic Server enforces the rules (`declare_logic.py`, exported from the same
+  `Rules.json`), signs users in (JWT, roles) and stores in PostgreSQL. The FB app keeps each user's token in their
+  session. As users grow, more web-tier Macs go behind nginx. Push notifications start from a server event and reach
+  the shell through APNs.
+- Both: nginx in front (HTTPS, static files, rate limits), the FB app on FastCGI (`design/Web Toolkit Design.md`,
+  Hosting).
+
+### Swift on the server: an alternative, not the plan
+
+Swift also runs on servers: **Vapor** (the best known) and **Hummingbird** (lighter) are its web frameworks. A Swift
+server could replace the FB Web Toolkit app in the middle tier, with one language from shell to server. It is not the
+plan, because the point is FutureBasic apps on the phone, written by FB developers in FB: the Web Toolkit, its
+widgets and LogicBank for FutureBasic are what they know and what App Builder generates. Vapor stays on the list for a
+developer who wants an all-Swift stack, and as the language of route 2's generated code.
+
+### Risks
+
+- **The App Store's minimum functionality** (App Review Guideline 4.2): an app that is only a website in a frame can be
+  refused. The native services, the offline page, notifications and an app's own navigation are what make the shell
+  more than a frame; until an app has them, TestFlight, a custom app (Apple Business Manager) or *Add to Home Screen*
+  are the ways to ship.
+- **Offline:** the FB app runs on the server, so the phone needs the network. Saving work offline is a later step
+  (the page keeps a draft, sent when the network returns).
+- **Server hosting:** a Mac that is always on, with HTTPS (`design/Web Toolkit Design.md` -> Hosting).
 
 ## Route 2: App Builder generates an iPhone app
 
@@ -101,14 +185,16 @@ Even with a yes, route 3 gives the logic only; the screens are still rebuilt (ro
 
 ## Recommendation
 
-1. **Now:** route 1. Make the Web Toolkit's pages fit a phone, and the Orders example its first test on an iPhone.
+1. **Now:** route 1, the hybrid app. The Web Toolkit's pages made to fit a phone and an iPad; `native.js` and Web
+   Native.incl; the Swift shell template; the Orders example as the first app inside it, Lite first.
 2. **Next, after the neutral expression language:** route 2, Professional first (the phone as an API Logic Server
    client), then Lite (the engine ported to Swift).
 3. **Meanwhile:** route 3 as a conversation with the FB team, with the experiment's result in hand.
 
 ## Decisions for the author
 
-- Swift and SwiftUI, or UIKit with generated XIBs.
+- The shell: Swift and SwiftUI (proposed), open source like the Web Toolkit.
+- Route 2's generated apps: Swift and SwiftUI, or UIKit with generated XIBs.
 - Which edition generates iOS apps (Professional only, or a third, Mobile).
 - iPhone only, or iPhone and iPad (the iPad can show the List and the Form side by side, as the Mac does).
 - Publishing: the App Store needs the Apple Developer Program (parked: BACKLOG → Licensing, 4c); TestFlight for testers.

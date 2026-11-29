@@ -436,11 +436,18 @@ the site, download] -> [post to the list].
 FB cannot build iOS apps (its runtime is AppKit); the model and the rules carry over, the screens are rebuilt.
 - [ ] Decisions (author): Swift and SwiftUI, or UIKit with generated XIBs; which edition generates iOS apps; iPhone only
   or iPad too; the App Store (needs the Apple Developer Program: Licensing 4c) or TestFlight first
-- Route 1, the web (now):
-  - [ ] Web Toolkit pages that fit a phone: one column under a breakpoint in `web.css`, controls large enough to touch,
-    tables that scroll or turn into cards
-  - [ ] A web app manifest and icons, so *Add to Home Screen* gives an app icon and full screen
-  - [ ] The Orders example on an iPhone (Safari, then from the Home Screen): every widget tried; a TEST_SCENARIOS entry
+- Route 1, the hybrid app (now; diagrams `design/Hybrid Lite.svg`, `Hybrid Professional.svg`):
+  - [ ] Web Toolkit pages that fit a phone and an iPad: one column under a breakpoint in `web.css`, the List beside the
+    Form on an iPad, controls large enough to touch, tables that scroll or turn into cards; safe areas (the notch)
+  - [ ] `native.js` (the bridge's page side, promises, browser fall-backs) and `Web Native.incl` (`WebCameraButton`,
+    `WebLocationButton`, `WebScanButton`: their events carry what was captured); photo uploads in the Web Toolkit
+  - [ ] The shell template (Swift, SwiftUI, WKWebView): `Shell.json`, the bridge (own origin only, allowed services),
+    camera, location, scan, Face ID, share, haptics; the offline page; links out to Safari; the Keychain session
+  - [ ] The Orders example inside the shell on an iPhone and an iPad (Lite): every widget and service tried; TEST_SCENARIOS
+  - [ ] Professional: Face ID unlocks the stored sign-in; push notifications (APNs: a server event -> the shell -> the page named)
+  - [ ] App Builder writes `Shell.json` and the icon for a project (later); a web app manifest for *Add to Home Screen*
+  - [ ] Shipping: TestFlight first; the App Store's minimum functionality (Guideline 4.2) checked against the first app
+  - [ ] Decision (author): the shell template's licence (proposed: MIT, as the Web Toolkit)
 - Route 2, an iOS target in App Builder (after the neutral expression language):
   - [ ] Generate > Generate iOS App: an Xcode project in `FBapp-iOS/`, from `Model.json`, `Design.json`, `Pages.json`
   - [ ] Screens: an entity's List (with search), its Form, lookups as pickers, related lists as navigation, pages as tabs

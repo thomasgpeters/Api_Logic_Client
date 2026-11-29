@@ -6,6 +6,16 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — iOS: the hybrid app, Lite and Professional
+
+- Author: a native shell (Swift or C++, not Wt) using the phone's services, with the FB Web Toolkit app inside, hosted
+  on a server; Lite (free, open source) or Professional. `design/iOS Design.md` route 1 rewritten: a Swift/SwiftUI shell
+  with WKWebView, configured by `Shell.json`; the bridge (`native.js` <-> Swift, own origin only, browser fall-backs);
+  the services table; Lite (rules and SQLite in the FB app) and Professional (the FB app as an ALS client); risks
+  (App Review 4.2, offline). Swift on the server (Vapor, Hummingbird) recorded as an alternative, not the plan.
+- `tools/make_hybrid_svg.py` draws `Hybrid Lite.svg` and `Hybrid Professional.svg` (light and dark), checked as
+  screenshots in headless Chromium.
+
 ## 2026-11-29 — iOS: designed
 
 - Author: Brian says FB is not for iOS; can an FB app be transformed into one? `design/iOS Design.md`: FB's runtime
