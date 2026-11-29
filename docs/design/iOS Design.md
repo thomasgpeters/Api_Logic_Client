@@ -61,7 +61,9 @@ desktop browsers at once.
 
 **Hybrid means the wrapper** (author, 2026-11-29): a native iPhone app around the FutureBasic web app. It is not a mix
 of Lite and Professional; the wrapper is the same whichever edition runs on the server, and the two diagrams show it
-with each.
+with each. One wrapper serves the iPhone and the iPad (one universal app), and it always asks for the mobile pages: an
+iPad's web view would otherwise ask for the desktop site, as Safari on an iPad does, where desktop mode is the person's
+own switch, not something the app delivers (author, 2026-11-29).
 
 ![The hybrid iPhone app, with the Lite edition](Hybrid%20Lite.svg)
 

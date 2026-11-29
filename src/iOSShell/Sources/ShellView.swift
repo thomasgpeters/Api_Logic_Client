@@ -4,6 +4,7 @@
 //  - Pages from Shell.json's allowedHosts stay in the app; any other link opens in Safari (or the app it belongs to).
 //  - Pull down to reload. When the server cannot be reached, the shell says so, with Retry.
 //  - The bridge (NativeBridge) is attached as the "imagery" message handler; web.js finds it there.
+//  - One app for the iPhone and the iPad; both get the mobile pages (preferredContentMode .mobile).
 //
 //  MIT License. Copyright (c) 2026 Imagery Business Systems, LLC. See LICENSE.
 //
@@ -24,6 +25,9 @@ final class ShellModel: NSObject, ObservableObject, WKNavigationDelegate {
         configuration.userContentController = contentController
         configuration.allowsInlineMediaPlayback = true
         configuration.websiteDataStore = .default()       // the session cookie survives a restart of the app
+        // one wrapper for the iPhone and the iPad: both get the mobile pages. An iPad's web view would otherwise ask
+        // for the desktop site, as Safari on an iPad does (there, desktop mode is the person's own switch)
+        configuration.defaultWebpagePreferences.preferredContentMode = .mobile
         webView = WKWebView(frame: .zero, configuration: configuration)
         bridge = NativeBridge(config: config)
         super.init()

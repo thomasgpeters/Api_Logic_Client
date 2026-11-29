@@ -41,7 +41,8 @@ its first test; expect to fix a line or two.
 3. Drag the files in `Sources/` and `Shell.json` into the project's folder in Xcode. Choose **Copy items if
    needed**, and tick your app's target.
 4. The target's **General** tab: Minimum Deployments **iOS 16.0** (the scanner needs it). Supported destinations:
-   iPhone and iPad.
+   iPhone and iPad: one app for both. On an iPad the shell asks for the mobile pages, never the desktop site
+   (`ShellView.swift`, `preferredContentMode = .mobile`); the iPad's larger screen still gets columns side by side.
 5. The target's **Info** tab, add these keys (each is the sentence iOS shows when it asks the person):
 
    | Key | Example |

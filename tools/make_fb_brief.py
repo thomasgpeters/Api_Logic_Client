@@ -260,8 +260,8 @@ fn WebOn( session, @"whereBtn", @"failed", @fn WhereFailed )</pre>
 <section>
   <h2>The hybrid design: a native wrapper on the iPhone</h2>
   <p>Hybrid means one thing here: a small native iPhone and iPad app (Swift) wraps the FutureBasic web app and gives it
-    the phone's camera, location and the rest. The wrapper is the same whichever edition runs on the Mac server; the
-    two diagrams show it with each.</p>
+    the phone's camera, location and the rest. One wrapper serves both the iPhone and the iPad, and both get the
+    mobile pages. The wrapper is the same whichever edition runs on the Mac server; the two diagrams show it with each.</p>
   {figure(os.path.join(DESIGN, 'Hybrid Lite.svg'), 'The wrapper with the Lite edition behind it: every part free and open source; the rules and a SQLite database live inside the FB app.', 3.75)}
   {figure(os.path.join(DESIGN, 'Hybrid Professional.svg'), 'The same wrapper with the Professional edition behind it: the FB app as a client of API Logic Server, which holds the rules, sign-in and security for every user.', 3.75)}
 </section>
