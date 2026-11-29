@@ -79,6 +79,15 @@ Before: A project created earlier; the Studio restarted.
 2. Close it (Project menu, Close Project), then Open Project... and choose its Project.json. -> It opens the same way.
 3. Project menu, Clear Recent Projects. -> The list is empty.
 
+### B-04a Projects as tiles, and the search
+Purpose: The Welcome page shows the projects as a list or as tiles, and finds one by typing.
+Before: Three or more projects (for example from the samples' databases).
+1. Click the tiles side of the switch beside Search projects. -> The projects as tiles, three across: an icon (a desktop, or a server for an API Logic Server project), the name, the description, and "Desktop app · created <date> by <your name>".
+2. Click a tile, then the Project menu. -> The tile has a ring; Show "<name>" in Finder and Delete "<name>"... name it.
+3. Double-click a tile. -> The project opens.
+4. Back to Projects; type part of a name in Search projects. -> Only the matching projects, in the tiles and in the list. Type something no project has. -> "No project matches ...". Clear it with x. -> All of them again.
+5. App Builder menu, Settings... (Command-,), Default project view: Tiles. Quit and start App Builder. -> The Welcome page opens with tiles. Set it back to List. -> The list.
+
 ### B-05 A project from an API Logic Server project (Professional)
 Purpose: The model read from an ALS project, never run.
 Before: A Professional licence; an ALS project folder, or a public GitHub address of one.

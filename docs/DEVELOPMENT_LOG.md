@@ -6,6 +6,16 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — The Welcome page: tiles, search, Settings
+
+- Author: tiles in a grid (three columns) beside the list, the default chosen in Settings ("default project view"), a
+  search for a long list; each tile an icon for the target (desktop, enterprise on API Logic Server, mobile), the name,
+  a short description, created and the author. `Project Tiles.incl` and `Settings Window.incl` (new, in
+  `data.fbproj` before / after `Recent Projects.incl`); `Project.json` gains created, author, target; 200 projects kept.
+- Built here, not on a Mac yet: FB statements as the generated apps' tiles (proven), a few `cln` lines (the card, the
+  click count), FB's `searchfield` (its events are a text field's, plus `_searchFieldDidEndSearching` for the x).
+- No API Logic Server logo is in any repository: a server symbol for now.
+
 ## 2026-11-29 — The three ways to deliver, in order
 
 - Author: page 2's picture "focused only on the iPhone and iPad. We need to focus first on standalone applications for

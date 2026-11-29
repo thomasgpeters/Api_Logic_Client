@@ -36,6 +36,24 @@ newest first, at most 10, one entry per `Project.json` path:
 data as is. Shown on the Welcome view (double-click opens); *Project → Recent Projects*
 returns to the Welcome view; *Project → Clear Recent Projects* empties it.
 
+## Tiles, search, the default view (2026-11-29)
+
+Author: "it would be better to have tiles in a grid ... keep both and let the user select in the preferences, and we
+need a way to search"; each tile "an icon, the app name and the short description ... small text: created and the
+author's name; the icon represents the target"; "default project view"; "three columns".
+
+- `Project Tiles.incl`: the search field and a List / Tiles switch at the right of the card's title row; the tiles,
+  three across, over the table's place in the same card. A tile: the target's icon (`desktopcomputer`, `server.rack`,
+  `iphone`), the name, the tag-line (else the About text's start), "Desktop app · created … by …". FB, as the
+  generated apps' `Record Tiles.incl`; a few `cln` lines place the views in the card and read the click count.
+- The table stays the list of record: a tile's click selects the same row, so every command on the table's selection
+  works on a tile; a double-click opens. `RecentProjectPath` reads what the table shows (it is filtered).
+- `Settings Window.incl`: *App Builder → Settings…* (⌘,), Default project view (user default `Projects View`).
+- `Project.json` gains `created`, `author` (`NSFullUserName`) and `target` (Project Workspace.incl); older projects
+  show their folder's creation date. The list keeps 200 projects (was 10).
+- Not yet: the right-click menu on a tile (pick the tile, then the Project menu); a way to set a project's target to
+  mobile (the value is kept and shown when set); API Logic Server's own logo for enterprise apps (theirs to give).
+
 ## Commands
 
 | Command | Key | Does |
