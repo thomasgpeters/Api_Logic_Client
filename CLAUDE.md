@@ -40,7 +40,10 @@ mode work without extra code).
   - `Page Designer.incl` — the Pages view (Professional, Project > Pages): pages, the entity palette, the page's parts; drag and drop, the sheet on a drop; Cocoa, the model work called back in FB.
   - `New Project.incl` — the New Project view (`NewProjectView.xib`): name + SQLite database → a project (the lite edition's catalyst); the ALS form is one button away.
   - `Project Settings.incl` — the Project Settings view (`ProjectSettingsView.xib`): the About text (≤ 250 chars, the app's `Credits.rtf`) and branding (logo, tag-line, copyright for the app shell).
-  - `Rules Bridge.incl` — Import / Export Rules (declare_logic.py) and `Studio Rules.incl` on Generate App; until its port to FB it says "coming" and writes an empty `Studio Rules.incl`.
+  - `Rules Bridge.incl` — Import / Export Rules (declare_logic.py; still "coming") and `Studio Rules.incl` on Generate App, from `Rules.json` (rules that no longer fit the model written switched off).
+  - `AI Connector.incl` — Claude through Anthropic's Messages API: the key in the Keychain, the request (structured output, fallbacks), the answer.
+  - `Rules Model.incl` — rules as sentences: the model as text for the prompt, the answer's rules, the check, `Rules.json`, `Studio Rules.incl` with its helpers (the FB port of `tools/rules_ai_reference.py` and `rules_bridge.py generate`).
+  - `Rules Page.incl` — the Rules page (Project > Rules, ⌘4): a sentence, Translate, approve; the project's rules (`docs/features/RULES_AS_SENTENCES_FEATURE.md`).
   - `ERD Generator.incl` — Model > Show Model Diagram: `<project>/Model ERD.html` from the `Templates/ERD` page, the model and `Rules.json`.
   - `Recent Projects.incl` — the Recent Projects list (`Recent Projects.json` in Application Support), shown on the Welcome view.
   - `ALS Model.incl` — an ALS project's model, parsed as text (never run): `database/models.py`, else `app_model.yaml` / `admin.yaml` (attributes, keys, relationships, display column).
@@ -72,6 +75,10 @@ mode work without extra code).
   random-access files, FB's `open "R"`), `Record Index.incl` (B-tree index files; C between the markers "record index
   core", tested by `tools/check_record_index.py`), Customer / Order / Item timed against SQLite. Formats and the App
   Builder option: `docs/design/Record Files Design.md`; `tools/record_files_reference.py` reads both formats.
+- `src/iOSShell/` — Imagery Shell (MIT): a Swift / SwiftUI app with a WKWebView that shows a Web Toolkit app and
+  answers its phone-service buttons (location, photo, scan, Face ID, share, haptic) through the bridge web.js calls;
+  configured by `Shell.json`; made into an Xcode project as its README says (not compiled here). Design:
+  `docs/design/iOS Design.md`. The developer's side stays FB: `WebNativeButton` in `Web Widgets.incl`.
 - `src/MacTests/` — single-file FB programs that answer a question on a Mac before a feature is built on it (`MapKit Points Test.fb`: how FB serves MapKit's point views); see `docs/TESTING.md`.
 - `src/Professional/` — the Professional edition, in this repository for now (author, 2026-11-25; a private
   repository when it is sold): `DataObject_JSONAPI.incl` (the SQL Generator's JSON:API side: the same
@@ -93,11 +100,12 @@ mode work without extra code).
   - `App Data Lite.incl` — the app's data interface (list / save / remove / login, answers in `AppDataDone`), Lite edition: SQLite + the rules engine.
   - `App Shell.incl` — the generated app's frame: nav bar, header, footer, pages, theme menu (`features/APP_SHELL_FEATURE.md`); its buttons are pills (`Pill Buttons.incl`, `gThemePillButtons`).
   - `Binding Support.incl`; `Auto Complete.incl` (a foreign key as a text field that finds the parent record as you type: the list under or over the field, the key kept behind the scenes; its settings in App Builder's row under the Control popup); `Record Popover.incl` (a lookup Dropdown's info button: the chosen parent's details in a popover); `Record Tiles.incl` (a List's records as tiles, three or four across: the name as a subheading, other fields smaller; a Grid / Tiles switch in the List card's title row). `ALS Client.incl`, `ALS Binding.incl`, `ALS App.incl` are no longer copied into apps: the start of the Professional runtime, to move to its private repository.
+- `src/Templates/AI/` — the Rules page's prompt (`Rules Prompt.md`) and the answer's JSON schema, copied into the workspace with the other templates so the prompt can be tuned there.
 - `src/Templates/` — starting files for generated apps, copied only when missing
   (from `workspace/Templates`, see above): `ERD/Model ERD.html` (the model diagram page), `Project/Settings2.plist`, `App/EventHandlers.incl`,
   `App/Menus.incl`, `App/Theme.incl` (the colours), `App/Rules.incl` (the app's business rules). `Windows.incl` is generated from the model the same way (only when missing).
 - `docs/research/` — domain research behind the samples (flight planning, customs clearance), with sources.
-- `docs/design/` — `Web Toolkit Design.md` (feasibility: a standalone web server and UI in FB, replacing Wt; proof: `src/MacTests/Web Server Test.fb`), `Free Modules Design.md` (the SQL Generator and LogicBank for FutureBasic: free, each with a sample app and the About Imagery window; App Builder licensed), `Derived Attributes Design.md` (a rule's attribute stored in the database or computed in memory), `Page Designer Design.md` (Professional: pages composed from entities, a List or a Detail each, linked by the model's relationships), `Editions Design.md` (Lite and Professional: one app, two data layers, which rules belong to which edition), `Licensing Design.md` (one app, signed licences from the Imagery License Server, the Licence menu and upgrade), `AI Assistant Design.md` (rules as sentences in the model's names, translated by AI into LogicBank for FutureBasic and ALS's declare_logic.py; controls suggested), `Flight Service Filing Design.md` (Professional: the simulated FAA filing interface in ALS), `App Shell Design.md` (the generated app), `Generator App Design.md` (the generator: workspace, settings, git), `Logic Engine Design.md` (LogicBank rewritten for FB: rules as FB code, the runtime engine, Imagery Logic Studio in the generator).
+- `docs/design/` — `Web Toolkit Design.md` (feasibility: a standalone web server and UI in FB, replacing Wt; proof: `src/MacTests/Web Server Test.fb`), `Free Modules Design.md` (the SQL Generator and LogicBank for FutureBasic: free, each with a sample app and the About Imagery window; App Builder licensed), `Derived Attributes Design.md` (a rule's attribute stored in the database or computed in memory), `Page Designer Design.md` (Professional: pages composed from entities, a List or a Detail each, linked by the model's relationships), `Editions Design.md` (Lite and Professional: one app, two data layers, which rules belong to which edition), `Licensing Design.md` (one app, signed licences from the Imagery License Server, the Licence menu and upgrade), `AI Assistant Design.md` (rules as sentences in the model's names, translated by AI into LogicBank for FutureBasic and ALS's declare_logic.py; controls suggested), `Flight Service Filing Design.md` (Professional: the simulated FAA filing interface in ALS), `App Shell Design.md` (the generated app), `Generator App Design.md` (the generator: workspace, settings, git), `Logic Engine Design.md` (LogicBank rewritten for FB: rules as FB code, the runtime engine, Imagery Logic Studio in the generator), `iOS Design.md` (FB apps on the iPhone: a hybrid app now - a Swift shell, the FB Web Toolkit app inside, the phone's services through a bridge; diagrams `Hybrid Lite.svg` and `Hybrid Professional.svg` drawn by `tools/make_hybrid_svg.py`; an iOS target generated from the same model later; FB's logic for iOS a question for the FB team).
 - `docs/reference/` — `FB Coding Rules.md`, `FB Documentation Map.md`, `FB Reference Index.md`, `XIB Reference.md` (what a XIB is, FB's nib statements, how we write and check them).
 - `docs/design/architecture.svg` — the end-to-end diagram, drawn by `tools/make_architecture_svg.py` (edit the script, not the SVG).
 - `docs/controls/` — `Controls Catalog.md` (native controls, FB toolboxes, readiness).
@@ -115,6 +123,9 @@ mode work without extra code).
   `logic_reference.py` (reference logic engine + acceptance scenarios: `--test <db.sqlite>`),
   `make_logic_test.py` (builds the FB test project for the same scenarios, to run on a Mac),
   `rules_bridge.py` (declare_logic.py import / export, Rules.json check, FB rule generation),
+  `make_hybrid_svg.py` (draws the hybrid iOS app's diagrams: Lite, Professional, five boxes for a first conversation, and `Delivery Simple.svg`: standalone, Professional, mobile),
+  `make_fb_brief.py` (the off-list brief for Brian and Bernie, `docs/brief/`: the opener, screenshots, the hybrid design; at most 5 pages),
+  `rules_ai_reference.py` (rules as sentences: the AI request, its answer, the check; `--live` sends one with ANTHROPIC_API_KEY),
   `check_erd_page.py` (test: the model diagram page in headless Chromium),
   `check_app_pages.py` (test: the generated App Pages.incl lints with the runtime),
   `update.sh` (on the Mac, FB quit: the project files FB rewrites put back, other changes stashed, up to date with main),

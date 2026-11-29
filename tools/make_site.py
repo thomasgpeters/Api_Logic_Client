@@ -374,7 +374,8 @@ def licence_server():
 
 
 # kept when the site is built into a clone of the repository that serves it (GitHub Pages)
-KEEP = {'.git', '.nojekyll', 'README.md', 'CNAME'}
+# briefs/: documents stored on the site with no link to them (the off-list brief for Brian and Bernie, 2026-11-29)
+KEEP = {'.git', '.nojekyll', 'README.md', 'CNAME', 'briefs'}
 
 
 def build(out):

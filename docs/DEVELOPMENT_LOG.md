@@ -6,6 +6,89 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — The three ways to deliver, in order
+
+- Author: page 2's picture "focused only on the iPhone and iPad. We need to focus first on standalone applications for
+  the lite edition. Second, professional applications and third mobile applications." `docs/design/Delivery Simple.svg`
+  (`tools/make_hybrid_svg.py`): three rows in that order, App Builder beside them; page 2 of the brief uses it, with
+  its bullets in the same order. Then (author): the Imagery logo above App Builder's name in the green column (the white
+  logo in dark mode), and FutureBasic's own leaf with the FB pencil (the editor's icon, `fb_logo.png` from
+  FutureBasic_Documentation's examples, kept as `docs/design/images/futurebasic_leaf.png`) on each box that is
+  FutureBasic code, with a key. The images are embedded in the SVG, so it stands alone. Then (author): "just use the IB portion of the logo ... like it is an icon on the Mac" -
+  App Builder's own icon (`docs/design/App Icon.png`) in place of the full logo.
+
+## 2026-11-29 — The brief stored on the site, unlinked
+
+- Author: "add this document to the site but not visible by any links". imagery-fb-site `briefs/FutureBasic-for-Many-More-People.pdf`
+  (no page links to it; anyone with the address can open it). `tools/make_site.py` keeps `briefs/` when it rebuilds.
+
+## 2026-11-29 — The brief for Brian and Bernie (off list)
+
+- Author: the screenshots and the opener in a single PDF, at most five pages, for Brian and Bernie before the list.
+  `tools/make_fb_brief.py` writes `docs/brief/FutureBasic for Many More People.pdf` (5 pages): the opener, what exists
+  (with Available / In testing / Designed), the Mac app, the web and the iPhone, the hybrid design. The Web Toolkit
+  screenshots are rendered from the real web.js and web.css each run; the Mac app's (`docs/brief/mac-app.png`) and the
+  Orders example's (`docs/brief/orders-web.png`) come from the author's Mac: the Northwind app and the Orders example
+  the author pasted on 2026-11-28, recovered from the session's transcript.
+
+## 2026-11-29 — The hybrid app, built: pages on the phone, the bridge, the Swift shell
+
+- Author: "move through some steps to get the basis of the Web app built ... a discussion I'm gonna have with Brian
+  and Berni"; "we need comments ... developers can add code that has to be FutureBASIC code ... minimize the C code".
+- Step 1 (69f342a): web.css fits an iPhone and an iPad (safe areas, 44-point controls, 16px fields, a phone's table
+  rows as cards from `td data-label`); Web Render.incl writes `viewport-fit=cover` and the Home Screen tags.
+- Step 2 (69f342a): the bridge's page side in web.js (`ImageryNative`), not a separate native.js (no new file to
+  serve); `WebNativeButton` and its readers in `Web Widgets.incl`, FB with CUSTOMIZE notes, no C. Found by the tests:
+  the page's CSP refuses `blob:` images, so a browser photo is decoded with `createImageBitmap`. An event carries at
+  most 1 MB (the FastCGI core), so photos are sent at 1280 pixels as JPEG, with no upload route needed.
+- Step 3: `src/iOSShell` - the Swift shell (SwiftUI, WKWebView, `Shell.json`, the bridge heard only from its own
+  server's main frame, location, photo, VisionKit scan, Face ID, share, haptic, a page when the server is out of
+  reach). No Swift compiler here: its first build is in Xcode (README: making the project, Info.plist keys).
+- Step 4: the Orders example's On the phone card (Where am I?, Take a Photo, Scan a Code), all FB.
+- Tests: `tools/web_toolkit_reference.py` gains 20 phone checks; TEST_SCENARIOS H-07 (Safari), H-08 (the shell).
+
+## 2026-11-29 — iOS: the hybrid app, Lite and Professional
+
+- Author: a native shell (Swift or C++, not Wt) using the phone's services, with the FB Web Toolkit app inside, hosted
+  on a server; Lite (free, open source) or Professional. `design/iOS Design.md` route 1 rewritten: a Swift/SwiftUI shell
+  with WKWebView, configured by `Shell.json`; the bridge (`native.js` <-> Swift, own origin only, browser fall-backs);
+  the services table; Lite (rules and SQLite in the FB app) and Professional (the FB app as an ALS client); risks
+  (App Review 4.2, offline). Swift on the server (Vapor, Hummingbird) recorded as an alternative, not the plan.
+- `tools/make_hybrid_svg.py` draws `Hybrid Lite.svg` and `Hybrid Professional.svg` (light and dark), checked as
+  screenshots in headless Chromium.
+
+## 2026-11-29 — iOS: designed
+
+- Author: Brian says FB is not for iOS; can an FB app be transformed into one? `design/iOS Design.md`: FB's runtime
+  is AppKit, so no; the model and the rules carry over. Three routes: the Web Toolkit on the phone now; an iOS target
+  in App Builder (Swift, from the same model, rules from the neutral expressions; Professional first); FB's logic
+  compiled for iOS, a question for the FB team with an experiment to bring. BACKLOG → iOS.
+
+## 2026-11-29 — Rules as sentences: the Rules page
+
+- Author: "I need to be able to try building rules with natural language". Built the design's steps 3 to 5 (with
+  rules written in FB for now): `AI Connector.incl` (Claude, Messages API, key in the Keychain, structured output,
+  fallbacks), `Rules Model.incl` (model text, the answer's rules, the check, Rules.json, Studio Rules.incl),
+  `Rules Page.incl` (Project > Rules, ⌘4). Generate App now writes the approved rules (it wrote an empty file).
+- The prompt and schema are templates (`src/Templates/AI`), tunable in the workspace; the page copies them in when
+  the workspace predates them (the menu item to update templates is hidden outside debug builds).
+- The reference first, then the port: `tools/rules_ai_reference.py` (40 checks), and `rules_bridge.generate` gained
+  bodies and the helpers. The test holds the FB port to the reference's helpers and patterns, character for character.
+- fblint caught `resources` and `block` as names (FB keywords) and `for ... in` over an expression; fixed before
+  hand-over. Forward references (the page's action, the network's handler) are pointers in globals, as `ALS App.incl` does.
+- `samples/*/Rule Sentences.md`: every sample rule as a sentence with the rule expected (written by three helpers in
+  parallel from the rules files). The sample databases were checked against fresh builds; Flight Planner's was rebuilt
+  (its stored schema text predated the Professional rename).
+- Not built on a Mac yet: the page's Cocoa is C.
+
+## 2026-11-29 — The ib icon on generated apps
+
+- Author: "can you apply the same app ICON to the build apps". `src/Templates/App/AppIcon.icns` (written by
+  `tools/make_app_icon.py` with the Studio's), copied into `FBapp/` only when missing, listed in the generated
+  `data.fbproj`, named in the main program (`#plist CFBundleIconFile @"AppIcon"`, with a `CUSTOMIZE:` note).
+- No menu item makes a DMG yet: the Studio's comes from `tools/make_dmg.sh` on the Mac; a Generate > Package for
+  Release item for generated apps is proposed (BACKLOG).
+
 ## 2026-11-29 — Quotes in pairs inside C blocks; reading a Build Log
 
 - The Studio runs. The generated app stopped at translation: "Quoted string expected ... line 260 of App Shell.incl" -

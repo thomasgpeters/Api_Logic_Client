@@ -154,6 +154,35 @@ Purpose: The entity-relationship diagram and its tools.
 3. Click an entity. -> A side panel shows its relationships, rules and attributes; the others dim.
 4. Scroll to zoom, drag the background, use Find, switch the theme, Export SVG. -> Each works; the SVG file is saved.
 
+### E-02 The Rules page and the API key
+Purpose: The Rules page opens, and the key is kept in the Keychain.
+Before: A project made from samples/Telecom/telecom.sqlite; an Anthropic API key (console.anthropic.com).
+1. Project menu, Rules (Command-4). -> The Rules page: a sentence field, Translate, an empty list of rules; the crumb trail ends in Rules; the menu item is ticked.
+2. AI Key..., paste the key, OK. -> The status says the key ending in its last four characters is used. Keychain Access shows an item "App Builder for FutureBasic AI".
+3. Type "Trav" in the sentence field. -> The model's names starting with it are offered (TravelPlan, TravelPlanCountry, ...).
+
+### E-03 A sentence translated and approved
+Purpose: A sentence becomes rules, checked, and is saved only when approved.
+Before: E-02.
+1. Enter: A TravelPlan's Price is the sum of its TravelPlanCountry Amount. Translate. -> The spinner turns; within two minutes a sheet shows the rule: a sum, TravelPlan.Price = sum of TravelPlanCountryList.Amount.
+2. Discard. -> Nothing is added to the list.
+3. Translate it again and Approve. -> The rule is in the list (On, TravelPlan, sum); <project>/Rules.json holds it with the sentence.
+4. Select it, Switch Off; then Switch On. -> The On column follows; Rules.json too.
+5. Enter a sentence that names a column the model lacks (A TravelPlan's Colour is red). -> Not translated, with the reason; nothing is added.
+6. Enter an ambiguous sentence (A Phone's total is the sum of its plans). -> A question, or rules that name an existing child list; answering a question continues the translation.
+
+### E-04 The approved rules in the app
+Purpose: Generate App writes the approved rules, and the app enforces them.
+Before: E-03, with a few rules from samples/Telecom/Rule Sentences.md approved (the app's own Rules.incl left as the template).
+1. Generate App. -> FBapp/Studio Rules.incl holds the helpers (StudioDays, ...), a function per rule and DeclareStudioRules.
+2. Build the app in FutureBasic. -> It builds.
+3. In the app, change a value a rule reads (a TravelPlanCountry's dates). -> The values the rules keep follow (Days, Amount, the plan's Price).
+
+### E-05 A rule that no longer fits the model
+Purpose: A rule the model has outgrown does not stop the app from building.
+Before: E-04.
+1. In Rules.json, change a rule's attr to a name the model lacks, and Generate App. -> A notice lists the rule and why; Studio Rules.incl has it as "switched off" with the reason; the app builds.
+
 ## F. Generating the app
 
 ### F-01 Generate App
@@ -329,6 +358,26 @@ Purpose: Record files with B-tree indexes, timed against SQLite.
 3. Read step 6. -> Items removed and added; Items.records did not grow (the freed slots were reused).
 4. Run again, and Force Quit the app while it runs. Start it and Run once more. -> The run completes; step 7 is sound.
 5. Show the Files. -> The Finder shows the record files, the index files and Comparison.sqlite.
+
+### H-07 The Orders example on a phone, in Safari
+Purpose: Web Toolkit pages fit an iPhone and an iPad, and the On the phone card works in a browser.
+Before: The Orders example running behind nginx on the Mac (H-04); an iPhone on the same network, or Safari's Develop > Enter Responsive Design Mode.
+1. Open the page on the iPhone (or at an iPhone's size). -> One column; nothing wider than the screen; buttons and fields are finger-sized; tapping a field does not zoom the page.
+2. Look at the customers' table. -> Each row is a card: every value beside its column's title.
+3. Open it at an iPad's size. -> The table keeps its columns.
+4. On the phone card, Where am I? -> Safari asks to use the location; allow it. -> "You are at ..." with the latitude, longitude and accuracy.
+5. Take a Photo, take or choose one. -> "Photo received: ... pixels, ... KB" (at most 1280 pixels on its long side).
+6. Scan a Code. -> "Only in the app" (the scanner is in the iPhone app only).
+
+### H-08 The iOS shell on an iPhone
+Purpose: The Swift shell shows the FB app and gives it the phone.
+Before: H-07; Xcode; the Orders example reachable over HTTPS (a tunnel is enough). Follow src/iOSShell/README.md to make the Xcode project.
+1. Build and run on the iPhone. -> The Orders page fills the screen, clear of the notch and the home bar.
+2. Where am I? -> iOS asks once (the Info.plist sentence); then the location as in H-07.
+3. Take a Photo. -> The camera opens; the photo's size is shown.
+4. Scan a Code, point it at a QR code. -> "Scanned: <the code's text> (...)".
+5. Tap a link to another site (if the page has one). -> It opens in Safari, not in the app.
+6. Turn on Airplane Mode and pull down to reload. -> "<name> cannot reach its server", with Retry; Retry after Airplane Mode is off loads the page.
 
 ## I. Checks without a Mac
 

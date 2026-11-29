@@ -164,8 +164,12 @@ without a copyright the footer's strip is empty (set it in Project Settings: the
   centred on it, or with a tag-line the two lines are centred together.
 - The app icon is the picture from Project Settings (`AppLogo.png`): header, Dock and About box
   (`AppSetIconImage`). Without one, the SF Symbol chosen there (`APP_SYMBOL` in App Pages.incl,
-  `ShellSetAppSymbol`), in the header only. A Finder icon (`.icns` with `#plist CFBundleIconFile`)
-  is in the BACKLOG.
+  `ShellSetAppSymbol`), in the header only.
+- The Finder and Dock icon before launch (2026-11-29, author: "apply the same app ICON to the build apps"):
+  `AppIcon.icns`, copied from `Templates/App` only when missing (the Imagery ib mark, the Studio's own icon), listed
+  in the generated `data.fbproj` and named by `#plist CFBundleIconFile @"AppIcon"` in the main program. The
+  developer replaces the file with their own; regenerating keeps it. A picture from Project Settings still takes
+  the Dock once the app runs.
 - Each entity's navigation icon is its Model.json `icon`: the designer's choice in the Studio
   (Icon popup, saved under `"@entity"` in Design.json) or `TypeMapRecommendedIcon` from its name.
 - The navigation bar has a "Business Objects" heading (`SHELL_NAV_HEADING`, `gThemeNavHeadingText`).

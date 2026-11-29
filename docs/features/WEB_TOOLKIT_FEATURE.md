@@ -78,11 +78,28 @@ its own way leaves the file out.
 | `WebField( s, parent, id, label, type, hint )` | `input`: text, email, password, number, date, time, datetime-local, color, range, search, tel, url | changed, typed, entered |
 | `WebTextArea`, `WebCheckbox`, `WebRadioGroup`, `WebSelect` | `textarea`, check box, radio `fieldset`, `select` (choices `{ code, title }`) | changed, typed |
 | `WebTable( s, parent, id, columns )`, `WebList` | `table.table-hover` (columns `{ key, title, align }`), `ul.list-group` | selected (row number) |
+| `WebNativeButton( s, parent, id, title, role, service )` | `button[data-fb-native]`: location, photo, scan, faceid, share, haptic | captured (JSON), failed (reason) |
 
 - **Set:** `WebSetText`, `WebSetValue`, `WebSetChecked`, `WebSetEnabled`, `WebSetVisible`, `WebSetMessage`,
   `WebSetOptions`, `WebSetRows`, `WebSetSelectedRow`, `WebSetProperty`, `WebRemove`, `WebClear`, `WebFocus`,
   `WebNavigate`, `WebSetTheme`.
-- **Read:** `WebValue`, `WebDoubleValue`, `WebChecked`, `WebSelectedRow`, `WebSelectedRecord`, `WebProperty`.
+- **Read:** `WebValue`, `WebDoubleValue`, `WebChecked`, `WebSelectedRow`, `WebSelectedRecord`, `WebProperty`; a phone's
+  answer: `WebNativeText`, `WebNativeDouble`, `WebNativePhoto` (the JPEG's bytes).
+
+### The phone (author, 2026-11-29: "a shell that can support utilizing the iOS services such as the camera and location")
+
+- **Pages fit a phone and an iPad.** `viewport-fit=cover` and safe-area padding (the notch, the home bar); 44-point
+  controls and 16px fields on a touch screen (Safari does not zoom); on a phone a table's rows become cards, each value
+  beside its column's title (`td data-label`), and a row of widgets one column; an iPad keeps columns side by side.
+  The Home Screen tags let a page added to it open full screen.
+- **The phone's services.** `WebNativeButton` names a service; web.js (`ImageryNative`) asks the iOS shell
+  (`src/iOSShell`, `window.webkit.messageHandlers.imagery`) or, in a browser, the browser (location; a photo from its
+  picker, scaled to 1280 pixels and decoded in memory, which the CSP allows; share; vibrate). The answer is the button's
+  `captured` event as JSON text (a photo under the 1 MB an event carries), or `failed` with the reason. All FB on the
+  developer's side: no C, no JavaScript, no Swift.
+- **Verification here:** `tools/web_toolkit_reference.py` - 20 checks at an iPhone's and an iPad's size, with a
+  stand-in shell, the browser's location and photo picker (a 2000 x 1000 picture arrives as a 1280 x 640 JPEG), and
+  the failures. On a Mac and an iPhone: `docs/TEST_SCENARIOS.md` H-07, H-08.
 
 An event function: `void local fn Name( session as WebSessionRef, widgetId as CFStringRef, eventValue as CFStringRef )`.
 

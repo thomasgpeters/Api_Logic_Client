@@ -13,6 +13,11 @@
  * Nothing here builds HTML from what a user typed: the server escapes every text, and this script sets text with
  * textContent. No framework, no inline script (the page's Content-Security-Policy allows only this file).
  *
+ * The phone's services (WebNativeButton in Web Widgets.incl; docs/design/iOS Design.md): a button with
+ * data-fb-native asks for its service - in the iOS shell through window.webkit.messageHandlers.imagery, which the
+ * shell answers by calling ImageryNative.done( id, result ); in a browser, location and photo use what the browser has.
+ * The answer goes to the FB app as the button's "captured" event (JSON text), or "failed" with the reason.
+ *
  * MIT License. Copyright (c) 2026 Imagery Business Systems, LLC. See LICENSE.
  */
 (function () {
@@ -196,9 +201,98 @@
     if (form) form.setAttribute('data-fb-dirty', '');
   }
 
+  // --- the phone's services ---
+
+  const PHOTO_SIZE = 1280;           // a photo's long side, in pixels (an event carries at most 1 MB)
+  const waiting = new Map();
+  let nextRequest = 1;
+  const inShell = () => !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.imagery);
+
+  function onlyInApp() { return Promise.reject(new Error('Only in the app')); }
+
+  // a photo from the browser's own picker (the camera on a phone), scaled down and sent as JPEG
+  function browserPhoto() {
+    return new Promise((resolve, reject) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.setAttribute('capture', 'environment');
+      input.addEventListener('cancel', () => reject(new Error('No photo was taken.')));
+      input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        if (!file) { reject(new Error('No photo was taken.')); return; }
+        // decoded in memory: no blob: or data: URL, which the page's Content-Security-Policy would refuse
+        createImageBitmap(file).then((bitmap) => {
+          const scale = Math.min(1, PHOTO_SIZE / Math.max(bitmap.width, bitmap.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(bitmap.width * scale);
+          canvas.height = Math.round(bitmap.height * scale);
+          canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          bitmap.close();
+          const jpeg = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+          resolve({ jpeg, width: canvas.width, height: canvas.height, type: 'image/jpeg' });
+        }).catch(() => reject(new Error('The photo could not be read.')));
+      });
+      input.click();
+    });
+  }
+
+  function browserService(service) {
+    switch (service) {
+      case 'location':
+        if (!navigator.geolocation) return Promise.reject(new Error('This browser cannot tell where it is.'));
+        return new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(
+          (p) => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy }),
+          (err) => reject(new Error(err.code === 1 ? 'The location was not allowed.' : 'The location could not be found.')),
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }));
+      case 'photo':
+        return browserPhoto();
+      case 'share':
+        if (!navigator.share) return onlyInApp();
+        return navigator.share({ title: document.title, url: window.location.href }).then(() => ({ ok: true }));
+      case 'haptic':
+        if (navigator.vibrate) navigator.vibrate(15);
+        return Promise.resolve({});
+      default:
+        return onlyInApp();
+    }
+  }
+
+  // ask the phone (the shell) or the browser for a service; a promise of the answer
+  function request(service, args) {
+    if (!inShell()) return browserService(service);
+    return new Promise((resolve, reject) => {
+      const id = nextRequest++;
+      waiting.set(id, { resolve, reject });
+      window.webkit.messageHandlers.imagery.postMessage({ id, service, args: args || {} });
+    });
+  }
+
+  // the shell's answer: { ok: true, value: {...} } or { ok: false, error: "..." }
+  function done(id, result) {
+    const w = waiting.get(id);
+    if (!w) return;
+    waiting.delete(id);
+    if (result && result.ok) w.resolve(result.value || {});
+    else w.reject(new Error((result && result.error) || 'The phone did not answer.'));
+  }
+  window.ImageryNative = Object.freeze({ inShell, request, done });
+
+  function nativeClick(button) {
+    const id = button.getAttribute('data-fb-id');
+    const service = button.getAttribute('data-fb-native');
+    button.classList.add('fb-waiting');
+    request(service, {})
+      .then((value) => { if (listens(button, 'captured')) send(id, 'captured', JSON.stringify(value)); })
+      .catch((err) => { if (listens(button, 'failed')) send(id, 'failed', err.message || String(err)); })
+      .finally(() => button.classList.remove('fb-waiting'));
+  }
+
   // --- what the user does ---
 
   document.addEventListener('click', (e) => {
+    const nativeButton = e.target.closest('[data-fb-native]');
+    if (nativeButton && !nativeButton.disabled) { nativeClick(nativeButton); return; }
     const row = e.target.closest('[data-fb-row]');
     if (row) { chooseRow(row); return; }
     const w = widgetOf(e.target);

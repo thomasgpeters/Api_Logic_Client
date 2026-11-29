@@ -175,7 +175,9 @@ Checkbox; app and entity icons; the shell with New / Save / Delete / Refresh thr
 - [ ] Generated app toolbar (author): New, Save, Delete, Refresh, Search, Theme, Log In - proposal in `STUDIO_REVIEW.md` 2.6
 - [ ] Window layouts, a project setting (`design/App Shell Design.md`): Single window (built); Multiple windows - a window per entity, Window menu with Stack and Tile; Tabs - one per entity (future)
 - [ ] Users and roles (author, 2026-11-24): sign-in, users, roles (Admin, Editor, Viewer) deciding who may see, edit or delete each entity; Lite: users in the app's SQLite database; Professional: the server's. Then an audit trail (who changed which record, when)
-- [ ] Finder icon: the icon picture as `AppIcon.icns` plus `#plist CFBundleIconFile @"AppIcon"` (FB help, Build System)
+- [x] Finder icon (2026-11-29): `AppIcon.icns` (the ib mark, from Templates, never overwritten) plus `#plist CFBundleIconFile @"AppIcon"`
+- [ ] Make `AppIcon.icns` from the Project Settings picture when there is one (FB: an `NSImage` written as icns, or `iconutil` on the Mac)
+- [ ] Generate > Package for Release (DMG)...: the built `FBapp/<name>.app` signed ad hoc (or with a Developer ID) and put in a DMG with `hdiutil`, from FB (no script)
 - [ ] Navigation bar: scroll when there are more entities than fit (the flipped scroll view left the items at the bottom; removed for now)
 - [ ] Form fields stretch and List tables fill when the window grows (the same masks as the Studio)
 - [ ] Crumb trail and page stack (drill-in replaces the page; back via crumbs)
@@ -222,11 +224,16 @@ LogicBank rules - LogicBank for FutureBasic in the app, `declare_logic.py` in AL
   About Imagery window from the site too (author, 2026-11-26)
 - [ ] The neutral expression language for formulas / constraints / where (FB and Python generated from it);
   `Rules.json` keeps each rule's sentence
-- [ ] The rules check in FB (port of `rules_bridge.py check`), with the engine's limits the samples found
-- [ ] The AI connector (FB, URLSession, key in the Keychain, prompts as Templates, answers saved in `<project>/AI/`):
-  Claude first, behind a narrow interface; every edition, the user's own key
-- [ ] Rules page: grounded sentences (type-ahead from the model), Translate, approve
-- [ ] Suggest Rules; the evaluation on Telecom, Customs and Flight Planner (sentences from their READMEs)
+- [x] The rules check in FB (`Rules Model.incl`: `RulesCheckRule`, `RulesCheckAll` with cycles), 2026-11-29
+- [x] The AI connector (`AI Connector.incl`: URLSession, key in the Keychain, prompt and schema as Templates/AI),
+  Claude first; every edition, the user's own key, 2026-11-29 - [ ] answers saved in `<project>/AI/`
+- [x] Rules page: sentences with the model's names offered as you type, Translate, a question answered, approve;
+  Generate App writes `Studio Rules.incl` from `Rules.json` in FB, 2026-11-29 (`features/RULES_AS_SENTENCES_FEATURE.md`)
+- [ ] Verify on a Mac: the Rules page builds and runs (its Cocoa is C, unbuilt), TEST_SCENARIOS E-02 to E-05
+- [ ] Rules page: edit a rule (today approve, switch off, remove); show the rules that fail the check in the list
+- [x] The sentences for the evaluation: `samples/*/Rule Sentences.md` (Telecom 39, Customs 93, Flight Planner 104)
+- [ ] Suggest Rules; the evaluation on Telecom, Customs and Flight Planner (translate every sentence, compare with
+  the expected rule, run the scenarios)
 - [ ] Suggest Controls into `Design.json`
 - [ ] Professional: `declare_logic.py` from the same rules, sentences as comments; the scenarios run against ALS;
   translation through the ALS project's `genai-logic` when it has it, else the Studio's connector
@@ -423,6 +430,40 @@ the site, download] -> [post to the list].
 - [ ] Data: SQLite behind the rules in a web app (`Data Records.incl`); scheduled backups and a tried restore
 - [ ] Deploying a new version: a short script (copy, `launchctl kickstart -k`) and its notes
 - [ ] The first public app: chosen by the author, built on all of the above
+
+## iOS - FutureBasic apps on the iPhone and iPad (author, 2026-11-29; `design/iOS Design.md`)
+
+FB cannot build iOS apps (its runtime is AppKit); the model and the rules carry over, the screens are rebuilt.
+- [ ] Decisions (author): Swift and SwiftUI, or UIKit with generated XIBs; which edition generates iOS apps; iPhone only
+  or iPad too; the App Store (needs the Apple Developer Program: Licensing 4c) or TestFlight first
+- Route 1, the hybrid app (now; diagrams `design/Hybrid Lite.svg`, `Hybrid Professional.svg`):
+  - [x] Web Toolkit pages that fit a phone and an iPad (2026-11-29): safe areas, 44-point controls on touch screens,
+    16px fields, a phone's table rows as cards (`td data-label`), one column on a phone; 20 checks in headless Chromium
+  - [x] The bridge's page side in web.js (`ImageryNative`), browser fall-backs (location, photo, share, haptic), and
+    `WebNativeButton` + `WebNativeText` / `Double` / `Photo` in `Web Widgets.incl` (FB, no C) (2026-11-29)
+  - [x] The shell template (`src/iOSShell`, Swift, SwiftUI, WKWebView): `Shell.json`, the bridge (own origin, allowed
+    services), location, photo, scan, Face ID, share, haptic; a page when the server is out of reach; links out to
+    Safari (2026-11-29) - [ ] built in Xcode and run on an iPhone (it has not been compiled) - [ ] the Keychain session
+  - [x] The Orders example's On the phone card (Where am I?, Take a Photo, Scan a Code) (2026-11-29)
+  - [ ] The Orders example inside the shell on an iPhone and an iPad (Lite): every widget and service tried (TEST_SCENARIOS H-07, H-08)
+  - [ ] The Orders example's own pages on a phone: its forms and tables checked at an iPhone's width
+  - [ ] Professional: Face ID unlocks the stored sign-in; push notifications (APNs: a server event -> the shell -> the page named)
+  - [ ] App Builder writes `Shell.json` and the icon for a project (later); a web app manifest for *Add to Home Screen*
+  - [ ] Shipping: TestFlight first; the App Store's minimum functionality (Guideline 4.2) checked against the first app
+  - [ ] Decision (author): the shell template's licence (proposed: MIT, as the Web Toolkit)
+- Route 2, an iOS target in App Builder (after the neutral expression language):
+  - [ ] Generate > Generate iOS App: an Xcode project in `FBapp-iOS/`, from `Model.json`, `Design.json`, `Pages.json`
+  - [ ] Screens: an entity's List (with search), its Form, lookups as pickers, related lists as navigation, pages as tabs
+  - [ ] Professional first: the app as an API Logic Server client (JSON:API, sign-in), the rules on the server
+  - [ ] Lite: the rules as Swift from the neutral expressions, and LogicBank for FutureBasic's engine in Swift, held to
+    `tools/logic_reference.py`'s scenarios
+  - [ ] A reference and tests here, as for the other generators (the generated Swift checked with `swiftc -parse` where
+    available, else on the Mac)
+- Route 3, FB's logic compiled for iOS (a question for the FB team):
+  - [ ] The experiment on the Mac: `src/LogicBankExample` built in FB, its translated `.m` files compiled with
+    `xcrun -sdk iphonesimulator clang -c -fobjc-arc`; the errors recorded in the design
+  - [ ] Ask Brian and Bernie (or Raul and Ken), with that result: does the translation need FB's macOS runtime library,
+    and may translated code ship inside an iOS app?
 
 ## Record Files for FutureBasic (author, 2026-11-27; `design/Record Files Design.md`)
 

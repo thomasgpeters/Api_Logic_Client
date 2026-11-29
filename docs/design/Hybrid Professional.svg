@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 970" width="1560" height="970" role="img" aria-label="The hybrid iPhone app (a native wrapper), with the Professional edition">
+<title>The hybrid iPhone app (a native wrapper), with the Professional edition</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1d2430; --muted:#5a6473; --panel:#f4f6f9; --line:#c9d1dc; --accent:#2f5d8a;
+          --phone:#e7f0fa; --native:#eef7ef; --web:#ffffff; --server:#fbf1e6; --data:#f6f1e7; --pro:#f7eef6; --free:#2e7d4f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16191d; --fg:#e6e9ee; --muted:#9aa3ae; --panel:#1e2329; --line:#3a434e; --accent:#8db6dd;
+            --phone:#1d2a38; --native:#1f2e24; --web:#232a32; --server:#33291f; --data:#2d281f; --pro:#2f2330; --free:#7fd0a0; }
+  }
+  .bg { fill: var(--bg); }
+  text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; fill: var(--fg); }
+  .h1 { font-size: 24px; font-weight: 600; }
+  .sub { font-size: 13px; fill: var(--muted); }
+  .col { font-size: 12px; font-weight: 600; letter-spacing: .08em; fill: var(--accent); }
+  .h3 { font-size: 14px; font-weight: 600; }
+  .h4 { font-size: 12.5px; font-weight: 600; }
+  .small { font-size: 11.5px; fill: var(--muted); }
+  .tiny { font-size: 10.5px; fill: var(--muted); }
+  .lbl { font-size: 11px; fill: var(--accent); }
+  .free { font-size: 11.5px; font-weight: 600; fill: var(--free); }
+  rect { stroke: var(--line); stroke-width: 1; }
+  .panel { fill: var(--panel); }
+  .phone { fill: var(--phone); stroke: var(--accent); stroke-width: 1.5; }
+  .native { fill: var(--native); } .web { fill: var(--web); } .server { fill: var(--server); }
+  .data { fill: var(--data); } .pro { fill: var(--pro); }
+  .arr, .arr2, .arr3 { fill: none; stroke: var(--accent); stroke-width: 1.4; }
+  .arr2 { stroke-dasharray: 5 3; }
+  .arr3 { stroke: var(--muted); stroke-dasharray: 2 3; }
+  .head { fill: var(--accent); }
+  .on-dark { display: none; }
+  @media (prefers-color-scheme: dark) { .on-light { display: none; } .on-dark { display: inline; } }
+</style>
+<defs>
+  <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="head"/></marker>
+  <marker id="tail" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="head"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="1560" height="970" style="stroke:none"/>
+<text x="30" y="44" class="h1" text-anchor="start">The hybrid iPhone app (a native wrapper), with the Professional edition</text>
+<text x="30" y="70" class="sub" text-anchor="start">The same native shell; inside it, the FutureBasic Web Toolkit app as a client of API Logic Server. The rules, sign-in and security run on the server tier, for every client at once.</text>
+<text x="30" y="90" class="free" text-anchor="start">Licensed: App Builder Professional and its runtime. The shell and the Web Toolkit stay open source.</text>
+<text x="30" y="112" class="col" text-anchor="start">ON THE IPHONE OR IPAD</text>
+<rect x="30" y="124" width="500" height="788" rx="28" class="phone"/>
+<rect x="52" y="146" width="456" height="112" rx="10" class="web"/>
+<text x="66" y="170" class="h3" text-anchor="start">Imagery Shell (Swift, SwiftUI)</text>
+<text x="66" y="190" class="small" text-anchor="start">the App Store app: icon, launch screen, name, colours (Shell.json)</text>
+<text x="66" y="207" class="small" text-anchor="start">loads only its own server (HTTPS; other links open in Safari)</text>
+<text x="66" y="224" class="small" text-anchor="start">a page of its own when the server cannot be reached; Retry</text>
+<text x="66" y="241" class="small" text-anchor="start">the session kept in the Keychain - Face ID unlocks the sign-in</text>
+<rect x="52" y="274" width="456" height="112" rx="10" class="web"/>
+<text x="66" y="298" class="h3" text-anchor="start">WKWebView: the FutureBasic app&#x27;s pages</text>
+<text x="66" y="318" class="small" text-anchor="start">HTML from the server, web.css (light, dark, colourful),</text>
+<text x="66" y="335" class="small" text-anchor="start">web.js (events by AJAX, the page lifecycle) - responsive:</text>
+<text x="66" y="352" class="small" text-anchor="start">one column on a phone, the List beside the Form on an iPad</text>
+<text x="66" y="369" class="small" text-anchor="start">the same pages Safari and desktop browsers get</text>
+<rect x="52" y="402" width="456" height="96" rx="10" class="native"/>
+<text x="66" y="426" class="h3" text-anchor="start">The native bridge: native.js and Swift</text>
+<text x="66" y="446" class="small" text-anchor="start">page -&gt; shell: postMessage( { id, service, args } )</text>
+<text x="66" y="463" class="small" text-anchor="start">shell -&gt; page: ImageryNative.done( id, result ); only the server&#x27;s own</text>
+<text x="66" y="480" class="small" text-anchor="start">origin is heard. In Safari: the browser&#x27;s own (file input, geolocation)</text>
+<path d="M 280 386 L 280 402" class="arr" marker-end="url(#head)" marker-start="url(#tail)"/>
+<text x="52" y="524" class="h4" text-anchor="start">iOS services, through the bridge</text>
+<rect x="52" y="536" width="224" height="46" rx="8" class="native"/>
+<text x="62" y="555" class="h4" text-anchor="start">Camera and photos</text>
+<text x="62" y="572" class="tiny" text-anchor="start">AVFoundation, PhotosUI</text>
+<rect x="284" y="536" width="224" height="46" rx="8" class="native"/>
+<text x="294" y="555" class="h4" text-anchor="start">Location</text>
+<text x="294" y="572" class="tiny" text-anchor="start">CoreLocation</text>
+<rect x="52" y="592" width="224" height="46" rx="8" class="native"/>
+<text x="62" y="611" class="h4" text-anchor="start">Barcodes and QR codes</text>
+<text x="62" y="628" class="tiny" text-anchor="start">VisionKit</text>
+<rect x="284" y="592" width="224" height="46" rx="8" class="native"/>
+<text x="294" y="611" class="h4" text-anchor="start">Face ID / Touch ID</text>
+<text x="294" y="628" class="tiny" text-anchor="start">LocalAuthentication</text>
+<rect x="52" y="648" width="224" height="46" rx="8" class="native"/>
+<text x="62" y="667" class="h4" text-anchor="start">Notifications</text>
+<text x="62" y="684" class="tiny" text-anchor="start">UserNotifications, APNs</text>
+<rect x="284" y="648" width="224" height="46" rx="8" class="native"/>
+<text x="294" y="667" class="h4" text-anchor="start">Share and files</text>
+<text x="294" y="684" class="tiny" text-anchor="start">share sheet, Files</text>
+<rect x="52" y="704" width="224" height="46" rx="8" class="native"/>
+<text x="62" y="723" class="h4" text-anchor="start">Haptics</text>
+<text x="62" y="740" class="tiny" text-anchor="start">UIFeedbackGenerator</text>
+<rect x="284" y="704" width="224" height="46" rx="8" class="native"/>
+<text x="294" y="723" class="h4" text-anchor="start">Contacts, calendar</text>
+<text x="294" y="740" class="tiny" text-anchor="start">Contacts, EventKit (asked first)</text>
+<path d="M 280 498 L 280 536" class="arr" marker-end="url(#head)" marker-start="url(#tail)"/>
+<text x="52" y="784" class="tiny" text-anchor="start">Each service asks the user once (Info.plist explains why);</text>
+<text x="52" y="800" class="tiny" text-anchor="start">Shell.json says which services this app may use.</text>
+<rect x="52" y="818" width="456" height="74" rx="10" class="web"/>
+<text x="66" y="842" class="h3" text-anchor="start">Other clients of the same server</text>
+<text x="66" y="862" class="small" text-anchor="start">Safari and Chrome on a Mac or PC, Android browsers:</text>
+<text x="66" y="879" class="small" text-anchor="start">the same pages, without the native services</text>
+<path d="M 530 330 L 640 330" class="arr" marker-end="url(#head)" marker-start="url(#tail)"/>
+<text x="585" y="306" class="lbl" text-anchor="middle">HTTPS</text>
+<text x="585" y="320" class="lbl" text-anchor="middle">pages, events</text>
+<path d="M 530 450 L 640 450" class="arr" marker-end="url(#head)"/>
+<text x="585" y="426" class="lbl" text-anchor="middle">photo, place,</text>
+<text x="585" y="440" class="lbl" text-anchor="middle">code</text>
+<text x="640" y="112" class="col" text-anchor="start">WEB TIER: A MAC</text>
+<rect x="640" y="124" width="410" height="788" rx="14" class="panel"/>
+<rect x="658" y="146" width="374" height="94" rx="10" class="server"/>
+<text x="672" y="170" class="h3" text-anchor="start">nginx</text>
+<text x="672" y="190" class="small" text-anchor="start">HTTPS, static files, rate limits,</text>
+<text x="672" y="207" class="small" text-anchor="start">security headers; FastCGI to the FB app</text>
+<text x="672" y="224" class="small" text-anchor="start">on 127.0.0.1:9010</text>
+<path d="M 845 240 L 845 262" class="arr" marker-end="url(#head)"/>
+<rect x="658" y="262" width="374" height="430" rx="12" class="server"/>
+<text x="672" y="286" class="h3" text-anchor="start">The FutureBasic app (Web Toolkit)</text>
+<text x="672" y="304" class="small" text-anchor="start">no data and no rules of its own:</text>
+<text x="672" y="321" class="small" text-anchor="start">it shows pages and asks the server</text>
+<rect x="672" y="334" width="346" height="46" rx="8" class="native"/>
+<text x="682" y="353" class="h4" text-anchor="start">Session, Widgets, Events</text>
+<text x="682" y="370" class="tiny" text-anchor="start">one session per user</text>
+<rect x="672" y="390" width="346" height="46" rx="8" class="native"/>
+<text x="682" y="409" class="h4" text-anchor="start">Pages.incl, Web Native.incl</text>
+<text x="682" y="426" class="tiny" text-anchor="start">pages; camera, location, scan</text>
+<rect x="672" y="446" width="346" height="46" rx="8" class="native"/>
+<text x="682" y="465" class="h4" text-anchor="start">App Data Professional</text>
+<text x="682" y="482" class="tiny" text-anchor="start">list, save, remove, login</text>
+<rect x="672" y="502" width="346" height="46" rx="8" class="native"/>
+<text x="682" y="521" class="h4" text-anchor="start">DataObject_JSONAPI</text>
+<text x="682" y="538" class="tiny" text-anchor="start">statements -&gt; JSON:API requests</text>
+<rect x="672" y="558" width="346" height="46" rx="8" class="native"/>
+<text x="682" y="577" class="h4" text-anchor="start">The user&#x27;s token</text>
+<text x="682" y="594" class="tiny" text-anchor="start">kept in the session, per user</text>
+<rect x="658" y="708" width="374" height="94" rx="10" class="web"/>
+<text x="672" y="732" class="h3" text-anchor="start">The rules preview (optional)</text>
+<text x="672" y="752" class="small" text-anchor="start">LogicBank for FutureBasic checks a form</text>
+<text x="672" y="769" class="small" text-anchor="start">before it is sent: quicker messages;</text>
+<text x="672" y="786" class="small" text-anchor="start">the server still decides</text>
+<rect x="658" y="818" width="374" height="74" rx="10" class="web"/>
+<text x="672" y="842" class="h3" text-anchor="start">Many web servers</text>
+<text x="672" y="862" class="small" text-anchor="start">the FB app holds no data: add Macs</text>
+<text x="672" y="879" class="small" text-anchor="start">behind nginx as users grow</text>
+<path d="M 1032 470 L 1128 470" class="arr" marker-end="url(#head)" marker-start="url(#tail)"/>
+<text x="1080" y="460" class="lbl" text-anchor="middle">JSON:API</text>
+<text x="1080" y="490" class="tiny" text-anchor="middle">JWT</text>
+<text x="1110" y="112" class="col" text-anchor="start">SERVER TIER (PROFESSIONAL)</text>
+<rect x="1110" y="124" width="420" height="788" rx="14" class="panel"/>
+<rect x="1128" y="146" width="384" height="392" rx="12" class="pro"/>
+<text x="1142" y="170" class="h3" text-anchor="start">API Logic Server (Python)</text>
+<text x="1142" y="188" class="small" text-anchor="start">generated from the database; JSON:API under /api</text>
+<rect x="1142" y="202" width="356" height="46" rx="8" class="native"/>
+<text x="1152" y="221" class="h4" text-anchor="start">Sign-in and security</text>
+<text x="1152" y="238" class="tiny" text-anchor="start">JWT, users, roles, row filters</text>
+<rect x="1142" y="258" width="356" height="46" rx="8" class="native"/>
+<text x="1152" y="277" class="h4" text-anchor="start">LogicBank rules</text>
+<text x="1152" y="294" class="tiny" text-anchor="start">declare_logic.py - from Rules.json</text>
+<rect x="1142" y="314" width="356" height="46" rx="8" class="native"/>
+<text x="1152" y="333" class="h4" text-anchor="start">Events</text>
+<text x="1152" y="350" class="tiny" text-anchor="start">Kafka, or a call to send a push</text>
+<rect x="1142" y="370" width="356" height="46" rx="8" class="native"/>
+<text x="1152" y="389" class="h4" text-anchor="start">Admin app, Swagger</text>
+<text x="1152" y="406" class="tiny" text-anchor="start">for the people who run it</text>
+<text x="1142" y="446" class="small" text-anchor="start">every client&#x27;s save goes through the same rules:</text>
+<text x="1142" y="463" class="small" text-anchor="start">the phone, the browser, the Mac app, other systems</text>
+<text x="1142" y="490" class="tiny" text-anchor="start">App Builder exports the rules to declare_logic.py</text>
+<text x="1142" y="506" class="tiny" text-anchor="start">with each rule&#x27;s sentence as a comment</text>
+<path d="M 1320 538 L 1320 566" class="arr" marker-end="url(#head)" marker-start="url(#tail)"/>
+<rect x="1128" y="566" width="384" height="76" rx="10" class="data"/>
+<text x="1142" y="590" class="h3" text-anchor="start">PostgreSQL (or SQLite)</text>
+<text x="1142" y="610" class="small" text-anchor="start">one database for every user and client;</text>
+<text x="1142" y="627" class="small" text-anchor="start">backups, replicas as the database allows</text>
+<rect x="1128" y="658" width="384" height="112" rx="10" class="web"/>
+<text x="1142" y="682" class="h3" text-anchor="start">Push notifications</text>
+<text x="1142" y="702" class="small" text-anchor="start">an event on the server (an order shipped)</text>
+<text x="1142" y="719" class="small" text-anchor="start">-&gt; APNs (Apple&#x27;s push service)</text>
+<text x="1142" y="736" class="small" text-anchor="start">-&gt; the shell shows it; tapping it opens</text>
+<text x="1142" y="753" class="small" text-anchor="start">the page it names</text>
+<rect x="1128" y="786" width="384" height="106" rx="10" class="web"/>
+<text x="1142" y="810" class="h3" text-anchor="start">Other clients</text>
+<text x="1142" y="830" class="small" text-anchor="start">the Professional Mac app App Builder</text>
+<text x="1142" y="847" class="small" text-anchor="start">generates (FB, native)</text>
+<text x="1142" y="864" class="small" text-anchor="start">other systems, through the same API</text>
+<path d="M 1128 714 L 1090 714 L 1090 940 L 280 940 L 280 912" class="arr2" marker-end="url(#head)"/>
+<text x="685" y="932" class="lbl" text-anchor="middle">push notifications (APNs), around the web tier</text>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "name": "Orders",
+  "server": "https://orders.example.com/",
+  "allowedHosts": ["orders.example.com"],
+  "services": ["location", "photo", "scan", "faceid", "share", "haptic"],
+  "accentColor": "#0A63C9"
+}

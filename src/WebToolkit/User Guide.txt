@@ -35,6 +35,8 @@ Build and run it, start nginx with the template's nginx.conf, and open http://12
 - **Text:** WebHeading, WebText, WebLabel, WebLink, WebImage, WebDivider, WebMessage (a message band).
 - **Input:** WebButton, WebField (text, email, password, number, date, time, datetime-local, color, range, search, tel, url), WebTextArea, WebCheckbox, WebRadioGroup, WebSelect.
 - **Data:** WebTable (columns, rows, a selected row), WebList.
+- **The phone:** WebNativeButton (location, photo, scan, faceid, share, haptic). In the iPhone app (src/iOSShell) the phone answers; in a browser, the browser does what it can. The answer arrives as the button's "captured" event: read it with WebNativeText, WebNativeDouble, WebNativePhoto. A "failed" event says why not.
+- **Phones and tablets:** every page fits an iPhone and an iPad with nothing to add: finger-sized controls, tables as cards on a phone.
 You give a widget a role (primary, secondary, danger, success, warning, info) rather than a colour. The theme decides how each role looks: light, dark, colourful or base, or the visitor's own setting (WebSetTheme).
 
 ## Events
