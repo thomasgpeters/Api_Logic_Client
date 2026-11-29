@@ -198,6 +198,8 @@ Purpose: The height shared by dragging.
 1. Point at the gap between the List card and the Details card. -> The cursor shows the up-and-down arrows; a short grip line marks the middle.
 2. Drag it up. -> The Details card grows, the List card shrinks; the List still shows at least a few rows when dragged all the way.
 3. Drag it down. -> The List grows; the Details card keeps at least its title and first fields.
+3a. On a page with many fields (Customer, 11), drag the divider down until the Details card is shorter than its fields. -> A vertical scroll bar in the Details card; scrolling shows every field; the first fields stay at the top. Drag the divider up until all fields fit. -> The scroll bar goes away.
+3b. With the Details card scrolling, switch to another page and click its List and Form. -> Every click reaches that page (no other page's Form is in the way).
 4. Switch to tiles, drag again. -> The tiles area follows the List card.
 5. Resize the window, go full screen. -> The divider stays between the cards.
 6. Go to another page. -> Its own divider, at its own place; back again: as you left it.

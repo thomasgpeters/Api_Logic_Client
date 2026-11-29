@@ -46,6 +46,12 @@ Every app generated from a SQLite project opens in the same frame:
   The views come from FB (`WindowViewWithTag`), not Cocoa's `viewWithTag:` (2026-11-28, the author: "the white
   background is responsive, but ... the form elements are not"): a part loaded with `nibview` is the nib's own `NSView`,
   whose tag FB keeps for itself, so the splitter moved the cards and never found the List and the Form.
+  **The Form scrolls** when its card is shorter than its fields (2026-11-29, the author: "if there are too many fields
+  to fit ... the form should have a vertical scroll bar, until the container is taller when user moves the slider"):
+  `ShellScrollingPart` (called by App Pages.incl after the Form is placed) puts it in a scroll view of the card's size,
+  its document flipped and never shorter than the Form's own height (`_<entity>ViewHeight`), so the fields stay at the
+  top and scroll; the scroller hides when everything fits. The splitter resizes that scroll view, and it is shown and
+  hidden with its page (so a hidden page's scroll view never covers the one shown).
 - **Spacing:** 8 points above the first card (author, 2026-11-28), 16 around the others, 12 inside them, a 26-point title row (less room above a List: author,
   2026-11-27).
 - **Toolbar** (author, 2026-11-27; `App Toolbar.incl`): FB's `toolbar` and `toolbaritem`, so each item has a tag and

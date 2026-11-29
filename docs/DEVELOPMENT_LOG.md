@@ -6,6 +6,16 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — The generated app's Form scrolls when its card is too short
+
+- The author: "if there are too many fields to fit in the space, e.g. Customer has 11, then the form should have a
+  vertical scroll bar, until the container is taller when user moves the slider control up." `ShellScrollingPart`
+  (App Shell.incl) wraps the Form in a scroll view of the card's size; the document is flipped and keeps at least the
+  Form's own height, so the fields stay at the top and scroll, and the scroller hides when they fit. App Pages.incl
+  calls it after placing each Form. The splitter now resizes the scroll view; the scroll view follows the Form's
+  hidden state (KVO), so a hidden page's scroll view cannot sit over the page shown and take its clicks.
+- C, not yet built on a Mac (LESSONS_LEARNED: hand-over checklist 3); test scenario G-01c 3a, 3b.
+
 ## 2026-11-29 — A leading colon, dropped by FB's translator even in C
 
 - The author's build: `_13_Page_Designer.incl.m:229: error: expected ':'`. A `? :` in the Pages view's C was written
