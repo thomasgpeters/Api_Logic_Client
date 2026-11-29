@@ -26,6 +26,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-11-29 — The backlog reviewed: every item Planning, Doing or Complete
+
+- Author: "go back through the backlog ... anything that's been completed is taken care of as well as any updates ...
+  new items ... a status: planning, doing, complete". `docs/BACKLOG.md` rewritten with the three statuses (Complete:
+  done, or tried on the author's Mac; Doing: being built, or built here and waiting for the Mac; Planning: designed or
+  agreed, not started): 51 Complete, 46 Doing, 150 Planning.
+- Brought up to date: the priorities (dated 2026-11-25, half done) rewritten for today; items done since but still open
+  (the generated app's toolbar, the rules bridge in FB, the Rules page, right-click menus, Settings, the site live, the
+  licensing decision); built-but-untried items moved to Doing with the Start here test case that tries them; the License
+  Server's progress (catalog, Stripe in test mode, renewals). New: the user guide as a book, the commits report, the
+  Welcome page tiles and the tile link, the iOS decision, the Page Designer's next steps, a warning when an app has no
+  rules. Checked: Test_Xib_View's `BuildMenu` is still never called.
+
 ## 2026-11-29 — A tile's name opens its project
 
 - Author: "I presume you've already got the app title in the tile view clickable". It was not (a click picked the tile,
