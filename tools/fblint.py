@@ -103,6 +103,12 @@ def style_problems(path, text):
     first = next((l.strip() for l in lines if l.strip()), '')
     if not first.startswith(('/*', '//')):
         problems.append(f'{path}:1: style: start the file with a header comment: its name, and what it holds')
+    # FB's translator drops a colon that starts a line - in C blocks too (2026-11-29: a ?: written over three lines
+    # reached clang as "expected ':'"). Keep a ternary on one line, or write if / else.
+    for no, line in enumerate(lines, 1):
+        if re.match(r'^\s*:', line):
+            problems.append(f'{path}:{no}: a line that starts with ":" - FB\'s translator drops the colon, even in C; '
+                            'keep the expression on one line or use if / else')
     for no, line in code_lines(text):
         s = line.strip()
         if s.startswith('cln ') or s.startswith('#'):

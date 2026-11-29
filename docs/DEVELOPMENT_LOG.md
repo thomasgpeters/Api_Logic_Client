@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — A leading colon, dropped by FB's translator even in C
+
+- The author's build: `_13_Page_Designer.incl.m:229: error: expected ':'`. A `? :` in the Pages view's C was written
+  over three lines, each continuation starting with `:`; FB's translator drops a colon that starts a line, in C
+  blocks too, so clang saw the choices without their colons. The same shape was in the runtime's theme-menu handler
+  (`App Toolbar.incl`), which every generated app would have hit. Both are plain if / else now; `fblint` reports any
+  line that starts with `:`, and `FB Coding Rules.md` has the rule.
+
 ## 2026-11-29 — tools/update.sh: one step to update the Mac
 
 - The first build after the merge failed: "Unknown function ... PagesShow". The files were there; the FB editor had

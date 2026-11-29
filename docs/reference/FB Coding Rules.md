@@ -173,6 +173,10 @@ python3 tools/fblint.py ~/Library/Application\ Support/Api_Logic_Client/workspac
   a table's rows (`WebSelectedRecord`) is freed by `WebSetRows` on that table. Read what you need from it - its key
   values - before the setter runs.
 
+- **No line may start with a colon, even in C** (2026-11-29, the Studio's build: clang "expected ':'"): FB's translator
+  treats a leading `:` as a statement separator and drops it, also inside `BeginCFunction` blocks. A `? :` written over
+  several lines loses its colons. Keep the expression on one line, or write `if` / `else`. `fblint` reports it.
+
 ## Deprecated — don't write these
 
 | Don't | Use | Since |
