@@ -337,17 +337,14 @@ def delivery():
     d.t(40, 50, 'Delivering business apps with FutureBasic', 'h1')
     d.t(40, 76, 'One model, three ways to deliver it: standalone on the Mac, Professional for many users, and on the iPhone and iPad.', 'sub')
 
-    logo = os.path.join(ROOT, 'src', 'Shared', 'imagery_logo.png')
-    logo_white = os.path.join(ROOT, 'src', 'Shared', 'imagery_logo_white.png')
     leaf = os.path.join(ROOT, 'docs', 'design', 'images', 'futurebasic_leaf.png')   # FutureBasic's own icon (the editor's)
 
     def fb_badge(x, y):
         d.image(x + 10, y + 8, 30, 28, leaf)
 
-    # App Builder, beside all three: Imagery's logo above its name
+    # App Builder, beside all three: its icon (Imagery's ib mark, as on the Mac) above its name
     d.box(40, 120, 210, 520, 'native', 14)
-    d.image(80, 230, 130, 112, logo, 'on-light')
-    d.image(80, 230, 130, 112, logo_white, 'on-dark')
+    d.image(85, 228, 120, 120, os.path.join(ROOT, 'docs', 'design', 'App Icon.png'))   # the ib mark as a Mac icon (App Builder's)
     d.t(145, 372, 'App Builder', 'h3', 'middle')
     d.t(145, 392, 'for FutureBasic', 'h3', 'middle')
     for i, line in enumerate(('from a database', 'to a working app:', 'screens, data, rules', '(rules written', 'as sentences)')):

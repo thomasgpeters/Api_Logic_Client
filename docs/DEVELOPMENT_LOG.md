@@ -14,7 +14,8 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   its bullets in the same order. Then (author): the Imagery logo above App Builder's name in the green column (the white
   logo in dark mode), and FutureBasic's own leaf with the FB pencil (the editor's icon, `fb_logo.png` from
   FutureBasic_Documentation's examples, kept as `docs/design/images/futurebasic_leaf.png`) on each box that is
-  FutureBasic code, with a key. The images are embedded in the SVG, so it stands alone.
+  FutureBasic code, with a key. The images are embedded in the SVG, so it stands alone. Then (author): "just use the IB portion of the logo ... like it is an icon on the Mac" -
+  App Builder's own icon (`docs/design/App Icon.png`) in place of the full logo.
 
 ## 2026-11-29 — The brief stored on the site, unlinked
 
