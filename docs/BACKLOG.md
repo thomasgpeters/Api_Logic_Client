@@ -46,6 +46,11 @@ into generated apps. Every template carries its data format. Included in Profess
       a version, publish, undo, grid.
 - [ ] App Builder: Project > Reports, the ECM connection in project settings, `<Entity> Report.incl`, the Print button,
       licence bit 10 (`Licence.incl`, License Server product `pdf_designer_fb`).
+- [ ] **Save as PDF Template** from the Pages view (author, 2026-11-29): a page -> a PDF shell (branding, the driver's
+      fields, the parent's block, child rows as columns, totals, page numbers, single / multi-page), opened in the PDF
+      Designer. First `tools/pdf_from_page_reference.py`, checked through ECM's `ecm_render_cli` on Northwind's Order
+      Entry; then `PDF From Page.incl` and the sheet; then Update from Page and the Print button on generated pages.
+- [ ] ECM spec additions for it (ECM's repository): `max_pages` and `{{#more:list}}`, `source`, `data`; groups later.
 - [ ] **Imagery MyDocuments Professional** (its repository): the template designer and document browser in Wt.
 - [ ] Later: overlay templates and Acrobat form binding in both designers.
 

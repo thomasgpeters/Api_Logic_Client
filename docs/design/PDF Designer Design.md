@@ -137,6 +137,82 @@ a type and a sample value.
   it later to check a caller's payload and to preview with samples. Proposed to ECM's spec in its repository.
 - **MyDocuments' designer** reads and writes the same key, so the format is the same in both clients.
 
+## From the Page Designer: Save as PDF Template (Professional)
+
+Author, 2026-11-29: "Page designer in the Professional edition is a key piece to selling a usable tool ... but we need
+a PDF designer as well ... in page designer, can we have an option to save as PDF template, and then allow the user to
+have a shell that they can manipulate: branding it, the layout of the PDF, a single page or a multiple page document,
+page numbers."
+
+**The split:** the Page Designer decides *what* a document holds (the driver record, the parents it shows, the child
+rows and their relationships); the PDF Designer decides *how it looks* (branding, layout, pages). A page is already
+most of a printed document, so a page becomes a template's starting shell in one command.
+
+### What a page becomes
+
+The Page Designer's own example, *Order Entry* (`Page Designer Design.md`): Order (Detail, driver) / Customer (Detail,
+the Order's parent) / OrderDetail (List, the Order's lines) / Product (Detail, follows the line chosen).
+
+| Part of the page | In the PDF shell |
+|---|---|
+| the branding (Project Settings: logo, company, tag-line, copyright; the theme's accent colour) | `page_header`: the logo at the left, the company and tag-line beside it, the document's title (the page's name, "ORDER") and its number at the right, a rule in the accent colour |
+| the driver, Detail (Order) | `report_header`, right block: the Order's fields as label / value pairs, two columns, in the Form's order (hidden fields left out) |
+| a parent, Detail (Customer) | `report_header`, left block, titled with the part's name ("Customer"): its fields stacked, as an address is |
+| a child list, List (OrderDetail) | `detail_header` (the List's columns, in its order and proportions of the page's width; numbers and money right-aligned) and `detail` over the child list (`source`: the relationship's list), a thin rule under each row |
+| a Detail following a child row (Product) | no block (a printed list has no "chosen row"): its display field becomes a column of the lines ("Product"), from the row's parent |
+| the child list's number and money columns | `report_footer`: a total per column ticked in the sheet (`{{#sum:items.amount}}`), right-aligned under its column |
+| (always) | `page_footer`: the copyright at the left, the page number at the right |
+
+A page whose driver is a **List** (Customers) becomes a **list report**: one document for all the records shown (the
+search applied), the List's columns in a `detail` band over them, the heading repeated on every page. A **List with
+detail** driver asks which: the list, or one document per record.
+
+### The sheet: Save as PDF Template...
+
+Pages view, a page selected, File (or the page's right-click menu) > **Save as PDF Template...**:
+
+- **Name** (the page's name), **paper** (Letter, A4, Legal) and **orientation**.
+- **One document per** *Order* (the driver's record), or **the list of** *Orders*.
+- **Length:** *Multi-page* (the rows flow onto as many pages as they need, the column heading repeated on each) or
+  *Single page* (what fits one page; when rows are left over, the last line says "and 12 more").
+- **Page numbers:** none, "Page 1", or "Page 1 of 3"; at the foot's right, centre or left. (ECM's `{{#page}}` and
+  `{{#pages}}`: ECM lays the document out twice so the total is known on page 1.)
+- **Branding:** the project's logo, company and colour, on or off.
+- **Totals:** a tick beside each number or money column of the child list.
+
+**Create** writes the template (with its data format, below) and opens it in the PDF Designer. From there the shell
+is the user's: move and resize anything, change fonts and the accent colour, replace the logo, add text and lines,
+change the paper or the length, switch the page numbers. Preview renders it with real data.
+
+### The shell keeps its page
+
+- **Data format and samples from the project:** the fields' paths and types come from the page's entities; the samples
+  from the project's database (the first driver record that has child rows), so the first preview looks like a real
+  document, not placeholders.
+- **The template remembers its page** (`"source": { "page": "Order Entry" }`, an additive key). When the page changes,
+  the PDF Designer offers **Update from Page**: new fields wait in a tray of fields to place, fields the page dropped are
+  listed by the check; the user's layout is never redone.
+- **In the generated app:** a page with a template has a **Print** button in its toolbar: the driver's current record
+  (or the list as searched), filled by the generated `<Page> Report.incl` and rendered by ECM; Print, Save as PDF, Share,
+  File in ECM.
+
+### What ECM needs for it (additive to the spec, proposed in ECM's repository)
+
+| Need | Spec addition |
+|---|---|
+| Single page | `"page": { "max_pages": 1 }`; rows past the page are dropped, and `{{#more:items}}` (the rows left out) prints "and 12 more" |
+| Remember the page | `"source": { "page": "...", "project": "..." }`, ignored by the renderer |
+| The data format | `"data"` (above) |
+| Three levels (Customer -> Orders -> Lines in one document) | groups: a detail band inside a detail band. Not in ECM yet; until then the shell prints two levels (the driver and one child list) and says so in the sheet |
+
+### Order of work (with the module's)
+
+1. `tools/pdf_from_page_reference.py`: `Pages.json` + the model + the sheet's choices -> the template, written first and
+   checked by rendering it with ECM's own command-line renderer (`ecm_render_cli`, which builds without Wt), Northwind's
+   Order Entry as the test.
+2. The FB port in App Builder (`PDF From Page.incl`), the sheet in the Pages view, then the PDF Designer opens it.
+3. Update from Page; the Print button in generated pages.
+
 ## The template gallery
 
 New Template... offers starting templates, each with its data format and samples, kept in ECM (a workspace of

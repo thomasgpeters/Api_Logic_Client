@@ -140,6 +140,12 @@ application's logical flow between the pages": page names, relationships, associ
   `python3 tools/pages_reference.py --flow-example`; any project's by `--flow <project>/Pages.json`. The reference
   is `page_flow_svg`; the Studio's is its FB port (an SVG is text: FB writes it as the ERD generator writes its page).
 
+## Save as PDF Template (with the PDF Designer)
+
+A page is most of a printed document: Save as PDF Template... turns it into a PDF shell (branding, the driver's fields,
+the parent's block, the child rows as columns, totals, page numbers; single or multi-page) that the PDF Designer then
+lays out. See `PDF Designer Design.md` -> *From the Page Designer*.
+
 ## The invoice, as an example
 
 Page *Order Entry*: Order (Detail, driver) / Customer (Detail, follows Order as its parent, read-only) / OrderDetail

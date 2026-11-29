@@ -26,6 +26,17 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-11-29 — The Page Designer and the PDF Designer together
+
+- Author: the Page Designer "is a key piece to selling a usable tool ... but we need a PDF designer as well"; "in page
+  designer, an option to save as PDF template", a shell to brand, lay out, make single or multi-page, with page numbers.
+- Designed (`PDF Designer Design.md` -> *From the Page Designer*): the Page Designer decides what a document holds, the
+  PDF Designer how it looks. Each part maps to a band (branding -> page header; driver and parent Details -> report
+  header blocks; a child List -> column heading and detail rows; a Detail following a row -> a column; totals -> report
+  footer; copyright and page numbers -> page footer); a sheet chooses paper, one per record or the list, single or
+  multi-page, page numbers, branding, totals. Samples from the project's database; the template remembers its page
+  (Update from Page). ECM needs `max_pages` / `{{#more:}}` and, for three levels, groups.
+
 ## 2026-11-29 — Test scenarios: Start here (28 test cases)
 
 - Author: "I have not been able to test anything but a plain old vanilla generated app ... I haven't seen any business
