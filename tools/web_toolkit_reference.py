@@ -129,7 +129,8 @@ class Session:
             empty = '' if p.get('text') else ' fb-empty'
             return f'<div class="alert alert-{p["role"]}{empty}" role="status" aria-live="polite"{c}>{esc(p.get("text"))}</div>'
         if k == 'button':
-            return f'<button type="button" class="btn btn-{p.get("role") or "secondary"}" data-fb-input{c}{dis}>{esc(p["text"])}</button>'
+            native = f' data-fb-native="{esc(p["native"])}"' if p.get('native') else ''
+            return f'<button type="button" class="btn btn-{p.get("role") or "secondary"}" data-fb-input{native}{c}{dis}>{esc(p["text"])}</button>'
         if k == 'field':
             return (f'<div class="mb-3 fb-field"{c}>{label}<input class="form-control" type="{p["type"]}" id="fb-in-{esc(wid)}" '
                     f'data-fb-input value="{esc(p.get("value"))}" placeholder="{esc(p.get("placeholder"))}"{dis}></div>')
@@ -144,7 +145,7 @@ class Session:
             head = ''.join(f'<th scope="col">{esc(col)}</th>' for col in p['columns'])
             rows = ''.join(
                 f'<tr data-fb-row="{i}" tabindex="0"{" class=\"table-active\" aria-selected=\"true\"" if i == p.get("selected", -1) else ""}>'
-                + ''.join(f'<td>{esc(r.get(col))}</td>' for col in p['columns']) + '</tr>' for i, r in enumerate(p['rows']))
+                + ''.join(f'<td data-label="{esc(col)}">{esc(r.get(col))}</td>' for col in p['columns']) + '</tr>' for i, r in enumerate(p['rows']))
             return f'<div class="table-responsive fb-table"{c}><table class="table table-hover align-middle"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
         raise ValueError(k)
 
@@ -152,7 +153,9 @@ class Session:
         theme = f' data-fb-theme="{self.theme}"' if self.theme else ''
         body = ''.join(self.render(ch) for ch in self.widgets['page']['children'])
         self.rendered, self.updates = True, []
-        return (f'<!doctype html><html lang="en"{theme}><head><meta charset="utf-8"><title>Reference</title>'
+        return (f'<!doctype html><html lang="en"{theme}><head><meta charset="utf-8">'
+                '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Reference</title>'
+                '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
                 f'<meta name="fb-token" content="{self.token}"><meta name="fb-base" content="/">'
                 '<link rel="stylesheet" href="/fbweb/web.css"><script src="/fbweb/web.js" defer></script></head>'
                 f'<body><main class="fb-page container" data-fb-id="page" id="fb-page">{body}</main><div class="fb-busy" aria-hidden="true"></div></body></html>')
@@ -231,6 +234,10 @@ def build_test_page(s):
     s.add('page', 'noteForm', 'container', layout='form', entity='Note', fields=['note'], dirty=False, autosave=False)
     s.add('noteForm', 'note', 'field', label='Note', type='text', placeholder='', value='', attribute='Note', form='noteForm')
     s.add('page', 'theme', 'select', label='Theme', options=[{'code': '', 'title': 'System'}, {'code': 'dark', 'title': 'Dark'}], value='')
+    s.add('page', 'phone', 'container', layout='toolbar')
+    for wid, title, service in (('whereBtn', 'Where am I?', 'location'), ('photoBtn', 'Take a Photo', 'photo'), ('scanBtn', 'Scan a Code', 'scan')):
+        s.add('phone', wid, 'button', text=title, role='secondary', native=service)
+    s.add('page', 'phoneAnswer', 'text', text='', look='muted')
 
     def add(s, w, v):
         n = int(s.widgets['count']['props']['text']) + 1
@@ -267,6 +274,17 @@ def build_test_page(s):
     s.on('people', 'selected', record)
     s.on('more', 'clicked', more)
     s.on('theme', 'changed', theme)
+    def captured(s, w, v):
+        EVENTS.append((w, 'captured', v))
+        s.change('phoneAnswer', 'text', f'{w} captured')
+
+    def failed(s, w, v):
+        EVENTS.append((w, 'failed', v))
+        s.change('phoneAnswer', 'text', f'{w} failed: {v}')
+
+    for wid in ('whereBtn', 'photoBtn', 'scanBtn'):
+        s.on(wid, 'captured', captured)
+        s.on(wid, 'failed', failed)
     s.on('itemForm', 'saved', lambda s, w, v: EVENTS.append(('saved', s.widgets['product']['props']['value'])))
     for phase in ('shown', 'hidden', 'visible', 'leaving'):
         s.on('page', phase, lambda s, w, v, phase=phase: EVENTS.append(('page', phase, v)))
@@ -455,6 +473,113 @@ const setVisibility = (page, v) => page.evaluate((v) => { Object.defineProperty(
 """
 
 
+# phones and tablets: the layout at an iPhone's and an iPad's size, and the phone's services (WebNativeButton) - with a
+# stand-in for the iOS shell's bridge, and with the browser's own location and photo picker outside it
+PHONE_TEST = r"""
+const { chromium } = require('playwright');
+const url = process.argv[2];
+let failures = 0;
+const check = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok) failures++; };
+const state = async () => (await fetch(url + '__state')).json();
+const lastEvent = async (w) => (await state()).events.filter(e => e[0] === w).pop();
+const answered = (page, text) => page.waitForFunction((t) => document.querySelector('#fb-phoneAnswer').textContent.startsWith(t), text);
+(async () => {
+  const browser = await chromium.launch();
+  const errors = [];
+  const open = async (options, init) => {
+    const context = await browser.newContext(options);
+    const page = await context.newPage();
+    page.on('pageerror', (e) => errors.push(String(e)));
+    if (init) await page.addInitScript(init);
+    await page.goto(url);
+    await page.waitForLoadState('networkidle');
+    return page;
+  };
+
+  // an iPhone: one column, finger-sized controls, the table's rows as cards, nothing wider than the screen
+  let page = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  check('iPhone: the page never scrolls sideways', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  check('iPhone: buttons are at least 44 points tall', await page.evaluate(() => document.querySelector('#fb-add').getBoundingClientRect().height >= 44));
+  check('iPhone: fields use 16px text (Safari does not zoom in)', await page.evaluate(() => getComputedStyle(document.querySelector('#fb-in-nameField')).fontSize === '16px'));
+  check('iPhone: the table\'s rows are cards, each value beside its column\'s title', await page.evaluate(() => {
+    const td = document.querySelector('#fb-people tbody tr td');
+    return getComputedStyle(td).display === 'flex' && getComputedStyle(td, '::before').content === '"Name"'
+      && document.querySelector('#fb-people thead').getBoundingClientRect().height <= 1;
+  }));
+  check('iPhone: the head carries viewport-fit=cover and the Home Screen tags', await page.evaluate(() =>
+    document.querySelector('meta[name=viewport]').content.includes('viewport-fit=cover') && !!document.querySelector('meta[name=apple-mobile-web-app-capable]')));
+  await page.context().close();
+
+  // an iPad: the table keeps its columns
+  page = await open({ viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true });
+  check('iPad: the table keeps its heading and columns', await page.evaluate(() =>
+    getComputedStyle(document.querySelector('#fb-people tbody td')).display === 'table-cell' && document.querySelector('#fb-people thead').getBoundingClientRect().height > 10));
+  check('iPad: nothing wider than the screen', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.context().close();
+
+  // inside the iOS shell (a stand-in for its bridge): the request goes to the shell; its answer comes back as an event
+  const shell = (answer) => `window.__asked = []; window.webkit = { messageHandlers: { imagery: { postMessage: (m) => {
+      window.__asked.push(m); setTimeout(() => window.ImageryNative.done(m.id, ${answer}), 20); } } } };`;
+  page = await open({}, shell("{ ok: true, value: { text: 'ABC-123', kind: 'qr' } }"));
+  await page.click('#fb-scanBtn');
+  await answered(page, 'scanBtn captured');
+  const asked = await page.evaluate(() => window.__asked);
+  check('shell: the scan request went to the shell ({ id, service, args })', asked.length === 1 && asked[0].service === 'scan' && typeof asked[0].id === 'number');
+  let ev = await lastEvent('scanBtn');
+  check('shell: the answer reached FB as "captured", JSON text', ev && ev[1] === 'captured' && JSON.parse(ev[2]).text === 'ABC-123');
+  check('shell: ImageryNative says it is in the shell', await page.evaluate(() => window.ImageryNative.inShell()));
+  check('shell: an answer for an unknown request is ignored', await page.evaluate(() => { window.ImageryNative.done(999, { ok: true }); return true; }));
+  await page.context().close();
+
+  page = await open({}, shell("{ ok: false, error: 'The user did not allow the camera.' }"));
+  await page.click('#fb-photoBtn');
+  await answered(page, 'photoBtn failed');
+  ev = await lastEvent('photoBtn');
+  check('shell: a refusal reaches FB as "failed", with the reason', ev && ev[1] === 'failed' && ev[2] === 'The user did not allow the camera.');
+  await page.context().close();
+
+  // a browser, outside the shell: its own location; a photo from its picker, scaled; no scanner
+  page = await open({ permissions: ['geolocation'], geolocation: { latitude: 32.2949, longitude: -64.7814, accuracy: 25 } });
+  check('browser: not in the shell', !(await page.evaluate(() => window.ImageryNative.inShell())));
+  await page.click('#fb-whereBtn');
+  await answered(page, 'whereBtn captured');
+  ev = await lastEvent('whereBtn');
+  const place = ev && JSON.parse(ev[2]);
+  check('browser: the location from the browser (latitude, longitude, accuracy)', place && Math.abs(place.latitude - 32.2949) < 1e-6 && Math.abs(place.longitude + 64.7814) < 1e-6 && place.accuracy === 25);
+
+  const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 2000; c.height = 1000;
+    const g = c.getContext('2d'); g.fillStyle = '#2f5d8a'; g.fillRect(0, 0, 2000, 1000); return c.toDataURL('image/png').split(',')[1]; });
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#fb-photoBtn')]);
+  check('browser: the photo button opens the picker, camera first', (await chooser.element().getAttribute('capture')) === 'environment');
+  await chooser.setFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await answered(page, 'photoBtn captured');
+  ev = await lastEvent('photoBtn');
+  const photo = ev && JSON.parse(ev[2]);
+  check('browser: the photo arrives as JPEG, scaled to 1280 on its long side', photo && photo.width === 1280 && photo.height === 640
+    && photo.type === 'image/jpeg' && Buffer.from(photo.jpeg, 'base64').slice(0, 2).toString('hex') === 'ffd8');
+  check('browser: the photo fits in one event (under 1 MB)', ev && ev[2].length < 1000000);
+
+  await page.click('#fb-scanBtn');
+  await answered(page, 'scanBtn failed');
+  ev = await lastEvent('scanBtn');
+  check('browser: a service only the app has fails politely', ev && ev[1] === 'failed' && ev[2] === 'Only in the app');
+  await page.context().close();
+
+  page = await open({ permissions: [], geolocation: { latitude: 1, longitude: 1 } });
+  await page.click('#fb-whereBtn');
+  await answered(page, 'whereBtn failed');
+  check('browser: location refused - "failed" with the reason', (await lastEvent('whereBtn'))[2] === 'The location was not allowed.');
+  await page.context().close();
+
+  check('no script errors', errors.length === 0);
+  if (errors.length) console.log(errors.join('\n'));
+  await browser.close();
+  console.log('web toolkit, phones: ' + (failures ? failures + ' failed' : 'all passed'));
+  process.exit(failures ? 1 : 0);
+})().catch((e) => { console.log('FAIL ' + e); process.exit(1); });
+"""
+
+
 def run_tests():
     import shutil
     import subprocess
@@ -466,14 +591,17 @@ def run_tests():
     srv = serve(0)
     url = f'http://127.0.0.1:{srv.server_address[1]}/'
     with tempfile.TemporaryDirectory() as tmp:
-        script = os.path.join(tmp, 'web_toolkit_test.js')
-        open(script, 'w').write(BROWSER_TEST)
-        run = subprocess.run([node, script, url], capture_output=True, text=True, timeout=180)
+        ok = True
+        for name, test in (('web_toolkit_test.js', BROWSER_TEST), ('web_toolkit_phone_test.js', PHONE_TEST)):
+            script = os.path.join(tmp, name)
+            open(script, 'w').write(test)
+            run = subprocess.run([node, script, url], capture_output=True, text=True, timeout=180)
+            print(run.stdout.rstrip())
+            if run.returncode != 0 and run.stderr:
+                print(run.stderr.rstrip())
+            ok = ok and run.returncode == 0
     srv.shutdown()
-    print(run.stdout.rstrip())
-    if run.returncode != 0 and run.stderr:
-        print(run.stderr.rstrip())
-    return run.returncode == 0
+    return ok
 
 
 if __name__ == '__main__':
