@@ -6,6 +6,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — The brief for Brian and Bernie (off list)
+
+- Author: the screenshots and the opener in a single PDF, at most five pages, for Brian and Bernie before the list.
+  `tools/make_fb_brief.py` writes `docs/brief/FutureBasic for Many More People.pdf` (5 pages): the opener, what exists
+  (with Available / In testing / Designed), the Mac app, the web and the iPhone, the hybrid design. The Web Toolkit
+  screenshots are rendered from the real web.js and web.css each run; the Mac app's (`docs/brief/mac-app.png`) and the
+  Orders example's (`docs/brief/orders-web.png`) come from the author's Mac - until then a marked slot (Mac app) and
+  the toolkit's test page (web).
+
 ## 2026-11-29 — The hybrid app, built: pages on the phone, the bridge, the Swift shell
 
 - Author: "move through some steps to get the basis of the Web app built ... a discussion I'm gonna have with Brian
