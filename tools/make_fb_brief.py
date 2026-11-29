@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-make_fb_brief - "FutureBasic, for many more people": the off-list brief for Brian and Bernie, as a PDF (a title page and 5 pages)
+make_fb_brief - "FutureBASIC for the Masses": the off-list brief for Brian and Bernie, as a PDF (a title page and 5 pages)
 
     python3 tools/make_fb_brief.py            writes docs/brief/FutureBasic for Many More People.pdf
 
@@ -62,7 +62,7 @@ const [src, out] = process.argv.slice(2);
   await page.waitForLoadState('networkidle');
   await page.pdf({ path: out, format: 'Letter', printBackground: true, margin: { top: '0.55in', bottom: '0.6in', left: '0.7in', right: '0.7in' },
                    displayHeaderFooter: true, headerTemplate: '<span></span>',
-                   footerTemplate: '<div style="font: 8px Helvetica, Arial, sans-serif; color: #6a7380; width: 100%; padding: 0 0.7in; display: flex; justify-content: space-between;"><span>FutureBasic, for many more people - for Brian and Bernie, not for the list yet</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>' });
+                   footerTemplate: '<div style="font: 8px Helvetica, Arial, sans-serif; color: #6a7380; width: 100%; padding: 0 0.7in; display: flex; justify-content: space-between;"><span>FutureBASIC for the Masses - for Brian and Bernie, not for the list yet</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>' });
   await browser.close();
 })();
 """
@@ -102,7 +102,7 @@ def page_html():
     web_caption = ('The Orders example, written in FutureBasic with the Web Toolkit, in a desktop browser.' if os.path.exists(orders)
                    else 'A Web Toolkit page in a desktop browser (the toolkit\'s test page: every widget, written in FutureBasic).')
     svg = lambda name: f'file://{os.path.join(DESIGN, name)}'
-    return f"""<!doctype html><html><head><meta charset="utf-8"><title>FutureBasic, for many more people</title><style>
+    return f"""<!doctype html><html><head><meta charset="utf-8"><title>FutureBASIC for the Masses</title><style>
   @page {{ size: Letter; }}
   :root {{ --ink:#1b2330; --muted:#566173; --line:#d9e0ea; --accent:#2f5d8a; --avail:#2e7d4f; --testing:#a26a12; --designed:#6a4c93; }}
   body {{ margin:0; color:var(--ink); font: 10.5pt/1.5 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; }}
@@ -147,7 +147,7 @@ def page_html():
 <section class="title-page">
   <img class="logo" src="file://{html.escape(LOGO)}" alt="Imagery Business Systems">
   <div class="eyebrow">For Brian and Bernie, before anything goes to the list</div>
-  <h1>FutureBasic, for many more people</h1>
+  <h1>FutureBASIC for the Masses</h1>
   <p class="subtitle">App Builder for FutureBasic, the free modules,<br>and FutureBasic apps on the web, the iPhone and the iPad</p>
   <div class="opening">
   <p class="summary">FutureBasic already builds real Mac apps. With App Builder for FutureBasic and three free modules,
