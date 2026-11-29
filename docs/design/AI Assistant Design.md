@@ -1,6 +1,7 @@
 # AI Assistant Design: rules in natural language, and a designer's second opinion
 
-Status: design (author, 2026-11-26). Nothing is built yet; see BACKLOG.
+Status: design (author, 2026-11-26). Built 2026-11-29: the connector, the rules check in FB and the Rules page with
+Translate and approve, rules written in FB for now (`features/RULES_AS_SENTENCES_FEATURE.md`); the rest: BACKLOG.
 
 ## The problem
 

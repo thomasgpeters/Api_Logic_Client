@@ -405,7 +405,7 @@ You **declare** them once, and **LogicBank for FutureBasic** enforces them on ev
 - **`Rules.incl`** in the generated project is yours: write rules in FB in its `DeclareRules`
   function. It is created once and never overwritten.
 - **`Studio Rules.incl`** is generated from the project's `Rules.json` every time you
-  *Generate App* (the rules imported from ALS, §11, and later the Rules page). Don't edit it;
+  *Generate App* (the rules approved on the Rules page, §10.5, and those imported from ALS, §11). Don't edit it;
   it is rewritten. Without a `Rules.json` it holds an empty `DeclareStudioRules`.
 - The app's main program calls both, then `LogicActivate`.
 
@@ -520,6 +520,41 @@ formulas that depend on each other in a circle) and refuses to start the rules i
 wrong, with an alert and the details in NSLog. With `isLoggingOn`, the NSLog window shows each
 rule as it fires, indented by how far the save has chained.
 
+### 10.5 Rules as sentences: the Rules page
+
+Write a rule the way you would say it, in your model's own names, and App Builder's AI translates it into
+LogicBank for FutureBasic rules. You read them and approve them; nothing the AI proposes is used until you do.
+
+1. **Project > Rules** (⌘4) with a project open.
+2. The first time, **AI Key…**: paste your Anthropic API key (console.anthropic.com, API Keys). It is kept in
+   your Keychain and shown again only by its last four characters. Leave the field empty to remove it.
+3. Type a sentence, for example *A Customer's Balance is the sum of its Orders' AmountTotal where ShippedDate is
+   empty.* After two letters of a word, the model's entity, attribute and relationship names are offered.
+4. **Translate** (or Return). The AI thinks first, so allow up to a minute or two. Then one of three things
+   happens:
+   - **A question.** The sentence could mean two things (which child list, which code). Answer it, and the
+     translation goes on.
+   - **Rules to approve.** App Builder first checks them against the model: every entity, attribute, parent role
+     and child list must exist, and a rule may only read and compute. When the check finds something, the AI is
+     told and asked again, twice at most. Then you see each rule's title, the rule in plain terms and its
+     FutureBasic. **Approve** saves them to the project's `Rules.json`; **Discard** drops them.
+   - **Not translated.** The sentence names something the model doesn't have, or asks for something no rule
+     can do (send an email). The page says why, and what would work instead.
+5. The page lists the project's rules: on or off, the entity, the kind, the sentence. Select one to see it in
+   full. **Switch Off** keeps a rule but leaves it out of the app; **Remove Rule** deletes it.
+6. **Generate App** writes the rules that are switched on into `FBapp/Studio Rules.incl`, checked against the
+   model as it is then. A rule that no longer fits (a column renamed, say) is written switched off, with the
+   reason, so the app still builds, and you are told which.
+
+What is sent to Anthropic: the sentence, the model's names and types (tables, columns, keys, relationships) and
+the rules already approved. Your data and the database file are never sent. The prompt is a file you can read
+and change: `Templates/AI/Rules Prompt.md` in App Builder's workspace (Application Support).
+
+The rules may call four helpers that every `Studio Rules.incl` carries: `StudioDays( first, last )` (the days
+between two ISO dates, both counted), `StudioOnOrAfter( a, b )`, `StudioRound( x, places )` and
+`StudioRoundUp( x, step )`. The samples (`samples/Telecom`, `Customs`, `FlightPlanner`) each have a
+`Rule Sentences.md`: every rule of the sample as a sentence to try, with the rule expected.
+
 ## 11. Importing and exporting ALS rules (`declare_logic.py`)
 
 > **For now:** App Builder contains no Python, so these two commands say "coming" until they are
@@ -630,6 +665,8 @@ names it), and the Control popup needs an attribute selected in the table.
 | | Open Project… | ⌘O | |
 | | Recent Projects | ⌘1 | |
 | | Entity Definitions | ⌘2 | a project |
+| | Pages (shown with Professional) | ⌘3 | a project, Professional |
+| | Rules | ⌘4 | a project; an Anthropic API key to translate |
 | | Clear Recent Projects | | |
 | | Close Project | ⇧⌘W | a project |
 | | Project Settings… | ⌘; | a project |
@@ -680,9 +717,10 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
 
 ## 18. What is not built yet
 
-- **The Rules page** in App Builder: the rules of `Rules.json` in a list, an editor with the
-  model's entities and attributes to pick from, and checking. Until then, write rules in
-  `Rules.incl`, or import them (§11) and edit `Rules.json`.
+- **Editing a rule on the Rules page.** Today a rule is approved, switched off or removed; to change one, write
+  the sentence again. The rule's expressions are FutureBasic for now; a neutral expression language, from which
+  both FutureBasic and ALS's Python are written, comes next (`design/AI Assistant Design.md`).
+- **Suggest Rules and Suggest Controls**: the AI proposing rules and Form controls for a model.
 - **Apps from API Logic Server projects** (Professional): App Builder opens, designs and generates
   screens for them; the data side that talks to the server, and sign-in, come next.
 - **More Form controls**: toggle switch, combo box, calendar and colour pickers, formatted date and

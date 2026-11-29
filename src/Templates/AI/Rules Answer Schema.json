@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["outcome", "question", "explanation", "rules"],
+  "properties": {
+    "outcome": {"type": "string", "enum": ["rules", "question", "cannot"]},
+    "question": {"type": "string"},
+    "explanation": {"type": "string"},
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "entity", "title", "attr", "list", "childAttr", "role", "parentAttr",
+                     "where", "body", "expression", "condition", "message", "action"],
+        "properties": {
+          "kind": {"type": "string", "enum": ["formula", "constraint", "sum", "count", "copy", "parentCheck",
+                                              "deleteAction", "rowEvent", "commitEvent"]},
+          "entity": {"type": "string"},
+          "title": {"type": "string"},
+          "attr": {"type": "string"},
+          "list": {"type": "string"},
+          "childAttr": {"type": "string"},
+          "role": {"type": "string"},
+          "parentAttr": {"type": "string"},
+          "where": {"type": "string"},
+          "body": {"type": "string"},
+          "expression": {"type": "string"},
+          "condition": {"type": "string"},
+          "message": {"type": "string"},
+          "action": {"type": "string"}
+        }
+      }
+    }
+  }
+}

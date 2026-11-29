@@ -40,7 +40,10 @@ mode work without extra code).
   - `Page Designer.incl` — the Pages view (Professional, Project > Pages): pages, the entity palette, the page's parts; drag and drop, the sheet on a drop; Cocoa, the model work called back in FB.
   - `New Project.incl` — the New Project view (`NewProjectView.xib`): name + SQLite database → a project (the lite edition's catalyst); the ALS form is one button away.
   - `Project Settings.incl` — the Project Settings view (`ProjectSettingsView.xib`): the About text (≤ 250 chars, the app's `Credits.rtf`) and branding (logo, tag-line, copyright for the app shell).
-  - `Rules Bridge.incl` — Import / Export Rules (declare_logic.py) and `Studio Rules.incl` on Generate App; until its port to FB it says "coming" and writes an empty `Studio Rules.incl`.
+  - `Rules Bridge.incl` — Import / Export Rules (declare_logic.py; still "coming") and `Studio Rules.incl` on Generate App, from `Rules.json` (rules that no longer fit the model written switched off).
+  - `AI Connector.incl` — Claude through Anthropic's Messages API: the key in the Keychain, the request (structured output, fallbacks), the answer.
+  - `Rules Model.incl` — rules as sentences: the model as text for the prompt, the answer's rules, the check, `Rules.json`, `Studio Rules.incl` with its helpers (the FB port of `tools/rules_ai_reference.py` and `rules_bridge.py generate`).
+  - `Rules Page.incl` — the Rules page (Project > Rules, ⌘4): a sentence, Translate, approve; the project's rules (`docs/features/RULES_AS_SENTENCES_FEATURE.md`).
   - `ERD Generator.incl` — Model > Show Model Diagram: `<project>/Model ERD.html` from the `Templates/ERD` page, the model and `Rules.json`.
   - `Recent Projects.incl` — the Recent Projects list (`Recent Projects.json` in Application Support), shown on the Welcome view.
   - `ALS Model.incl` — an ALS project's model, parsed as text (never run): `database/models.py`, else `app_model.yaml` / `admin.yaml` (attributes, keys, relationships, display column).
@@ -93,6 +96,7 @@ mode work without extra code).
   - `App Data Lite.incl` — the app's data interface (list / save / remove / login, answers in `AppDataDone`), Lite edition: SQLite + the rules engine.
   - `App Shell.incl` — the generated app's frame: nav bar, header, footer, pages, theme menu (`features/APP_SHELL_FEATURE.md`); its buttons are pills (`Pill Buttons.incl`, `gThemePillButtons`).
   - `Binding Support.incl`; `Auto Complete.incl` (a foreign key as a text field that finds the parent record as you type: the list under or over the field, the key kept behind the scenes; its settings in App Builder's row under the Control popup); `Record Popover.incl` (a lookup Dropdown's info button: the chosen parent's details in a popover); `Record Tiles.incl` (a List's records as tiles, three or four across: the name as a subheading, other fields smaller; a Grid / Tiles switch in the List card's title row). `ALS Client.incl`, `ALS Binding.incl`, `ALS App.incl` are no longer copied into apps: the start of the Professional runtime, to move to its private repository.
+- `src/Templates/AI/` — the Rules page's prompt (`Rules Prompt.md`) and the answer's JSON schema, copied into the workspace with the other templates so the prompt can be tuned there.
 - `src/Templates/` — starting files for generated apps, copied only when missing
   (from `workspace/Templates`, see above): `ERD/Model ERD.html` (the model diagram page), `Project/Settings2.plist`, `App/EventHandlers.incl`,
   `App/Menus.incl`, `App/Theme.incl` (the colours), `App/Rules.incl` (the app's business rules). `Windows.incl` is generated from the model the same way (only when missing).
@@ -115,6 +119,7 @@ mode work without extra code).
   `logic_reference.py` (reference logic engine + acceptance scenarios: `--test <db.sqlite>`),
   `make_logic_test.py` (builds the FB test project for the same scenarios, to run on a Mac),
   `rules_bridge.py` (declare_logic.py import / export, Rules.json check, FB rule generation),
+  `rules_ai_reference.py` (rules as sentences: the AI request, its answer, the check; `--live` sends one with ANTHROPIC_API_KEY),
   `check_erd_page.py` (test: the model diagram page in headless Chromium),
   `check_app_pages.py` (test: the generated App Pages.incl lints with the runtime),
   `update.sh` (on the Mac, FB quit: the project files FB rewrites put back, other changes stashed, up to date with main),

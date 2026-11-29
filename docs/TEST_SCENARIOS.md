@@ -154,6 +154,35 @@ Purpose: The entity-relationship diagram and its tools.
 3. Click an entity. -> A side panel shows its relationships, rules and attributes; the others dim.
 4. Scroll to zoom, drag the background, use Find, switch the theme, Export SVG. -> Each works; the SVG file is saved.
 
+### E-02 The Rules page and the API key
+Purpose: The Rules page opens, and the key is kept in the Keychain.
+Before: A project made from samples/Telecom/telecom.sqlite; an Anthropic API key (console.anthropic.com).
+1. Project menu, Rules (Command-4). -> The Rules page: a sentence field, Translate, an empty list of rules; the crumb trail ends in Rules; the menu item is ticked.
+2. AI Key..., paste the key, OK. -> The status says the key ending in its last four characters is used. Keychain Access shows an item "App Builder for FutureBasic AI".
+3. Type "Trav" in the sentence field. -> The model's names starting with it are offered (TravelPlan, TravelPlanCountry, ...).
+
+### E-03 A sentence translated and approved
+Purpose: A sentence becomes rules, checked, and is saved only when approved.
+Before: E-02.
+1. Enter: A TravelPlan's Price is the sum of its TravelPlanCountry Amount. Translate. -> The spinner turns; within two minutes a sheet shows the rule: a sum, TravelPlan.Price = sum of TravelPlanCountryList.Amount.
+2. Discard. -> Nothing is added to the list.
+3. Translate it again and Approve. -> The rule is in the list (On, TravelPlan, sum); <project>/Rules.json holds it with the sentence.
+4. Select it, Switch Off; then Switch On. -> The On column follows; Rules.json too.
+5. Enter a sentence that names a column the model lacks (A TravelPlan's Colour is red). -> Not translated, with the reason; nothing is added.
+6. Enter an ambiguous sentence (A Phone's total is the sum of its plans). -> A question, or rules that name an existing child list; answering a question continues the translation.
+
+### E-04 The approved rules in the app
+Purpose: Generate App writes the approved rules, and the app enforces them.
+Before: E-03, with a few rules from samples/Telecom/Rule Sentences.md approved (the app's own Rules.incl left as the template).
+1. Generate App. -> FBapp/Studio Rules.incl holds the helpers (StudioDays, ...), a function per rule and DeclareStudioRules.
+2. Build the app in FutureBasic. -> It builds.
+3. In the app, change a value a rule reads (a TravelPlanCountry's dates). -> The values the rules keep follow (Days, Amount, the plan's Price).
+
+### E-05 A rule that no longer fits the model
+Purpose: A rule the model has outgrown does not stop the app from building.
+Before: E-04.
+1. In Rules.json, change a rule's attr to a name the model lacks, and Generate App. -> A notice lists the rule and why; Studio Rules.incl has it as "switched off" with the reason; the app builds.
+
 ## F. Generating the app
 
 ### F-01 Generate App

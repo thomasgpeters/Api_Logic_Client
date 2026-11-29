@@ -21,6 +21,7 @@ Runs, in order:
     2. the logic engine's scenarios      (tools/logic_reference.py --test)
     3. every rule proven                 (tools/logic_reference.py --prove)
     4. the rules bridge: declare_logic.py import / export, check, FB generation (tools/rules_bridge.py --test)
+       and rules as sentences: the AI request, its answer, the check (tools/rules_ai_reference.py --test)
     5. the FB test project assembles and lints clean (tools/make_logic_test.py)
     6. the generated App Pages.incl lints with the runtime and templates (tools/check_app_pages.py)
     7. the model diagram page: filled as ERD Generator.incl fills it, drawn in headless Chromium
@@ -131,6 +132,7 @@ run "pill buttons: one module, identical in the Studio and the runtime" cmp "$he
 run "logic engine: scenarios (Python reference)" python3 "$here/tools/logic_reference.py" --test "$db"
 run "logic engine: every rule proven (each rule left out must fail a scenario)" python3 "$here/tools/logic_reference.py" --prove "$db"
 run "rules bridge: declare_logic.py import / export, Rules.json check, FB generation" python3 "$here/tools/rules_bridge.py" --test "$db"
+run "rules as sentences: the AI request, its answer, the check (recorded answers)" python3 "$here/tools/rules_ai_reference.py" --test "$db"
 
 work=$(mktemp -d)
 run "logic engine: the FB test project builds from the runtime and lints clean" sh -c "python3 '$here/tools/make_logic_test.py' '$db' '$work/LogicTest' >/dev/null && python3 '$here/tools/fblint.py' --headers '$headers' '$work/LogicTest'"

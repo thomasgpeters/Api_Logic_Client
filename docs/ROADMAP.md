@@ -68,7 +68,7 @@ Design: [Logic Engine Design](design/Logic%20Engine%20Design.md).
 | LogicBank for FutureBasic: formulas, constraints, sums, counts, copies, parent checks, delete actions, events (70 scenarios, every rule proven) | done |
 | `declare_logic.py` import and export (the Python reference, `tools/rules_bridge.py`) | built; the FB port is next |
 | The Rules page in App Builder: `Rules.json`, the check, Explain | next |
-| Rules from plain sentences, with AI (`design/AI Assistant Design.md`) | designed |
+| Rules from plain sentences, with AI (`design/AI Assistant Design.md`) | Rules page built 2026-11-29, to verify on a Mac; Suggest Rules and Controls designed |
 
 ## Phase 6: the free modules and the site
 

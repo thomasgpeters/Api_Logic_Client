@@ -6,6 +6,23 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — Rules as sentences: the Rules page
+
+- Author: "I need to be able to try building rules with natural language". Built the design's steps 3 to 5 (with
+  rules written in FB for now): `AI Connector.incl` (Claude, Messages API, key in the Keychain, structured output,
+  fallbacks), `Rules Model.incl` (model text, the answer's rules, the check, Rules.json, Studio Rules.incl),
+  `Rules Page.incl` (Project > Rules, ⌘4). Generate App now writes the approved rules (it wrote an empty file).
+- The prompt and schema are templates (`src/Templates/AI`), tunable in the workspace; the page copies them in when
+  the workspace predates them (the menu item to update templates is hidden outside debug builds).
+- The reference first, then the port: `tools/rules_ai_reference.py` (40 checks), and `rules_bridge.generate` gained
+  bodies and the helpers. The test holds the FB port to the reference's helpers and patterns, character for character.
+- fblint caught `resources` and `block` as names (FB keywords) and `for ... in` over an expression; fixed before
+  hand-over. Forward references (the page's action, the network's handler) are pointers in globals, as `ALS App.incl` does.
+- `samples/*/Rule Sentences.md`: every sample rule as a sentence with the rule expected (written by three helpers in
+  parallel from the rules files). The sample databases were checked against fresh builds; Flight Planner's was rebuilt
+  (its stored schema text predated the Professional rename).
+- Not built on a Mac yet: the page's Cocoa is C.
+
 ## 2026-11-29 — The ib icon on generated apps
 
 - Author: "can you apply the same app ICON to the build apps". `src/Templates/App/AppIcon.icns` (written by

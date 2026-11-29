@@ -224,11 +224,16 @@ LogicBank rules - LogicBank for FutureBasic in the app, `declare_logic.py` in AL
   About Imagery window from the site too (author, 2026-11-26)
 - [ ] The neutral expression language for formulas / constraints / where (FB and Python generated from it);
   `Rules.json` keeps each rule's sentence
-- [ ] The rules check in FB (port of `rules_bridge.py check`), with the engine's limits the samples found
-- [ ] The AI connector (FB, URLSession, key in the Keychain, prompts as Templates, answers saved in `<project>/AI/`):
-  Claude first, behind a narrow interface; every edition, the user's own key
-- [ ] Rules page: grounded sentences (type-ahead from the model), Translate, approve
-- [ ] Suggest Rules; the evaluation on Telecom, Customs and Flight Planner (sentences from their READMEs)
+- [x] The rules check in FB (`Rules Model.incl`: `RulesCheckRule`, `RulesCheckAll` with cycles), 2026-11-29
+- [x] The AI connector (`AI Connector.incl`: URLSession, key in the Keychain, prompt and schema as Templates/AI),
+  Claude first; every edition, the user's own key, 2026-11-29 - [ ] answers saved in `<project>/AI/`
+- [x] Rules page: sentences with the model's names offered as you type, Translate, a question answered, approve;
+  Generate App writes `Studio Rules.incl` from `Rules.json` in FB, 2026-11-29 (`features/RULES_AS_SENTENCES_FEATURE.md`)
+- [ ] Verify on a Mac: the Rules page builds and runs (its Cocoa is C, unbuilt), TEST_SCENARIOS E-02 to E-05
+- [ ] Rules page: edit a rule (today approve, switch off, remove); show the rules that fail the check in the list
+- [x] The sentences for the evaluation: `samples/*/Rule Sentences.md` (Telecom 39, Customs 93, Flight Planner 104)
+- [ ] Suggest Rules; the evaluation on Telecom, Customs and Flight Planner (translate every sentence, compare with
+  the expected rule, run the scenarios)
 - [ ] Suggest Controls into `Design.json`
 - [ ] Professional: `declare_logic.py` from the same rules, sentences as comments; the scenarios run against ALS;
   translation through the ALS project's `genai-logic` when it has it, else the Studio's connector
