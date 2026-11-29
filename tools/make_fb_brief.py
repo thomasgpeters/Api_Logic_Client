@@ -167,7 +167,7 @@ def page_html():
 </section>
 
 <section>
-  <h1 style="font-size:20pt">The conversation I'd like to have</h1>
+  <h1 style="font-size:20pt">A different way to deliver business applications using FutureBASIC</h1>
   <p class="lead">I'd like to talk with you about how FutureBasic could reach a much larger audience: people who know
     their business and their data, and want a real Mac app, on the web and on the phone, without first becoming Cocoa
     experts.</p>
