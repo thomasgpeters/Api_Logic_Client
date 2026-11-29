@@ -6,6 +6,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — tools/update.sh: one step to update the Mac
+
+- The first build after the merge failed: "Unknown function ... PagesShow". The files were there; the FB editor had
+  the project open during the pull and wrote its old file list back into `data.fbproj`, leaving out the two new
+  files. The author: "let's avoid that with more explicit instructions. I am in a time crunch."
+- `tools/update.sh`: refuses while FutureBasic runs, puts back every project's `data.fbproj` and `Window.plist`,
+  stashes other local changes (and says so), fast-forwards to origin/main, and says what to open. CLAUDE.md now says
+  to give exactly that: quit FutureBasic, run `tools/update.sh`.
+
 ## 2026-11-28 — Lite needs no licence; Professional hidden until it is licensed; the menus cleaned up
 
 - The author changed course: "lite needs no license key, but it should have an upgrade menu in the help menu. we also
