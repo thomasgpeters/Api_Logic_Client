@@ -42,7 +42,16 @@ if ! git merge --ff-only -q origin/main; then
 fi
 echo "update: up to date with main ($(git log -1 --format='%h %s' | cut -c1-80))"
 
-# 5. what to open
+# 5. the Studio's project lists its files (an empty list builds only the main program, with no error)
+count=$(grep -a -c "include\|resources" "src/AppBuilder/Studio for FB.fbeproj/data.fbproj" || true)
+echo "update: the Studio's project lists $count files and resources"
+if [ "${count:-0}" -lt 40 ]; then
+    echo "update: that is too few - the project file is damaged. Tell me; do not build."
+    exit 1
+fi
+
+# 6. what to open
 echo
-echo "Now open FutureBasic, then src/AppBuilder/Studio for FB.fbeproj, and build."
+echo "Now open FutureBasic by double-clicking src/AppBuilder/Studio for FB.fbeproj in Finder (not from FB's recent list),"
+echo "check its project window lists the files, and build. A build that compiles only _1_Studio_for_FB.m built nothing."
 echo "Before the next pull: quit FutureBasic first, then run tools/update.sh again."

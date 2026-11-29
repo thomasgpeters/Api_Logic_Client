@@ -97,6 +97,11 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
     anchor did not match (indentation, a `·` written as a character, not an escape) and the assertion stopped the
     script before half a change was written.
 20. **Search case-insensitively before saying "none left"** (the Enterprise rename): `grep -i`.
+22. **A build that "succeeded" but compiled only `_1_Studio_for_FB.m`** (2026-11-29). The project's `data.fbproj` had
+    been emptied on the Mac after the update (the FB editor again), so FB built the main program alone - no error, no
+    resources. **Guard:** `tools/update.sh` counts the project's files and refuses to go on with too few; open the
+    project by double-clicking the `.fbeproj` in Finder and look at its file list before building; a Build Log that
+    compiles one or two parts built nothing.
 21. **The same Build Log after a merge** (2026-11-29). The pull request had been merged before the fix was pushed, so
     `main` did not have it. **Guard:** the hand-over names the latest commit; `tools/update.sh` prints the commit it
     reached; they must match.
