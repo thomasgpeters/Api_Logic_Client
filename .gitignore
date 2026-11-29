@@ -11,3 +11,6 @@ site/
 # nginx run from a folder (the FastCGI Test, the Web Toolkit's template and example)
 nginx.pid
 nginx-error.log
+
+# release builds (tools/make_dmg.sh)
+dist/

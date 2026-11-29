@@ -20,7 +20,13 @@ Status: built here (2026-11-26); not yet built on a Mac. The License Server's si
     | Professional | `0x01FF` | Lite's, plus ALS projects, the Professional runtime, rules exchange, integration, authorization, governance, genai-logic |
 - **The Licence page and menu** (author, 2026-11-28: simple, few menus, as little resistance as possible to getting a
   licence): `src/AppBuilder/Licence Window.incl`.
-  - The App Builder menu, after About: **Licence…** only.
+  - **Since 2026-11-28 (author): Lite needs no licence** - `LicenceAllows` always allows Lite's features
+    (`_licenceLiteFeatures`); nothing is asked at launch. **Help → Upgrade to Professional…** ("Your Licence…" once
+    Professional) opens the Licence page, the one place Professional is described ("the marketing screen"). Professional's
+    menu items and the New Project page's API Logic Server button are hidden until a Professional licence is entered
+    (`LicenceUpdateMenus`, `MenuItemSetHidden`); a hidden item's shortcut gets a beep. The developer's commands are hidden
+    unless `STUDIO_DEBUG_MENU`. What follows below the Lite-licence lines is the earlier design.
+  - The App Builder menu, after About: **Licence…** only (before 2026-11-28).
   - The **Licence page** is a page of the Studio's window (across its width; crumb *Projects / Licence*), information
     and buttons, built in Cocoa (`LicencePageBuild`: a raised card, a grid of rows, what the licence includes with a
     tick or a lock, the buttons). Never the key.

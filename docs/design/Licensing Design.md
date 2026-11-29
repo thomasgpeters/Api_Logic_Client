@@ -7,6 +7,11 @@ Professional a separate private build that swaps `Edition.incl`). Nothing is bui
 
 - **One application.** App Builder for FutureBasic (the built app: Studio for FB) is the same app for Lite and
   Professional. Professional features are in every copy, switched on by the licence.
+- **Changed 2026-11-28 (author): "lite needs no license key, but it should have an upgrade menu in the help menu" -
+  and "hide professional features until the user upgrades; the only indication of any professional features will be
+  in the marketing screen" (the Licence page).** Lite runs with no licence; Help > Upgrade to Professional opens the
+  Licence page; Professional's commands are hidden until its licence is entered. What follows on Lite licences is
+  history.
 - **Lite has a licence too.** Users register on the Imagery License Server, get a free Lite licence, and only
   then download the app.
 - **Upgrade from inside the app.** A Licence menu shows the licence and leads to the Professional upgrade.

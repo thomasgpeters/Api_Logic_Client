@@ -156,7 +156,7 @@ SELECT "o"."Id" AS "Order",
 
 | You need | Editions | Where it stands |
 |---|---|---|
-| A Mac with FutureBasic 7 | **Lite**, free with registration: apps on your Mac, from a SQLite database | Generated apps build and run on the Mac |
+| A Mac with FutureBasic 7 | **Lite**, free, no licence needed: apps on your Mac, from a SQLite database | Generated apps build and run on the Mac |
 | Xcode's command-line tools (FB needs them anyway) | **Professional**: API Logic Server projects, rules shared with `declare_logic.py` | Rules engine checked against 70 scenarios; every rule proven needed |
 | A SQLite database, or an API Logic Server project | Three-tier Professional apps that talk to the server's JSON:API | In development |
 

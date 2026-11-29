@@ -111,7 +111,7 @@ EDITION_FEATURES = [
     ('Included', [
         ('The free modules in every app: the SQL Generator and LogicBank for FutureBasic (MIT)', True, True, 'Available'),
         ('The test scenario guide: every feature, step by step', True, True, 'Available'),
-        ('Licence', 'free, with registration', 'paid', ''),
+        ('Licence', 'free, no licence needed', 'paid', ''),
     ]),
 ]
 
@@ -451,7 +451,7 @@ def build(out):
     # App Builder
     register = licence_server()
     if APP_BUILDER_RELEASED:
-        get_it = (f'<p><a class="button" href="{register}">Register for a free Lite licence</a>'
+        get_it = (f'<p><a class="button" href="{register}">Download Lite (free)</a>'
                   f'<a class="button secondary" href="{register}">Professional</a>')
     else:
         # not shipping: the same buttons, disabled, saying so (author, 2026-11-28)
@@ -462,7 +462,7 @@ def build(out):
 the data binding and the business rules, ready for you to open in the FutureBasic editor and build.</p>
 {get_it}<a class="button secondary" href="editions.html">Compare the editions</a></p>
 <table><thead><tr><th></th><th>Lite</th><th>Professional</th></tr></thead><tbody>
-<tr><td>Licence</td><td>free, with registration</td><td>paid</td></tr>
+<tr><td>Licence</td><td>free, no licence needed</td><td>paid</td></tr>
 <tr><td>Start from</td><td>a SQLite database</td><td>a SQLite database, or an API Logic Server project</td></tr>
 <tr><td>The app</td><td>runs on your Mac, its rules with it (LogicBank for FutureBasic)</td><td>three tiers: many users, the rules enforced on the server, sign-in and security</td></tr>
 <tr><td>Rules</td><td>LogicBank for FutureBasic in every app; a Rules page to write, check and test them (coming)</td><td>the same, and shared with your Python project (declare_logic.py, coming)</td></tr>
@@ -521,7 +521,7 @@ and the sample applications we built to prove them on real problems.</p>
 <h2>App Builder for FutureBasic</h2>
 <div class="cards"><div class="card"><span class="tag">{"Lite free &middot; Professional licensed" if APP_BUILDER_RELEASED else "Coming Soon"}</span><h3><a href="app-builder/index.html">App Builder</a></h3>
 <p>Windows, forms, lists, data binding and business rules (LogicBank for FutureBasic), generated from your database.</p>
-<p>{f'<a href="{register}">Register</a> &middot; ' if APP_BUILDER_RELEASED else ''}<a href="app-builder/index.html">Lite and Professional</a></p></div>
+<p>{f'<a href="{register}">Download Lite (free)</a> &middot; ' if APP_BUILDER_RELEASED else ''}<a href="app-builder/index.html">Lite and Professional</a></p></div>
 <div class="card"><span class="tag">samples</span><h3><a href="samples/index.html">Sample applications</a></h3>
 <p>{", ".join(esc(n) for n, _ in SAMPLES)}: real problems, each with its database, rules and tests.</p></div>
 <div class="card"><span class="tag">PDF</span><h3><a href="downloads/Test-Scenario-Guide.pdf">Test scenario guide</a></h3>
