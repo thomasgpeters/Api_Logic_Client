@@ -22,6 +22,22 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   template carries its data format (author: "the template that a developer designs, and a data format to fill the data
   in"), filled in FB by path (`PDFDataSet`); licence bit 10. The port is kept as a note for Lite, not planned.
 - Learned: FB's view subclass events (`_viewDrawRect`, `_viewMouseDown`, `_viewMouseDragged`) make an FB canvas possible.
+- Author: a reason to upgrade from Lite to Professional (included there), and sold on its own by the year for developers
+  who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
+  offer).
+
+## 2026-11-29 — Test scenarios: Start here (28 test cases)
+
+- Author: "I have not been able to test anything but a plain old vanilla generated app ... I haven't seen any business
+  rules. I haven't seen the tile view either." A plain app has an empty `Rules.incl`; the Welcome page's tiles were not on
+  main yet (the branch is merged by pull request; `tools/update.sh` follows main).
+- `docs/TEST_SCENARIOS.md`, area S, *Start here*: 28 test cases in order, from `tools/update.sh` to the Telecom sample with
+  its rules copied in (the step plain apps lack), each rule case with the record, the change and the exact result,
+  checked on the reference engine first (Silva 120 -> 485; Kenji refused at 545 over 500; Maria 240 -> 75; the suspended
+  phone; the full plan; reversed dates; Tokyo 140 -> 100). Then the lookups, tiles, navigator, auto-complete, theme,
+  diagram, Rules page, Lite and the licence, the Pages view (no scenario before), menus, the web app.
+- Corrected on the way: location and the camera in Safari need a secure page (H-07 now says so): Responsive Design Mode on
+  the Mac, or HTTPS on an iPhone.
 
 ## 2026-11-29 — The Welcome page: tiles, search, Settings
 

@@ -170,6 +170,19 @@ templates Imagery publishes) and copied into the user's workspace:
 
 ## Licensing and the offer
 
+**Why it sells (author, 2026-11-29):** "another incentive to upgrade from the Lite edition of App Builder for FB to the
+Professional edition, because they get the PDF builder for FutureBASIC at no additional cost. Also available by itself
+... per year, so people can embed it in their own applications, with documentation on how to use it." So the module
+has two audiences:
+
+- **App Builder Professional users:** included; App Builder generates the reports, the fill code and the Print button.
+- **FB developers with their own apps (the module alone, a yearly subscription):** they add `ECM Client.incl`,
+  `PDF Data.incl` and `PDF Designer.incl` to their project by hand. They need what the free modules have: a **user
+  guide** (install, connect to ECM, design a template, fill it, print; every call with an example), a **sample app**
+  (the invoice, step 2 of the order of work), a Help window and a README. The guide is written with the module, not
+  after it.
+- The site says Professional includes it; the module's own price stays off the site until the author publishes it.
+
 - **Licence bit 10, PDF Designer** (`Licensing Design.md`, Feature bits): in Professional; sold on its own as a
   subscription (a licence for the product `pdf_designer_fb` on the Imagery License Server). It gates App Builder's
   Reports page and generating the module.
@@ -184,7 +197,7 @@ templates Imagery publishes) and copied into the user's workspace:
 | # | Where | What |
 |---|---|---|
 | 1 | Imagery ECM | Plan (its `tasks/TODO.md`), then: the endpoints onto the embedded server; the console removed; the admin CLI; ALS's admin app documented; `data` and `columns` in the spec; the ten templates |
-| 2 | Api_Logic_Client | `ECM Client.incl` and `PDF Data.incl`, with `tools/ecm_client_reference.py` (the calls against a running ECM, as `als_contract.py` tests ALS); a sample app printing the invoice |
+| 2 | Api_Logic_Client | `ECM Client.incl` and `PDF Data.incl`, with `tools/ecm_client_reference.py` (the calls against a running ECM, as `als_contract.py` tests ALS); a sample app printing the invoice; the module's user guide for developers embedding it |
 | 3 | Api_Logic_Client | `PDF Designer.incl`: canvas, palette, inspector, data panel, preview, check, save and publish |
 | 4 | Api_Logic_Client | App Builder: Project > Reports, the ECM connection, generation, the Print button; licence bit 10 |
 | 5 | Imagery MyDocuments | Professional: the template designer and document browser in Wt, on the same ECM calls |

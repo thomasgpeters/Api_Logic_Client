@@ -40,7 +40,8 @@ into generated apps. Every template carries its data format. Included in Profess
 - [ ] `ECM Client.incl` (render, templates, versions, publish, documents, content, previews; token in the Keychain) and
       `tools/ecm_client_reference.py` against a running ECM.
 - [ ] `PDF Data.incl`: `PDFDataNew` / `PDFDataSet` / `PDFDataAddRow` / `PDFDataCheck`; Export Data Code.
-- [ ] A sample app printing the invoice through ECM.
+- [ ] A sample app printing the invoice through ECM, and the module's user guide (for developers embedding it in their
+      own apps: install, connect, design, fill, print, every call with an example).
 - [ ] `PDF Designer.incl`: canvas (FB view subclass), palette, inspector, data panel, Preview (ECM's PDF), check, save
       a version, publish, undo, grid.
 - [ ] App Builder: Project > Reports, the ECM connection in project settings, `<Entity> Report.incl`, the Print button,
