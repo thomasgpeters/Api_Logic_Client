@@ -9,6 +9,7 @@ The opener (the author's words), what exists today, screenshots and the hybrid d
     docs/brief/orders-web.png     the Orders example (Web Toolkit) in a desktop browser - the author's (from the Mac);
                                   without it, the Web Toolkit's test page, rendered here from the real web.js and web.css
     docs/brief/web-iphone.png     a Web Toolkit page at an iPhone's size               - rendered here every time
+Also writes docs/brief/pages/page-N.png, each page as a thumbnail (where pdftoppm is installed).
 A missing Mac screenshot leaves a marked slot, so the PDF can be checked before it is sent; drop the PNG in and run
 this again. Needs node and Playwright (here); the diagrams are docs/design/Hybrid *.svg (tools/make_hybrid_svg.py).
 """
@@ -286,6 +287,14 @@ def main():
         os.remove(src)
     pages = page_count(OUT)
     print(f'wrote {OUT}: {pages} pages')
+    # each page as a thumbnail, to use elsewhere (docs/brief/pages/page-N.png), where pdftoppm is installed
+    thumbs = os.path.join(BRIEF, 'pages')
+    if subprocess.run(['which', 'pdftoppm'], capture_output=True).returncode == 0:
+        os.makedirs(thumbs, exist_ok=True)
+        for old in os.listdir(thumbs):
+            os.remove(os.path.join(thumbs, old))
+        subprocess.run(['pdftoppm', '-r', '80', '-png', OUT, os.path.join(thumbs, 'page')], check=True, capture_output=True)
+        print(f'wrote {thumbs}: {len(os.listdir(thumbs))} page thumbnails')
     return 0 if pages <= 6 else 1
 
 
