@@ -1,0 +1,97 @@
+# Lessons learned: the subtle ones
+
+The author, 2026-11-29: "please capture these subtle issues, so we can get better at this process."
+
+Each entry: **what the author saw → why → what guards it now**. Read this before handing FB code over, and add to it
+whenever a Build Log, a crash or a wrong result surprises us. The coding rules themselves are in
+`docs/reference/FB Coding Rules.md`; this page is about how we got caught, so the next one is caught sooner.
+
+## Before every hand-over (the checklist the entries below add up to)
+
+1. `tools/run_tests.sh` passes **before** the commit, and the commit is chained to it (`run_tests.sh && git commit`):
+   never commit after a failed run.
+2. A new `.incl` is added to `data.fbproj` in the right place (before its first caller) - and the hand-over says so,
+   because the FB editor may still write its old list back (entry 1).
+3. C in a `BeginCFunction` block cannot be compiled here. Keep it small, prefer FB's own statements, and say plainly
+   that it is unbuilt.
+4. Anything FB's manual does not show working (a construct, a toolbox call's behaviour) gets a single-file test in
+   `src/MacTests/` before code depends on it.
+5. What a page or a document promises matches what is built (Available / In testing / In development / Planned).
+6. The instruction to the author is two steps: quit FutureBasic (Command-Q), then `tools/update.sh`.
+
+## The build
+
+1. **"Unknown function ... PagesShow" though the file was there** (2026-11-29). The FB editor keeps a project's file
+   list in memory and writes it back into `data.fbproj` (and `Window.plist`) when it saves. Pull while FB has the
+   project open, and its old list overwrites the new one: files added since drop out of the build. Seen twice
+   (`Generate Progress.incl`, 2026-11-27; the page designer's files). **Guard:** `tools/update.sh` refuses while FB
+   runs and restores the project files; the author quits FB before every pull.
+2. **clang "expected ':'" in code that looked right** (2026-11-29). FB's translator drops a colon that starts a line -
+   inside C blocks too. A `? :` written over three lines reached clang without its colons. The same shape was in the
+   runtime's theme handler, so every generated app would have failed. **Guard:** `fblint` reports any line starting
+   with `:`; write `if` / `else`.
+3. **"Unexpected character after statement" at line 372** (2026-11-27). A file was committed with LF line endings; FB
+   needs CR. The commit was made although the test run had failed. **Guard:** commits are chained to a passing
+   `run_tests.sh` (which lints line endings).
+4. **"call to undeclared function" for a C function** (2026-11-27). FB compiles in several chunks; a C function defined
+   in one is unknown in the next. **Guard:** declare it in `BeginCDeclaration`, define it in `BeginCFunction`;
+   `fblint` reports a definition with no declaration.
+5. **A variable named after an FB keyword** (`mode`, `index`, `text`, `resources`, ...): the translator misreads the
+   line. **Guard:** `fblint` reports keywords used as names (it caught `resources` in the page designer).
+6. **A header newer than the author's FB** (`Tlbx Security.incl`, 2026-11-26): "Missing or invalid source file".
+   **Guard:** check a `Tlbx` header's date; declare the few calls ourselves.
+
+## Run time
+
+7. **The splitter moved the white cards, not the List and the Form** (2026-11-28). A part loaded with `nibview` is
+   the nib's own `NSView`, whose tag FB keeps in its own records; Cocoa's `viewWithTag:` never finds it. **Guard:**
+   find FB's views through FB (`fn WindowViewWithTag( window, tag )`) and hand them to the C; Cocoa's lookup only
+   for views made in Cocoa or FB controls with real tags.
+8. **"View does not exist ... tag 40100"** (2026-11-27). FB's tag functions look only in the current output window,
+   which is not always the app's window when an event arrives. **Guard:** set the output window first
+   (`WindowSetOutput`), or find the view across windows.
+9. **A crash a little while after a click** (2026-11-27 `AppPageChooseRow`; 2026-11-28 `WebTableRefresh`). Replacing
+   an object in a dictionary - also behind a setter such as `WebSetRows` - frees the old one; a variable still
+   pointing at it reads freed memory. **Guard:** read what you need first, or copy (`ArrayWithArray`,
+   `MutableDictionaryWithDictionary`), before the replace.
+10. **A crash at Generate App in `LicenceFeaturesOf`** (2026-11-27). A global does not keep its value alive.
+    **Guard:** the module's Kept fn (`LicenceKept`, `DataKept`, `WebKept`); `fblint` reports an object global set from
+    a function and not kept.
+11. **The theme menu did nothing once it was in the toolbar** (2026-11-28). The popup's choice no longer reached the
+    app's `DoDialog` there (the exact reason not confirmed on a Mac). **Guard:** a control moved into the toolbar
+    gets its own Cocoa target; test toolbar controls on the Mac.
+12. **The info button's popover never opened** (2026-11-25). Radio buttons' tags overlapped the info buttons' tags.
+    **Guard:** each kind of generated tag has its own range (radio buttons from 100000; a page part's from 10000,
+    `Page Designer Design.md`); a new kind gets a range before it gets code.
+
+## Checking what can be checked here
+
+13. **GNUstep cannot check modern Objective-C**: its runtime has no `@[...]`, `@{...}` or `dict[key]`, so compiling
+    our Cocoa against it gives only noise. The first real check is the author's build. **Guard:** keep C small; say it
+    is unbuilt; expect the first Build Log to find something.
+14. **What the manual leaves open is a question, not an assumption.** `def fn ... using` with a value back, `kCFNull`
+    without an include, FB's functions across windows: `src/MacTests/Fn Pointer Test.fb` and `FB Wrappers Test.fb`
+    answer them before the runtime's C is rewritten in FB.
+
+## Releases and the site
+
+15. **The TEST licence key is a back door.** Its private half is in this repository, so a release that trusts it lets
+    anyone sign a Professional licence. **Guard:** `tools/make_dmg.sh` refuses a release with it (`--test` only).
+16. **The site promised what was not built** (2026-11-28): "you write rules as plain sentences, and App Builder checks
+    them" while the Rules page was Planned; registration buttons for an unreleased app; a link to an address that did
+    not answer yet. **Guard:** planned things in the future tense or marked; `APP_BUILDER_RELEASED`; links to what is
+    live.
+
+## The author's Mac
+
+17. **Ports already taken** (2026-11-28): Apache on 8080, PHP-FPM on 9000 - common with Homebrew PHP. Our FastCGI
+    programs moved to 9010; nginx runs from its own folder so its default site (8080) is never loaded. **Guard:** check
+    `lsof -nP -iTCP -sTCP:LISTEN` before assuming a port is free.
+18. **Homebrew paths differ** (`/opt/homebrew` on Apple silicon, `/usr/local` on Intel). **Guard:** `$(brew --prefix)`.
+
+## Working here
+
+19. **Edit scripts that match text must fail loudly.** Every scripted edit asserts its anchor first; several times an
+    anchor did not match (indentation, a `·` written as a character, not an escape) and the assertion stopped the
+    script before half a change was written.
+20. **Search case-insensitively before saying "none left"** (the Enterprise rename): `grep -i`.

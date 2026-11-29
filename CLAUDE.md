@@ -101,6 +101,7 @@ mode work without extra code).
 - `docs/reference/` — `FB Coding Rules.md`, `FB Documentation Map.md`, `FB Reference Index.md`, `XIB Reference.md` (what a XIB is, FB's nib statements, how we write and check them).
 - `docs/design/architecture.svg` — the end-to-end diagram, drawn by `tools/make_architecture_svg.py` (edit the script, not the SVG).
 - `docs/controls/` — `Controls Catalog.md` (native controls, FB toolboxes, readiness).
+- `docs/LESSONS_LEARNED.md` — the subtle problems we were caught by (symptom → cause → guard) and the hand-over checklist; read it before handing FB code over, add to it after every surprise (author, 2026-11-29).
 - `docs/DOC_ONE_PAGER.md` — the one-page introduction (keep it true with the user guide).
 - `docs/FB List Post.md` — the one post to the FutureBasic list for all the free modules (author: one post, not one each).
 - `docs/USER_GUIDE.md` — the user guide (keep it true when what a user sees or can do changes).
@@ -208,6 +209,7 @@ These apply to hand-written code **and to everything the generator emits**.
   and pastes the Build Log or run-time alerts; treat those as the test results.
   Before handing over FB changes, run `tools/run_tests.sh` (lint, logic scenarios, every rule
   proven, the FB test project) — `docs/TESTING.md` lists every test, also the Mac-only ones.
+  Then go through the checklist at the top of `docs/LESSONS_LEARNED.md`.
 - Work on branch `claude/dazzling-darwin-awec2o` in each repo; the author merges
   via pull requests. After a merge, bring the branch up to date by merging
   `origin/main` into it (force-pushing is not allowed), then push.
