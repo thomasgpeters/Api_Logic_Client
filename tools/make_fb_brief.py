@@ -131,10 +131,12 @@ def page_html():
   .note {{ background:#f3f6fa; border-radius:6pt; padding:9pt 12pt; }}
   .sign {{ color:var(--muted); }}
   .title-page {{ display:flex; flex-direction:column; height:9.15in; }}
-  .title-page .logo {{ width:1.9in; margin:0.2in 0 0.6in; }}
+  .title-page .logo {{ width:1.6in; margin:0.1in 0 0.35in; }}
   .title-page h1 {{ font-size:32pt; margin:6pt 0 10pt; }}
-  .title-page .subtitle {{ font-size:14pt; color:var(--muted); margin:0 0 0.45in; line-height:1.4; }}
-  .title-page .summary {{ font-size:11.5pt; line-height:1.6; border-left:3pt solid var(--accent); padding-left:14pt; margin:0 0 0.35in; }}
+  .title-page .subtitle {{ font-size:14pt; color:var(--muted); margin:0 0 0.3in; line-height:1.4; }}
+  .title-page .summary {{ font-size:11.5pt; line-height:1.6; border-left:3pt solid var(--accent); padding-left:14pt; margin:0 0 0.22in; }}
+  .title-page .ask {{ font-size:11.5pt; line-height:1.55; font-style:italic; margin:0 0 0.25in; padding-left:17pt; }}
+  .title-page .ask-by {{ font-style:normal; font-weight:600; font-size:10.5pt; }}
   .title-page .inside {{ font-size:10pt; color:var(--muted); }}
   .title-page .inside li {{ margin:0 0 2pt; }}
   .title-page .contact {{ margin-top:auto; border-top:1px solid var(--line); padding-top:12pt; font-size:10.5pt; line-height:1.55; }}
@@ -151,7 +153,9 @@ def page_html():
     same day: native on the Mac, served on the web, and on the iPhone and iPad through a small native shell. Every app
     is ordinary FutureBasic, built with the developer's own copy of FB, so each new user of these tools is a new
     FutureBasic user. This brief shows what exists today, what it looks like, and the design that takes it to the
-    phone, and it asks for half an hour of your time.</p>
+    phone.</p>
+  <p class="ask">Brian, Bernie: I'm asking for about half an hour of your time, to go through these ideas with you and
+    hear what you think.<br><span class="ask-by">Thomas Peters</span></p>
   <ul class="inside">
     <li>Why I'm writing, and the idea in one picture</li>
     <li>What exists today, who it brings to FutureBasic, and a few questions</li>
