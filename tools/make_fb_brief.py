@@ -134,8 +134,9 @@ def page_html():
   .title-page .logo {{ width:1.6in; margin:0.1in 0 0.35in; }}
   .title-page h1 {{ font-size:32pt; margin:6pt 0 10pt; }}
   .title-page .subtitle {{ font-size:14pt; color:var(--muted); margin:0 0 0.3in; line-height:1.4; }}
-  .title-page .summary {{ font-size:11.5pt; line-height:1.6; border-left:3pt solid var(--accent); padding-left:14pt; margin:0 0 0.22in; }}
-  .title-page .ask {{ font-size:11.5pt; line-height:1.55; font-style:italic; margin:0 0 0.25in; padding-left:17pt; }}
+  .title-page .opening {{ border-left:3pt solid var(--accent); padding-left:14pt; margin:0 0 0.25in; }}
+  .title-page .summary {{ font-size:11.5pt; line-height:1.6; margin:0 0 10pt; }}
+  .title-page .ask {{ font-size:11.5pt; line-height:1.55; font-style:italic; margin:0; }}
   .title-page .ask-by {{ font-style:normal; font-weight:600; font-size:10.5pt; }}
   .title-page .inside {{ font-size:10pt; color:var(--muted); }}
   .title-page .inside li {{ margin:0 0 2pt; }}
@@ -148,6 +149,7 @@ def page_html():
   <div class="eyebrow">For Brian and Bernie, before anything goes to the list</div>
   <h1>FutureBasic, for many more people</h1>
   <p class="subtitle">App Builder for FutureBasic, the free modules,<br>and FutureBasic apps on the web, the iPhone and the iPad</p>
+  <div class="opening">
   <p class="summary">FutureBasic already builds real Mac apps. With App Builder for FutureBasic and three free modules,
     someone who knows their business and their data can start from a database and have a working FutureBasic app the
     same day: native on the Mac, served on the web, and on the iPhone and iPad through a small native shell. Every app
@@ -156,6 +158,7 @@ def page_html():
     phone.</p>
   <p class="ask">Brian, Bernie: I'm asking for about half an hour of your time, to go through these ideas with you and
     hear what you think.<br><span class="ask-by">Thomas Peters</span></p>
+  </div>
   <ul class="inside">
     <li>Why I'm writing, and the idea in one picture</li>
     <li>What exists today, who it brings to FutureBasic, and a few questions</li>
