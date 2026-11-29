@@ -52,6 +52,8 @@ STYLE = '''
   .arr2 { stroke-dasharray: 5 3; }
   .arr3 { stroke: var(--muted); stroke-dasharray: 2 3; }
   .head { fill: var(--accent); }
+  .on-dark { display: none; }
+  @media (prefers-color-scheme: dark) { .on-light { display: none; } .on-dark { display: inline; } }
 </style>
 <defs>
   <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="head"/></marker>
@@ -85,6 +87,14 @@ class Drawing:
         self.out.append(f'<path d="{d}" class="{cls}" marker-end="url(#head)"' + (' marker-start="url(#tail)"' if both else '') + '/>')
         if label:
             self.t(lx, ly, label, 'lbl', anchor)
+
+    def image(self, x, y, w, h, path, cls=''):
+        """A PNG drawn into the SVG (base64, so the SVG stands alone: in a PDF, a page, a README)."""
+        import base64
+        data = base64.b64encode(open(path, 'rb').read()).decode()
+        c = f' class="{cls}"' if cls else ''
+        self.out.append(f'<image x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid meet"{c} '
+                        f'href="data:image/png;base64,{data}"/>')
 
     def svg(self, title):
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
@@ -327,16 +337,26 @@ def delivery():
     d.t(40, 50, 'Delivering business apps with FutureBasic', 'h1')
     d.t(40, 76, 'One model, three ways to deliver it: standalone on the Mac, Professional for many users, and on the iPhone and iPad.', 'sub')
 
-    # App Builder, beside all three
+    logo = os.path.join(ROOT, 'src', 'Shared', 'imagery_logo.png')
+    logo_white = os.path.join(ROOT, 'src', 'Shared', 'imagery_logo_white.png')
+    leaf = os.path.join(ROOT, 'docs', 'design', 'images', 'futurebasic_leaf.png')   # FutureBasic's own icon (the editor's)
+
+    def fb_badge(x, y):
+        d.image(x + 10, y + 8, 30, 28, leaf)
+
+    # App Builder, beside all three: Imagery's logo above its name
     d.box(40, 120, 210, 520, 'native', 14)
-    d.t(145, 330, 'App Builder', 'h3', 'middle')
-    d.t(145, 350, 'for FutureBasic', 'h3', 'middle')
+    d.image(80, 230, 130, 112, logo, 'on-light')
+    d.image(80, 230, 130, 112, logo_white, 'on-dark')
+    d.t(145, 372, 'App Builder', 'h3', 'middle')
+    d.t(145, 392, 'for FutureBasic', 'h3', 'middle')
     for i, line in enumerate(('from a database', 'to a working app:', 'screens, data, rules', '(rules written', 'as sentences)')):
-        d.t(145, 380 + i * 19, line, 'small', 'middle')
+        d.t(145, 422 + i * 19, line, 'small', 'middle')
 
     # 1. standalone (Lite)
     d.t(300, 132, '1  STANDALONE APPS  ·  LITE, FREE', 'col')
     centred(300, 146, 400, 110, 'server', 'A Mac app, in FutureBasic', ['the screens, the data code and the rules', '(LogicBank for FutureBasic), all in the app'])
+    fb_badge(300, 146)
     d.arrow([(700, 201), (790, 201)], 'arr', both=True)
     centred(790, 146, 370, 110, 'data', 'SQLite database', ['on the same Mac', 'one user, no server needed'])
     d.arrow([(250, 201), (300, 201)], 'arr2')
@@ -344,6 +364,7 @@ def delivery():
     # 2. Professional
     d.t(300, 302, '2  PROFESSIONAL APPS  ·  MANY USERS', 'col')
     centred(300, 316, 280, 110, 'server', 'Mac apps and web pages', ['in FutureBasic,', 'for many users at once'])
+    fb_badge(300, 316)
     d.arrow([(580, 371), (660, 371)], 'arr', both=True, label='internet', lx=620, ly=361)
     centred(660, 316, 280, 110, 'pro', 'API Logic Server', ['the rules, sign-in and security,', 'once, for every user'])
     d.arrow([(940, 371), (990, 371)], 'arr', both=True)
@@ -355,6 +376,9 @@ def delivery():
     centred(300, 486, 280, 110, 'phone', 'iPhone / iPad', ['a small native wrapper (Swift):', 'camera · location · Face ID'], r=22)
     d.arrow([(580, 541), (660, 541)], 'arr', both=True, label='internet', lx=620, ly=531)
     centred(660, 486, 280, 110, 'server', 'A Mac server', ['your FutureBasic app', '(Web Toolkit for FutureBasic)'])
+    fb_badge(660, 486)
+    d.image(880, 628, 22, 21, leaf)
+    d.t(908, 643, 'written in FutureBasic', 'small')
     d.arrow([(940, 541), (990, 541)], 'arr', both=True)
     centred(990, 486, 170, 110, 'data', 'Lite or Professional', ['SQLite inside, or', 'API Logic Server'])
     d.arrow([(250, 620), (800, 620), (800, 596)], 'arr2', label='generates: Mac apps today; the web app next', lx=262, ly=642, anchor='start')

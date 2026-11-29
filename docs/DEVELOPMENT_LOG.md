@@ -11,7 +11,10 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 - Author: page 2's picture "focused only on the iPhone and iPad. We need to focus first on standalone applications for
   the lite edition. Second, professional applications and third mobile applications." `docs/design/Delivery Simple.svg`
   (`tools/make_hybrid_svg.py`): three rows in that order, App Builder beside them; page 2 of the brief uses it, with
-  its bullets in the same order.
+  its bullets in the same order. Then (author): the Imagery logo above App Builder's name in the green column (the white
+  logo in dark mode), and FutureBasic's own leaf with the FB pencil (the editor's icon, `fb_logo.png` from
+  FutureBasic_Documentation's examples, kept as `docs/design/images/futurebasic_leaf.png`) on each box that is
+  FutureBasic code, with a key. The images are embedded in the SVG, so it stands alone.
 
 ## 2026-11-29 — The brief stored on the site, unlinked
 
