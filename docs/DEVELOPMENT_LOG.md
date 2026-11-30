@@ -26,6 +26,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-11-30 — Repeating views, the Apple way: NSCollectionView (researched)
+
+- Author: the tiles should come from a XIB loaded with `nibview`; then "we need to learn how Apple does that with
+  repeating views". Apple's answer is NSCollectionView: one item designed in a XIB, a copy per record (reused while
+  scrolling), a flow or grid layout, selection built in, and each copy reaching its parts through its item, never
+  window-wide tags (the clash a XIB loaded once per tile with `nibview` runs into). View-based tables do the same for
+  rows. FB wraps NSCollectionView but documents it nowhere (no example, no page, no wrapper source in the documentation
+  repository), so a Mac test comes first (BACKLOG). `ProjectTileView.xib` drafted as the item's view, not yet loaded.
+
 ## 2026-11-30 — The Welcome page's tiles: each tile's parts inside it
 
 - The Studio built (FB had been running through the pulls: the old file list; quit, `update.sh`, built). The author's

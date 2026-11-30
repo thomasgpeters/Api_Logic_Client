@@ -199,6 +199,16 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       the description edited in place with the pencil, created and author; the fill a step lighter than the window;
       tiles by default; the search; the List / Tiles switch (on the branch; S-03 to S-05).
 - [ ] **Doing** - A tile's name is a link: one click opens the project (2026-11-29; S-03).
+- [ ] **Doing** - Each tile's parts inside its tile (2026-11-30, the author's screenshot: "stuff is not bound to the
+      tiles"); not yet on a Mac.
+- [ ] **Planning** - **Tiles the way Apple repeats views** (author, 2026-11-30: "the tiles are built from a xib, and then
+      loaded ... using nibview"; "we need to learn how Apple does that with repeating views"): an NSCollectionView whose
+      item is designed once in a XIB (`ProjectTileView.xib`, drafted), each copy reaching its parts through its item, the
+      grid (three across) and the selection the collection view's. FB wraps NSCollectionView (`CollectionViewSetContent`,
+      `CollectionViewRegisterNibForItem`, `CollectionViewMakeItem`, flow and grid layouts) but has no example and no
+      manual page: first `src/MacTests/Collection View Test.fb` (the tile XIB as the item, six projects three across,
+      the content array with bindings and the registered nib each tried, how a click comes back). Then the Welcome
+      page's tiles on it, then the generated apps' `Record Tiles.incl`.
 - [ ] **Doing** - **Settings... (⌘,)** with the Default project view (2026-11-29; S-06).
 - [ ] **Planning** - More in Settings: the repository / library folder, the workspace location; `Settings.plist` in
       Application Support, secrets in the Keychain; groups for ALS / APIs, AI providers, SMTP notifications.
