@@ -87,6 +87,12 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    table; its data source is the small Objective-C class in `src/CollectionViewExample/Collection View.incl` (shared on
    the FB list); `docs/reference/XIB Reference.md` -> *Repeating views*.
 
+12c. **Return in a field pressed the window's default button** (2026-11-30, a tile's description: "I hit enter ... and
+   the app fired the default button event"). A button's key equivalent is offered the key before the field being
+   edited, so Return went to Create Project (its key equivalent in `WelcomeView.xib`). **Guard:** while a field on a
+   page with a Return button is edited in place, take the button's key equivalent away (`ButtonSetKeyEquivalent( tag,
+   @"" )`) and give it back when editing ends.
+
 ## Checking what can be checked here
 
 13. **GNUstep cannot check modern Objective-C**: its runtime has no `@[...]`, `@{...}` or `dict[key]`, so compiling

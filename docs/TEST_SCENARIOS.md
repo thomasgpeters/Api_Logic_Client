@@ -38,16 +38,17 @@ Purpose: Studio for FB builds from a clean checkout.
 ### S-03 The Welcome page opens with tiles
 Purpose: Projects as tiles by default, three across.
 Before: S-02; two or three projects already made (any SQLite databases; the samples' databases will do: samples/Customs/customs.sqlite, samples/FlightPlanner/flightplanner.sqlite).
-1. Look at the Welcome page. -> The projects as tiles inside the white rounded card, three across. Each tile's fill is a little lighter than the window's background (not white).
+1. Look at the Welcome page. -> The projects as tiles inside the rounded card, three across; each tile's icon, name, description, date and author inside it. Light mode: the window light grey, the card one step darker, the tiles white with black text.
 2. Look at one tile. -> An icon for the target (a desktop), the project's name large and bold beside it, a short description, a calendar with the created date, a person with your name.
-3. Switch the Mac to dark mode. -> The tiles stay a step lighter than the window; the text follows.
+3. Switch the Mac to dark mode. -> The window black, the card one step lighter, the tiles lighter again, their text white (the date and author a little softer). The project icons in colour (a desktop blue, a server green, a phone orange), the calendar red, the person indigo.
 4. Click the List / Tiles switch beside the search field, choosing List. -> The list; choose Tiles again -> the tiles.
 5. Click a tile away from its name. -> The tile gets a ring (picked); the project does not open.
 6. Click a tile's name (pointing at it shows "Open <name>"). -> The project opens, as a double-click on the tile does.
 
 ### S-04 A tile's description, edited in place
 Purpose: The pencil changes a project's description.
-1. Click the pencil beside a tile's description, type "Testing the tiles", press Return. -> The tile shows the new text.
+1. Click the pencil beside a tile's description, type "Testing the tiles", press Return. -> The tile shows the new text, and nothing else happens (Return does not press Create Project).
+1a. Press Return again, with no description being edited. -> Create Project, as before.
 2. Open that project, Project Settings. -> The tag-line is "Testing the tiles".
 
 ### S-05 Search the projects
@@ -257,7 +258,7 @@ Before: A project created earlier; the Studio restarted.
 Purpose: The Welcome page shows the projects as a list or as tiles, and finds one by typing.
 Before: Three or more projects (for example from the samples' databases).
 1. Start App Builder for the first time (or with the Default project view never set). -> The projects as tiles, three across: an icon (a desktop, or a server for an API Logic Server project) with the name beside it, large and bold; the description; a calendar with the date and a person with your name.
-1a. Click the pencil beside a description, type a new one, press Return. -> The tile shows it; Project Settings of that project shows it as the tag-line.
+1a. Click the pencil beside a description, type a new one, press Return. -> The tile shows it (Create Project is not pressed); Project Settings of that project shows it as the tag-line.
 2. Click a tile, then the Project menu. -> The tile has a ring; Show "<name>" in Finder and Delete "<name>"... name it.
 3. Double-click a tile, or click its name once. -> The project opens.
 4. Back to Projects; type part of a name in Search projects. -> Only the matching projects, in the tiles and in the list. Type something no project has. -> "No project matches ...". Clear it with x. -> All of them again.
