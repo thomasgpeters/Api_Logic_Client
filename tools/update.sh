@@ -49,6 +49,18 @@ if [ "${count:-0}" -lt 40 ]; then
     echo "update: that is too few - the project file is damaged. Tell me; do not build."
     exit 1
 fi
+# ... and every one of the Studio's own source files (a list FB saved from memory drops the newest: "Unknown function")
+missing=""
+for f in src/AppBuilder/*.incl src/AppBuilder/*.glbl; do
+    name=$(basename "$f")
+    grep -a -q "\"$name\"" "src/AppBuilder/Studio for FB.fbeproj/data.fbproj" || missing="$missing\n    $name"
+done
+if [ -n "$missing" ]; then
+    echo -e "update: the Studio's project does not list:$missing"
+    echo "        FutureBasic wrote an old file list over it. Tell me; do not build."
+    exit 1
+fi
+echo "update: every one of the Studio's source files is in its project"
 
 # 6. what to open
 echo
