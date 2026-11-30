@@ -26,6 +26,20 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-11-30 — The Studio's surfaces a step apart; the tiles' text white or black, coloured icons; Return kept for the field
+
+- Author, after two tries (white tiles; cooler greys): "background in dark mode is black, and the card is one step
+  lighter, and the tiles are lighter than that, with text as white. In light mode, the background is light grey, the
+  card is one step darker, and the tiles are white with black text. Add some color to the icons and make them a few
+  pixels bigger." `Branding.incl`: `StudioWindowColor` (given to the window after it loads, `Windows.incl`),
+  `StudioCardColor`, `StudioTileColor`, each a fixed, slightly cool value per appearance (so every card in the Studio
+  follows). The tiles' text solid white or black (`ProjectTilesInk`; the name an attributed title, a button's title
+  taking no text colour otherwise). The project icon 44 points (was 36), blue / green / orange by target; the calendar
+  red and the person indigo, 16 points.
+- Author: typing a description and pressing Return also pressed Create Project. A button's key equivalent gets the key
+  before the field being edited: Create Project's Return is taken away while a description is edited and given back
+  when editing ends (LESSONS 12c). S-03, S-04, B-04a updated. Not yet on a Mac.
+
 ## 2026-11-30 — Collection View for FutureBasic: the lesson kept, a module for the FB list
 
 - Author: "okay, but we learned, please capture that"; "let me share the CollectionView with registered xib views for
