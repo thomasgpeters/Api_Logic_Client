@@ -27,7 +27,11 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    list in memory and writes it back into `data.fbproj` (and `Window.plist`) when it saves. Pull while FB has the
    project open, and its old list overwrites the new one: files added since drop out of the build. Seen twice
    (`Generate Progress.incl`, 2026-11-27; the page designer's files). **Guard:** `tools/update.sh` refuses while FB
-   runs and restores the project files; the author quits FB before every pull.
+   runs and restores the project files; the author quits FB before every pull. **Seen a third time (2026-11-30**, after
+   merging pull request #51: 60 errors, every unknown name in `Rules Model.incl`, `Rules Page.incl`, `Project
+   Tiles.incl`, `Settings Window.incl`; main's list was right). `update.sh`'s count (at least 40 entries) let four
+   missing files through, so it now checks that every `.incl` and `.glbl` in `src/AppBuilder` is listed, and names
+   the missing ones.
 2. **clang "expected ':'" in code that looked right** (2026-11-29). FB's translator drops a colon that starts a line -
    inside C blocks too. A `? :` written over three lines reached clang without its colons. The same shape was in the
    runtime's theme handler, so every generated app would have failed. **Guard:** `fblint` reports any line starting

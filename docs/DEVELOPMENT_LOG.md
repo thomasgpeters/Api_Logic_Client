@@ -26,6 +26,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-11-30 — Build after pull request #51: the old file list again
+
+- The author's build: 60 translation errors, every unknown function in the four files added on 2026-11-29 (`Rules
+  Model.incl`, `Rules Page.incl`, `Project Tiles.incl`, `Settings Window.incl`). The project file on main lists them, in
+  order: FB had written its in-memory list over the pulled one (LESSONS 1, a third time). The fix on the Mac: quit FB,
+  `tools/update.sh`, open the project from Finder. `update.sh` now names any Studio source file the project leaves
+  out (its count of at least 40 entries let four missing files pass).
+
 ## 2026-11-29 — The backlog reviewed: every item Planning, Doing or Complete
 
 - Author: "go back through the backlog ... anything that's been completed is taken care of as well as any updates ...
