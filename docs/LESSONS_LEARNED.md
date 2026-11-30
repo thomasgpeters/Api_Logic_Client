@@ -70,6 +70,12 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
     **Guard:** each kind of generated tag has its own range (radio buttons from 100000; a page part's from 10000,
     `Page Designer Design.md`); a new kind gets a range before it gets code.
 
+12a. **A tile's icon, date and pencil in the neighbouring tile** (2026-11-30, the Welcome page's tiles). The parts were
+   placed on the scrolling page beside the panels, not inside them: when the window widened after the first layout,
+   the panels stretched (proportional masks) but the icons and dates kept their first places, and the pencils moved by
+   the whole change. **Guard:** a card's parts are subviews of the card (`BoxContentView`, frames from the card's
+   corner); only the card itself is placed on the page.
+
 ## Checking what can be checked here
 
 13. **GNUstep cannot check modern Objective-C**: its runtime has no `@[...]`, `@{...}` or `dict[key]`, so compiling

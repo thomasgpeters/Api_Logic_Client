@@ -26,6 +26,17 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-11-30 — The Welcome page's tiles: each tile's parts inside it
+
+- The Studio built (FB had been running through the pulls: the old file list; quit, `update.sh`, built). The author's
+  screenshot: "stuff is not bound to the tiles", "there should be a hierarchy". The icons, dates and pencils sat on the
+  scrolling page beside the panels, so the window's first resize left them behind (or, the pencils, a tile further).
+  `ProjectTilesPutInTile`: every part is now a subview of its tile's panel (`BoxContentView`; no title, no margins),
+  its frame from the tile's corner, the name, description and author stretching with it, the pencil at its right
+  (LESSONS 12a). Not yet on a Mac.
+- The tiles' fill in dark mode is a step lighter than the card (the author asked on 2026-11-29 for "lighter than the
+  window but not white"); white is the light mode's.
+
 ## 2026-11-30 — Build after pull request #51: the old file list again
 
 - The author's build: 60 translation errors, every unknown function in the four files added on 2026-11-29 (`Rules
