@@ -77,6 +77,11 @@ mode work without extra code).
   random-access files, FB's `open "R"`), `Record Index.incl` (B-tree index files; C between the markers "record index
   core", tested by `tools/check_record_index.py`), Customer / Order / Item timed against SQLite. Formats and the App
   Builder option: `docs/design/Record Files Design.md`; `tools/record_files_reference.py` reads both formats.
+- `src/CollectionViewExample/` — Collection View for FutureBasic (MIT, for the FB list): repeating views the Apple way -
+  `Collection View.incl` (an NSCollectionView's data source, flow layout and selected ring in a small Objective-C class;
+  `CVTilesMake` / `CVTilesSetItems` / `CVTilesSetActions` / `CVTilesSetColumns` in FB), `TileItem.xib` (one
+  `NSCollectionViewItem`, its fields bound to `representedObject`), twelve sample tiles. FB's toolbox wraps the view
+  but not its data source (`docs/reference/XIB Reference.md` -> *Repeating views*; LESSONS 12b).
 - `src/iOSShell/` — Imagery Shell (MIT): a Swift / SwiftUI app with a WKWebView that shows a Web Toolkit app and
   answers its phone-service buttons (location, photo, scan, Face ID, share, haptic) through the bridge web.js calls;
   configured by `Shell.json`; made into an Xcode project as its README says (not compiled here). Design:

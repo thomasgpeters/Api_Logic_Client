@@ -76,6 +76,17 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    the whole change. **Guard:** a card's parts are subviews of the card (`BoxContentView`, frames from the card's
    corner); only the card itself is placed on the page.
 
+12b. **Repeating views are a collection view's job, not one `nibview` per copy** (2026-11-30, the author: "the tiles
+   are built from a xib, and then loaded ... using nibview"; then "we need to learn how Apple does that with repeating
+   views"). A XIB loaded once per tile brings the same tags into the window every time, and FB finds a control by its
+   tag window-wide: the copies clash. Apple's way: an NSCollectionView (a grid) or a view-based NSTableView (rows) with
+   the item designed once in a XIB; the view makes a copy per record, reuses copies while scrolling, lays them out and
+   keeps the selection; each copy reaches its parts through its item (bindings to `representedObject`, or the item's
+   outlets), never through window tags. FB wraps NSCollectionView (`Tlbx CollectionView.incl`, 2019) but not its data
+   source, and documents it nowhere (no example, no manual page). **Guard:** a repeating view is a collection view or a
+   table; its data source is the small Objective-C class in `src/CollectionViewExample/Collection View.incl` (shared on
+   the FB list); `docs/reference/XIB Reference.md` -> *Repeating views*.
+
 ## Checking what can be checked here
 
 13. **GNUstep cannot check modern Objective-C**: its runtime has no `@[...]`, `@{...}` or `dict[key]`, so compiling

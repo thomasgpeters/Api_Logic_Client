@@ -26,6 +26,27 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-11-30 — Collection View for FutureBasic: the lesson kept, a module for the FB list
+
+- Author: "okay, but we learned, please capture that"; "let me share the CollectionView with registered xib views for
+  the FB list, so others can benefit from this".
+- Kept: LESSONS 12b and `XIB Reference.md` -> *Repeating views* (Apple's two repeating views, how the copies are made
+  and filled, what FB's toolbox wraps and what it does not).
+- Built: `src/CollectionViewExample` (MIT). `Collection View.incl`: the data source (`CVTiles`: the count, a copy of the
+  registered XIB per record with its `representedObject`, each tile's width from the columns, a click and a
+  double-click to FB functions), a flow layout laid out again on every width change, the item class drawing the ring
+  (`CVTileItem`); FB calls `CVTilesMake` / `SetItems` / `SetActions` / `SetColumns` / `Selected` / `Select`.
+  `TileItem.xib`: one `NSCollectionViewItem`, its fields bound to `representedObject.<key>`. Twelve sample tiles, a 2 / 3
+  / 4 switch, the About Imagery window (its copies checked identical by `run_tests.sh`). README with the post's text;
+  item 4 of the one FB list post, held until it runs on the Mac (H-09) and has its page on the site.
+- Author: "can the data be a JSON, rather than an XML?" (the records were FB dictionaries; the XIB is the tile's design and
+  stays a XIB), then "JSON can hold images as base64 encoded values": `Sample Records.json` (thirteen records, the first
+  with App Builder's icon as a base64 PNG, the others an SF Symbol's name), read with `NSJSONSerialization`; each record's
+  `icon` from `DataWithBase64EncodedString` + `ImageWithData`, or the symbol.
+- Found on the way: `SegmentedControlSetSegmentLabel` (not `...SetLabel`); a function given with `@fn` is defined
+  before the call that gives it (the tiles' actions in their own file, before `Windows.incl`); `index` kept out of FB
+  names (LESSONS 5), though FB's Key Words file does not list it.
+
 ## 2026-11-30 — Repeating views, the Apple way: NSCollectionView (researched)
 
 - Author: the tiles should come from a XIB loaded with `nibview`; then "we need to learn how Apple does that with
