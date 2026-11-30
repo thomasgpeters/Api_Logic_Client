@@ -563,6 +563,17 @@ Before: H-07; Xcode; the Orders example reachable over HTTPS (a tunnel is enough
 5. Tap a link to another site (if the page has one). -> It opens in Safari, not in the app.
 6. Turn on Airplane Mode and pull down to reload. -> "<name> cannot reach its server", with Retry; Retry after Airplane Mode is off loads the page.
 
+### H-09 Collection View for FutureBasic: tiles from one XIB
+Purpose: A grid of tiles in an NSCollectionView, the tile designed once in a XIB (TileItem.xib), a copy for each record.
+Before: Nothing else; the example uses made-up records.
+1. Open src/CollectionViewExample/CollectionViewExample.fbeproj in FutureBasic and build. -> The Build Log ends without errors; a window with thirteen tiles, three across, read from Sample Records.json.
+2. Look at the tiles. -> Each has its own icon, name, two lines of detail, a date and an author; no tile shows another's. The first, App Builder, shows the ib logo: its picture came in the JSON as base64; the others show SF Symbols.
+3. Click a tile. -> A ring in the accent colour; the status line says "Picked: <name> (tile n)".
+4. Double-click a tile. -> "Opened: <name> ...".
+5. Click 2, then 4, in the switch at the top right. -> Two, then four tiles across, filling the width.
+6. Make the window wider and narrower, then scroll. -> The tiles keep their columns, grow and shrink with the window, and scroll; nothing overlaps.
+7. Switch the Mac to dark mode. -> The tiles and their text follow.
+
 ## I. Checks without a Mac
 
 ### I-01 The repository's tests

@@ -26,6 +26,47 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-11-30 — Collection View for FutureBasic: the lesson kept, a module for the FB list
+
+- Author: "okay, but we learned, please capture that"; "let me share the CollectionView with registered xib views for
+  the FB list, so others can benefit from this".
+- Kept: LESSONS 12b and `XIB Reference.md` -> *Repeating views* (Apple's two repeating views, how the copies are made
+  and filled, what FB's toolbox wraps and what it does not).
+- Built: `src/CollectionViewExample` (MIT). `Collection View.incl`: the data source (`CVTiles`: the count, a copy of the
+  registered XIB per record with its `representedObject`, each tile's width from the columns, a click and a
+  double-click to FB functions), a flow layout laid out again on every width change, the item class drawing the ring
+  (`CVTileItem`); FB calls `CVTilesMake` / `SetItems` / `SetActions` / `SetColumns` / `Selected` / `Select`.
+  `TileItem.xib`: one `NSCollectionViewItem`, its fields bound to `representedObject.<key>`. Twelve sample tiles, a 2 / 3
+  / 4 switch, the About Imagery window (its copies checked identical by `run_tests.sh`). README with the post's text;
+  item 4 of the one FB list post, held until it runs on the Mac (H-09) and has its page on the site.
+- Author: "can the data be a JSON, rather than an XML?" (the records were FB dictionaries; the XIB is the tile's design and
+  stays a XIB), then "JSON can hold images as base64 encoded values": `Sample Records.json` (thirteen records, the first
+  with App Builder's icon as a base64 PNG, the others an SF Symbol's name), read with `NSJSONSerialization`; each record's
+  `icon` from `DataWithBase64EncodedString` + `ImageWithData`, or the symbol.
+- Found on the way: `SegmentedControlSetSegmentLabel` (not `...SetLabel`); a function given with `@fn` is defined
+  before the call that gives it (the tiles' actions in their own file, before `Windows.incl`); `index` kept out of FB
+  names (LESSONS 5), though FB's Key Words file does not list it.
+
+## 2026-11-30 — Repeating views, the Apple way: NSCollectionView (researched)
+
+- Author: the tiles should come from a XIB loaded with `nibview`; then "we need to learn how Apple does that with
+  repeating views". Apple's answer is NSCollectionView: one item designed in a XIB, a copy per record (reused while
+  scrolling), a flow or grid layout, selection built in, and each copy reaching its parts through its item, never
+  window-wide tags (the clash a XIB loaded once per tile with `nibview` runs into). View-based tables do the same for
+  rows. FB wraps NSCollectionView but documents it nowhere (no example, no page, no wrapper source in the documentation
+  repository), so a Mac test comes first (BACKLOG). `ProjectTileView.xib` drafted as the item's view, not yet loaded.
+
+## 2026-11-30 — The Welcome page's tiles: each tile's parts inside it
+
+- The Studio built (FB had been running through the pulls: the old file list; quit, `update.sh`, built). The author's
+  screenshot: "stuff is not bound to the tiles", "there should be a hierarchy". The icons, dates and pencils sat on the
+  scrolling page beside the panels, so the window's first resize left them behind (or, the pencils, a tile further).
+  `ProjectTilesPutInTile`: every part is now a subview of its tile's panel (`BoxContentView`; no title, no margins),
+  its frame from the tile's corner, the name, description and author stretching with it, the pencil at its right
+  (LESSONS 12a). Not yet on a Mac.
+- The tiles' fill in dark mode is a step lighter than the card (the author asked on 2026-11-29 for "lighter than the
+  window but not white"); white is the light mode's.
+
 ## 2026-11-30 — Build after pull request #51: the old file list again
 
 - The author's build: 60 translation errors, every unknown function in the four files added on 2026-11-29 (`Rules

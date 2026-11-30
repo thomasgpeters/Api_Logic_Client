@@ -5,13 +5,15 @@ It replaces the separate drafts (`src/SQLGeneratorExample/ANNOUNCEMENT.md`, `src
 stay as the longer text for each module's own page. Plain text, no attachments: the downloads are on the page the post
 links to (the list's storage fills up). The author's style: short, direct, the point first.
 
-Before sending: replace `[your name]`. The links are live (author, 2026-11-28). Rewritten on the author's theme
+Before sending: replace `[your name]`. **Item 4 (2026-11-30) waits** until `src/CollectionViewExample` has built and
+run on the Mac (TEST_SCENARIOS H-09) and has its page on the site (`tools/make_site.py`); until then, send the post with
+items 1 to 3 and the subject's "Three". The links are live (author, 2026-11-28). Rewritten on the author's theme
 (2026-11-28): back on the list after a long silence, three open source contributions, each with a short description and its
 page.
 
 ---
 
-**Subject:** Three open source modules for FB: SQL Generator, LogicBank, Web Toolkit
+**Subject:** Four open source modules for FB: SQL Generator, LogicBank, Web Toolkit, Collection View
 
 Hi all,
 
@@ -19,7 +21,7 @@ Although I have remained silent on the list for a long time, I still follow what
 participation has been lacking and my contributions few. I'd like to turn that around, so I've packaged up some
 of what I've been working on and made it available as my open source contribution.
 
-Three items are available now, each with a sample app that shows what it does:
+Four items are available now, each with a sample app that shows what it does:
 
 1. SQL Generator for SQLite
    Describe a query as a dictionary (its tables, columns, filters and joins) and it writes the SQL for you:
@@ -40,7 +42,15 @@ Three items are available now, each with a sample app that shows what it does:
    like to hear what you would build with it.
    https://thomasgpeters.github.io/imagery-fb-site/web-toolkit/
 
-All three are free, MIT licence, and need no registration. Everything is on the site, no attachments:
+4. Collection View for FutureBasic
+   Repeating views the way Apple does them. If you have loaded the same XIB once per card with nibview and
+   found your tags clashing: design one tile in a XIB, bind its fields to the record, and NSCollectionView makes
+   a copy for each record, lays them out in a grid and keeps the selection. FB's toolbox wraps the collection
+   view but not its data source; this small module adds it, with four FB calls and a sample of thirteen tiles
+   read from a JSON file, pictures included as base64.
+   https://thomasgpeters.github.io/imagery-fb-site/collection-view/
+
+All four are free, MIT licence, and need no registration. Everything is on the site, no attachments:
 https://thomasgpeters.github.io/imagery-fb-site/
 
 Questions and suggestions welcome.

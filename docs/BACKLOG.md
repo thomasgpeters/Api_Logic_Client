@@ -199,6 +199,12 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       the description edited in place with the pencil, created and author; the fill a step lighter than the window;
       tiles by default; the search; the List / Tiles switch (on the branch; S-03 to S-05).
 - [ ] **Doing** - A tile's name is a link: one click opens the project (2026-11-29; S-03).
+- [ ] **Doing** - Each tile's parts inside its tile (2026-11-30, the author's screenshot: "stuff is not bound to the
+      tiles"); not yet on a Mac.
+- [ ] **Planning** - **The Welcome page's tiles the way Apple repeats views** (author, 2026-11-30: "the tiles are built
+      from a xib, and then loaded ... using nibview"; "we need to learn how Apple does that with repeating views"): on
+      Collection View for FutureBasic (below) once it has run on the Mac: `ProjectTileView.xib` (drafted) as the item,
+      its fields bound to each project; then the generated apps' `Record Tiles.incl` the same way.
 - [ ] **Doing** - **Settings... (⌘,)** with the Default project view (2026-11-29; S-06).
 - [ ] **Planning** - More in Settings: the repository / library folder, the workspace location; `Settings.plist` in
       Application Support, secrets in the Keychain; groups for ALS / APIs, AI providers, SMTP notifications.
@@ -419,6 +425,18 @@ events, upsert) - 70 scenarios and 20 rules proven in the Python reference; the 
 - [ ] **Planning** - Scenarios per rule and operation; keep `--prove` at 0 unproven.
 - [ ] **Planning** - Computed columns (`Customer.Balance`) need the rules: a plain app (empty `Rules.incl`) does not
       maintain them - App Builder could offer the sample's rules, or warn.
+
+## Collection View for FutureBasic (module, for the FB list - `features/COLLECTION_VIEW_FEATURE.md`)
+
+- [x] **Complete** - Learned and written down: repeating views are a collection view's (or a view-based table's), the
+      item designed once in a XIB, each copy filled through its item (LESSONS 12b, `XIB Reference.md` -> *Repeating
+      views*) (2026-11-30).
+- [ ] **Doing** - The module and its example (`src/CollectionViewExample`, MIT, 2026-11-30: the data source in a small
+      Objective-C class, `TileItem.xib` with bindings, twelve tiles): built here, lint clean; its first build on a Mac
+      is TEST_SCENARIOS H-09.
+- [ ] **Planning** - Its page and download on the site (`tools/make_site.py`), then item 4 of the FB list post
+      (`docs/FB List Post.md`), after H-09 passes.
+- [ ] **Planning** - A view-based table the same way (rows from a cell view in a XIB), if the list asks.
 
 ## SQL Generator (module - `features/SQL_GENERATOR_FEATURE.md`)
 

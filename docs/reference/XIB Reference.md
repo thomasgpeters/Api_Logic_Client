@@ -94,6 +94,30 @@ Every XIB we write and read has this shape (our generated Form part, trimmed):
   *(ours: `FitPageView`, `ApplyBranding` and `RecentProjectsShow` run right after the `nibview`s)*
 - Each load "creates a new copy of the objects" ([nibs]) — load a part once and show / hide it.
 
+## 4a. Repeating views: one item in a XIB, a copy per record (Apple's way)
+
+Learned 2026-11-30 (the Welcome page's tiles; author: "we need to learn how Apple does that with repeating views").
+A view that repeats - a tile per project, a row per record - is not loaded once per copy with `nibview`: every copy
+would bring the same tags into the window, and FB finds controls by tag window-wide.
+
+| Repeating | Apple's view | The item, designed once in a XIB |
+|---|---|---|
+| a grid of tiles | `NSCollectionView` with a flow layout | an `NSCollectionViewItem` whose `view` is the tile |
+| rows | a view-based `NSTableView` | an `NSTableCellView` per column |
+
+- **The view makes the copies:** `registerNib:forItemWithIdentifier:` once, then the data source's
+  `itemForRepresentedObjectAtIndexPath:` asks `makeItemWithIdentifier:forIndexPath:` for a copy (new, or one reused
+  from scrolling) and hands it its record (`item.representedObject = record`).
+- **Each copy fills itself:** in the item's XIB, each field is bound to the record
+  (`<binding destination="<item id>" name="value" keyPath="representedObject.name"/>`). No tags inside an item, no
+  code per field.
+- **Layout and selection are the view's:** a flow layout (columns from the width), `selectable`, the item's
+  `setSelected:` draws the ring; the delegate says which item was picked.
+- **In FB:** `Tlbx CollectionView.incl` (Bernie Wylde, 2019) wraps the view, `CollectionViewRegisterNibForItem` and
+  `CollectionViewMakeItem`, but not the data source protocol, and FB has no example or manual page for it. The data
+  source is a small Objective-C class: `src/CollectionViewExample/Collection View.incl` (Collection View for
+  FutureBasic, MIT, shared on the FB list), called from FB with the records as an array of dictionaries.
+
 ## 5. Checking a XIB
 
 On a Mac with Xcode (Interface Builder's command-line compiler):
