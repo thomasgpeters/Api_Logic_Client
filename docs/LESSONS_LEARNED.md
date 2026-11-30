@@ -93,6 +93,13 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    page with a Return button is edited in place, take the button's key equivalent away (`ButtonSetKeyEquivalent( tag,
    @"" )`) and give it back when editing ends.
 
+12d. **Every generated app slow to show a list** (2026-11-30: "the record lookup is too slow now ... when the results are
+   being retrieved when user selects one of the Entities in the navigation bar"). Since 2026-11-27 each list built a
+   tile for every record (up to 400) beside the grid, hidden, every time a list arrived - a page opened, a save, each
+   search keystroke - and every later lookup by tag searched the window past those thousands of views. **Guard:** what
+   is not on screen is not built: the tiles are made when they are shown (`Record Tiles.incl` keeps the records and
+   marks them stale); a repeating view is a collection view, which makes only what is visible (12b).
+
 ## Checking what can be checked here
 
 13. **GNUstep cannot check modern Objective-C**: its runtime has no `@[...]`, `@{...}` or `dict[key]`, so compiling
