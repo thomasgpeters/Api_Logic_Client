@@ -612,6 +612,16 @@ python3 tools/rules_bridge.py export --rules "<project>/Rules.json" --model "<pr
 
 - **Welcome page:** double-click a project in Recent Projects. *Project → Recent Projects* (⌘1)
   brings you back to the list, and *Clear Recent Projects* empties it.
+- **List or tiles:** the switch beside the search field shows the projects as a list or as tiles, three
+  across. Each tile has an icon for what the app runs on (a desktop for a desktop app, a server for an
+  enterprise app on API Logic Server, a phone for a mobile app) with the app's name beside it, its short
+  description (the tag-line from Project Settings, else the start of the About text), and at the bottom a
+  calendar with the day it was made and a person with its author. Click the pencil beside the description
+  to edit it right on the tile; Return saves it as the project's tag-line. Click a tile to pick it;
+  click its name, or double-click the tile, to open it. *App Builder → Settings…* (⌘,)
+  sets the **Default project view**, the one the page opens with: Tiles, until you choose List.
+- **Search:** type in *Search projects* to show only the projects whose name, model or folder contain
+  the text; clear it to see them all. App Builder remembers your last 200 projects.
 - **Open Project…** (⌘O): choose a project's `Project.json` in the workspace.
 - If the project's database has moved, you are asked to find it, and the new place is remembered.
 - **Right-click a project** in Recent Projects for *Open*, *Show in Finder*, *Remove from Recent
@@ -672,6 +682,7 @@ names it), and the Control popup needs an attribute selected in the table.
 | | Project Settings… | ⌘; | a project |
 | | Show Project in Finder | ⌥⌘R | a project |
 | | Delete Project… | | a project, or one selected in Recent Projects |
+| App Builder | Settings… (Default project view: List or Tiles) | ⌘, | |
 | Edit | Undo · Cut · Copy · Paste · Select All | ⌘Z ⌘X ⌘C ⌘V ⌘A | |
 | Model | Open SQLite Database… | ⌘D | |
 | | Open API Logic Server Metadata… | ⌘J | Professional |

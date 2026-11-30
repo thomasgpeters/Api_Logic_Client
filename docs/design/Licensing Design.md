@@ -163,7 +163,8 @@ Fleet's `docs/LICENSING.md`).
 | 7 | Rule governance: versions, sign-off, an audit trail | Professional |
 | 8 | AI through the ALS project's `genai-logic`; team prompts and settings | Professional |
 | 9 | The web target: App Builder builds the pages for the Web Toolkit (forms, lists, bindings, rules) from the model (author, 2026-11-26: "That's why it's incentive to buy the subscription") | Professional |
-| 10–15 | reserved | |
+| 10 | PDF Designer: App Builder's Project > Reports and the module in generated apps (rendered by Imagery ECM), the template gallery; also sold on its own as a module subscription (`PDF Designer Design.md`) | Professional |
+| 11–15 | reserved | |
 
 - **Lite is `0x0003`.** **Professional is `0x01FF`** (bits 0-8); with the web target, `0x03FF`. `Licence.incl` already
   treats unknown bits as features it does not offer yet, so a licence carrying bit 9 works today.

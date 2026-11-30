@@ -6,6 +6,79 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-11-29 — PDF Designer: the design, the route decided
+
+- Author: a new module, "a PDF designer with templates", in Professional and sold on its own; the C++ version is
+  Imagery ECM's banded engine (`render/`, about 1,300 lines, MIT, ours; PDFGen public domain). ECM has no visual
+  designer (its TODO planned pdfme).
+- First draft: the engine ported to FB (it can be: FB draws a PDF with four `CGPDFContext` calls declared by hand and its
+  own AppKit calls). Then the author: "This engine should not be shareable ... I could just sell them Imagery ECM, and
+  we just need a client side"; "eliminate the Wt libraries from Imagery ECM ... you have to have the client. Is that
+  feasible?" (yes: ECM's engines are Wt-free libraries already; Wt is the console, 13 pages, and the HTTP layer, 7
+  endpoints as `WResource`s, lightly coupled); "transfer the PDF designer from Imagery ECM Professional to Imagery
+  MyDocuments Professional, as well as migrate the application to FutureBASIC ... integrated into the generated apps".
+- `docs/design/PDF Designer Design.md`, rewritten on that: ECM headless renders; two designers (MyDocuments in Wt, the FB
+  module) save versions into ECM and preview by pinning the version on `/render` (ECM never follows a draft); every
+  template carries its data format (author: "the template that a developer designs, and a data format to fill the data
+  in"), filled in FB by path (`PDFDataSet`); licence bit 10. The port is kept as a note for Lite, not planned.
+- Learned: FB's view subclass events (`_viewDrawRect`, `_viewMouseDown`, `_viewMouseDragged`) make an FB canvas possible.
+- Author: a reason to upgrade from Lite to Professional (included there), and sold on its own by the year for developers
+  who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
+  offer).
+
+## 2026-11-29 — The backlog reviewed: every item Planning, Doing or Complete
+
+- Author: "go back through the backlog ... anything that's been completed is taken care of as well as any updates ...
+  new items ... a status: planning, doing, complete". `docs/BACKLOG.md` rewritten with the three statuses (Complete:
+  done, or tried on the author's Mac; Doing: being built, or built here and waiting for the Mac; Planning: designed or
+  agreed, not started): 51 Complete, 46 Doing, 150 Planning.
+- Brought up to date: the priorities (dated 2026-11-25, half done) rewritten for today; items done since but still open
+  (the generated app's toolbar, the rules bridge in FB, the Rules page, right-click menus, Settings, the site live, the
+  licensing decision); built-but-untried items moved to Doing with the Start here test case that tries them; the License
+  Server's progress (catalog, Stripe in test mode, renewals). New: the user guide as a book, the commits report, the
+  Welcome page tiles and the tile link, the iOS decision, the Page Designer's next steps, a warning when an app has no
+  rules. Checked: Test_Xib_View's `BuildMenu` is still never called.
+
+## 2026-11-29 — A tile's name opens its project
+
+- Author: "I presume you've already got the app title in the tile view clickable". It was not (a click picked the tile,
+  a double-click opened it). The name is now a borderless button above the tile's clear button (as the pencil is):
+  one click opens the project; elsewhere on the tile a click still picks it. `ProjectTilesNameClicked`; S-03, B-04a.
+
+## 2026-11-29 — The Page Designer and the PDF Designer together
+
+- Author: the Page Designer "is a key piece to selling a usable tool ... but we need a PDF designer as well"; "in page
+  designer, an option to save as PDF template", a shell to brand, lay out, make single or multi-page, with page numbers.
+- Designed (`PDF Designer Design.md` -> *From the Page Designer*): the Page Designer decides what a document holds, the
+  PDF Designer how it looks. Each part maps to a band (branding -> page header; driver and parent Details -> report
+  header blocks; a child List -> column heading and detail rows; a Detail following a row -> a column; totals -> report
+  footer; copyright and page numbers -> page footer); a sheet chooses paper, one per record or the list, single or
+  multi-page, page numbers, branding, totals. Samples from the project's database; the template remembers its page
+  (Update from Page). ECM needs `max_pages` / `{{#more:}}` and, for three levels, groups.
+
+## 2026-11-29 — Test scenarios: Start here (28 test cases)
+
+- Author: "I have not been able to test anything but a plain old vanilla generated app ... I haven't seen any business
+  rules. I haven't seen the tile view either." A plain app has an empty `Rules.incl`; the Welcome page's tiles were not on
+  main yet (the branch is merged by pull request; `tools/update.sh` follows main).
+- `docs/TEST_SCENARIOS.md`, area S, *Start here*: 28 test cases in order, from `tools/update.sh` to the Telecom sample with
+  its rules copied in (the step plain apps lack), each rule case with the record, the change and the exact result,
+  checked on the reference engine first (Silva 120 -> 485; Kenji refused at 545 over 500; Maria 240 -> 75; the suspended
+  phone; the full plan; reversed dates; Tokyo 140 -> 100). Then the lookups, tiles, navigator, auto-complete, theme,
+  diagram, Rules page, Lite and the licence, the Pages view (no scenario before), menus, the web app.
+- Corrected on the way: location and the camera in Safari need a secure page (H-07 now says so): Responsive Design Mode on
+  the Mac, or HTTPS on an iPhone.
+
+## 2026-11-29 — The Welcome page: tiles, search, Settings
+
+- Author: tiles in a grid (three columns) beside the list, the default chosen in Settings ("default project view"), a
+  search for a long list; each tile an icon for the target (desktop, enterprise on API Logic Server, mobile), the name,
+  a short description, created and the author. `Project Tiles.incl` and `Settings Window.incl` (new, in
+  `data.fbproj` before / after `Recent Projects.incl`); `Project.json` gains created, author, target; 200 projects kept.
+- Built here, not on a Mac yet: FB statements as the generated apps' tiles (proven), a few `cln` lines (the card, the
+  click count), FB's `searchfield` (its events are a text field's, plus `_searchFieldDidEndSearching` for the x).
+- No API Logic Server logo is in any repository: a server symbol for now.
+
 ## 2026-11-29 — The three ways to deliver, in order
 
 - Author: page 2's picture "focused only on the iPhone and iPad. We need to focus first on standalone applications for

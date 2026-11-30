@@ -18,6 +18,180 @@ When something fails, keep what the Mac shows: the Build Log for build errors, t
 
 Results: Pass (every step as expected), Fail (a step was not), Blocked (could not be run, say why).
 
+## S. Start here: this week's features, one test at a time
+
+Run these first, in order. They start from a plain update and end with a sample app where the business rules, the tiles and the lookups can be seen; each test case is short and says exactly what to look for. The expected numbers were checked on the reference rules engine (tools/logic_reference.py), which the FB rules follow function for function. The detailed scenarios (A to I) follow for each area.
+
+A plain generated app shows no business rules: an app's rules are its Rules.incl, which starts empty. S-10 puts the Telecom sample's 39 rules in. The tiles are behind a switch (S-19), and the Welcome page's tiles (S-03) arrive only when the branch with them is merged to main.
+
+### S-01 Bring the Mac up to date
+Purpose: The Mac has the latest merged work, and the project files FB rewrites are put back.
+Before: The latest pull request merged on GitHub (the Welcome page's tiles were still on the branch on 2026-11-29: S-03 to S-06 need it merged).
+1. Quit FutureBasic (Command-Q). In Terminal, in the repository's folder: tools/update.sh -> "update: up to date with main (...)" with the latest commit, then how many files the Studio's project lists; no "too few" warning.
+2. Run git log --oneline -3 -> The top commit is the one named in the last hand-over.
+
+### S-02 Build the Studio
+Purpose: Studio for FB builds from a clean checkout.
+1. Double-click src/AppBuilder/Studio for FB.fbeproj in Finder (not FB's recent list), build and run. -> The Build Log ends without errors; the Welcome page opens.
+2. If the build fails. -> Keep the whole Build Log; stop here and send it (later tests depend on this build).
+
+### S-03 The Welcome page opens with tiles
+Purpose: Projects as tiles by default, three across.
+Before: S-02; two or three projects already made (any SQLite databases; the samples' databases will do: samples/Customs/customs.sqlite, samples/FlightPlanner/flightplanner.sqlite).
+1. Look at the Welcome page. -> The projects as tiles inside the white rounded card, three across. Each tile's fill is a little lighter than the window's background (not white).
+2. Look at one tile. -> An icon for the target (a desktop), the project's name large and bold beside it, a short description, a calendar with the created date, a person with your name.
+3. Switch the Mac to dark mode. -> The tiles stay a step lighter than the window; the text follows.
+4. Click the List / Tiles switch beside the search field, choosing List. -> The list; choose Tiles again -> the tiles.
+5. Click a tile away from its name. -> The tile gets a ring (picked); the project does not open.
+6. Click a tile's name (pointing at it shows "Open <name>"). -> The project opens, as a double-click on the tile does.
+
+### S-04 A tile's description, edited in place
+Purpose: The pencil changes a project's description.
+1. Click the pencil beside a tile's description, type "Testing the tiles", press Return. -> The tile shows the new text.
+2. Open that project, Project Settings. -> The tag-line is "Testing the tiles".
+
+### S-05 Search the projects
+Purpose: A long list found by typing.
+1. Type part of one project's name in Search projects. -> Only the projects that match, in the tiles (and in the list, when switched).
+2. Type "zzz". -> "No project matches ...".
+3. Clear the field with its x. -> Every project again.
+
+### S-06 The Default project view
+Purpose: Settings chooses how the Welcome page opens.
+1. App Builder menu, Settings... (Command-,). -> A small Settings window: Default project view, Tiles chosen.
+2. Choose List, close the window, quit and start App Builder. -> The Welcome page opens with the list.
+3. Set it back to Tiles. -> The Welcome page shows tiles at once.
+
+### S-07 The Telecom project
+Purpose: A project from a sample database with rules.
+1. Create Project, Choose..., pick samples/Telecom/telecom.sqlite in the repository. -> The page lists 12 tables (Zone, Country, PartnerNetwork, ..., TravelPlanCountry) and fills in the name.
+2. Create. -> The entity list fills in; the crumb trail reads Projects > the project's name.
+
+### S-08 Value lists for the status codes
+Purpose: Codes stored, words shown (Q stored, "Quoted" shown).
+1. Select TravelPlan, then its Status attribute. Control: Dropdown; Values: Q = Quoted, P = Bought, X = Cancelled. -> The row shows the Dropdown and the three values.
+2. Phone, Status: Dropdown, Values: A = Active, S = Suspended. Account, Status: the same. -> Saved (the list keeps them when you select another attribute and come back).
+
+### S-09 Generate App
+Purpose: The progress sheet and the app's icon.
+1. Generate menu, Generate App. -> A sheet lists nine steps, ticked in turn as the bar fills; at the end "Generated" and Done.
+2. Generate menu, Show Generated App in Finder. -> FBapp/ holds the .fbeproj, the XIBs, Rules.incl, Studio Rules.incl, AppIcon.icns and the runtime files.
+
+### S-10 Put the sample's rules into the app
+Purpose: The Telecom rules in the generated app (the step a plain app does not have).
+1. In Finder, copy samples/Telecom/Rules.incl from the repository over FBapp/Rules.incl (Replace). -> FBapp/Rules.incl now begins with the Telecom sample's header (travel plans, credit limit).
+2. Open FBapp/<name>.fbeproj in FutureBasic and build. -> It builds; the app opens on its first page, with the ib icon in the Dock.
+3. Generate App again in the Studio, then look at FBapp/Rules.incl. -> Still the Telecom rules: Generate App never overwrites Rules.incl.
+
+### S-11 A rule: buying a trip charges the account
+Purpose: Sums and a formula follow a change.
+Before: S-10. The Silva Family's account is NS-100109: credit limit 900, travel charges 0, balance 120.
+1. Account page, select NS-100109. -> Travel Charges 0, Balance 120, Credit Limit 900.
+2. TravelPlan page, select "Silva family in Portugal and Brazil" (Status Quoted, Price 365). Set Status to Bought, Save. -> "Saved."
+3. Account page, NS-100109 again (Refresh if needed). -> Travel Charges 365, Balance 485.
+
+### S-12 A rule refuses: over the credit limit
+Purpose: A save that breaks a rule is refused, and nothing changes.
+Before: S-10. Kenji Watanabe's account is NS-100110: credit limit 600, balance 75.
+1. Account NS-100110: set Credit Limit to 500, Save. -> Saved (75 is within 500).
+2. TravelPlan "Australia and New Zealand" (Quoted, 470): set Status to Bought, Save. -> Refused: "Account NS-100110: the balance 545 would exceed the credit limit 500" (the numbers may show decimals).
+3. Look at the trip and the account. -> The trip is still Quoted (after Refresh); the account's balance is still 75.
+
+### S-13 A rule: cancelling a trip takes it off the bill
+Purpose: A sum with a condition (only bought trips count).
+Before: Maria Delgado's account NS-100101: travel charges 165, balance 240.
+1. TravelPlan "Italy in June" (Bought, 165): set Status to Cancelled, Save. -> Saved.
+2. Account NS-100101. -> Travel Charges 0, Balance 75.
+
+### S-14 A rule refuses: a suspended phone
+Purpose: A constraint that reads the parent.
+Before: Phone 614-555-0105 is Suspended (the Okafor family's fourth line).
+1. TravelPlan page, New: Phone 614-555-0105, Name "Test", Start 2027-05-01, End 2027-05-03, Status Bought, Save. -> Refused: "Phone 5 is not active: the travel plan cannot be bought".
+2. Set Status to Quoted, Save. -> Saved (a quote is allowed; only buying is refused).
+
+### S-15 A rule refuses: a plan with no free line
+Purpose: A count checked against the plan's lines.
+Before: Maria Delgado's plan allows 1 phone, and has 1.
+1. Phone page, New: Plan = Maria Delgado's plan (account NS-100101), Number 512-555-0199, Status Active, Save. -> Refused: "The plan allows 1 phone(s); it would have 2".
+
+### S-16 A rule refuses: dates in the wrong order
+Purpose: A constraint on one record.
+1. TravelPlan "Tokyo conference" (2027-03-02 to 2027-03-08): set End Date to 2027-03-01, Save. -> Refused: "The trip ends (2027-03-01) before it starts (2027-03-02)".
+
+### S-17 Rules keep derived values: days and amounts
+Purpose: A formula and a sum follow a child's change.
+Before: Tokyo conference's country is JP, 2027-03-02 to 2027-03-08: 7 days at 20, Amount 140; the trip's Price 140.
+1. TravelPlanCountry page, the JP row of Tokyo conference: set Leave Date to 2027-03-06, Save. -> Saved; Days 5, Amount 100.
+2. TravelPlan "Tokyo conference". -> Price 100.
+3. To start again with the sample's own data: Delete Project (B-07) and do S-07 to S-10 again. -> The numbers are back as in the Before lines.
+
+### S-18 The lookup and its info button
+Purpose: A foreign key as a Dropdown, and the parent's details.
+1. Account page, select NS-100109. -> The Customer field is a Dropdown showing "The Silva Family".
+2. Click the info button beside it. -> A popover with the customer's fields (Name, Type, Email, City, State).
+3. Click New. -> The Dropdown is empty and the info button dimmed.
+
+### S-19 Records as tiles in the app
+Purpose: The tiles view beside the grid.
+1. Customer page: click the tiles symbol at the right of the List card's title. -> Rounded tiles, the customer's name as a subheading, other fields smaller; three or four across.
+2. Click Next in the footer twice. -> The ring moves to the third tile; the Form shows it; "Customer 3 of 12".
+3. Click a tile. -> The Form shows that customer.
+4. Click the list symbol. -> The grid, the same customer selected.
+
+### S-20 The record navigator, toolbar and search
+Purpose: The footer and the toolbar work together.
+1. Customer page. -> "Customer 1 of 12" in the footer; First and Previous dimmed.
+2. Toolbar Search, type "Family". -> Two customers (The Okafor Family, The Silva Family); "2 of 12 match" under the title.
+3. Search by: Type, choose B. -> The three businesses.
+4. Show All. -> All twelve.
+
+### S-21 Auto-complete for a parent record
+Purpose: A foreign key found by typing.
+1. In the Studio: Account, CustomerId, Control: Auto-complete (Show: Name). Generate App, build, run. -> The app builds.
+2. Account page, New, type "Pr" in Customer. -> A list offers Priya Raman.
+3. Choose it. -> The field shows Priya Raman; the info button is on.
+
+### S-22 The theme menu and the splitter
+Purpose: The frame's look, and the List / Form split.
+1. Theme menu at the right of the toolbar: Dark, then Light. -> The whole app follows; quit and reopen: the last choice is kept.
+2. Drag the gap between the List and the Form up and down; go to another page and back. -> Each page keeps its own split, also after quitting.
+
+### S-23 The model diagram
+Purpose: The ERD in the browser, with the rules.
+1. Model menu, Show Model Diagram. -> The browser shows every Telecom entity and the relationships.
+2. Click Account. -> The side panel lists its relationships and attributes.
+
+### S-24 The Rules page (needs an Anthropic API key)
+Purpose: A sentence becomes a rule (E-02 to E-05 in detail).
+Before: The Telecom project; an API key from console.anthropic.com (each translation costs a few cents).
+1. Project menu, Rules (Command-4); AI Key..., paste the key. -> The status shows the key's last four characters.
+2. Type: A TravelPlan's Price is the sum of its TravelPlanCountry Amount. Translate. -> Within two minutes, a sheet with a sum rule on TravelPlan.Price; Approve: it is in the list.
+3. Generate App. -> FBapp/Studio Rules.incl has the rule; the app builds.
+
+### S-25 Lite and the Licence page
+Purpose: Nothing Professional shows without a licence (A-02, A-03 in detail).
+1. With no licence: open the Project, Model and Generate menus. -> No API Logic Server, Pages or Import / Export Rules items.
+2. Help, Upgrade to Professional... -> The Licence page: the Lite edition, what Professional adds, Enter Licence...
+3. Enter a test Professional licence (python3 tools/licence_reference.py --issue professional tester@example.com "Test User"). -> Professional; Project > Pages and the API Logic Server items appear.
+
+### S-26 The Pages view (Professional)
+Purpose: Pages composed from entities.
+Before: S-25 step 3; the Telecom project open.
+1. Project menu, Pages (Command-3). -> A card: the pages, the entity palette, the page's parts; the crumb trail ends in Pages.
+2. Drag Account from the palette onto the parts. -> A sheet asks Detail / List / List with detail; choose List with detail. -> The part is listed.
+3. Drag Plan onto the parts. -> The sheet proposes the link from Account (its plans); accept. -> The second part follows the first.
+4. Rename the page, add a second page, drag it above the first. -> Each change sticks; <project>/Pages.json holds them.
+
+### S-27 Right-click menus
+Purpose: The context menus and a Project menu that follows the page.
+1. Right-click an entity in the Objects list. -> Show Model Diagram, Generate XIB (B-08 has the rest).
+2. Right-click a project on the Welcome page that is not open. -> Open, Show in Finder, Remove from Recent Projects, Delete Project...
+
+### S-28 The web app and the phone
+Purpose: The Web Toolkit's Orders example (H-04, H-07, H-08 in detail).
+1. Run H-04 (the Orders example in a browser). -> The page works: orders, items, totals by the rules.
+2. Run H-07 in Safari on the Mac, Develop > Enter Responsive Design Mode, an iPhone's size. -> Tables become cards; the On the phone card: Where am I? gives a location. (On a real iPhone, location and the camera need the page over HTTPS: from the Mac's plain address Safari refuses them.)
+
 ## A. Studio for FB: first launch and licence
 
 ### A-01 Build and launch the Studio
@@ -78,6 +252,16 @@ Before: A project created earlier; the Studio restarted.
 1. On the Welcome page, double-click the project in Recent Projects. -> It opens, with its entities.
 2. Close it (Project menu, Close Project), then Open Project... and choose its Project.json. -> It opens the same way.
 3. Project menu, Clear Recent Projects. -> The list is empty.
+
+### B-04a Projects as tiles, and the search
+Purpose: The Welcome page shows the projects as a list or as tiles, and finds one by typing.
+Before: Three or more projects (for example from the samples' databases).
+1. Start App Builder for the first time (or with the Default project view never set). -> The projects as tiles, three across: an icon (a desktop, or a server for an API Logic Server project) with the name beside it, large and bold; the description; a calendar with the date and a person with your name.
+1a. Click the pencil beside a description, type a new one, press Return. -> The tile shows it; Project Settings of that project shows it as the tag-line.
+2. Click a tile, then the Project menu. -> The tile has a ring; Show "<name>" in Finder and Delete "<name>"... name it.
+3. Double-click a tile, or click its name once. -> The project opens.
+4. Back to Projects; type part of a name in Search projects. -> Only the matching projects, in the tiles and in the list. Type something no project has. -> "No project matches ...". Clear it with x. -> All of them again.
+5. App Builder menu, Settings... (Command-,), Default project view: Tiles. Quit and start App Builder. -> The Welcome page opens with tiles. Set it back to List. -> The list.
 
 ### B-05 A project from an API Logic Server project (Professional)
 Purpose: The model read from an ALS project, never run.
@@ -365,7 +549,7 @@ Before: The Orders example running behind nginx on the Mac (H-04); an iPhone on 
 1. Open the page on the iPhone (or at an iPhone's size). -> One column; nothing wider than the screen; buttons and fields are finger-sized; tapping a field does not zoom the page.
 2. Look at the customers' table. -> Each row is a card: every value beside its column's title.
 3. Open it at an iPad's size. -> The table keeps its columns.
-4. On the phone card, Where am I? -> Safari asks to use the location; allow it. -> "You are at ..." with the latitude, longitude and accuracy.
+4. On the phone card, Where am I? (in Responsive Design Mode on the Mac, or over HTTPS on an iPhone: Safari allows location only on a secure page) -> Safari asks to use the location; allow it. -> "You are at ..." with the latitude, longitude and accuracy.
 5. Take a Photo, take or choose one. -> "Photo received: ... pixels, ... KB" (at most 1280 pixels on its long side).
 6. Scan a Code. -> "Only in the app" (the scanner is in the iPhone app only).
 
