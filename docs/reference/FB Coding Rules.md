@@ -71,6 +71,11 @@ python3 tools/fblint.py ~/Library/Application\ Support/Api_Logic_Client/workspac
     window). Passing `_window` fails at run time: "Invalid tag. Control 1 does
     not exist in window 1. (ViewSetAutoresizesSubviews)".
     *Source: `CocoaUI/Window.incl`.*
+9a. **Cast what a lookup hands back into a mutable variable:** `DictionaryObjectForKey`, `ArrayObjectAtIndex`,
+    `ArrayFirstObject` / `ArrayLastObject` and the Kept fns return a plain `CFTypeRef`; assigned to a
+    `CFMutableArrayRef`, `CFMutableDictionaryRef` or `CFMutableStringRef`, clang warns "discards qualifiers". Write
+    `list = (CFMutableArrayRef)fn DictionaryObjectForKey( d, @"key" )`. `fblint` reports the uncast assignment.
+    *Source: the author's Build Log, 2026-12-02 (four warnings in Rules Model / Rules Page).*
 11. **`alert` button titles are an array:** `@[@"Delete", @"Cancel"]`.
 12. **Don't use `end` to quit a Cocoa app** — it calls `exit(0)` without cleanup.
     *Source: `end.html`.*
