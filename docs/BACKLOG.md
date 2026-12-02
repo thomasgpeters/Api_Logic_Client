@@ -297,7 +297,7 @@ README.
       (`APP_SHELL_FEATURE.md`). Note: `Theme.incl` is yours and is not overwritten; to get new colours, delete it
       before generating, or copy the new lines from `src/Templates/App/Theme.incl`.
 - [ ] **Doing** - Records as tiles (`Record Tiles.incl`, 2026-11-27): the switch in each List card, three or four
-      across, the navigator's ring (S-19).
+      across, the navigator's ring (S-19). Made only when shown (2026-11-30: lists were slow while every list built them).
 - [ ] **Doing** - The record navigator, the toolbar and the search dialog (2026-11-27; S-20).
 - [ ] **Doing** - The splitter between the List and the Form, kept per page (2026-11-27; S-22).
 - [ ] **Doing** - The Form scrolls when its card is shorter than its fields (2026-11-29).

@@ -26,6 +26,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-11-30 — Generated apps: a list shows at once again (the tiles made only when shown)
+
+- Author: "strange behavior for all the generated apps. The record lookup is too slow now, it was not slow earlier",
+  then "it's when the results are being retrieved when user selects one of the Entities in the navigation bar".
+- Cause: `AppPageShowRecords` called `RecordTilesShow` for every list, and it made or refilled a tile per record (up to
+  400; four views each, each placed by tag, FB finding each by searching the window) though the grid was showing; the
+  hidden tiles then made every tag lookup slower (`RecordTilesSelect`, the Form's fields). It came with records as tiles
+  (2026-11-27) and grows with the table.
+- Fix (`src/Runtime/Record Tiles.incl`): the records are kept on the page and the tiles marked stale; they are made when
+  the page shows tiles (`RecordTilesApplyMode`, which now follows `RecordTilesShow`), and the navigator's record is
+  ringed then (`pending`). With the grid showing, a list costs only the grid. LESSONS 12d. Generated apps get it at
+  their next Generate App. Not yet on a Mac.
+
 ## 2026-11-30 — The Studio's surfaces a step apart; the tiles' text white or black, coloured icons; Return kept for the field
 
 - Author, after two tries (white tiles; cooler greys): "background in dark mode is black, and the card is one step
