@@ -307,7 +307,37 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
                     report(no, f'{n} is not in the toolbox headers or this code')
                 elif n.lower() in NEWER_THAN_FB and n.lower() not in local_fns:
                     report(no, f'{n} is in the headers but not in the author\'s FutureBasic: {NEWER_THAN_FB[n.lower()]}')
+    for no, msg in uncast_mutable(text):
+        report(no, msg)
     return problems
+
+
+# what hands back a plain CFTypeRef: assigned to a mutable array or dictionary without a cast, clang warns
+# "discards qualifiers" (author's Build Log, 2026-12-02)
+GENERIC_RESULT = re.compile(r'^\s*(\w+)\s*=\s*fn\s+(DictionaryObjectForKey|ArrayObjectAtIndex|ArrayFirstObject|ArrayLastObject|'
+                            r'\w*Kept)\b', re.I)
+MUTABLE_DECL = re.compile(r'^\s*(CFMutable(?:Array|Dictionary|String)Ref)\s+(.+)$')
+
+
+def uncast_mutable(text):
+    """(line, message) for each mutable array, dictionary or string given a generic result with no cast"""
+    found, global_mutables, local_mutables, in_globals = [], {}, {}, False
+    for no, line in code_lines(text):
+        code = strip_strings_and_comments(line)
+        if re.match(r'(?i)^\s*begin\s+globals\b', code): in_globals = True; continue
+        if re.match(r'(?i)^\s*end\s+globals\b', code): in_globals = False; continue
+        if re.match(r'(?i)^\s*(void\s+)?local\s+fn\b', code): local_mutables = {}
+        decl = MUTABLE_DECL.match(code)
+        if decl:
+            names = {re.split(r'[\s=]', part.strip())[0].lower(): decl.group(1) for part in decl.group(2).split(',') if part.strip()}
+            (global_mutables if in_globals else local_mutables).update(names)
+            continue
+        m = GENERIC_RESULT.match(code)
+        kind = local_mutables.get(m.group(1).lower(), global_mutables.get(m.group(1).lower())) if m else None
+        if kind:
+            found.append((no, f'{m.group(1)} is a {kind}: cast what fn {m.group(2)} hands back, '
+                              f'{m.group(1)} = ({kind})fn {m.group(2)}( ... ) (clang: "discards qualifiers")'))
+    return found
 
 
 def collect(args):

@@ -26,6 +26,16 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-02 — The Studio builds without warnings
+
+- The author's Build Log (after pull request #55): five clang warnings. Four "discards qualifiers": a `CFTypeRef` from
+  `DictionaryObjectForKey`, `ArrayObjectAtIndex` or `LicenceKept` assigned uncast to a mutable array or dictionary
+  (`Rules Model.incl` 437 and 449, `Rules Page.incl` 583 and 605): cast. One "set but not used": `docView` in
+  `ProjectTilesBuild`, left when the tiles' parts moved inside their tiles: removed.
+- `fblint` now reports an uncast assignment of those fns to a variable declared `CFMutableArrayRef`,
+  `CFMutableDictionaryRef` or `CFMutableStringRef` (per function, and the globals), with the cast to write; it finds
+  the four in the old files and none in the new (`FB Coding Rules.md` 9a).
+
 ## 2026-11-30 — Generated apps: a list shows at once again (the tiles made only when shown)
 
 - Author: "strange behavior for all the generated apps. The record lookup is too slow now, it was not slow earlier",
