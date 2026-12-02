@@ -26,6 +26,21 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-02 — Web Toolkit: the docs and the test case for a 0.9 preview
+
+- Author: "Where do we stand? ... Is it at release level yet and what do we need to do to get it there?", then "start on
+  the docs and the template test case". Assessed: complete for what it promises and partly tried on the Mac; not at
+  release level for want of a Mac pass, accurate docs and the author's name decision. Proposed: 0.9 as a preview for
+  your own Mac or network, then 1.0 (SQLite, HTTPS and sign-in, hardening, unattended running).
+- `src/WebToolkit/README.md` rewritten (0.9; getting started from nothing; what you get, the phone included; what has
+  been tried; known limitations - no sign-in, plain HTTP, records in memory in the example, no live updates, one address
+  per app; the way to 1.0). `Template/README.md`: the first run step by step with what you should see, stopping, a table
+  of what goes wrong (502, address in use, `fastcgi_params`, nginx not found, port 9010 taken, the red band), the
+  LaunchAgent. `User Guide.txt`: version, before you start, limitations. `WEB_TOOLKIT_FEATURE.md`: its status (it said
+  "not yet compiled on a Mac"). TEST_SCENARIOS H-04a (the template from scratch, step for step with its README), H-04
+  steps 7-8 (the crash fix, a reload), H-05 step 3 (a saved XIB in Interface Builder). Every claim checked against the
+  code (`Server Window.incl`, `web.js`'s message when the server does not answer, nginx's pid in the folder).
+
 ## 2026-12-02 — The Studio's footer: the copyright centred, the window taller to match
 
 - Author: the copyright "is too close to the bottom of the window, please center it in the space below the card. If you

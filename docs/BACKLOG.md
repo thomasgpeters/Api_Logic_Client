@@ -111,7 +111,16 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       download.
 - [x] **Complete** - Free (MIT), the third free module (author, 2026-11-26): its user guide, its page and downloads on
       the site, the About Imagery window in its example.
-- [ ] **Planning** - The name ("Web Toolkit for FutureBasic" is a working name); its own public repository.
+- [ ] **Doing** - **Version 0.9, a preview, for the FB list** (author, 2026-12-02: "is it at release level yet and
+      what do we need to do to get it there?"). Done: the README (getting started from nothing, what has been tried,
+      known limitations, the way to 1.0), the template's README (step by step, what you should see, when something goes
+      wrong), the user guide (before you start, limitations), TEST_SCENARIOS H-04a (the template from scratch) and the
+      added H-04 / H-05 steps. Still: the Mac pass (H-04, H-04a, H-05, H-07) and its fixes; then its page on the site
+      and its place in the FB list post.
+- [ ] **Planning** - The name ("Web Toolkit for FutureBasic" is a working name); its own public repository (author's
+      decisions, before 0.9 is posted).
+- [ ] **Planning** - **Version 1.0:** SQLite in the example (the SQL Generator); HTTPS and a sign-in; the hardening and
+      the security review; running unattended (the hosting items below).
 - [x] **Complete** - **Pricing decided** (author, 2026-11-26): Lite free; Professional on the company-wide tiers as
       developer seats (`docs/design/Licensing Design.md` -> Pricing); the web target is in Professional.
 - [ ] **Planning** - The Licence page shows the licence's tier and seats; the License Server issues them (its L36).
