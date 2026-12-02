@@ -203,6 +203,7 @@ Before: The repository cloned on the Mac; FutureBasic 7 installed.
 3. Look below the heading. -> A rounded white card on the grey window (in dark mode a step lighter than the window): "Recent Projects", the list in the same style as every other table in the Studio and the generated apps (plain rows, a super-light line between them, no stripes), then Open Project... and Create Project at the right, under the list. The column headings (Project, Model) are semibold, a little larger than the rows.
 4. Switch the Mac between light and dark. -> The logo, the card and the text follow; the card still stands out from the window.
 5. Resize the window, down to its smallest. -> The card and the list stretch; the buttons stay at the right.
+6. Look at the black footer under the card. -> The copyright is centred in it, left to right and top to bottom, clear of the window's bottom edge.
 
 ### A-02 Lite: no licence, nothing Professional shown
 Purpose: Lite works with no licence, and Professional appears only on the Licence page.

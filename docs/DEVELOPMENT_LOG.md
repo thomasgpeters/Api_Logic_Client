@@ -26,6 +26,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-02 — The Studio's footer: the copyright centred, the window taller to match
+
+- Author: the copyright "is too close to the bottom of the window, please center it in the space below the card. If you
+  have to increase the size of the footer, also increase the size of the whole window." The footer is 32 points (was
+  22), the copyright centred in it top to bottom (`Windows.incl`); the window 10 points taller to match (`MainWindow.xib`
+  807 high, the heading and the entity list moved with it; `_mainWindowHeight` 807; minimum heights 630 / 650), so the
+  pages keep their size. Everything above the footer is placed from `_studioFooterHeight`. A1 step 6. Not yet on a Mac.
+
 ## 2026-12-02 — The Studio builds without warnings
 
 - The author's Build Log (after pull request #55): five clang warnings. Four "discards qualifiers": a `CFTypeRef` from

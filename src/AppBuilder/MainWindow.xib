@@ -12,16 +12,16 @@
             <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
-            <rect key="contentRect" x="196" y="240" width="1207" height="797"/>
+            <rect key="contentRect" x="196" y="230" width="1207" height="807"/>
             <rect key="screenRect" x="0.0" y="0.0" width="1792" height="1095"/>
-            <value key="minSize" type="size" width="1000" height="640"/>
+            <value key="minSize" type="size" width="1000" height="650"/>
             <value key="minFullScreenContentSize" type="size" width="792" height="691"/>
             <view key="contentView" wantsLayer="YES" id="EiT-Mj-1SZ">
-                <rect key="frame" x="0.0" y="0.0" width="1207" height="797"/>
+                <rect key="frame" x="0.0" y="0.0" width="1207" height="807"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="5" translatesAutoresizingMaskIntoConstraints="NO" id="12n-Vb-o5L">
-                        <rect key="frame" x="292" y="756" width="895" height="31"/>
+                        <rect key="frame" x="292" y="766" width="895" height="31"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                         <textFieldCell key="cell" lineBreakMode="clipping" title="App Builder for FutureBasic" id="YOe-rB-7bZ">
                             <font key="font" textStyle="largeTitle" name=".SFNS-Regular"/>
@@ -41,7 +41,7 @@
                         </segmentedCell>
                     </segmentedControl>
                     <scrollView fixedFrame="YES" borderType="line" autohidesScrollers="YES" horizontalLineScroll="24" horizontalPageScroll="10" verticalLineScroll="24" verticalPageScroll="10" usesPredominantAxisScrolling="NO" horizontalScrollElasticity="none" translatesAutoresizingMaskIntoConstraints="NO" id="8rJ-Pf-Mti">
-                        <rect key="frame" x="20" y="49" width="254" height="728"/>
+                        <rect key="frame" x="20" y="49" width="254" height="738"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" heightSizable="YES"/>
                         <clipView key="contentView" id="XyU-6L-ytC">
                             <rect key="frame" x="1" y="1" width="252" height="726"/>
