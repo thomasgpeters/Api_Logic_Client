@@ -100,6 +100,14 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    is not on screen is not built: the tiles are made when they are shown (`Record Tiles.incl` keeps the records and
    marks them stale); a repeating view is a collection view, which makes only what is visible (12b).
 
+12e. **No right-click menu, on the list or the tiles** (2026-12-03: "not seeing the context menu on the list, nor the
+   card ... a right-click is usually interpreted as a Ctrl-Click"). The Studio's main program built the window and its
+   views (`BuildSubViews`, which attaches the menus with `ResponderSetMenu`) before the menus (`BuildMenu`): a menu
+   attached before it exists is silently nothing, and the launch's `StudioUpdateCommands` set up no items either.
+   **Guard:** menus first, then windows (as FB's own `ViewContextualMenu.fb` and our generated apps do). And a
+   right-click on a Mac is also a Control-click (a left click with Control held): code that watches right-clicks
+   watches both.
+
 ## Checking what can be checked here
 
 13. **GNUstep cannot check modern Objective-C**: its runtime has no `@[...]`, `@{...}` or `dict[key]`, so compiling

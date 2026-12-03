@@ -26,6 +26,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-03 — Right-click menus that open: the menus built before the window; Control-click
+
+- Author: no menu on the list or the tiles; "it's a mac, so only one button, and a right-click is usually interpreted
+  as a Ctrl-Click". Cause: `Studio for FB.main` ran `BuildWindow`, `BuildSubViews` (which attaches the menus) and only
+  then `BuildMenu`, so `ResponderSetMenu` attached menus that did not exist yet - on the list since 2026-11-27, and on
+  the tiles. `BuildMenu` now comes first (it touches no view), which also lets the launch's `StudioUpdateCommands` set
+  the items. The tiles' watcher also takes a left click with Control held. Generated apps already build menus first.
+  LESSONS 12e.
+
 ## 2026-12-03 — The Welcome page's tiles: a right-click menu
 
 - Author: "can you add right click dropdown context menu to the Welcome screen project cards?" The list's own menu
