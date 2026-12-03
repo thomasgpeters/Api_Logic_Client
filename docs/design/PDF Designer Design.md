@@ -1,6 +1,8 @@
 # PDF Designer Design: printed documents from templates, rendered by Imagery ECM
 
-Status: design, route decided (author, 2026-11-29); nothing built yet. See BACKLOG, *PDF Designer*.
+Status: design, route decided (author, 2026-11-29); nothing built yet. **App Builder is not a client of Imagery ECM
+today** (author, 2026-12-03): every ECM connection below (the client, rendering, import and export) is planned. See
+BACKLOG, *PDF Designer*.
 
 ## The decisions (author, 2026-11-29)
 
