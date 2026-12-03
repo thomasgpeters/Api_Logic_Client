@@ -66,7 +66,8 @@ details and what to do when something goes wrong. For a complete app with data a
   what it can (location and photos need HTTPS on a phone).
 - **Data and rules** (optional, `Web Binding.incl`): forms and tables bound to your records through LogicBank for
   FutureBasic, a rule's message shown in the form when it refuses a save, forms that save themselves when the page is
-  left.
+  left. The Orders example keeps its records in SQLite, through the SQL Generator (also free), so they are still there
+  after a restart.
 - **Pages laid out in XIB files**: open `Layout Tool/Layout Tool.html` in Safari (or use Interface Builder), save the
   layout as a `.webxib` file, add it to the project's resources, and load it with
   `fn WebLoadLayout( session, @"page", @"MyLayout" )`.
@@ -99,8 +100,6 @@ details and what to do when something goes wrong. For a complete app with data a
 
 - **For your own Mac or your office network.** There is no sign-in yet, and the pages are plain HTTP. Before a page
   faces the internet it needs HTTPS in nginx, a sign-in, and the hardening on the way to 1.0 below.
-- **No database in the example**: the Orders example keeps its records in memory, so they start over when the app
-  restarts. Your app can use SQLite (the SQL Generator, also free); an example of it comes with 1.0.
 - **No live updates between visitors**: a change another visitor makes shows when the page is shown again or the
   table refreshed, not the moment it happens.
 - **Not yet**: tabs, dialogs, file upload and download, charts, maps.
@@ -110,7 +109,7 @@ details and what to do when something goes wrong. For a complete app with data a
 
 ## On the way to 1.0
 
-SQLite in the example (through the SQL Generator); HTTPS and a sign-in (salted password hashes, a new session at
+HTTPS and a sign-in (salted password hashes, a new session at
 sign-in); hardening (security headers and rate limits in nginx, the FastCGI parser fuzzed) and a security review;
 running unattended (started at boot, logs to files, a health address, a deploy script). After 1.0: more widgets,
 live updates, sessions shared by several copies of an app. App Builder for FutureBasic Professional will also write

@@ -533,6 +533,8 @@ Before: nginx installed (brew install nginx).
 6. Open the page in a second browser. -> Both show the same data.
 7. Make a save the rules refuse (step 3), then change it so the rules allow it, and save again. -> The second save goes through; the app keeps running (a crash here was fixed on 2026-11-28).
 8. Reload the page. -> The same data; the page comes back where it was.
+9. Add a customer and an order with an item, quit the app (its Dock icon, Quit), run it again and reload the page. -> The customer, the order and its item are still there, with their totals (the records are in SQLite: ~/Library/Application Support/Orders Web Toolkit Example/Orders.sqlite).
+10. Data menu, Start Over with the Sample Data..., Start Over; reload the page. -> The three sample customers and two orders, as at the very first start; what you added is gone. Cancel instead leaves everything as it was.
 
 ### H-04a Web Toolkit for FutureBasic: the app template, from scratch
 Purpose: Anyone can start a web app from the template, following its README alone (the 0.9 release pass).

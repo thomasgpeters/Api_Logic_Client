@@ -86,7 +86,7 @@ fn WebOn( session, @"customerSave", @"clicked", @fn CustomerSave )
 The Layout Tool (Layout Tool.html, in any browser) lays them out, shows you the page as the web will, and writes the FB code. Save it as .webxib and add the file to your app's Resources.
 
 ## The example
-The Orders example keeps customers, orders and items, with LogicBank for FutureBasic's rules. Its page is laid out in three XIB files and bound in Pages.incl. Try lowering a credit limit below a balance, and the page shows you the rule's message; add an item, and the totals follow. If you open it in two browsers, they share the data.
+The Orders example keeps customers, orders and items in SQLite, with LogicBank for FutureBasic's rules; they're still there when the app starts again, and Data > Start Over with the Sample Data puts the first data back. Its page is laid out in three XIB files and bound in Pages.incl. Try lowering a credit limit below a balance, and the page shows you the rule's message; add an item, and the totals follow. If you open it in two browsers, they share the data.
 
 ## Security
 - Every piece of text is escaped, so nothing a visitor types is ever sent back as HTML.
@@ -96,7 +96,6 @@ The Orders example keeps customers, orders and items, with LogicBank for FutureB
 
 ## Known limitations (0.9)
 - It's meant for your own Mac or your office network for now: there's no sign-in yet, and the pages are plain HTTP. A page that faces the internet needs HTTPS, a sign-in and the hardening planned for 1.0.
-- The Orders example keeps its records in memory, so they start over when the app restarts. Your own app can keep them in SQLite with the SQL Generator (also free); an example comes with 1.0.
 - A change one visitor makes shows for another when their page is shown again or the table refreshes, not the moment it happens.
 - Not yet: tabs, dialogs, file upload and download, charts, maps.
 - An app serves its page at one address; its views come from changing the widgets, so Back and bookmarks don't reach them.

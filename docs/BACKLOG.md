@@ -110,8 +110,9 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       fields.
 - [ ] **Planning** - **App Builder's target:** Desktop app or Web app; the web target generates `Pages.incl` (forms and
       tables per entity), `Web App.glbl`, the toolkit and `nginx.conf` from the model.
-- [ ] **Planning** - Data through the SQL Generator (SQLite) in a web app, as in generated desktop apps
-      (`Data Records.incl`).
+- [ ] **Doing** - Data through the SQL Generator (SQLite) in a web app, as in generated desktop apps: the Orders
+      example on SQLite (2026-12-03: `Orders Database.incl`, `Orders Schema.sql`, the data runtime's files, Data > Start
+      Over with the Sample Data; `tools/check_orders_schema.py`); not yet on a Mac (TEST_SCENARIOS H-04 steps 9-10).
 - [ ] **Planning** - Server push (a long poll or WebSocket) for changes another visitor makes; for now: refresh on
       visible / shown.
 - [ ] **Planning** - HTTPS without nginx (Apple's Network framework); sessions in SQLite for several app copies behind
@@ -128,7 +129,7 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       and its place in the FB list post.
 - [ ] **Planning** - The name ("Web Toolkit for FutureBasic" is a working name); its own public repository (author's
       decisions, before 0.9 is posted).
-- [ ] **Planning** - **Version 1.0:** SQLite in the example (the SQL Generator); HTTPS and a sign-in; the hardening and
+- [ ] **Planning** - **Version 1.0:** SQLite in the example (built, above); HTTPS and a sign-in; the hardening and
       the security review; running unattended (the hosting items below).
 - [x] **Complete** - **Pricing decided** (author, 2026-11-26): Lite free; Professional on the company-wide tiers as
       developer seats (`docs/design/Licensing Design.md` -> Pricing); the web target is in Professional.

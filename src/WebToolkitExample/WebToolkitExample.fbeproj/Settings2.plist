@@ -11,10 +11,10 @@
 	<key>ClearLogEachTime</key>
 	<integer>1</integer>
 	<key>CompilerOptions</key>
-	<string>-Wno-unused-command-line-argument -Wincompatible-pointer-types-discards-qualifiers -Wuninitialized</string>
+	<string>-lsqlite3 -Wno-unused-command-line-argument -Wincompatible-pointer-types-discards-qualifiers -Wuninitialized</string>
 	<key>CompilerOptionsArray</key>
 	<array>
-		<string>-Wno-unused-command-line-argument -Wincompatible-pointer-types-discards-qualifiers -Wuninitialized</string>
+		<string>-lsqlite3 -Wno-unused-command-line-argument -Wincompatible-pointer-types-discards-qualifiers -Wuninitialized</string>
 	</array>
 	<key>DebugLevel</key>
 	<integer>2</integer>

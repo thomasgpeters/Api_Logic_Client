@@ -156,7 +156,13 @@ A project to copy: `Web App.fbeproj` and the toolkit's files.
 
 ## The example (`src/WebToolkitExample/`)
 
-Orders on Customer / Order / Item, in memory, with the LogicBank example's rules. Built from the template.
+Orders on Customer / Order / Item, in SQLite (2026-12-03), with the LogicBank example's rules. Built from the template.
+- **The data:** the data runtime App Builder's generated apps use (`Data SQLite.incl`, the SQL Generator's
+  `DataObject*.incl`, `Data Model.incl`, `Data Records.incl`; identical copies, `run_tests.sh`), linked with
+  `-lsqlite3`. `Orders Database.incl` makes the database the first time in the app's Application Support folder, from
+  `Orders Schema.sql` (the one place the tables are written down; held to `Model.json` by `tools/check_orders_schema.py`,
+  which also runs the sample data through the rules on it), and the sample data goes in only into an empty database.
+  Data > Start Over with the Sample Data makes it again.
 - **The page:** Customers, Orders and Items tables with forms; a theme menu.
 - **The rules on the web:** a balance over the credit limit is refused, and the message is shown; totals and balances
   follow every save.

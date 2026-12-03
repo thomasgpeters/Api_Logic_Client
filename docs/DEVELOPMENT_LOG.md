@@ -26,6 +26,23 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-03 — Web Toolkit: the Orders example on SQLite (the first step to 1.0)
+
+- Author: "Yes" (to starting the SQLite example). The example's in-memory layer (`Data Memory.incl`) is replaced by the
+  data runtime App Builder's generated apps use - `Data SQLite.incl`, the SQL Generator (`DataObject.glbl`,
+  `DataObject_Super.incl`, `DataObject.incl`), `Data Model.incl`, `Data Records.incl` - identical copies of
+  `src/Runtime`'s (`run_tests.sh` checks), the project linking `-lsqlite3`. Same functions, so LogicBank and
+  `Web Binding.incl` run on it unchanged.
+- `Orders Database.incl`: the database in `~/Library/Application Support/Orders Web Toolkit Example/Orders.sqlite`, made
+  the first time from `Orders Schema.sql` (opened by `DataSQLiteOpen`, then the statements run one by one; `DataOpen`
+  refuses a missing file); `OrdersDatabaseIsEmpty` so the sample data goes in once; `OrdersDatabaseStartOver`.
+  `Pages.incl`: `AppStarting` opens it before the rules; a Data menu, Start Over with the Sample Data (asked first).
+- `Orders Schema.sql` matches `Model.json` (`tools/check_orders_schema.py`, 10 checks: the file run as the app runs it,
+  the tables, the sample data through the rules on SQLite - 450 and 2,490.90, balances, a save over the limit refused).
+  Numeric columns default to 0; no NOT NULL, so a missing value meets the rules' message, not SQLite's.
+- Docs: the example's README, the toolkit's README and user guide (the limitation gone), the feature page, TESTING,
+  H-04 steps 9-10. Not yet on a Mac.
+
 ## 2026-12-03 — Document templates: one template in App Builder, MyDocuments and ECM
 
 - Author: "Templates in App Builder are identical to [PDF] templates in MyDocuments and Imagery-ECM." Recorded as
