@@ -16,6 +16,21 @@ Status: design, route decided (author, 2026-11-29); nothing built yet. See BACKL
    generated apps for the Professional edition."
 5. **Every template carries its data format:** "the template that a developer designs, and a data format to fill the
    data in" (below).
+6. **The templates are identical in App Builder, Imagery MyDocuments and Imagery ECM** (author, 2026-12-03). Not three
+   formats kept in step, one template:
+   - **One format:** ECM's template specification (`docs/TEMPLATE_SPEC.md` in Imagery ECM) is the only contract. An
+     addition (`data`, `columns`, `max_pages` and `{{#more:}}`, `source`) goes into ECM's specification first, then both
+     designers; neither client keeps an extension of its own.
+   - **One store:** templates and their versions live in ECM. A template designed in MyDocuments opens in App Builder's
+     designer and prints from an FB app, and the other way round; a `.pdftemplate.json` file is the same JSON, for
+     templates kept in git or moved between ECMs.
+   - **One gallery:** the starting templates (Standard Invoice, Work Order, Statement ...) are ECM's, shared by both
+     designers.
+   - **One check:** a template is valid when ECM's parser says so (`TemplateSpec::parse`). App Builder's check (FB) and
+     MyDocuments' (C++) follow it, held to the same fixtures: ECM's `templates/*.template.json` and their sample data,
+     plus a set of templates that must be refused.
+   - **One name:** in App Builder these are *document templates* (or PDF templates). App Builder's `src/Templates`, the
+     generated app's starting files, are a different thing and keep their name.
 
 ## The shape
 

@@ -60,6 +60,10 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       Northwind's Order Entry; then `PDF From Page.incl` and the sheet; then Update from Page and the Print button.
 - [ ] **Planning** - ECM spec additions (ECM's repository): `max_pages` and `{{#more:list}}`, `source`, `data`; groups
       later.
+- [ ] **Planning** - **One template, three products** (author, 2026-12-03: templates identical in App Builder, MyDocuments
+      and ECM): a conformance set in ECM's repository - its sample templates and data, and templates that must be
+      refused - that ECM's parser, App Builder's FB check (with `tools/` reference) and MyDocuments' check each pass;
+      ECM's specification the only contract (`PDF Designer Design.md`, decision 6).
 - [ ] **Planning** - **Imagery MyDocuments Professional** (its repository): the template designer and document browser
       in Wt.
 - [ ] **Planning** - Later: overlay templates and Acrobat form binding in both designers.

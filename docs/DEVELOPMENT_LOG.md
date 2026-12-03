@@ -26,6 +26,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-03 — Document templates: one template in App Builder, MyDocuments and ECM
+
+- Author: "Templates in App Builder are identical to [PDF] templates in MyDocuments and Imagery-ECM." Recorded as
+  decision 6 of `PDF Designer Design.md`: one format (ECM's specification the only contract; additions go there first),
+  one store (ECM), one gallery, one check (ECM's parser, the clients held to a shared conformance set), and one name
+  (*document templates* in App Builder, apart from `src/Templates`, the generated app's starting files). Backlog: the
+  conformance set.
+
 ## 2026-12-02 — Web Toolkit: the docs and the test case for a 0.9 preview
 
 - Author: "Where do we stand? ... Is it at release level yet and what do we need to do to get it there?", then "start on
