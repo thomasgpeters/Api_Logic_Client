@@ -64,6 +64,11 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       and ECM): a conformance set in ECM's repository - its sample templates and data, and templates that must be
       refused - that ECM's parser, App Builder's FB check (with `tools/` reference) and MyDocuments' check each pass;
       ECM's specification the only contract (`PDF Designer Design.md`, decision 6).
+- [ ] **Planning** - App Builder's document template library (author, 2026-12-03): `workspace/Document Templates/`,
+      selected per project (`Project.json`), copied into the generated app's Application Support folder at Generate App
+      (and its resources, installed on first launch); Import from / Export to ECM.
+- [ ] **Planning** - The author's answers: how an app renders a template it keeps (proposed: ECM's `/render` takes the
+      template in the request, an additive `spec`); whether Lite apps print.
 - [ ] **Planning** - **Imagery MyDocuments Professional** (its repository): the template designer and document browser
       in Wt.
 - [ ] **Planning** - Later: overlay templates and Acrobat form binding in both designers.

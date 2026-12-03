@@ -33,6 +33,13 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   one store (ECM), one gallery, one check (ECM's parser, the clients held to a shared conformance set), and one name
   (*document templates* in App Builder, apart from `src/Templates`, the generated app's starting files). Backlog: the
   conformance set.
+- Then the author: "AppBuilder stores PDF templates in local workspace, and can be selected. When selected they are
+  copied to the application support folder for the selected generated app, unlike templates in ECM which are stored in
+  ECM database schema." Corrected: one format, two stores - App Builder's library (`workspace/Document Templates/`),
+  a project's selection copied into its app's Application Support folder (and, proposed, its resources, for other
+  Macs); ECM's database for ECM and MyDocuments; the same JSON moved between them. The designer's Save writes the
+  library. New questions: how an app renders a template it keeps (proposed: `/render` takes the template in the
+  request), and whether Lite apps print.
 
 ## 2026-12-02 — Web Toolkit: the docs and the test case for a 0.9 preview
 
