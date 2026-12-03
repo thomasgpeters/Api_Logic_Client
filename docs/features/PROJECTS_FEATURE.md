@@ -48,7 +48,9 @@ author's name; the icon represents the target"; "default project view"; "three c
   place (saved to that project's `Project.json` as its tag-line); a calendar and the day, a person and the author. FB, as the
   generated apps' `Record Tiles.incl`; a few `cln` lines place the views in the card and read the click count.
 - The table stays the list of record: a tile's click selects the same row, so every command on the table's selection
-  works on a tile; a click on the tile's name (a borderless button over the tile's clear button, as the pencil is) or a
+  works on a tile; a right-click on a tile picks it first (a local event monitor finds the tile under the mouse,
+  `ProjectTilesWatchRightClicks`) and opens the list's own menu (`_mRecentContext`, attached to each tile's panel,
+  click area and name), so its commands need no code of their own; a click on the tile's name (a borderless button over the tile's clear button, as the pencil is) or a
   double-click opens. `RecentProjectPath` reads what the table shows (it is filtered).
 - `Settings Window.incl`: *App Builder → Settings…* (⌘,), Default project view (user default `Projects View`);
   Tiles until the user chooses (author, 2026-11-29). The tiles sit in the Welcome page's white rounded card, where the

@@ -44,6 +44,9 @@ Before: S-02; two or three projects already made (any SQLite databases; the samp
 4. Click the List / Tiles switch beside the search field, choosing List. -> The list; choose Tiles again -> the tiles.
 5. Click a tile away from its name. -> The tile gets a ring (picked); the project does not open.
 6. Click a tile's name (pointing at it shows "Open <name>"). -> The project opens, as a double-click on the tile does.
+7. Back on the Welcome page, right-click a tile that is not picked. -> That tile gets the ring at once, and a menu: Open, Show in Finder, Remove from Recent Projects, Delete Project...
+8. Choose Show in Finder. -> Finder shows that project's folder (not the one picked before).
+9. Right-click another tile, Remove from Recent Projects. -> Its tile goes; the project's folder stays in the workspace. Right-click the empty card between tiles. -> No menu.
 
 ### S-04 A tile's description, edited in place
 Purpose: The pencil changes a project's description.

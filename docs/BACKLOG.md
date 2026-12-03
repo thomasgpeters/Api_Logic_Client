@@ -153,7 +153,7 @@ also sold on its own by the year, with a user guide, for developers' own apps.
 
 - [ ] **Planning** - The host Mac: a Mac mini (port forwarding or Cloudflare Tunnel) or a rented Mac; a setup checklist
       (FileVault, firewall, no automatic login, updates).
-- [ ] **Planning** - HTTPS: a commented HTTPS server block in the template's `nginx.conf`; `certbot` and its renewal;
+- [ ] **Planning** - **On hold (author, 2026-12-03: "I don't have access to my firewall yet").** HTTPS: a commented HTTPS server block in the template's `nginx.conf`; `certbot` and its renewal;
       HTTP to HTTPS; HSTS (the cookie's `Secure` is in place: set when nginx passes `HTTPS=on`). Also needed for the
       phone's location and camera in Safari.
 - [ ] **Planning** - Unattended: a LaunchDaemon plist beside the LaunchAgent; the app runs with no window; logs to files,
