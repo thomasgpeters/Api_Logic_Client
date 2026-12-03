@@ -59,6 +59,11 @@ into a session when something fails.
 
 ### Web Toolkit: the template and the Orders example (`docs/features/WEB_TOOLKIT_FEATURE.md`)
 
+Here: `tools/check_orders_schema.py` (in `run_tests.sh`) makes the Orders example's database from `Orders Schema.sql`
+the way the app does (statement by statement), checks its tables against `Model.json`, and runs the example's sample
+data through its rules on the reference engine (the totals and balances, a refused save). On a Mac: TEST_SCENARIOS
+H-04 steps 9-10 (the records still there after a restart, Start Over).
+
 Here: `tools/web_toolkit_reference.py --test` (in `run_tests.sh`) drives `web.js` in headless Chromium against a Python
 reference of the protocol (30 checks); `--serve 8099` shows its page. On a Mac:
 1. Build `src/WebToolkitExample/WebToolkitExample.fbeproj` and run it.

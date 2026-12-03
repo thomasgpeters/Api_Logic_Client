@@ -60,6 +60,15 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       Northwind's Order Entry; then `PDF From Page.incl` and the sheet; then Update from Page and the Print button.
 - [ ] **Planning** - ECM spec additions (ECM's repository): `max_pages` and `{{#more:list}}`, `source`, `data`; groups
       later.
+- [ ] **Planning** - **One template, three products** (author, 2026-12-03: templates identical in App Builder, MyDocuments
+      and ECM): a conformance set in ECM's repository - its sample templates and data, and templates that must be
+      refused - that ECM's parser, App Builder's FB check (with `tools/` reference) and MyDocuments' check each pass;
+      ECM's specification the only contract (`PDF Designer Design.md`, decision 6).
+- [ ] **Planning** - App Builder's document template library (author, 2026-12-03): `workspace/Document Templates/`,
+      selected per project (`Project.json`), copied into the generated app's Application Support folder at Generate App
+      (and its resources, installed on first launch); Import from / Export to ECM.
+- [ ] **Planning** - The author's answers: how an app renders a template it keeps (proposed: ECM's `/render` takes the
+      template in the request, an additive `spec`); whether Lite apps print.
 - [ ] **Planning** - **Imagery MyDocuments Professional** (its repository): the template designer and document browser
       in Wt.
 - [ ] **Planning** - Later: overlay templates and Acrobat form binding in both designers.
@@ -101,8 +110,9 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       fields.
 - [ ] **Planning** - **App Builder's target:** Desktop app or Web app; the web target generates `Pages.incl` (forms and
       tables per entity), `Web App.glbl`, the toolkit and `nginx.conf` from the model.
-- [ ] **Planning** - Data through the SQL Generator (SQLite) in a web app, as in generated desktop apps
-      (`Data Records.incl`).
+- [ ] **Doing** - Data through the SQL Generator (SQLite) in a web app, as in generated desktop apps: the Orders
+      example on SQLite (2026-12-03: `Orders Database.incl`, `Orders Schema.sql`, the data runtime's files, Data > Start
+      Over with the Sample Data; `tools/check_orders_schema.py`); not yet on a Mac (TEST_SCENARIOS H-04 steps 9-10).
 - [ ] **Planning** - Server push (a long poll or WebSocket) for changes another visitor makes; for now: refresh on
       visible / shown.
 - [ ] **Planning** - HTTPS without nginx (Apple's Network framework); sessions in SQLite for several app copies behind
@@ -111,7 +121,16 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       download.
 - [x] **Complete** - Free (MIT), the third free module (author, 2026-11-26): its user guide, its page and downloads on
       the site, the About Imagery window in its example.
-- [ ] **Planning** - The name ("Web Toolkit for FutureBasic" is a working name); its own public repository.
+- [ ] **Doing** - **Version 0.9, a preview, for the FB list** (author, 2026-12-02: "is it at release level yet and
+      what do we need to do to get it there?"). Done: the README (getting started from nothing, what has been tried,
+      known limitations, the way to 1.0), the template's README (step by step, what you should see, when something goes
+      wrong), the user guide (before you start, limitations), TEST_SCENARIOS H-04a (the template from scratch) and the
+      added H-04 / H-05 steps. Still: the Mac pass (H-04, H-04a, H-05, H-07) and its fixes; then its page on the site
+      and its place in the FB list post.
+- [ ] **Planning** - The name ("Web Toolkit for FutureBasic" is a working name); its own public repository (author's
+      decisions, before 0.9 is posted).
+- [ ] **Planning** - **Version 1.0:** SQLite in the example (built, above); HTTPS and a sign-in; the hardening and
+      the security review; running unattended (the hosting items below).
 - [x] **Complete** - **Pricing decided** (author, 2026-11-26): Lite free; Professional on the company-wide tiers as
       developer seats (`docs/design/Licensing Design.md` -> Pricing); the web target is in Professional.
 - [ ] **Planning** - The Licence page shows the licence's tier and seats; the License Server issues them (its L36).

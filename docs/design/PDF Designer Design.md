@@ -1,6 +1,8 @@
 # PDF Designer Design: printed documents from templates, rendered by Imagery ECM
 
-Status: design, route decided (author, 2026-11-29); nothing built yet. See BACKLOG, *PDF Designer*.
+Status: design, route decided (author, 2026-11-29); nothing built yet. **App Builder is not a client of Imagery ECM
+today** (author, 2026-12-03): every ECM connection below (the client, rendering, import and export) is planned. See
+BACKLOG, *PDF Designer*.
 
 ## The decisions (author, 2026-11-29)
 
@@ -16,6 +18,32 @@ Status: design, route decided (author, 2026-11-29); nothing built yet. See BACKL
    generated apps for the Professional edition."
 5. **Every template carries its data format:** "the template that a developer designs, and a data format to fill the
    data in" (below).
+6. **The templates are identical in App Builder, Imagery MyDocuments and Imagery ECM** (author, 2026-12-03). Not three
+   formats kept in step, one template - kept in two kinds of store (author, the same day: "AppBuilder stores PDF
+   templates in local workspace, and can be selected. When selected they are copied to the application support folder
+   for the selected generated app, unlike templates in ECM which are stored in ECM database schema"):
+   - **One format:** ECM's template specification (`docs/TEMPLATE_SPEC.md` in Imagery ECM) is the only contract. An
+     addition (`data`, `columns`, `max_pages` and `{{#more:}}`, `source`) goes into ECM's specification first, then both
+     designers; neither client keeps an extension of its own.
+   - **Two stores, the same file:**
+     - **App Builder:** a library of document templates in the local workspace
+       (`workspace/Document Templates/<name>.pdftemplate.json`, its sample data beside it as `<name>.data.json`). A
+       project selects the ones it uses (listed in `Project.json`); a selected template is copied into the generated
+       app's Application Support folder (`~/Library/Application Support/<app>/Document Templates/`), where the app reads
+       it. Proposed, so an app installed on another Mac has them too: Generate App also puts them in the app's
+       resources, and the app copies any that are missing into its Application Support folder on first launch (as the
+       Studio installs its runtime into the workspace).
+     - **ECM** (and MyDocuments, its client): the templates and their versions in ECM's database schema (`templates`,
+       `template_versions`), with drafts and publishing.
+     - **Between them:** the same JSON. A template exported from ECM goes into App Builder's library as a file, and a
+       file from the library is imported into ECM as a new template.
+   - **One gallery:** the starting templates (Standard Invoice, Work Order, Statement ...) are the same set, shipped in
+     App Builder's library and in ECM.
+   - **One check:** a template is valid when ECM's parser says so (`TemplateSpec::parse`). App Builder's check (FB) and
+     MyDocuments' (C++) follow it, held to the same fixtures: ECM's `templates/*.template.json` and their sample data,
+     plus a set of templates that must be refused.
+   - **One name:** in App Builder these are *document templates* (or PDF templates). App Builder's `src/Templates`, the
+     generated app's starting files, are a different thing and keep their name.
 
 ## The shape
 
@@ -36,7 +64,7 @@ Status: design, route decided (author, 2026-11-29); nothing built yet. See BACKL
   write it; ECM renders it. A template designed in MyDocuments prints from an FB app, and the other way round.
 - **One engine**, ECM's. No port, so nothing drifts. What a designer shows on its canvas is drawn by the client; what
   Preview shows is ECM's own PDF, so preview is what prints.
-- **Drafts never reach callers:** a designer saves a new template version (JSON:API, `template_versions`), previews it
+- **Drafts never reach callers (templates stored in ECM):** a designer saves a new template version (JSON:API, `template_versions`), previews it
   by pinning that version on `/render`, and publishes it (`templates.published_version`). ECM already works this way:
   "renders never silently follow a draft" (ECM's service contract, section 3).
 
@@ -86,8 +114,10 @@ One window, ECM's template model made visible:
 - **The check:** ECM's parse rules (a detail heading naming no detail band, a wrap with no width, an element past its
   band) listed under the page; a click selects the element. ECM refuses an invalid version on save, so the check only
   saves a round trip.
-- **Save** makes a new version in ECM; **Publish** makes it the one callers get. Open / Save a file too
-  (`<name>.pdftemplate.json`), for templates kept in git.
+- **Save** writes the template into App Builder's library (`workspace/Document Templates/`); **Use in This App** selects
+  it for the open project (copied into the generated app's Application Support folder at the next Generate App).
+  Import from ECM / Export to ECM move a template between the library and an ECM. (MyDocuments' designer, on templates
+  stored in ECM: Save makes a new version, Publish makes it the one callers get.)
 
 The canvas is FB: a view subclass answering FB's view events (`_viewDrawRect`, `_viewMouseDown`, `_viewMouseDragged`,
 as FB's own `Graphics/CG/DotView.fb` example does), drawing text, boxes, lines and images with FB's AppKit calls
@@ -215,8 +245,9 @@ change the paper or the length, switch the page numbers. Preview renders it with
 
 ## The template gallery
 
-New Template... offers starting templates, each with its data format and samples, kept in ECM (a workspace of
-templates Imagery publishes) and copied into the user's workspace:
+New Template... offers starting templates, each with its data format and samples - the same set in App Builder's
+library (installed into the workspace with the runtime and templates) and in ECM (a workspace of templates Imagery
+publishes):
 
 | Template | From | Shows |
 |---|---|---|
@@ -235,8 +266,9 @@ templates Imagery publishes) and copied into the user's workspace:
 
 - **Project > Reports:** the designer as a page of the Studio, with the project's model as the data panel ("Order"
   offers `order.*`, `customer.*` its parent, and `items` its Order Details) and the project's ECM connection.
-- **Generate:** `ECM Client.incl` and `PDF Data.incl` join the app's runtime (`AppRuntimeFiles`) when the project has a
-  report; `<Entity> Report.incl` per report (fetch the record and what the template uses, fill the data, `ECMRender`);
+- **Generate:** the project's selected document templates are copied from the workspace's library into the generated
+  app's Application Support folder (`Document Templates/`, and its resources, decision 6); `ECM Client.incl` and
+  `PDF Data.incl` join the app's runtime (`AppRuntimeFiles`) when the project has a report; `<Entity> Report.incl` per report (fetch the record and what the template uses, fill the data, `ECMRender`);
   the Print button on the entity's Form. With "designer in the app" ticked, `PDF Designer.incl` too, so the app's own
   users can adjust their templates.
 - **Rules apply first:** the record prints as the rules left it (its totals computed by LogicBank or ALS, not by the
@@ -287,3 +319,9 @@ Steps 1 and 5 are other repositories' work: each is planned there first, as thei
 2. **MyDocuments Professional** is new (MyDocuments is free today): an edition sold with ECM, or the designer added to
    the free MyDocuments for ECM customers?
 3. **Hosting:** will Imagery host ECM for subscribers who have no server?
+4. **Rendering a template the app keeps** (from decision 6: an FB app's templates are files in its Application Support
+   folder, while ECM's `/render` today renders only templates stored in ECM, by their code). Proposed: `/render`
+   accepts the template itself in the request (an additive `spec` beside `template`, ECM's service contract), so the
+   engine stays on the server and the app's files stay the app's. The other way: the app imports its templates into its
+   ECM on first use, and renders them by code.
+5. **Lite apps:** they have local templates but no ECM; do they print (and how), or is printing Professional only?

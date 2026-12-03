@@ -203,6 +203,7 @@ Before: The repository cloned on the Mac; FutureBasic 7 installed.
 3. Look below the heading. -> A rounded white card on the grey window (in dark mode a step lighter than the window): "Recent Projects", the list in the same style as every other table in the Studio and the generated apps (plain rows, a super-light line between them, no stripes), then Open Project... and Create Project at the right, under the list. The column headings (Project, Model) are semibold, a little larger than the rows.
 4. Switch the Mac between light and dark. -> The logo, the card and the text follow; the card still stands out from the window.
 5. Resize the window, down to its smallest. -> The card and the list stretch; the buttons stay at the right.
+6. Look at the black footer under the card. -> The copyright is centred in it, left to right and top to bottom, clear of the window's bottom edge.
 
 ### A-02 Lite: no licence, nothing Professional shown
 Purpose: Lite works with no licence, and Professional appears only on the Licence page.
@@ -530,11 +531,33 @@ Before: nginx installed (brew install nginx).
 4. Ship Today on an order. -> The customer's balance comes down, without a reload.
 5. Change an item, then switch tabs. -> The item is saved on its own.
 6. Open the page in a second browser. -> Both show the same data.
+7. Make a save the rules refuse (step 3), then change it so the rules allow it, and save again. -> The second save goes through; the app keeps running (a crash here was fixed on 2026-11-28).
+8. Reload the page. -> The same data; the page comes back where it was.
+9. Add a customer and an order with an item, quit the app (its Dock icon, Quit), run it again and reload the page. -> The customer, the order and its item are still there, with their totals (the records are in SQLite: ~/Library/Application Support/Orders Web Toolkit Example/Orders.sqlite).
+10. Data menu, Start Over with the Sample Data..., Start Over; reload the page. -> The three sample customers and two orders, as at the very first start; what you added is gone. Cancel instead leaves everything as it was.
+
+### H-04a Web Toolkit for FutureBasic: the app template, from scratch
+Purpose: Anyone can start a web app from the template, following its README alone (the 0.9 release pass).
+Before: nginx installed (brew install nginx); no other nginx started from that folder; follow src/WebToolkit/Template/README.md as you go - each step here is one there.
+1. In Finder, duplicate src/WebToolkit/Template and name the copy My Web App, on the Desktop. -> A folder with Web App.fbeproj, Pages.incl, nginx.conf, fastcgi_params and the toolkit's files.
+2. Open My Web App/Web App.fbeproj in FutureBasic and run it. -> The Build Log ends without errors; a window titled My Web App: "Serving nginx on 127.0.0.1:9010 - the site: http://127.0.0.1:8088/"; two seconds later "0 requests answered, 0 sessions open".
+3. In Terminal: cd ~/Desktop/"My Web App" then nginx -c "$PWD/nginx.conf" -p "$PWD" -> It prints nothing.
+4. Click Open in Browser in the app's window. -> The browser shows the heading My Web App, a line of text, a card with Your name (Jane Outerbridge) and Greet, and a Theme drop-down.
+5. Click Greet. -> "Hello, Jane Outerbridge - from FutureBasic." in a green band; the page does not reload; the app's window counts the requests and 1 session.
+6. Clear the name and press Return. -> "Type your name first." in an amber band; the field has the focus.
+7. Choose each theme: Dark, Colourful, Base, Light, As the system. -> The page's colours change at once.
+8. Open the same address in a second browser (or a private window). -> A second, separate greeting; the app's window counts 2 sessions.
+9. Close the app's window, then click Greet in the browser. -> It still answers (the app keeps serving without its window).
+10. Quit the app (its Dock icon, Quit), then click Greet. -> A red band: "The server did not answer. Check the connection and try again." Reload: 502 Bad Gateway (nginx is running, the app is not).
+11. In Pages.incl, change the heading in BuildPage to "Hello from my app", run the app again and reload the browser. -> The new heading.
+12. Stop nginx: nginx -s stop -c "$PWD/nginx.conf" -p "$PWD" -> The browser can no longer reach the page.
+13. Start nginx a second time without stopping it first. -> "bind() ... failed (48: Address already in use)", as the README's table says; stop it and start again.
 
 ### H-05 The Layout Tool
 Purpose: Laying out a web page in a XIB file.
 1. Open src/WebToolkit/Layout Tool/Layout Tool.html in Safari, and open CustomerPanel.webxib. -> The panel is shown as the web page will lay it out.
 2. Move a field, change a label, save. -> The .webxib file is updated; the example page shows the change after a restart.
+3. Save a layout as .xib from the Layout Tool and open it in Xcode. -> Interface Builder opens it without complaint and shows the same controls in the same places.
 
 ### H-06 Record Files for FutureBasic
 Purpose: Record files with B-tree indexes, timed against SQLite.

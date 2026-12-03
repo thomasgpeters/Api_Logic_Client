@@ -111,14 +111,15 @@ web_same() {
             cmp -s "$here/src/WebToolkit/Template/$f" "$here/$d/$f" || { echo "differs: $d/$f"; return 1; }
         done
     done
-    for f in "Data Model.incl" "Logic Rules.incl" "Logic Row.incl" "Logic Engine.incl"; do
+    for f in "Data Model.incl" "Data SQLite.incl" "DataObject.glbl" "DataObject_Super.incl" "DataObject.incl" "Data Records.incl" "Logic Rules.incl" "Logic Row.incl" "Logic Engine.incl"; do
         cmp -s "$here/src/Runtime/$f" "$here/src/WebToolkitExample/$f" || { echo "differs: src/WebToolkitExample/$f"; return 1; }
     done
-    for f in "Data Memory.incl" "Rules.incl" "Model.json"; do
+    for f in "Rules.incl" "Model.json"; do
         cmp -s "$here/src/LogicBankExample/$f" "$here/src/WebToolkitExample/$f" || { echo "differs: src/WebToolkitExample/$f"; return 1; }
     done
 }
 run "web: the Web Toolkit, identical in the module, its app template and the Orders example" web_same
+run "web: the Orders example on SQLite - its schema is Model.json's, the sample data through the rules (tools/check_orders_schema.py)" python3 "$here/tools/check_orders_schema.py"
 run "web: web.js against the toolkit's protocol, in headless Chromium (tools/web_toolkit_reference.py)" python3 "$here/tools/web_toolkit_reference.py" --test
 run "web: the layout rules - XIB to web page (tools/web_layout_reference.py)" python3 "$here/tools/web_layout_reference.py" --test
 run "web: Web Layout.incl's XIB reader, compiled with GNUstep, against the rules (tools/check_web_layout.py)" python3 "$here/tools/check_web_layout.py"

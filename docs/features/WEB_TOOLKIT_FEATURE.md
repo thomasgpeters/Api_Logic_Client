@@ -1,8 +1,12 @@
 # Web Toolkit for FutureBasic (working name): web apps written in FB
 
-Status: **built here, lint-clean; not yet compiled on a Mac.** The FastCGI core is compiled and tested here behind a
-real nginx; `web.js` is tested in headless Chromium against a Python reference of the protocol. The FB files wait for
-their first build. The design and its reasons: `docs/design/Web Toolkit Design.md`.
+Status: **version 0.9, a preview, being readied for the FB list** (2026-12-02). Tried on a Mac (2026-11-28): FB serving
+a page and its clicks (`Web Server Test.fb`), the FastCGI connection behind nginx (`FastCGI Test.fb`), and most of the
+Orders example. Tested here on every change: the FastCGI core compiled and run behind a real nginx, `web.js` in
+headless Chromium against a Python reference of the protocol, the layout rules and the Layout Tool. The 0.9 release
+pass on a Mac: TEST_SCENARIOS H-04 (all), H-04a (the template from scratch, following its README), H-05, H-07. What 0.9
+is for, and its known limitations: `src/WebToolkit/README.md`. The design and its reasons: `docs/design/Web Toolkit
+Design.md`.
 
 The author, 2026-11-26: a widget library for every HTML control, with event handlers sent back to FutureBasic and
 bound to the database. "FutureBasic would become the middleware and the business application would run in the
@@ -152,7 +156,13 @@ A project to copy: `Web App.fbeproj` and the toolkit's files.
 
 ## The example (`src/WebToolkitExample/`)
 
-Orders on Customer / Order / Item, in memory, with the LogicBank example's rules. Built from the template.
+Orders on Customer / Order / Item, in SQLite (2026-12-03), with the LogicBank example's rules. Built from the template.
+- **The data:** the data runtime App Builder's generated apps use (`Data SQLite.incl`, the SQL Generator's
+  `DataObject*.incl`, `Data Model.incl`, `Data Records.incl`; identical copies, `run_tests.sh`), linked with
+  `-lsqlite3`. `Orders Database.incl` makes the database the first time in the app's Application Support folder, from
+  `Orders Schema.sql` (the one place the tables are written down; held to `Model.json` by `tools/check_orders_schema.py`,
+  which also runs the sample data through the rules on it), and the sample data goes in only into an empty database.
+  Data > Start Over with the Sample Data makes it again.
 - **The page:** Customers, Orders and Items tables with forms; a theme menu.
 - **The rules on the web:** a balance over the credit limit is refused, and the message is shown; totals and balances
   follow every save.
@@ -267,7 +277,9 @@ table beside a form, bound in `Pages.incl`.
     without reloads, order, values, every event kind, append / redraw / remove, focus, enabled, theme, escaping, the
     lifecycle (shown first / again, hidden with an auto-save, visible, leaving by beacon), the unsaved-changes guard,
     a forged event refused, an ended session restarting, no inline script.
-- **On a Mac (pending):**
+- **On a Mac:** passed 2026-11-28: `Web Server Test.fb`, `FastCGI Test.fb`, the Orders example's page, a customer, a
+  refused credit limit, totals, Ship Today, the themes (a crash after a refused save, fixed in bd55a86). The 0.9 pass
+  (TEST_SCENARIOS H-04, H-04a, H-05, H-07) covers the rest:
   1. Build the template and the example in FB.
   2. Start nginx with the project's `nginx.conf` and open http://127.0.0.1:8088/.
   3. Check that FB copies the `.webxib` resources unchanged (the page shows three panels; if not, the log says

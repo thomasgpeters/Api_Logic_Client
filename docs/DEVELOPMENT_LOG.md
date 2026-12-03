@@ -26,6 +26,61 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-03 — Web Toolkit: the Orders example on SQLite (the first step to 1.0)
+
+- Author: "Yes" (to starting the SQLite example). The example's in-memory layer (`Data Memory.incl`) is replaced by the
+  data runtime App Builder's generated apps use - `Data SQLite.incl`, the SQL Generator (`DataObject.glbl`,
+  `DataObject_Super.incl`, `DataObject.incl`), `Data Model.incl`, `Data Records.incl` - identical copies of
+  `src/Runtime`'s (`run_tests.sh` checks), the project linking `-lsqlite3`. Same functions, so LogicBank and
+  `Web Binding.incl` run on it unchanged.
+- `Orders Database.incl`: the database in `~/Library/Application Support/Orders Web Toolkit Example/Orders.sqlite`, made
+  the first time from `Orders Schema.sql` (opened by `DataSQLiteOpen`, then the statements run one by one; `DataOpen`
+  refuses a missing file); `OrdersDatabaseIsEmpty` so the sample data goes in once; `OrdersDatabaseStartOver`.
+  `Pages.incl`: `AppStarting` opens it before the rules; a Data menu, Start Over with the Sample Data (asked first).
+- `Orders Schema.sql` matches `Model.json` (`tools/check_orders_schema.py`, 10 checks: the file run as the app runs it,
+  the tables, the sample data through the rules on SQLite - 450 and 2,490.90, balances, a save over the limit refused).
+  Numeric columns default to 0; no NOT NULL, so a missing value meets the rules' message, not SQLite's.
+- Docs: the example's README, the toolkit's README and user guide (the limitation gone), the feature page, TESTING,
+  H-04 steps 9-10. Not yet on a Mac.
+
+## 2026-12-03 — Document templates: one template in App Builder, MyDocuments and ECM
+
+- Author: "Templates in App Builder are identical to [PDF] templates in MyDocuments and Imagery-ECM." Recorded as
+  decision 6 of `PDF Designer Design.md`: one format (ECM's specification the only contract; additions go there first),
+  one store (ECM), one gallery, one check (ECM's parser, the clients held to a shared conformance set), and one name
+  (*document templates* in App Builder, apart from `src/Templates`, the generated app's starting files). Backlog: the
+  conformance set.
+- Then the author: "AppBuilder stores PDF templates in local workspace, and can be selected. When selected they are
+  copied to the application support folder for the selected generated app, unlike templates in ECM which are stored in
+  ECM database schema." Corrected: one format, two stores - App Builder's library (`workspace/Document Templates/`),
+  a project's selection copied into its app's Application Support folder (and, proposed, its resources, for other
+  Macs); ECM's database for ECM and MyDocuments; the same JSON moved between them. The designer's Save writes the
+  library. New questions: how an app renders a template it keeps (proposed: `/render` takes the template in the
+  request), and whether Lite apps print.
+
+## 2026-12-02 — Web Toolkit: the docs and the test case for a 0.9 preview
+
+- Author: "Where do we stand? ... Is it at release level yet and what do we need to do to get it there?", then "start on
+  the docs and the template test case". Assessed: complete for what it promises and partly tried on the Mac; not at
+  release level for want of a Mac pass, accurate docs and the author's name decision. Proposed: 0.9 as a preview for
+  your own Mac or network, then 1.0 (SQLite, HTTPS and sign-in, hardening, unattended running).
+- `src/WebToolkit/README.md` rewritten (0.9; getting started from nothing; what you get, the phone included; what has
+  been tried; known limitations - no sign-in, plain HTTP, records in memory in the example, no live updates, one address
+  per app; the way to 1.0). `Template/README.md`: the first run step by step with what you should see, stopping, a table
+  of what goes wrong (502, address in use, `fastcgi_params`, nginx not found, port 9010 taken, the red band), the
+  LaunchAgent. `User Guide.txt`: version, before you start, limitations. `WEB_TOOLKIT_FEATURE.md`: its status (it said
+  "not yet compiled on a Mac"). TEST_SCENARIOS H-04a (the template from scratch, step for step with its README), H-04
+  steps 7-8 (the crash fix, a reload), H-05 step 3 (a saved XIB in Interface Builder). Every claim checked against the
+  code (`Server Window.incl`, `web.js`'s message when the server does not answer, nginx's pid in the folder).
+
+## 2026-12-02 — The Studio's footer: the copyright centred, the window taller to match
+
+- Author: the copyright "is too close to the bottom of the window, please center it in the space below the card. If you
+  have to increase the size of the footer, also increase the size of the whole window." The footer is 32 points (was
+  22), the copyright centred in it top to bottom (`Windows.incl`); the window 10 points taller to match (`MainWindow.xib`
+  807 high, the heading and the entity list moved with it; `_mainWindowHeight` 807; minimum heights 630 / 650), so the
+  pages keep their size. Everything above the footer is placed from `_studioFooterHeight`. A1 step 6. Not yet on a Mac.
+
 ## 2026-12-02 — The Studio builds without warnings
 
 - The author's Build Log (after pull request #55): five clang warnings. Four "discards qualifiers": a `CFTypeRef` from
