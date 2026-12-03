@@ -26,6 +26,16 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-03 — The Welcome page's tiles: a right-click menu
+
+- Author: "can you add right click dropdown context menu to the Welcome screen project cards?" The list's own menu
+  (`_mRecentContext`: Open, Show in Finder, Remove from Recent Projects, Delete Project...) is attached to each tile's
+  panel, click area and name (`ResponderSetMenu`), so its commands are the list's code. A right-click must act on the
+  tile clicked, as a list's right-click selects its row first: a local event monitor (`NSEvent`, installed once by
+  `ProjectTilesWatchRightClicks`) sees each right-click before its menu opens and, over a tile, picks it
+  (`ProjectTilesRightClicked`: the ring, the table's selected row). S-03 steps 7-9, the user guide, PROJECTS_FEATURE.
+  Not yet on a Mac.
+
 ## 2026-12-03 — Web Toolkit: the Orders example on SQLite (the first step to 1.0)
 
 - Author: "Yes" (to starting the SQLite example). The example's in-memory layer (`Data Memory.incl`) is replaced by the
