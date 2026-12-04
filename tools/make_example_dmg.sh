@@ -3,11 +3,14 @@
 # signed), its FutureBasic source and its SQLite database (author, 2026-12-04: "post the source code and compiled app
 # for Northwind, as well as the database file into a DMG file, share it on my fb site").
 #
-# Run it on the Mac, after App Builder has generated the app and FutureBasic has built it:
-#     tools/make_example_dmg.sh <generated FBapp folder> <built .app> <database file>
-#     tools/make_example_dmg.sh "$HOME/Library/Application Support/App Builder for FutureBasic/workspace/Northwind/FBapp" \
-#         "$HOME/Library/Application Support/App Builder for FutureBasic/workspace/Northwind/FBapp/Northwind.app" \
-#         ~/Desktop/nw/database/db.sqlite
+# Run it on the Mac, after App Builder has generated the app and FutureBasic has built it. One command, nothing to look up:
+#     tools/make_example_dmg.sh                  Northwind
+#     tools/make_example_dmg.sh Chinook          another project in App Builder's workspace
+# It finds the project in App Builder's workspace (~/Library/Application Support/App Builder for FutureBasic/workspace),
+# the built app (in the project's FBapp folder, else wherever Spotlight finds it), and the database (Project.json's
+# "source"). When ../imagery-fb-site (the site's clone) is beside this repository, it also rebuilds the site there with
+# the DMG on its Examples page, and says how to publish it. Each path can still be given: --help.
+#     tools/make_example_dmg.sh <FBapp folder> <built .app> <database file>
 #
 # What it does:
 #   1. the source: a copy of the FBapp folder without build products, with the database beside it, listed in the
@@ -27,11 +30,51 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fail() { echo "make_example_dmg: $*" >&2; exit 1; }
-[ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && { sed -n '2,26p' "$0"; exit 0; }
-[ $# -eq 3 ] || fail "give the generated FBapp folder, the built .app and the database file (--help)"
-source_dir="${1%/}"; app="${2%/}"; database="$3"
-
+[ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && { sed -n '2,35p' "$0"; exit 0; }
 [ "$(uname)" = "Darwin" ] || fail "run it on the Mac (it needs codesign and hdiutil)"
+
+if [ $# -eq 3 ]; then
+    source_dir="${1%/}"; app="${2%/}"; database="$3"
+else
+    [ $# -le 1 ] || fail "give a project name, or nothing for Northwind (--help)"
+    project="${1:-Northwind}"
+    workspace="$HOME/Library/Application Support/App Builder for FutureBasic/workspace"
+    [ -d "$workspace" ] || fail "no App Builder workspace at $workspace"
+    # the project's folder: its name, with or without " Project", any letter case
+    folder=""
+    for candidate in "$workspace"/*; do
+        [ -d "$candidate" ] || continue
+        base="$(basename "$candidate")"; lower="$(echo "$base" | tr '[:upper:]' '[:lower:]')"; want="$(echo "$project" | tr '[:upper:]' '[:lower:]')"
+        if [ "$lower" = "$want" ] || [ "$lower" = "$want project" ]; then folder="$candidate"; break; fi
+    done
+    [ -n "$folder" ] || fail "no project \"$project\" in $workspace - its projects: $(ls "$workspace" | tr '\n' ',' | sed 's/,$//')"
+    source_dir="$folder/FBapp"
+    [ -d "$source_dir" ] || fail "$folder has no FBapp folder - Generate App in App Builder first"
+    # the database: Project.json's "source"
+    [ -f "$folder/Project.json" ] || fail "no Project.json in $folder"
+    database="$(plutil -extract source raw -o - "$folder/Project.json" 2>/dev/null || true)"
+    [ -n "$database" ] || fail "Project.json in $folder names no database (\"source\")"
+    [ -f "$database" ] || fail "the project's database is not at $database (moved?)"
+    # the built app: in FBapp (FutureBasic builds it beside the project), else the newest Spotlight knows with this
+    # project's Model.json in it
+    app=""
+    while IFS= read -r -d '' candidate; do
+        [ -f "$candidate/Contents/Resources/Model.json" ] || continue
+        if [ -z "$app" ] || [ "$candidate" -nt "$app" ]; then app="$candidate"; fi
+    done < <(find "$source_dir" -maxdepth 3 -name "*.app" -type d -print0 2>/dev/null)
+    if [ -z "$app" ]; then
+        while IFS= read -r candidate; do
+            [ -f "$candidate/Contents/Resources/Model.json" ] || continue
+            if [ -z "$app" ] || [ "$candidate" -nt "$app" ]; then app="$candidate"; fi
+        done < <(mdfind "kMDItemContentType == com.apple.application-bundle && kMDItemFSName == '*.app'" -onlyin "$HOME" 2>/dev/null | grep -i "/$project[^/]*\.app$" || true)
+    fi
+    [ -n "$app" ] || fail "no built $project app found - open $source_dir in FutureBasic and build it (Command-B), then run this again"
+    [ "$app" -nt "$source_dir/Model.json" ] || echo "make_example_dmg: note - the app is older than the generated source: build it again in FutureBasic if you generated since"
+    echo "make_example_dmg: project  $folder"
+    echo "make_example_dmg: app      $app"
+    echo "make_example_dmg: database $database"
+fi
+
 [ -d "$source_dir" ] || fail "no folder $source_dir"
 ls "$source_dir"/*.fbeproj >/dev/null 2>&1 || fail "$source_dir has no .fbeproj: give the generated app's FBapp folder"
 [ -f "$source_dir/Model.json" ] || fail "$source_dir has no Model.json: give the generated app's FBapp folder"
@@ -74,7 +117,7 @@ find "$stage" -name ".DS_Store" -delete
 
 echo "make_example_dmg: checks"
 # no folder of this Mac in a text file (the compiled program may carry build paths: reported, not refused)
-leaks="$(grep -rIlE '/Users/|\\/Users\\/' "$stage" --exclude-dir="$name.app" || true)"   # JSON writes / as \/
+leaks="$(grep -rIlE '/Users/|\\/Users\\/' "$stage" --exclude-dir="$name.app" | sed "s|^$stage/||" || true)"   # JSON writes / as \/
 [ -z "$leaks" ] || fail "these files name a folder on this Mac - take the path out and run again:
 $leaks"
 grep -rIlE '/Users/|\\/Users\\/' "$stage/$name.app/Contents/Resources" >/dev/null 2>&1 && fail "a file in the app's Resources names a folder on this Mac"
@@ -191,6 +234,14 @@ if [ -n "${SIGN_ID:-}" ] && [ -n "${NOTARY_PROFILE:-}" ]; then
     codesign --force --sign "$SIGN_ID" --timestamp "$dmg"
     xcrun notarytool submit "$dmg" --keychain-profile "$NOTARY_PROFILE" --wait
     xcrun stapler staple "$dmg"
+fi
+
+site="$(cd "$root/.." && pwd)/imagery-fb-site"
+if [ -f "$dmg" ] && [ -d "$site/.git" ] && command -v python3 >/dev/null; then
+    echo "make_example_dmg: the site, with the DMG on its Examples page ($site)"
+    python3 "$root/tools/make_site.py" "$site" >/dev/null
+    echo "  to publish it:  cd \"$site\" && git add -A && git commit -m \"$name example app\" && git push"
+    echo "  then merge on GitHub; the page: https://thomasgpeters.github.io/imagery-fb-site/examples/$(echo "$name" | tr '[:upper:]' '[:lower:]')/"
 fi
 
 echo "make_example_dmg: done"

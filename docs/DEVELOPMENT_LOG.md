@@ -26,6 +26,20 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-04 — The example DMG in one command
+
+- Author: "I need a self-contained script". `tools/make_example_dmg.sh` with no arguments (or a project's name) finds
+  everything itself: the project in App Builder's workspace (its name, with or without " Project"), the database
+  (Project.json's `source`, read with `plutil`), the built app (the newest `.app` in FBapp with a Model.json, else
+  Spotlight's); it says what it found and warns when the app is older than the generated source. When the site's
+  clone (`../imagery-fb-site`) is beside the repository and the DMG was made, it rebuilds the site with the DMG on the
+  Examples page and prints the command that publishes it. The three paths can still be given.
+- Tried here with stand-ins for the Mac's tools (codesign, hdiutil, plutil, ditto): the project, app and database
+  found; the staged DMG holds the app, the source, the database, LICENSE, NOTICE and the Read Me; Model.json is
+  `"database" : "db.sqlite"` in both; data.fbproj lists it; a source file naming `/Users/...` is refused, and so is
+  an unknown project (with the workspace's projects listed). That first try also rebuilt this container's clone of the
+  site before any DMG existed: the site step now runs only when the DMG was made (the clone was put back).
+
 ## 2026-12-04 — Northwind as a free example app: a DMG with the app, its source and its database
 
 - Author: "post the source code and compiled app for Northwind, as well as the database file into a DMG file, share
