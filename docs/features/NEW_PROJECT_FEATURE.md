@@ -41,7 +41,7 @@ source is still outside the workspace. Choosing a file when the project already 
 copy asks: *Keep Project's Copy* (default), *Replace*, or *Cancel*.
 
 ## Verify on a Mac
-- [ ] Create Project → New Project view; Create is disabled
+- [ ] Create Project → New Project view, styled as the Welcome page (logo heading, the form in a card, the buttons below it); Create is disabled
 - [ ] Choose… `nw/database/db.sqlite` → path, summary and suggested name appear
 - [ ] Create → entity definitions; the project is in Recent Projects
 - [ ] `<project>/Database/db.sqlite` exists; `Project.json` `source` points to it

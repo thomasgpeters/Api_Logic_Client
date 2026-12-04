@@ -233,7 +233,7 @@ Before: A test Professional licence: python3 tools/licence_reference.py --issue 
 ### B-01 Create a project from a SQLite database
 Purpose: A new project from a database, and the project's heading.
 Before: A SQLite database, for example Northwind.
-1. Click Create Project. -> The New Project page opens.
+1. Click Create Project. -> The New Project page opens, in the Welcome page's style: the Imagery logo, App Builder for FutureBasic and its line at the top; the form (New Project, Project Name, Database, Choose...) in a card; API Logic Server Project... at the left and Cancel and Create at the right, below the card.
 2. Click Choose... and pick the database. -> The page lists what it found, for example "14 tables, 2 views: Category, Customer, ...", and fills in the Project Name.
 3. Click Create. -> The entity list on the left fills in; the crumb trail reads Projects > the project's name.
 4. Look at the heading. -> The project's icon (a building, until one is chosen) and the project's name.

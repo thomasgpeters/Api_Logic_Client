@@ -26,6 +26,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-04 — The New Project page in the Welcome page's style
+
+- Author: "the create project should have the same style". `NewProjectView.xib`: the Imagery logo (tag 107,
+  `_newProjectLogoImage`), the product's name and line at the top; the form in a card (`StudioCardAround(
+  _newProjectNameEdit )`); API Logic Server Project... left, Cancel and Create right, below the card. The page is its
+  own heading (`FitOwnHeadingView`; the window's heading hides while it shows, `Menus.incl`). The tables found fill
+  the card's lower part and grow with the window.
+
 ## 2026-12-04 — The Welcome page's buttons below the card
 
 - Open Project... and Create Project moved out of the Recent Projects card to the page under it, at the right
