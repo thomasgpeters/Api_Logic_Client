@@ -44,7 +44,7 @@ Before: S-02; two or three projects already made (any SQLite databases; the samp
 4. Click the List / Tiles switch beside the search field, choosing List. -> The list; choose Tiles again -> the tiles.
 5. Click a tile away from its name. -> The tile gets a ring (picked); the project does not open.
 6. Click a tile's name (pointing at it shows "Open <name>"). -> The project opens, as a double-click on the tile does.
-7. Back on the Welcome page, right-click a tile that is not picked. -> That tile gets the ring at once, and a menu: Open, Show in Finder, Remove from Recent Projects, Delete Project...
+7. Back on the Welcome page, Control-click (or right-click, or click with two fingers) a tile that is not picked. -> That tile gets the ring at once, and a menu: Open, Show in Finder, Remove from Recent Projects, Delete Project...
 8. Choose Show in Finder. -> Finder shows that project's folder (not the one picked before).
 9. Right-click another tile, Remove from Recent Projects. -> Its tile goes; the project's folder stays in the workspace. Right-click the empty card between tiles. -> No menu.
 
@@ -289,7 +289,7 @@ Before: A project you can spare.
 ### B-08 Right-click menus and a Project menu that follows the page
 Purpose: The commands act on what you are looking at, as in any Mac app.
 Before: Two projects in Recent Projects; one of them open.
-1. On the Welcome page, right-click the project that is not open. -> A menu: Open, Show in Finder, Remove from Recent Projects, Delete Project...; the row is selected.
+1. On the Welcome page, Control-click (or right-click) the project that is not open. -> A menu: Open, Show in Finder, Remove from Recent Projects, Delete Project...; the row is selected.
 2. Choose Show in Finder. -> Finder shows that project's folder.
 3. Open the Project menu. -> Show "<that name>" in Finder and Delete "<that name>"... name the selected project; Close "<open project>" names the open one; Recent Projects has a tick.
 4. Right-click it again, Remove from Recent Projects. -> It leaves the list; its folder is still in the workspace.
