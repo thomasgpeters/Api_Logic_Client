@@ -13,33 +13,14 @@
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
             <subviews>
                 <box boxType="custom" cornerRadius="12" title="Box" id="hSW-Qs-icP">
-                    <rect key="frame" x="20" y="20" width="644" height="274"/>
+                    <rect key="frame" x="20" y="64" width="644" height="230"/>
                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                     <view key="contentView" id="k3s-Lf-p5l">
-                        <rect key="frame" x="1" y="1" width="642" height="272"/>
+                        <rect key="frame" x="1" y="1" width="642" height="228"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <button tag="100" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="U7Q-Or-sjM">
-                                <rect key="frame" x="481" y="34" width="121" height="32"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
-                                <buttonCell key="cell" type="bevel" title="Create Project" bezelStyle="regularSquare" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="oUL-u8-WOQ">
-                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                    <font key="font" metaFont="system"/>
-                                    <string key="keyEquivalent" base64-UTF8="YES">
-DQ
-</string>
-                                </buttonCell>
-                            </button>
-                            <button tag="101" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="rp-opn-btn">
-                                <rect key="frame" x="348" y="34" width="121" height="32"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
-                                <buttonCell key="cell" type="bevel" title="Open Project…" bezelStyle="regularSquare" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="rp-opn-cel">
-                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                    <font key="font" metaFont="system"/>
-                                </buttonCell>
-                            </button>
                             <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="rp-lbl-txt">
-                                <rect key="frame" x="38" y="240" width="300" height="16"/>
+                                <rect key="frame" x="38" y="196" width="300" height="16"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Recent Projects (double-click to open)" id="rp-lbl-cel">
                                     <font key="font" metaFont="smallSystem"/>
@@ -48,10 +29,10 @@ DQ
                                 </textFieldCell>
                             </textField>
                             <scrollView fixedFrame="YES" autohidesScrollers="YES" horizontalLineScroll="24" horizontalPageScroll="10" verticalLineScroll="24" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="rp-scr-vw">
-                                <rect key="frame" x="40" y="78" width="562" height="156"/>
+                                <rect key="frame" x="40" y="20" width="562" height="170"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 <clipView key="contentView" id="rp-clp-vw">
-                                    <rect key="frame" x="1" y="1" width="560" height="154"/>
+                                    <rect key="frame" x="1" y="1" width="560" height="168"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <tableView verticalHuggingPriority="750" tag="102" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" multipleSelection="NO" autosaveColumns="NO" rowHeight="24" rowSizeStyle="automatic" headerView="rp-hdr-vw" viewBased="YES" id="rp-tbl-vw">
@@ -145,6 +126,25 @@ DQ
                         </subviews>
                     </view>
                 </box>
+                <button tag="100" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="U7Q-Or-sjM">
+                    <rect key="frame" x="543" y="16" width="121" height="32"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
+                    <buttonCell key="cell" type="bevel" title="Create Project" bezelStyle="regularSquare" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="oUL-u8-WOQ">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                        <string key="keyEquivalent" base64-UTF8="YES">
+DQ
+</string>
+                    </buttonCell>
+                </button>
+                <button tag="101" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="rp-opn-btn">
+                    <rect key="frame" x="410" y="16" width="121" height="32"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
+                    <buttonCell key="cell" type="bevel" title="Open Project…" bezelStyle="regularSquare" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="rp-opn-cel">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                </button>
                 <imageView tag="103" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2b5-Zu-B9c">
                     <rect key="frame" x="20" y="318" width="84" height="74"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
