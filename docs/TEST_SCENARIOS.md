@@ -203,7 +203,7 @@ Purpose: The Studio builds and opens on its Welcome page.
 Before: The repository cloned on the Mac; FutureBasic 7 installed.
 1. Open src/AppBuilder/Studio for FB.fbeproj in FutureBasic and build it. -> The Build Log ends without errors and the app starts.
 2. Look at the Welcome page. -> At the top: the Imagery logo, "App Builder for FutureBasic", and the tag-line under it. There is no second heading above it.
-3. Look below the heading. -> A rounded white card on the grey window (in dark mode a step lighter than the window): "Recent Projects", the list in the same style as every other table in the Studio and the generated apps (plain rows, a super-light line between them, no stripes), then Open Project... and Create Project at the right, under the list. The column headings (Project, Model) are semibold, a little larger than the rows.
+3. Look below the heading. -> A rounded white card on the grey window (in dark mode a step lighter than the window): "Recent Projects", the list in the same style as every other table in the Studio and the generated apps (plain rows, a super-light line between them, no stripes), then, outside the card and below it, Open Project... and Create Project at the right, with room around them. The column headings (Project, Model) are semibold, a little larger than the rows.
 4. Switch the Mac between light and dark. -> The logo, the card and the text follow; the card still stands out from the window.
 5. Resize the window, down to its smallest. -> The card and the list stretch; the buttons stay at the right.
 6. Look at the black footer under the card. -> The copyright is centred in it, left to right and top to bottom, clear of the window's bottom edge.
@@ -233,7 +233,7 @@ Before: A test Professional licence: python3 tools/licence_reference.py --issue 
 ### B-01 Create a project from a SQLite database
 Purpose: A new project from a database, and the project's heading.
 Before: A SQLite database, for example Northwind.
-1. Click Create Project. -> The New Project page opens.
+1. Click Create Project. -> The New Project page opens, in the Welcome page's style: the Imagery logo, App Builder for FutureBasic and its line at the top; the form (New Project, Project Name, Database, Choose...) in a card; API Logic Server Project... at the left and Cancel and Create at the right, below the card.
 2. Click Choose... and pick the database. -> The page lists what it found, for example "14 tables, 2 views: Category, Customer, ...", and fills in the Project Name.
 3. Click Create. -> The entity list on the left fills in; the crumb trail reads Projects > the project's name.
 4. Look at the heading. -> The project's icon (a building, until one is chosen) and the project's name.

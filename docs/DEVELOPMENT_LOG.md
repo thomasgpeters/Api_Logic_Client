@@ -26,6 +26,22 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-04 — The New Project page in the Welcome page's style
+
+- Author: "the create project should have the same style". `NewProjectView.xib`: the Imagery logo (tag 107,
+  `_newProjectLogoImage`), the product's name and line at the top; the form in a card (`StudioCardAround(
+  _newProjectNameEdit )`); API Logic Server Project... left, Cancel and Create right, below the card. The page is its
+  own heading (`FitOwnHeadingView`; the window's heading hides while it shows, `Menus.incl`). The tables found fill
+  the card's lower part and grow with the window.
+
+## 2026-12-04 — The Welcome page's buttons below the card
+
+- Open Project... and Create Project moved out of the Recent Projects card to the page under it, at the right
+  (author: "should not be in the card view, but outside, below"). `WelcomeView.xib`: the card is 44 pt shorter and
+  starts 64 pt above the page's bottom; the buttons sit 16 pt from the bottom, right-aligned with the card, and keep to
+  the bottom right as the window grows. The table, the tiles, the search and the List / Tiles switch follow the
+  table's frame in the card, so nothing in code moved.
+
 ## 2026-12-04 — FutureBasic 7.1.6: the headers indexed; a bug in its Control.incl
 
 - The author upgraded to FutureBasic 7.1.6 and pushed its headers and examples to FutureBasic_Documentation (`b000148`;
