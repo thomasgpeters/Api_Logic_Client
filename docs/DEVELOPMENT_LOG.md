@@ -26,6 +26,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-04 — The example DMG refuses a stale app
+
+- The first Northwind DMG on the Mac held an app with no data: the generated source still had the 26 November runtime
+  (Generate App had not run since the update), so the app had no `DataDatabaseFound` and looked for the database at
+  a bare file name. `tools/make_example_dmg.sh` now refuses when any runtime file in the generated source differs from
+  `src/Runtime` (Generate App copies them verbatim), and when a generated file is newer than the built program; it
+  says what to do (Generate App, build, run again). Tried here with stand-ins: both refusals, then a pass. LESSONS 16a.
+
 ## 2026-12-04 — The example DMG in one command
 
 - Author: "I need a self-contained script". `tools/make_example_dmg.sh` with no arguments (or a project's name) finds
