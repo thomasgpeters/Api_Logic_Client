@@ -26,6 +26,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-04 — The API Logic Server Project page in the Welcome page's style
+
+- Author: "do the API Logic Server page too". `ALSProjectView.xib` as the New Project page: the logo (tag 108,
+  `_alsProjectLogoImage`), the form in a card, From a Running Server... / Cancel / Create below it. The drop zone (a
+  subclassed view) was placed from fixed offsets off the page's top; it now takes the frame and resizing of the XIB's
+  drop box, found under the drop label in the card (`ALSProjectSetUp`), so a layout change in the XIB cannot leave it
+  behind. The summary grows and shrinks with the window; the API Server row keeps to the card's bottom.
+
 ## 2026-12-04 — The New Project page in the Welcome page's style
 
 - Author: "the create project should have the same style". `NewProjectView.xib`: the Imagery logo (tag 107,

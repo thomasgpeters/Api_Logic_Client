@@ -271,7 +271,7 @@ Before: Three or more projects (for example from the samples' databases).
 ### B-05 A project from an API Logic Server project (Professional)
 Purpose: The model read from an ALS project, never run.
 Before: A Professional licence; an ALS project folder, or a public GitHub address of one.
-1. Project menu, New Project from API Logic Server... -> The API Logic Server Project page opens.
+1. Project menu, New Project from API Logic Server... -> The API Logic Server Project page opens, in the Welcome page's style: the logo heading, the form in a card (the drop zone inside it), From a Running Server... at the left and Cancel and Create at the right, below the card. Make the window wider and taller: the drop zone stays over its box.
 2. Drop the ALS project's folder on the drop zone (or Folder..., or type the GitHub address and Read). -> The page shows what the model holds and where it came from, and fills in the Project Name.
 3. Enter the API Server address (http://localhost:5656 by default) and Create. -> The project opens with the model's entities; ALS Model/ in the project folder holds a copy of the model.
 
