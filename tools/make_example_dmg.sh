@@ -55,18 +55,23 @@ else
     database="$(plutil -extract source raw -o - "$folder/Project.json" 2>/dev/null || true)"
     [ -n "$database" ] || fail "Project.json in $folder names no database (\"source\")"
     [ -f "$database" ] || fail "the project's database is not at $database (moved?)"
-    # the built app: in FBapp (FutureBasic builds it beside the project), else the newest Spotlight knows with this
-    # project's Model.json in it
+    # the built app: every build of it this Mac has (in FBapp, where FutureBasic builds it, and wherever Spotlight finds
+    # one), and of those the newest whose Model.json is the generated one - a build of this very generation
+    candidates=()
+    while IFS= read -r -d '' c; do candidates+=("$c"); done < <(find "$source_dir" -maxdepth 3 -name "*.app" -type d -print0 2>/dev/null)
+    while IFS= read -r c; do candidates+=("$c"); done < <(mdfind "kMDItemFSName == '$project*.app'c" 2>/dev/null || true)
     app=""
-    while IFS= read -r -d '' candidate; do
-        [ -f "$candidate/Contents/Resources/Model.json" ] || continue
-        if [ -z "$app" ] || [ "$candidate" -nt "$app" ]; then app="$candidate"; fi
-    done < <(find "$source_dir" -maxdepth 3 -name "*.app" -type d -print0 2>/dev/null)
+    for c in "${candidates[@]}"; do
+        [ -f "$c/Contents/Resources/Model.json" ] || continue
+        cmp -s "$c/Contents/Resources/Model.json" "$source_dir/Model.json" || continue
+        if [ -z "$app" ] || [ "$c" -nt "$app" ]; then app="$c"; fi
+    done
     if [ -z "$app" ]; then
-        while IFS= read -r candidate; do
-            [ -f "$candidate/Contents/Resources/Model.json" ] || continue
-            if [ -z "$app" ] || [ "$candidate" -nt "$app" ]; then app="$candidate"; fi
-        done < <(mdfind "kMDItemContentType == com.apple.application-bundle && kMDItemFSName == '*.app'" -onlyin "$HOME" 2>/dev/null | grep -i "/$project[^/]*\.app$" || true)
+        echo "make_example_dmg: no build of the source as last generated ($(stat -f '%Sm' "$source_dir/Model.json")). The builds found:" >&2
+        for c in "${candidates[@]}"; do
+            [ -d "$c/Contents/MacOS" ] && echo "  $(stat -f '%Sm' "$(ls -t "$c/Contents/MacOS/"* | head -1)")  $c" >&2
+        done
+        fail "open $source_dir/$(cd "$source_dir" && ls -d *.fbeproj | head -1) in FutureBasic, build it (Command-B), then run this again"
     fi
     [ -n "$app" ] || fail "no built $project app found - open $source_dir in FutureBasic and build it (Command-B), then run this again"
     echo "make_example_dmg: project  $folder"
@@ -92,9 +97,11 @@ done
 [ -z "$stale" ] || fail "the generated source has an older runtime than this repository (${stale%,} ). In App Builder, open
 the project and Generate App; then build the app in FutureBasic, and run this again."
 built="$(ls -t "$app/Contents/MacOS/"* 2>/dev/null | head -1)"; [ -n "$built" ] || fail "$app has no program in Contents/MacOS - build it again in FutureBasic"
-newest="$(find "$source_dir" -path "*.app" -prune -o -type f \( -name "*.incl" -o -name "*.main" -o -name "*.glbl" -o -name "*.xib" -o -name "Model.json" \) -newer "$built" -print 2>/dev/null | head -1)"
-[ -z "$newest" ] || fail "the app was built before the source was last generated ($(basename "$newest") is newer). Build it again in
-FutureBasic, and run this again."
+cmp -s "$app/Contents/Resources/Model.json" "$source_dir/Model.json" || fail "the app's Model.json is not the generated one: it was
+built from an earlier generation. Build it again in FutureBasic, and run this again."
+newest="$(find "$source_dir" -path "*.app" -prune -o -type f \( -name "*.incl" -o -name "*.main" -o -name "*.glbl" \) -newer "$built" -print 2>/dev/null | head -1)"
+[ -z "$newest" ] || fail "the app ($(stat -f '%Sm' "$built")) was built before $(basename "$newest") was last changed ($(stat -f '%Sm' "$newest")).
+Build it again in FutureBasic, and run this again."
 
 name="$(basename "$app" .app)"
 dbname="$(basename "$database")"
