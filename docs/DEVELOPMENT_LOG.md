@@ -26,6 +26,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-04 — The example DMG picks the build of this generation
+
+- On the Mac the script kept refusing ("Model.json is newer") with no way to see why. It now gathers every build of
+  the app (FBapp, and Spotlight's) and takes the newest whose `Contents/Resources/Model.json` is the generated one,
+  byte for byte - a build of this very generation, wherever FutureBasic put it. When there is none it lists each build
+  with its time beside the generation's time and names the project to build. The time check is left for the code
+  (`.incl`, `.main`, `.glbl` newer than the program), with both times in the message. Tried here with stand-ins: no
+  matching build (listed), a matching build (made), a newer source file (refused with times).
+
 ## 2026-12-04 — The example DMG refuses a stale app
 
 - The first Northwind DMG on the Mac held an app with no data: the generated source still had the 26 November runtime
