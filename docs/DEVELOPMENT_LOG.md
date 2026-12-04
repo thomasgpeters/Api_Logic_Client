@@ -26,6 +26,21 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-04 — FutureBasic 7.1.6: the headers indexed; a bug in its Control.incl
+
+- The author upgraded to FutureBasic 7.1.6 and pushed its headers and examples to FutureBasic_Documentation (`b000148`;
+  the previous set in `older/`). Against the previous set: 34 toolbox names added (ServiceManagement's SMAppService,
+  CIRAWFilter, two String calls, dispatch semaphores ...), one removed (a misspelled AVSpeech callback we never used),
+  73 headers changed; `Toolboxes/OptionalHeaders/` new; the examples folder is now `FB Examples` (587 programs).
+  None of our own toolbox declarations clashes with a new one; every check passes against 7.1.6's headers.
+- The build error ("Unknown variable type ... NSControlEvents", `CocoaUI/Control.incl` 187-188) is 7.1.6's: the two
+  `ControlAddControlEvents` / `ControlRemoveControlEvents` lines were taken out of their `>= 270000` guard (lines 176
+  and 189 commented out) while the type stays defined only inside one (line 26), so with Base SDK 26.x every Cocoa
+  project stops. A local fix restores the two lines (the file then equals the previous one; tested here), until the FB
+  team ships one. `FB Documentation Map.md` records the version, the bug and the rename.
+- `fblint` finds the examples under `FB Examples` (or `FBExamples` before 7.1.6): with the old name only it would have
+  learned no opt-in headers from them and become lenient.
+
 ## 2026-12-03 — Right-click menus that open: the menus built before the window; Control-click
 
 - Author: no menu on the list or the tiles; "it's a mac, so only one button, and a right-click is usually interpreted

@@ -56,7 +56,7 @@ python3 tools/fblint.py ~/Library/Application\ Support/Api_Logic_Client/workspac
    FB looks for the files beside the project; with no such file, FutureBasic 7.0.38's translator
    *crashes* (reads a null text). A fresh clone has no such files, so it crashed at every commit.
    `fblint` reports any project item that is not beside the project.
-   *Source: the author's builds of a fresh clone, 2026-11-24; FBExamples (`include "NSLog.incl"`).*
+   *Source: the author's builds of a fresh clone, 2026-11-24; FB Examples (`include "NSLog.incl"`).*
 
 ## Toolbox calls
 
