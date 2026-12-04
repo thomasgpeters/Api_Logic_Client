@@ -17,6 +17,9 @@ repository already holds, so the site and the apps never disagree:
                               named for what they are and dated: <what>-<purpose>-<YYYY-MM-DD>.zip, the date of the last
                               commit that changed its folder (released())
     /downloads/Test-Scenario-Guide.pdf   the test scenario guide (docs/TEST_SCENARIOS.pdf)
+    /examples/, /downloads/<Name>-Example-<date>.dmg   apps App Builder made, free and open source: the app, its source
+                              and its database in one DMG (tools/make_example_dmg.sh, on the Mac, into dist/); the newest
+                              in dist/, else the one the site already has (a build here, without the DMG, keeps it)
 Published (2026-11-28) by GitHub Pages from the repository thomasgpeters/imagery-fb-site, at
 https://thomasgpeters.github.io/imagery-fb-site/ until the fb.imagery-business-systems.com name points there: build
 into a clone of that repository (python3 tools/make_site.py ../imagery-fb-site/ - its README.md and .nojekyll are kept),
@@ -377,8 +380,32 @@ def licence_server():
 # briefs/: documents stored on the site with no link to them (the off-list brief for Brian and Bernie, 2026-11-29)
 KEEP = {'.git', '.nojekyll', 'README.md', 'CNAME', 'briefs'}
 
+# apps App Builder made, shared with their source (tools/make_example_dmg.sh): the name the DMG carries, and a line
+EXAMPLES = [('Northwind', 'The classic Northwind database as a native Mac app: customers, orders, products, suppliers and '
+             'employees, with their lists, forms and business rules. Free and open source (MIT).')]
+
+
+def example_dmgs(out):
+    """{name: path} for each example's newest DMG: dist/ first, else the site's own downloads/ (moved aside, as the build
+    clears the folder)"""
+    found = {}
+    for name, _ in EXAMPLES:
+        for folder in (os.path.join(ROOT, 'dist'), os.path.join(out, 'downloads')):
+            dmgs = sorted(f for f in os.listdir(folder) if re.fullmatch(re.escape(name) + r'-Example-\d{4}-\d{2}-\d{2}\.dmg', f)) \
+                if os.path.isdir(folder) else []
+            if dmgs:
+                found[name] = os.path.join(folder, dmgs[-1])
+                break
+    return found
+
 
 def build(out):
+    examples_found = example_dmgs(out)
+    aside = os.path.join(os.path.dirname(os.path.abspath(out)), '.examples-aside')
+    for name, path in list(examples_found.items()):
+        if path.startswith(os.path.abspath(out)):           # the site's own copy: keep it through the clear-out
+            os.makedirs(aside, exist_ok=True)
+            examples_found[name] = shutil.move(path, os.path.join(aside, os.path.basename(path)))
     if os.path.exists(out):
         for name in os.listdir(out):
             if name in KEEP:
@@ -448,6 +475,40 @@ def build(out):
     guide_pdf = os.path.join(ROOT, 'docs', 'TEST_SCENARIOS.pdf')
     if os.path.exists(guide_pdf):
         shutil.copy(guide_pdf, os.path.join(out, 'downloads', 'Test-Scenario-Guide.pdf'))
+
+    # the examples: apps App Builder made, each a DMG with the app, its source and its database
+    example_cards = []
+    for name, blurb in EXAMPLES:
+        path = examples_found.get(name)
+        if path is None:
+            continue
+        dmg = os.path.basename(path)
+        shutil.copy(path, os.path.join(out, 'downloads', dmg))
+        size = f'{os.path.getsize(path) / 1048576:.0f} MB'
+        write(out, f'examples/{name.lower()}/index.html', page(name + ' example app', f"""<h1>{esc(name)}</h1>
+<p class="lead">{esc(blurb)}</p>
+<p><a class="button" href="../../downloads/{dmg}">Download (DMG, {size})</a></p>
+<h2>What's in the DMG</h2>
+<ul><li><strong>{esc(name)}.app</strong>: the app, built and ready to open. Drag it to Applications.</li>
+<li><strong>{esc(name)} Source</strong>: the FutureBasic project App Builder generated. Open it in FutureBasic (7.1 or later) and build it yourself.</li>
+<li>The Northwind database, inside the app and beside the source. The first time the app runs it copies the data to
+~/Library/Application Support/{esc(name)}/, and your changes stay there.</li>
+<li>LICENSE (MIT), NOTICE (where the data comes from), and a Read Me.</li></ul>
+<p>macOS may say the first time that it cannot check the app: open System Settings, Privacy &amp; Security, and click Open Anyway.</p>
+<p>No part of FutureBasic is in the DMG. To build the source you need FutureBasic on your Mac.</p>
+<h2>How it was made</h2>
+<p>App Builder for FutureBasic read the database (its tables, keys and relationships) and wrote every window, list, form and
+binding, with the business rules in LogicBank for FutureBasic and the queries through the SQL Generator. Both modules are free
+on this site.</p>
+<p><a href="../index.html">All examples</a> &middot; <a href="../../app-builder/index.html">App Builder</a></p>""", 2, blurb))
+        example_cards.append(f'<div class="card"><span class="tag">free &middot; MIT</span><h3><a href="examples/{name.lower()}/index.html">{esc(name)}</a></h3>'
+                             f'<p>{esc(blurb)}</p><p><a href="downloads/{dmg}">Download (DMG)</a></p></div>')
+    if example_cards:
+        write(out, 'examples/index.html', page('Example apps', '<h1>Example apps</h1>\n<p class="lead">Apps App Builder for FutureBasic made, '
+              'free and open source: each DMG holds the app, its FutureBasic source and its database.</p>\n'
+              f'<div class="cards">{"".join(c.replace("examples/", "") for c in example_cards).replace("downloads/", "../downloads/")}</div>', 1))
+    if os.path.isdir(aside):
+        shutil.rmtree(aside)
 
     # App Builder
     register = licence_server()
@@ -523,7 +584,7 @@ and the sample applications we built to prove them on real problems.</p>
 <div class="cards"><div class="card"><span class="tag">{"Lite free &middot; Professional licensed" if APP_BUILDER_RELEASED else "Coming Soon"}</span><h3><a href="app-builder/index.html">App Builder</a></h3>
 <p>Windows, forms, lists, data binding and business rules (LogicBank for FutureBasic), generated from your database.</p>
 <p>{f'<a href="{register}">Download Lite (free)</a> &middot; ' if APP_BUILDER_RELEASED else ''}<a href="app-builder/index.html">Lite and Professional</a></p></div>
-<div class="card"><span class="tag">samples</span><h3><a href="samples/index.html">Sample applications</a></h3>
+{''.join(example_cards)}<div class="card"><span class="tag">samples</span><h3><a href="samples/index.html">Sample applications</a></h3>
 <p>{", ".join(esc(n) for n, _ in SAMPLES)}: real problems, each with its database, rules and tests.</p></div>
 <div class="card"><span class="tag">PDF</span><h3><a href="downloads/Test-Scenario-Guide.pdf">Test scenario guide</a></h3>
 <p>Every feature, step by step: what to do, what you should see, and a box to tick. Use it to try things out, or to check a release.</p>

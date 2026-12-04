@@ -26,6 +26,27 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   who embed it in their own apps, with documentation: the user guide is part of the module (design, Licensing and the
   offer).
 
+## 2026-12-04 — Northwind as a free example app: a DMG with the app, its source and its database
+
+- Author: "post the source code and compiled app for Northwind, as well as the database file into a DMG file, share
+  it on my fb site, and then post a note to the list". The author chose MIT for the whole source, App Builder's runtime
+  included: the runtime files without a licence line now carry it (`App Shell`, `App Data Lite`, `Binding Support`,
+  `Data Model`, `Data Records`, `Data SQLite`, `Logic *`, `Record Popover`; the copies in the LogicBank and Web
+  Toolkit examples follow).
+- A generated app opened its database at the path Model.json names - a path on the developer's Mac, so a copy given
+  to anyone else found nothing (and SQLite would have made an empty file there). `Data Model.incl`:
+  `DataDatabaseFound` - Model.json's path while the file is there; else the user's copy in
+  `~/Library/Application Support/<app>/`, made on the first run from the file of the same name in the app's
+  Resources. The app bundle is never written to; the user's changes survive an update of the app. Its Objective-C
+  could not be compiled here (GNUstep's runtime lacks the CF types and the syntax): the Mac build is its check.
+- `tools/make_example_dmg.sh` (on the Mac): the source without build products, the database beside it and in its
+  Resources (`data.fbproj`), Model.json's database made the bare file name, in both the source and the app; refuses
+  any text file naming a `/Users/` folder (JSON's `\/` too) and any FutureBasic toolbox file; LICENSE (MIT), NOTICE,
+  README, Read Me First; signed (Developer ID or ad hoc), notarized with `NOTARY_PROFILE`.
+- `tools/make_site.py`: `/examples/` and `/examples/northwind/`, the DMG in downloads, a card on the home page; a
+  rebuild without the DMG in `dist/` keeps the one the site has.
+- `docs/Northwind Example Post.md`: the note to the list.
+
 ## 2026-12-04 — The API Logic Server Project page in the Welcome page's style
 
 - Author: "do the API Logic Server page too". `ALSProjectView.xib` as the New Project page: the logo (tag 108,

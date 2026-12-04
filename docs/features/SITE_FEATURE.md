@@ -17,6 +17,7 @@ without redeploying them).
 | `/samples/`, `/samples/<name>/` | each sample's README and download |
 | `/app-builder/` | Lite and Professional. While `APP_BUILDER_RELEASED` is False (author, 2026-11-28: not released until it can be paid for) its buttons are disabled and say *Coming Soon*, the landing card's tag too, and nothing links to registration; set it True to show the registration buttons (the Imagery License Server: `LICENCE_SERVER` + `LICENCE_PAGE`, read from `Licence.incl`) |
 | `/downloads/*.zip` | each module's example folder and each sample folder, named `<what>-<purpose>-<release date>.zip` |
+| `/examples/`, `/examples/<name>/` | apps App Builder made, free and open source (`EXAMPLES`, 2026-12-04: Northwind): the newest `dist/<Name>-Example-<date>.dmg` made on the Mac by `tools/make_example_dmg.sh`, else the DMG the site already has (a rebuild without it keeps it); a home-page card each. No DMG, no page |
 
 - **No packages needed:** it uses the standard library only (a small Markdown converter for the READMEs: headings,
   lists nested by indent, fenced code, tables, links). The output is plain HTML and CSS, light and dark, and it fits
