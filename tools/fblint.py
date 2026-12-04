@@ -483,10 +483,12 @@ def opt_in_names(headers):
             text += '\n' + with_includes(os.path.join(headers, inc), seen)
         return text
     opt = {}
-    # opt-in: the headers FutureBasic's own examples include by hand (FBExamples, beside Toolboxes), and two the author's
+    # opt-in: the headers FutureBasic's own examples include by hand ('FB Examples', beside Toolboxes), and two the author's
     # builds showed need it (2026-11-27); every other header is loaded for every project
     tops = {'NSLog.incl', 'Tlbx Security.incl', 'Tlbx CFDateFormatter.incl'}
-    examples = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(headers))), 'FBExamples')
+    docs_root = os.path.dirname(os.path.dirname(os.path.abspath(headers)))
+    examples = os.path.join(docs_root, 'FB Examples')                  # FutureBasic 7.1.6's name
+    if not os.path.isdir(examples): examples = os.path.join(docs_root, 'FBExamples')   # before 7.1.6
     for root, _dirs, fs in os.walk(examples):
         for f in fs:
             tops |= {h for h in re.findall(r'include\s+"(Tlbx [^"]+\.incl)"', read(os.path.join(root, f)).replace('\r', '\n'))}

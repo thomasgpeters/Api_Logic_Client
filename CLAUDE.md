@@ -247,7 +247,8 @@ These apply to hand-written code **and to everything the generator emits**.
 ## References
 - **Primary: https://github.com/thomasgpeters/FutureBasic_Documentation**
   (private, ~54 MB): the current FB reference manual (`FBHelp/`), all toolbox
-  headers (`Toolboxes/Headers/`) and 578 examples (`FBExamples/`). Clone it
+  headers (`Toolboxes/Headers/`) and 587 examples (`FB Examples/`), FutureBasic 7.1.6 (the author's FB since
+  2026-12-04; the previous set in `older/`). Clone it
   beside this repo and read it in chunks; `docs/reference/FB Documentation Map.md` says
   where things are.
 - `docs/reference/FB Reference Index.md` maps keywords to reference pages (same page names

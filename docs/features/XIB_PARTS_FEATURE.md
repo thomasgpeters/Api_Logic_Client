@@ -51,7 +51,7 @@ regenerations. Constants for every tag go to `Model Tags.incl`
   FLOAT/DECIMAL/DOUBLE → 2-decimal formatter; DATE/TIMESTAMP → date picker;
   BOOL/BIT → checkbox. Long VARCHARs are *not* text areas (Northwind declares
   nearly everything `VARCHAR(8000)`).
-- **List XML follows FB's own example** (`FBExamples/Strings and Text/LinguisticTagger`):
+- **List XML follows FB's own example** (`FB Examples/Strings and Text/LinguisticTagger`):
   column `identifier` = attribute name = row-dictionary key; each column's prototype
   `tableCellView` has the same identifier and a text field wired to its
   `textField` outlet.

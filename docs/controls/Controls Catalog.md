@@ -3,7 +3,7 @@
 Native macOS controls available to the generated apps, where FutureBasic wraps
 them, and how ready each one is. Toolbox paths are under
 `Toolboxes/Headers/CocoaUI/` in FutureBasic_Documentation; examples under
-`FBExamples/`. Verify names in the headers before using them
+`FB Examples/`. Verify names in the headers before using them
 (`docs/reference/FB Coding Rules.md`).
 
 Status: **ready** — FB example exists, use as is · **build** — FB wraps the parts,

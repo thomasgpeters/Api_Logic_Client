@@ -38,7 +38,20 @@ here too: use the page name from its links.
 | Export to an Xcode project | `app_q_make_Xcode_Proj.html` |
 | Conventions used in the manual | `fbconventions.html` |
 
-## `Toolboxes/Headers/` — toolbox declarations (1,669 `.incl`)
+## FutureBasic 7.1.6 (2026-12-04)
+
+The repository holds FutureBasic 7.1.6's headers and examples (the author's FB since 2026-12-04, commit `b000148`);
+the previous set is kept in `older/` (`older/Toolboxes/Headers`, `older/FBExamples`). Against the previous set:
+34 toolbox names added (`CocoaUI/ServiceManagement/` - SMAppService, CIRAWFilter, two String calls,
+`dispatch/semaphore`, a few more), one removed (`AVSpeechSynthesizerSetDelgateCallback`, misspelled), 73 headers
+changed. New: `Toolboxes/OptionalHeaders/` (three plists: which optional frameworks and headers FB offers).
+
+**A bug in 7.1.6's `CocoaUI/Control.incl`:** `ControlAddControlEvents` / `ControlRemoveControlEvents` (lines 187-188) were
+taken out of their `#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 270000` guard (lines 176, 189 commented out), but the type they
+use, `NSControlEvents`, is still defined only inside it (line 26). With Base SDK 26.x (Xcode 26) every Cocoa project
+stops: "Unknown variable type ... NSControlEvents". Reported to the author 2026-12-04, for the FB team.
+
+## `Toolboxes/Headers/` — toolbox declarations (1685 `.incl`, FutureBasic 7.1.6)
 
 The exact `toolbox fn` names and signatures that FB code calls. Check calls here
 rather than from memory.
@@ -53,7 +66,7 @@ rather than from memory.
 - `NSLog.incl` — `NSLog` and its format escapes.
 - `Key Words` — every FB keyword, one per line, with macOS-version notes.
 
-## `FBExamples/` — 578 example programs (`.fb`)
+## `FB Examples/` — 587 example programs (`.fb`; `FBExamples/` before 7.1.6, kept in `older/`)
 
 By category: Views and Controls (147), Graphics (79), Strings and Text (44),
 Collections (43), Files (40), Windows and Panels (38), Processes and Threads (37),

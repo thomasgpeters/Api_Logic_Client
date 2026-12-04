@@ -9,7 +9,7 @@ the steps are in `BACKLOG.md` → Modern look → Map view.
 ## Native MapKit or an HTML map? Decided: Apple's MapKit (author, 2026-11-25)
 
 Cocoa has a native map view, **MKMapView** (Apple's MapKit); FutureBasic has the `mkmapview`
-statement, three FBExamples and all of MapKit in its headers. The alternative is an HTML page with a
+statement, three FB Examples and all of MapKit in its headers. The alternative is an HTML page with a
 JavaScript map (Leaflet / OpenStreetMap, Google Maps JS, MapKit JS) in a web view.
 
 | | Native MapKit (recommended) | HTML + JavaScript map |
@@ -89,7 +89,7 @@ addresses (Ship…). For those the Studio offers to **add the location columns a
 ## Filling the columns: address -> location (geocoding)
 
 From the address columns of the same row (Address, City, Region, PostalCode, Country, or a prefixed
-family), joined into one line. FutureBasic has it all (`Tlbx MapKit.incl`; FBExamples *MKMapView /
+family), joined into one line. FutureBasic has it all (`Tlbx MapKit.incl`; FB Examples *MKMapView /
 Coordinates from address*):
 
 - `CLGeocoderGeocodeAddressString( fn CLGeocoderInit, address, @fn Handler, userData )` - Apple's

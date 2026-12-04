@@ -52,7 +52,7 @@ names (Northwind: `Category` is table `CategoryTableNameTest`).
   `admin.yaml`, or the whole project folder), or Choose... the file in an open panel (the fallback
   that always works). The Studio keeps a copy of the dropped file in the project (`<project>/ALS
   Model/`), so the model is there next time without the original. FB: a view registered for
-  `NSPasteboardTypeFileURL` drags, `_viewDraggingEntered` / `_viewPerformDragOperation` (FBExamples,
+  `NSPasteboardTypeFileURL` drags, `_viewDraggingEntered` / `_viewPerformDragOperation` (FB Examples,
   TableView Drag Drop).
 - The two editions mirror each other (author): Lite points at the **SQLite file** and reads the
   model from the database itself (`SQLite Model.incl`); Professional points at the **ALS project** and

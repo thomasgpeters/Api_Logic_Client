@@ -56,7 +56,7 @@ The files are read over plain HTTPS from `raw.githubusercontent.com`.
   or the network. `Project.json` keeps `alsSource` (where it came from) and `edition: professional`.
 - **The drop zone is a subclassed view made in code** (author: FB's translator writes the subclass;
   only its own classes exist): `subclass view` laid over the XIB's box, `ViewRegisterForDraggedFileTypes`,
-  the drop as `_viewPerformDragOperation` with `DialogEventArray` (FBExamples, DragDrop View).
+  the drop as `_viewPerformDragOperation` with `DialogEventArray` (FB Examples, DragDrop View).
 - **The Studio model** (`ALSProjectStudioModel`) has SQLite Model.incl's shape: `pk` in key order,
   `keyKind` identity for one INTEGER key (the server assigns it; the Form shows it, never asks),
   else assigned; relationships with the parent's keys; a `lookup` on every single-column key to a
