@@ -125,6 +125,11 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
     them" while the Rules page was Planned; registration buttons for an unreleased app; a link to an address that did
     not answer yet. **Guard:** planned things in the future tense or marked; `APP_BUILDER_RELEASED`; links to what is
     live.
+16a. **A runtime fix reaches an app only through Generate App and a build** (2026-12-04): the Northwind DMG was made
+    from an app built today from source generated on 26 November, without the new database code, so the downloaded
+    app found no data. Pulling the repository changes `src/Runtime`, not the projects. **Guard:**
+    `tools/make_example_dmg.sh` refuses when a runtime file in the generated source differs from `src/Runtime`, or
+    when a generated file is newer than the built program.
 
 ## The author's Mac
 

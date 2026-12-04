@@ -69,7 +69,6 @@ else
         done < <(mdfind "kMDItemContentType == com.apple.application-bundle && kMDItemFSName == '*.app'" -onlyin "$HOME" 2>/dev/null | grep -i "/$project[^/]*\.app$" || true)
     fi
     [ -n "$app" ] || fail "no built $project app found - open $source_dir in FutureBasic and build it (Command-B), then run this again"
-    [ "$app" -nt "$source_dir/Model.json" ] || echo "make_example_dmg: note - the app is older than the generated source: build it again in FutureBasic if you generated since"
     echo "make_example_dmg: project  $folder"
     echo "make_example_dmg: app      $app"
     echo "make_example_dmg: database $database"
@@ -81,6 +80,21 @@ ls "$source_dir"/*.fbeproj >/dev/null 2>&1 || fail "$source_dir has no .fbeproj:
 [ -d "$app" ] && [ -f "$app/Contents/Resources/Model.json" ] || fail "no generated app at $app - build it in FutureBasic first"
 [ -f "$database" ] || fail "no database at $database"
 [ "$(head -c 15 "$database")" = "SQLite format 3" ] || fail "$database is not a SQLite database"
+
+# the generated source must carry this repository's runtime (Generate App copies it in), and the app must be built from
+# that source: otherwise the DMG ships an older app than the one this script prepares for (the database inside it)
+stale=""
+for f in "$source_dir"/*.incl "$source_dir"/*.glbl; do
+    base="$(basename "$f")"
+    [ -f "$root/src/Runtime/$base" ] || continue
+    cmp -s "$f" "$root/src/Runtime/$base" || stale="$stale $base,"
+done
+[ -z "$stale" ] || fail "the generated source has an older runtime than this repository (${stale%,} ). In App Builder, open
+the project and Generate App; then build the app in FutureBasic, and run this again."
+built="$(ls -t "$app/Contents/MacOS/"* 2>/dev/null | head -1)"; [ -n "$built" ] || fail "$app has no program in Contents/MacOS - build it again in FutureBasic"
+newest="$(find "$source_dir" -path "*.app" -prune -o -type f \( -name "*.incl" -o -name "*.main" -o -name "*.glbl" -o -name "*.xib" -o -name "Model.json" \) -newer "$built" -print 2>/dev/null | head -1)"
+[ -z "$newest" ] || fail "the app was built before the source was last generated ($(basename "$newest") is newer). Build it again in
+FutureBasic, and run this again."
 
 name="$(basename "$app" .app)"
 dbname="$(basename "$database")"
