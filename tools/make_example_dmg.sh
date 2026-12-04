@@ -1,0 +1,198 @@
+#!/bin/bash
+# tools/make_example_dmg.sh - a generated app shared as a free, open-source example: one DMG with the app (built and
+# signed), its FutureBasic source and its SQLite database (author, 2026-12-04: "post the source code and compiled app
+# for Northwind, as well as the database file into a DMG file, share it on my fb site").
+#
+# Run it on the Mac, after App Builder has generated the app and FutureBasic has built it:
+#     tools/make_example_dmg.sh <generated FBapp folder> <built .app> <database file>
+#     tools/make_example_dmg.sh "$HOME/Library/Application Support/App Builder for FutureBasic/workspace/Northwind/FBapp" \
+#         "$HOME/Library/Application Support/App Builder for FutureBasic/workspace/Northwind/FBapp/Northwind.app" \
+#         ~/Desktop/nw/database/db.sqlite
+#
+# What it does:
+#   1. the source: a copy of the FBapp folder without build products, with the database beside it, listed in the
+#      project's Resources (data.fbproj), and Model.json's "database" made the file's bare name - so no path of this Mac
+#      goes out, and the app finds the database in its Resources wherever it runs (src/Runtime/Data Model.incl:
+#      DataDatabaseFound copies it to ~/Library/Application Support/<app>/ on the first run)
+#   2. the app: a copy with the database in Contents/Resources and the same Model.json, signed again - with your
+#      Developer ID when SIGN_ID is set, else ad hoc (the DMG's Read Me says how to open it: Open Anyway)
+#   3. checks before anything is made: no text file names a folder of this Mac (/Users/...), no FutureBasic toolbox
+#      file is in the source (they are the FB team's, not ours to give away), the database is a SQLite file
+#   4. LICENSE (MIT, as the author chose on 2026-12-04: the whole source, App Builder's runtime included), NOTICE (where
+#      the data comes from, what is not included), README.md (how to build it), Read Me First.txt
+#   5. dist/<Name>-Example-<date>.dmg; with SIGN_ID and NOTARY_PROFILE also notarized and stapled, so it opens with no
+#      question - recommended for anything posted publicly
+# tools/make_site.py puts the newest dist/<Name>-Example-*.dmg on the site's Examples page.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fail() { echo "make_example_dmg: $*" >&2; exit 1; }
+[ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && { sed -n '2,26p' "$0"; exit 0; }
+[ $# -eq 3 ] || fail "give the generated FBapp folder, the built .app and the database file (--help)"
+source_dir="${1%/}"; app="${2%/}"; database="$3"
+
+[ "$(uname)" = "Darwin" ] || fail "run it on the Mac (it needs codesign and hdiutil)"
+[ -d "$source_dir" ] || fail "no folder $source_dir"
+ls "$source_dir"/*.fbeproj >/dev/null 2>&1 || fail "$source_dir has no .fbeproj: give the generated app's FBapp folder"
+[ -f "$source_dir/Model.json" ] || fail "$source_dir has no Model.json: give the generated app's FBapp folder"
+[ -d "$app" ] && [ -f "$app/Contents/Resources/Model.json" ] || fail "no generated app at $app - build it in FutureBasic first"
+[ -f "$database" ] || fail "no database at $database"
+[ "$(head -c 15 "$database")" = "SQLite format 3" ] || fail "$database is not a SQLite database"
+
+name="$(basename "$app" .app)"
+dbname="$(basename "$database")"
+day="$(date +%Y-%m-%d)"
+year="$(date +%Y)"
+out="$root/dist"
+dmg="$out/$name-Example-$day.dmg"
+
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+src="$stage/$name Source"
+
+echo "make_example_dmg: the source"
+mkdir -p "$src"
+rsync -a --exclude '.DS_Store' --exclude '*.app' --exclude 'build' --exclude 'Build' --exclude '.git' "$source_dir/" "$src/"
+cp "$database" "$src/$dbname"
+
+# Model.json: the database by its file name only
+point_model() { sed -E -i '' 's#("database"[[:space:]]*:[[:space:]]*")[^"]*"#\1'"$dbname"'"#' "$1"; grep -q "\"$dbname\"" "$1" || fail "could not set the database in $1"; }
+point_model "$src/Model.json"
+
+# the project's Resources: the database beside Model.json (data.fbproj keeps FB's line endings, CR or LF)
+proj="$(ls -d "$src"/*.fbeproj | head -1)"
+if ! grep -q "resources \"$dbname\"" "$proj/data.fbproj"; then
+    perl -0777 -pi -e 's/(resources "Model\.json")(\r\n|\r|\n)/$1$2resources "'"$dbname"'"$2/' "$proj/data.fbproj"
+    grep -q "resources \"$dbname\"" "$proj/data.fbproj" || fail "could not add $dbname to $proj/data.fbproj"
+fi
+
+echo "make_example_dmg: the app"
+ditto "$app" "$stage/$name.app"
+cp "$database" "$stage/$name.app/Contents/Resources/$dbname"
+point_model "$stage/$name.app/Contents/Resources/Model.json"
+find "$stage" -name ".DS_Store" -delete
+
+echo "make_example_dmg: checks"
+# no folder of this Mac in a text file (the compiled program may carry build paths: reported, not refused)
+leaks="$(grep -rIlE '/Users/|\\/Users\\/' "$stage" --exclude-dir="$name.app" || true)"   # JSON writes / as \/
+[ -z "$leaks" ] || fail "these files name a folder on this Mac - take the path out and run again:
+$leaks"
+grep -rIlE '/Users/|\\/Users\\/' "$stage/$name.app/Contents/Resources" >/dev/null 2>&1 && fail "a file in the app's Resources names a folder on this Mac"
+if strings "$stage/$name.app/Contents/MacOS/"* 2>/dev/null | grep -q "/Users/"; then
+    echo "make_example_dmg: note - the compiled program contains a /Users/ path (FutureBasic's build path); harmless, but it shows your user name"
+fi
+# no FutureBasic toolbox file in the source
+fb_headers="$(ls -d /Applications/FutureBasic*.app/Contents/Resources/Headers 2>/dev/null | head -1 || true)"
+if [ -n "$fb_headers" ]; then
+    while IFS= read -r -d '' f; do
+        base="$(basename "$f")"
+        if find "$fb_headers" -name "$base" -print -quit | grep -q .; then
+            fail "$base is a FutureBasic toolbox file - it is the FB team's and stays out of the source"
+        fi
+    done < <(find "$src" -name "*.incl" -print0)
+fi
+
+if [ -n "${SIGN_ID:-}" ]; then
+    echo "make_example_dmg: signing with $SIGN_ID"
+    codesign --force --deep --options runtime --timestamp --sign "$SIGN_ID" "$stage/$name.app"
+else
+    echo "make_example_dmg: signing ad hoc (no SIGN_ID: macOS asks once, the first time it is opened)"
+    codesign --force --deep --sign - "$stage/$name.app"
+fi
+codesign --verify --deep --strict "$stage/$name.app"
+
+cat > "$stage/LICENSE.txt" <<EOF
+MIT License
+
+Copyright (c) $year Imagery Business Systems, LLC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+EOF
+cp "$stage/LICENSE.txt" "$src/LICENSE"
+
+cat > "$stage/NOTICE.txt" <<EOF
+$name - an example app made with App Builder for FutureBasic
+
+The source (the "$name Source" folder) and the app are under the MIT License (LICENSE.txt): the app's own files and
+the runtime App Builder copies into every app it makes, LogicBank for FutureBasic and the SQL Generator among them.
+
+The data ($dbname) is the Northwind sample database, first published by Microsoft as a sample for its database
+products, in the SQLite version that API Logic Server uses for its own examples. It is sample data: the companies,
+people and orders in it are made up.
+
+Not included: FutureBasic and its toolbox headers. They belong to the FutureBasic team; to build the source you need
+FutureBasic on your Mac (free, from brilorsoftware.com).
+EOF
+cp "$stage/NOTICE.txt" "$src/NOTICE"
+
+cat > "$src/README.md" <<EOF
+# $name - source
+
+A Mac app for the Northwind database, generated by App Builder for FutureBasic and built with FutureBasic. MIT
+License (\`LICENSE\`); where the data comes from: \`NOTICE\`.
+
+## Build it
+
+1. Copy this folder somewhere you keep projects (for example your Desktop).
+2. Open \`$(basename "$proj")\` in FutureBasic (7.1 or later).
+3. Build and run. The build settings already link SQLite (\`-lsqlite3\`); \`$dbname\` is in the project's Resources.
+
+The first time it runs, the app copies \`$dbname\` to \`~/Library/Application Support/$name/\` and works on that
+copy from then on, so your changes are kept and the app itself is never written to. To start again from the
+original data, quit the app and delete that folder.
+
+## Where things are
+
+\`README.md\` files are App Builder's tour of a generated project; the short version:
+- \`$name.main\`, \`Windows.incl\`, \`Menus.incl\`, \`EventHandlers.incl\` - the app.
+- \`<Entity> Binding.incl\` and the \`<Entity>Form.xib\` / \`<Entity>List.xib\` pairs - one screen per table.
+- \`Rules.incl\` - the business rules (LogicBank for FutureBasic).
+- The data runtime (\`Data SQLite.incl\`, \`DataObject*.incl\`, \`Data Model.incl\`, \`Data Records.incl\`) and the app
+  shell (\`App Shell.incl\` and its helpers) - the same in every app App Builder makes.
+
+Copyright (c) $year Imagery Business Systems, LLC.
+EOF
+
+cat > "$stage/Read Me First.txt" <<EOF
+$name - a free example app made with App Builder for FutureBasic ($day)
+
+The app:
+1. Drag "$name.app" onto Applications, and open it.
+2. If macOS says it cannot check the app for malicious software: open System Settings, Privacy & Security, scroll
+   to the message about "$name", and click Open Anyway. macOS asks once.
+3. The first time it runs it copies the Northwind data to ~/Library/Application Support/$name/; your changes stay
+   there. To start again from the original data, quit the app and delete that folder.
+
+The source ("$name Source"): open the .fbeproj in FutureBasic to build it yourself; its README.md says more.
+
+MIT License (LICENSE.txt). Where the data comes from: NOTICE.txt.
+Made by Imagery Business Systems, LLC - https://fb.imagery-business-systems.com/
+EOF
+ln -s /Applications "$stage/Applications"
+
+mkdir -p "$out"
+rm -f "$dmg"
+echo "make_example_dmg: making $(basename "$dmg")"
+hdiutil create -volname "$name Example" -srcfolder "$stage" -ov -format UDZO "$dmg" >/dev/null
+
+if [ -n "${SIGN_ID:-}" ] && [ -n "${NOTARY_PROFILE:-}" ]; then
+    echo "make_example_dmg: notarizing (a few minutes)"
+    codesign --force --sign "$SIGN_ID" --timestamp "$dmg"
+    xcrun notarytool submit "$dmg" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$dmg"
+fi
+
+echo "make_example_dmg: done"
+echo "  $dmg"
+echo "  $(du -h "$dmg" | cut -f1), sha256 $(shasum -a 256 "$dmg" | cut -d' ' -f1)"

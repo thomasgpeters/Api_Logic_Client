@@ -305,6 +305,17 @@ Shared modules
 - [x] **Complete** - The SQL Generator example builds and runs (2026-11-25).
 - [ ] **Doing** - Test_Xib_View still works with the updated builder.
 
+## Example apps shared with their source (author, 2026-12-04)
+
+- [ ] **Doing** - Northwind as a free, open-source example: one DMG with the app, its source and its database, on the
+      site's Examples page, and a note to the FB list (`docs/Northwind Example Post.md`). Built here:
+      `tools/make_example_dmg.sh`, the Examples page (`tools/make_site.py`), the runtime finding a database shipped in
+      the app (`Data Model.incl`: `DataDatabaseFound`), the MIT line on every runtime file (the author chose MIT for
+      the whole source, runtime included). On the Mac: generate and build Northwind, make the DMG, try it on a Mac
+      that never had the project (test G-30), publish the site, send the post.
+- [ ] **Planning** - A Developer ID and notarization for public downloads (`SIGN_ID`, `NOTARY_PROFILE` in both DMG
+      scripts), so the apps open with no Open Anyway step.
+
 ## The generated app (Lite)
 
 Done: Form layout 1 / 2 / 3 columns, Hidden, read-only keys (`features/XIB_PARTS_FEATURE.md`); Time and Date-and-time
