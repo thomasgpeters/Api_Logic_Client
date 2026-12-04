@@ -311,7 +311,7 @@ Shared modules
       site's Examples page, and a note to the FB list (`docs/Northwind Example Post.md`). Built here:
       `tools/make_example_dmg.sh`, the Examples page (`tools/make_site.py`), the runtime finding a database shipped in
       the app (`Data Model.incl`: `DataDatabaseFound`), the MIT line on every runtime file (the author chose MIT for
-      the whole source, runtime included). On the Mac: generate and build Northwind, make the DMG, try it on a Mac
+      the whole source, runtime included). On the Mac: generate and build Northwind, run `tools/make_example_dmg.sh` (one command), try it on a Mac
       that never had the project (test G-30), publish the site, send the post.
 - [ ] **Planning** - A Developer ID and notarization for public downloads (`SIGN_ID`, `NOTARY_PROFILE` in both DMG
       scripts), so the apps open with no Open Anyway step.
