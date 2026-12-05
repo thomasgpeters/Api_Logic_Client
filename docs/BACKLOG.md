@@ -32,6 +32,17 @@ any new items ... make sure the backlog has a status: planning, doing, complete"
 7. **Planning - Modern look controls** for generated Forms (toggle switch, combo box, date display, calendar picker,
    colour picker), then the Map view.
 
+## After delivery (`docs/USER_GUIDE.md` 12.1, 2026-12-05)
+
+- [ ] **Delivered databases upgraded** - a new version of an app finds the user's copy of the database (Application
+  Support, or the folder chosen in its Settings) on the old schema: the runtime makes the copy once and never changes
+  it. Proposed: a schema version in `Model.json`; at open, `Data Model.incl` compares it with the database's
+  (`PRAGMA user_version`) and adds the columns new in the model (`ALTER TABLE ... ADD COLUMN`, as the data rules
+  say), a backup made first; removed and renamed columns left to the developer. Reference and test in Python first.
+- [ ] **Generate App commits to git** - `git init` in `FBapp/` and a commit after each Generate App, so a
+  regeneration is a reviewable diff and a hand edit to a generated file is never lost (`Generator App Design.md`,
+  Git). Until then the guide tells the developer to do it.
+
 ## PDF Designer (`docs/design/PDF Designer Design.md`)
 
 Decided 2026-11-29 (author): Imagery ECM renders (its engine is not shared), ECM drops Wt and becomes headless, and the

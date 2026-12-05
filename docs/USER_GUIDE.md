@@ -17,7 +17,7 @@
 9. [Screens: FutureBasic's nib keywords](#9-screens-futurebasics-nib-keywords)
 10. [Business rules](#10-business-rules)
 11. [Importing and exporting ALS rules](#11-importing-and-exporting-als-rules-declare_logicpy)
-12. [Making the generated app your own](#12-making-the-generated-app-your-own)
+12. [Making the generated app your own](#12-making-the-generated-app-your-own) (12.1 after delivery)
 13. [Opening projects again](#13-opening-projects-again)
 14. [Checking your work](#14-checking-your-work)
 15. [Troubleshooting](#15-troubleshooting)
@@ -617,6 +617,44 @@ python3 tools/rules_bridge.py export --rules "<project>/Rules.json" --model "<pr
 - **Buttons** are Mac-style pills (on macOS 26 the system's own capsule; on macOS 15 the same shape
   drawn in system colours): Save in the accent colour, Delete in red. For classic push buttons, set
   `gThemePillButtons = NO` in `Theme.incl`.
+
+### 12.1 After delivery: updating an app you have given out
+
+Once an app is in other people's hands you keep working on it, and there are two ways forward. Use both;
+which one depends on what is changing.
+
+**Go back to App Builder when the change comes from the model.** A new table or column, a removed
+column, another control for a field, a rule written as a sentence, the About text or the branding: change
+it in App Builder (or in the database, then open the project again so App Builder reads it) and run *Generate App*. App Builder rewrites
+only its own files (the *Regenerated* list above), so your `EventHandlers.incl`, `Menus.incl`,
+`Windows.incl`, `Theme.incl` and `Rules.incl` come through unchanged, and the runtime is refreshed with
+any fixes made to it since. This is the way forward for as long as the app's shape is the model's.
+
+**Work as a FutureBasic developer for everything else.** What a button does, a menu, a window of your
+own, a report, a rule the sentences cannot say: open `FBapp/<name>.fbeproj` in FutureBasic and write
+it in the files that are yours (search for `CUSTOMIZE:`). The project is a normal FB project: the
+runtime is copied into it, so it builds on any Mac with FutureBasic, without App Builder.
+
+**Two things to know before regenerating a delivered app:**
+
+- **A generated file you edited is overwritten.** If you changed a XIB, a binding, `App Pages.incl` or
+  the runtime by hand, regenerating puts it back. Move the change into a file that is yours, or into the
+  model, first. Keep `FBapp/` under git (it is in the workspace, *App Builder → Settings…* shows where):
+  after *Generate App*, `git diff` shows exactly what App Builder changed, and a lost edit is one
+  `git checkout` away.
+- **Your users' databases are not changed by a new version.** A delivered app copies its database to
+  the user's Application Support folder on the first run and keeps using that copy (or the file in the
+  folder chosen in its Settings). A new version that expects a new column will not find it there. Until
+  App Builder does this for you (backlog), add the column yourself at start-up, in your own code: run
+  `ALTER TABLE <table> ADD COLUMN <column> <type>` before the first page opens (a column that already
+  exists only gives an error you can ignore). Removing or renaming a column needs a copy of the table;
+  test it on a copy of a real user's database.
+
+**Taking the app over for good.** If the app has grown away from the model, you can stop using App
+Builder for it: copy `FBapp/` out of the workspace into your own source folder and carry on in
+FutureBasic. This is one way: App Builder does not read your changes back, so a later *Generate App*
+into that folder would overwrite its generated files. The runtime then stays at the version you copied;
+newer runtimes are in App Builder's `workspace/Runtime` folder if you want to bring one over by hand.
 
 ## 13. Opening projects again
 

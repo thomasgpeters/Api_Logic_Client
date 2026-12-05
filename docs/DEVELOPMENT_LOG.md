@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — After delivery: App Builder or FutureBasic (user guide 12.1)
+
+- Author: "We'll need a section in the documentation that represents the developers need to update an existing
+  application after it's been delivered. Do we go back to app builder or do we give them the way forward as a normal
+  FutureBASIC developer".
+- Answer, in `USER_GUIDE.md` 12.1: both, by what changes. What the model drives (tables, columns, controls, rules as
+  sentences, About, branding) goes back through App Builder and Generate App, which rewrites only its own files; what
+  the developer owns (actions, menus, windows, reports, rules in FB) is plain FutureBasic in the files that are theirs.
+  Taking the app over for good (copying `FBapp/` out) is allowed and one way.
+- Found while writing it: a new version of a delivered app opens the user's existing copy of the database, which no
+  one upgrades - a new column is not there. The guide gives the hand fix (`ALTER TABLE ... ADD COLUMN` at start-up);
+  the runtime doing it is a backlog item, with git after Generate App.
+
 ## 2026-12-05 — The generated app's Settings: the database's folder
 
 - Author: "The generated app should also have a settings dialogue ... the database with a button to open the folder
