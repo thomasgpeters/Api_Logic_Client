@@ -111,7 +111,7 @@ of the three tabs in the card:
 | **Running Server** | **Connect to a Running Server…**: the server form (below) |
 
 The line under the tabs says what the chosen tab asks for, and only that tab's controls show. The page opens on
-Folder or File, where the drop area fills the tab (a download icon over *Drop folder or file*).
+Folder or File, with a drop area (a download icon over *Drop folder or file*); what was read is summarised under it.
 
 The page shows what the model holds and where it came from, and fills in the Project Name. Enter
 the **API Server** the generated app will talk to (`http://localhost:5656` by default) and click

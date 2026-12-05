@@ -177,6 +177,7 @@ for sample in Telecom Customs FlightPlanner; do
     run "$sample sample: Rules.incl lints with the runtime" sample_lint "$sample"
 done
 run "generated pages: App Pages.incl, as AppPagesSource writes it, lints with the runtime and templates" python3 "$here/tools/check_app_pages.py" "$docs"
+run "Studio XIBs: responsive window design - buttons float right, fields scale, the logo floats left" python3 "$here/tools/check_xib_layout.py"
 run "model diagram: the ERD page draws the model and rules, opens / closes, drags, selects" python3 "$here/tools/check_erd_page.py" "$db"
 
 echo

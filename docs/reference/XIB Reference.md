@@ -151,6 +151,13 @@ per document, frames inside their superview, base64 key equivalents.)*
 - One part per XIB, named for what it is (`<Entity>Form.xib`, `<Entity>List.xib`,
   `ProjectSettingsView.xib`) — as Apple advises: "Store repeated user-interface components …
   in separate nib files", and design them "with lazy loading in mind". ([nibs])
+- **Responsive window design** (author, 2026-12-05). A page is nested: page view > page card (a box) > white tiles
+  (boxes) > controls, so Cocoa's autoresizing places everything as the window changes; code sets colours only and
+  makes only what varies in number. In every mask: **buttons float right** (`flexibleMinX`, never `widthSizable`),
+  **fields scale** (`widthSizable`), **the logo floats left** (`flexibleMaxX`); a row's label stays left
+  (`flexibleMaxX`) so it keeps beside its field. Controls that must stay together share one container with equal
+  margins (Cocoa shares growth among flexible margins in proportion to their sizes). `tools/check_xib_layout.py`
+  checks the Studio's XIBs (author: "stuff like that matters when it comes to UX design").
 
 [nibs]: https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/LoadingResources/CocoaNibs/CocoaNibs.html
 [ibbasics]: https://developer.apple.com/library/archive/documentation/DeveloperTools/Conceptual/IB_UserGuide/ApplicationBasics/ApplicationBasics.html
