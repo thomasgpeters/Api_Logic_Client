@@ -94,3 +94,37 @@ statement = fn InitInsertRowsDictionary
 fn AddTableToInsert( statement, @"person" )
 fn AddRowsToInsert( statement, rows )      // the columns: the rows' keys, sorted
 sql = fn GenerateInsertRowsSQL( statement )
+
+### 11
+query = fn InitQueryDictionary
+fn AddTablesToQuery( query, @"person p, contact c" )
+fn AddColumnsToQuery( query, @"p.givenName 'Given Name', p.surName Surname, c.type Type, c.contact Contact" )
+fn AddAssociationsToQuery( query, @"c.personID = p.id" )
+fn AddFiltersToQuery( query, @"c.type IN ('Email', 'Phone') AND p.balance > ?", @[ fn NumberWithDouble( 100.0 ) ] )
+fn AddOrdersToQuery( query, @"p.surName, c.type DESC" )
+sql = fn GenerateSelectSQL( query )
+
+### 12
+json = @"{ \"tables\": \"person p\", \"columns\": [ \"p.givenName 'Given Name'\", \"p.surName Surname\", \"p.balance Balance\" ], \"filters\": \"p.surName NOT IN ( ?, ? ) OR p.balance IS NULL\", \"values\": [ \"Okafor\", \"Fischer\" ], \"orderby\": \"p.balance DESC\" }"
+query = fn QueryFromJSON( json )
+sql = fn GenerateSelectSQL( query )
+
+### 13
+statement = fn InitInsertIntoDictionary
+fn AddTableToInsert( statement, @"person" )
+fn AddColumnsToInsert( statement, @"type, givenName, surName, balance", @"Personal, Elif, Demir, 0" )      // the values as one string
+sql = fn GenerateInsertIntoSQL( statement )
+statement = fn InitUpdateDictionary
+fn AddTableToUpdate( statement, @"person" )
+fn AddColumnsToUpdate( statement, @"balance = 64.5, middleName", @[ @"Su" ] )         // or as an array
+fn AddFiltersToQuery( statement, @"surName = 'Demir'", NULL )
+sql = fn GenerateUpdateSQL( statement )
+
+### 14
+query = fn InitQueryDictionary
+fn AddTablesToQuery( query, @"person p" )
+fn AddColumnsToQuery( query, @"p.id ID, p.givenName 'Given Name', p.surName Surname, p.balance Balance" )
+fn AddOrdersToQuery( query, @"p.surName" )
+rows = fn MutableArrayNew
+fn SQLGenExecute( db, fn GenerateSelectSQL( query ), fn QueryParameterValues( query ), rows )
+csv = fn ResultsToCSV( query, rows )   // "ID","Given Name","Surname","Balance" then a line per row

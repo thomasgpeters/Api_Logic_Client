@@ -10,7 +10,7 @@ SQL of Test_Xib_View, and since 2026-11-25 a module shared on its own (MIT).
 | | |
 |---|---|
 | `src/Runtime/DataObject*.{glbl,incl}` | the copy generated apps get |
-| `src/SQLGeneratorExample/` | the example project (FB project from `src/CleanApp`) with the module, `SQL Generator SQLite.incl` (a runner), ten examples on a CRM database, the Help window, About box, `SQL Generator - Smallest Program.fb` (the module in the fewest lines, a single-file program), `README.md`, `LICENSE` (MIT), `ANNOUNCEMENT.md` (draft for the FB list) |
+| `src/SQLGeneratorExample/` | the example project (FB project from `src/CleanApp`) with the module, `SQL Generator SQLite.incl` (a runner), fourteen examples on a CRM database, the Help window, About box, `SQL Generator - Smallest Program.fb` (the module in the fewest lines, a single-file program), `README.md`, `LICENSE` (MIT), `ANNOUNCEMENT.md` (draft for the FB list) |
 | Test_Xib_View `DataObject*` | the author's app |
 | `docs/design/SQL Generator Object Model.svg` | the object model, drawn by `tools/make_sql_generator_svg.py` |
 
@@ -33,8 +33,55 @@ dictionaries; `metadata`, `results` unused). INSERT: `insertintotable` + `column
   (author: an INSERT from an array of dictionaries, the opposite of a SELECT's result).
 - Leftovers removed for the public release (`_noNaxCharacters`, `_taskCol`, `_priorityCol`, a
   commented-out block); MIT headers; comments name the module, not one project.
-- Known limits, documented: no ORDER BY in the builder (appended by hand); `IN ( ? )` takes one
-  value; no schema statements.
+- Known limits, documented: no schema statements. (ORDER BY came with `AddOrderToQuery`; IN takes a
+  list since 2026-12-05.)
+
+## Lists and JSON (2026-12-05)
+
+The author: "a comma separated list of table names in one method that method will enumerate and add the
+table names to the dictionary", the same for columns, associations, filters and order; "a JSON as an input";
+and the method names plural, not overloads (FB has none): `AddColumnToQuery` -> `AddColumnsToQuery`.
+
+- `AddTablesToQuery`, `AddColumnsToQuery`, `AddAssociationsToQuery`, `AddFiltersToQuery( statement, list,
+  values )`, `AddOrdersToQuery`, `AddColumnsToInsert` / `AddColumnsToUpdate( statement, list, values )`,
+  `QueryFromJSON( json )`, `QueryFromDictionary( dict )`, at the end of `DataObject_Super.incl` (no build
+  order changes). Each reads its text into tokens (`SQLListTokens`: words, `'text'` with `''` inside,
+  `"names"` / `` `names` `` / `[names]` kept in their word, operators, commas, parentheses), splits it into
+  items at commas outside parentheses, and calls the one-at-a-time builder per item: the dictionaries,
+  SQL and values are the same.
+- **The type field is no obstacle.** Nothing in SQL generation or binding reads a filter's or a column's
+  `type`: SQLite binds by the value's class. The lists take it from the value (`SQLValueType`: NSNull ->
+  `_nullType`, a float NSNumber -> `_realType`, another NSNumber -> `_integerType`, NSData -> `_blobType`,
+  else `_textType`; an IN list, its first value's).
+- Every value is bound: `?` takes the next from the values array; `'text'`, numbers and NULL written in the
+  list are bound too, never pasted. `= NULL` is IS NULL; a comma between filters is AND; with one table, a
+  column without its alias takes the table's (a SELECT always writes the alias).
+- Defaults: a table's alias is its name, a column's its name after the dot (`GenerateSelectSQL` always
+  writes AS).
+- **IN fixed**: `IN ( ? )` took one value. Now a filter whose value is an array writes one `?` per value
+  (`FilterInSQL` in `DataObject.incl`) and `QueryParameterValues` gives each; an empty array is one NULL.
+  The JSON:API side already took arrays for in / notin; `tools/jsonapi_reference.py` follows.
+- `QueryNull` moved from `DataObject.incl` to `DataObject_Super.incl` (the lists need it first).
+- Reference and tests: `tools/sql_lists_reference.py --test` (each list against the one-at-a-time build, JSON,
+  IN and NOT IN, INSERT / UPDATE, and examples 11 and 12 on the CRM data, run on SQLite).
+- **Values as strings** (author: "everything's all strings"): the values may be an array or one comma-separated
+  string (`SQLListValues`; `'quoted'` keeps commas and stays text; an empty value is NULL). A string strictly a
+  number becomes one (`SQLListIsNumber`: no leading zero before a digit, at most 18 digits, so zip codes, dates and
+  phone numbers stay text). Dates, times and timestamps are text in SQLite's format (`YYYY-MM-DD`, `HH:MM:SS`,
+  `YYYY-MM-DD HH:MM:SS`), and an NSDate becomes that text in UTC (`SQLDateText`, also in `QueryParameterValues`),
+  as `CURRENT_TIMESTAMP` is. Decision: UTC, so stored times compare with SQLite's own; show them in local time.
+- **Images** (author: "base 64 ... so that the data can be stored in the database as an image"): `'base64:...'` or a
+  data URI becomes NSData, a BLOB (`SQLStringValue` -> `SQLBase64Decode`); `SQLBase64Encode`, `SQLImagePNGData`.
+  ALS (JSON:API) has no BLOB: base64 text would go there as text - not done.
+- **Quotes** (author: "the quote will break the sequel"): bound values cannot, from JSON or another table; tested
+  with `O'Brien`, `say "hi"` and an injection attempt. `SQLQuoteText` quotes text written into a list.
+- **Results as a list** (author: "the first line having the column names and all the subsequent lines having the
+  values ... quoted"; "if the method name is get results then the new method name should be get results as list"):
+  there was no "get results" - the runner fills an array of dictionaries - so `ResultsToCSV( query, rows )` (the author: "results to CSV ... more accurate") is
+  new, on `RowsToCSV( rows, columnNames )` and `QueryColumnNames( query )`, in `DataObject.incl`. RFC 4180: every
+  value in double quotes, `"` doubled, CRLF; NULL empty; NSData as base64; NSDate as SQLite text. Example 14.
+- Examples 11 (example 2 as lists, IN and ?), 12 (a query from JSON, NOT IN, IS NULL), 13 (INSERT and UPDATE
+  with lists), 14 (the results as a list). Examples 11 to 14 have no Command-key (1 to 0 are taken).
 
 ## The example app
 
@@ -54,9 +101,10 @@ five made-up people, made through the INSERT builder.
 
 ## Verify on a Mac
 
-- [ ] The example project builds (FB 7.0.38) and runs; Run All shows all ten examples
+- [ ] The example project builds (FB 7.0.38) and runs; Run All shows all fourteen examples
 - [ ] Joins (examples 2, 4) work - the first real use of `AddAssociationToQuery`
 - [ ] Example 10 inserts three rows in one statement; example 1 then lists them
+- [ ] Example 11 shows the same SQL shape as example 2 (with `IN ( ?, ? )`) and lists Fischer, Raman, Santos (Phone, then Email); example 12 (JSON) lists Raman, Santos, Becker (and Noah after example 10); example 13 adds Elif Demir and then gives her 64.5 and the middle name Su
 - [ ] Using it in your own app (Help and README): copy the four files, drag them into the project window above your own files, Build Settings > Compiler options; the single-file way with `#build`. Try it once in a fresh FB project
 - [ ] `SQL Generator - Smallest Program.fb` runs: three rows added, Ada Lovelace and Grace Hopper listed
 - [ ] Help window: headings, bold, coloured code blocks, the diagram, in light and dark mode; Open in Preview (black on white even in dark mode); Export as PDF and as Rich Text (opens in TextEdit with the diagram); View Diagram (zoom, full screen)

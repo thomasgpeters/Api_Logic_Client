@@ -61,13 +61,19 @@ def quote(name):
 SQL_OPS = {IS_NOT_EQUAL: ' != ?', IS_LT: ' < ?', IS_GT: ' > ?', IS_LE: ' <= ?', IS_GE: ' >= ?', IS_IN: ' IN ( ? )',
            IS_NOT_IN: ' NOT IN ( ? )', IS_NULL: ' IS NULL', IS_NOT_NULL: ' IS NOT NULL', IS_LIKE: ' LIKE ?', IS_NOT_LIKE: ' NOT LIKE ?'}
 
+def in_sql(keyword, value):
+    """FilterInSQL: IN ( ?, ?, ? ) - one placeholder per value when the value is a list (one when it is not or is empty)"""
+    count = max(1, len(value)) if isinstance(value, list) else 1
+    return keyword + '( ' + ', '.join(['?'] * count) + ' )'
+
 def where_sql(filters, use_alias, connector):
     if not filters: return ''
     s = connector
     for i, f in enumerate(filters):
         if i: s += ' OR ' if f.get('logic') == OR else ' AND '
         if use_alias: s += quote(f['tablealias']) + '.'
-        s += quote(f['columnname']) + SQL_OPS.get(f['operator'], ' = ?')
+        if f['operator'] in (IS_IN, IS_NOT_IN): s += quote(f['columnname']) + in_sql(' IN ' if f['operator'] == IS_IN else ' NOT IN ', f.get('value'))
+        else: s += quote(f['columnname']) + SQL_OPS.get(f['operator'], ' = ?')
     return s
 
 def generate_select_sql(q):
@@ -84,7 +90,11 @@ def parameter_values(d):
     vals = [e.get('value') for e in d.get('columnvalues') or []]
     for r in d.get('rows') or []:
         vals += [r.get(c) for c in d.get('columnnames') or []]
-    vals += [f.get('value') for f in d.get('filter') or [] if f['operator'] not in (IS_NULL, IS_NOT_NULL)]
+    for f in d.get('filter') or []:
+        if f['operator'] in (IS_NULL, IS_NOT_NULL): continue
+        v = f.get('value')
+        if f['operator'] in (IS_IN, IS_NOT_IN) and isinstance(v, list): vals += v if v else [None]
+        else: vals.append(v)
     return vals
 
 

@@ -72,6 +72,7 @@ sqlgen_same() {
     echo "SQL Generator: the copies are identical"
 }
 run "SQL Generator: one module, identical in the runtime, the example project and Test_Xib_View" sqlgen_same
+run "SQL Generator: lists and JSON in one call, IN ( ?, ?, ? ) (tools/sql_lists_reference.py)" python3 "$here/tools/sql_lists_reference.py" --test
 about_same() {
     for app in SQLGeneratorExample LogicBankExample WebToolkitExample RecordFilesExample CollectionViewExample; do
         for f in "About Imagery.incl" "About Imagery.txt" imagery_logo.png imagery_logo_white.png; do

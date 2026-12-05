@@ -30,7 +30,7 @@ fn AddAssociationToQuery( query, @"a", @"personID", @"p", @"id", _isEqual )
 ```
 fn AddFilterToQuery( query, @"p", @"balance", fn NumberWithDouble( 100.0 ), _realType, 0, _isGreaterThan, 0 )
 ```
-- **operator**: `_isEqual`, `_isNotEqual`, `_isLessThan`, `_isGreaterThan`, `_isLessThanOrEqual`, `_isGreaterThanOrEqual`, `_isLike`, `_isNotLike`, `_isNull`, `_isNotNull` (the last two take no value, so pass NULL)
+- **operator**: `_isEqual`, `_isNotEqual`, `_isLessThan`, `_isGreaterThan`, `_isLessThanOrEqual`, `_isGreaterThanOrEqual`, `_isLike`, `_isNotLike`, `_isIn`, `_isNotIn`, `_isNull`, `_isNotNull` (the last two take no value, so pass NULL). For `_isIn` and `_isNotIn`, pass an array of values: the SQL gets one `?` per value, `IN ( ?, ?, ? )`
 - **type**: `_textType`, `_integerType`, `_realType`, `_blobType`, `_nullType`
 
 **fn AddOrderToQuery( query, alias, column, descending )**: one column of the ORDER BY, the most important first. YES sorts it descending.
@@ -92,6 +92,61 @@ statement = fn InitDeleteFromDictionary
 fn AddTableToDelete( statement, @"contact" )
 fn AddFilterToQuery( statement, @"", @"id", fn NumberWithInteger( 8 ), _integerType, 0, _isEqual, 0 )
 sql = fn GenerateDeleteFromSQL( statement )
+```
+
+## A whole list in one call
+Each Add function above has a plural that takes a comma-separated list and calls it once per item, so a query can be written in a few lines. They build the same dictionaries, so the SQL and the values are the same.
+**fn AddTablesToQuery( query, list )**: tables, each `name alias` or `name AS alias`; without an alias, the table's own name.
+**fn AddColumnsToQuery( query, list )**: columns, each `alias.column alias`; without an alias, the column's name. Quote an alias with a space in it: `p.givenName 'Given Name'`.
+**fn AddAssociationsToQuery( query, list )**: the joins, each `left = right` (or another comparison).
+**fn AddFiltersToQuery( query, list, values )**: the WHERE clause as you would write it: `=`, `!=`, `<>`, `<`, `>`, `<=`, `>=`, `LIKE`, `NOT LIKE`, `IN ( ... )`, `NOT IN ( ... )`, `IS NULL`, `IS NOT NULL`, joined by AND or OR (a comma means AND). Each `?` takes the next value from the values array (NULL when there are none). Text in single quotes, numbers and NULL can be written in the list: they are bound to `?` too, never pasted into the SQL. With one table, a column without its alias takes the table's. It works on an UPDATE or a DELETE as well.
+**fn AddOrdersToQuery( query, list )**: the order, each `alias.column`, with DESC for descending.
+**fn AddColumnsToInsert( statement, list, values )** and **fn AddColumnsToUpdate( statement, list, values )**: the columns to write. A name alone takes the next value; `name = value` gives its own (`balance = 0`, `note = NULL`, `type = 'Personal'`).
+There is no type to give: a value is bound by its class (NSNumber, NSString, NSData, NSNull), and the type the dictionary records is taken from the value.
+```
+query = fn InitQueryDictionary
+fn AddTablesToQuery( query, @"person p, contact c" )
+fn AddColumnsToQuery( query, @"p.givenName 'Given Name', p.surName Surname, c.contact Contact" )
+fn AddAssociationsToQuery( query, @"c.personID = p.id" )
+fn AddFiltersToQuery( query, @"c.type IN ('Email', 'Phone') AND p.balance > ?", @[ fn NumberWithDouble( 100.0 ) ] )
+fn AddOrdersToQuery( query, @"p.surName, c.type DESC" )
+sql = fn GenerateSelectSQL( query )
+```
+
+## Values as strings, dates, images and quotes
+The values for the `?` placeholders of AddFiltersToQuery, AddColumnsToInsert and AddColumnsToUpdate can be an array or one comma-separated string, and every value can be a string:
+```
+fn AddColumnsToInsert( statement, @"type, givenName, surName, balance", @"Personal, Elif, Demir, 0" )
+fn AddFiltersToQuery( query, @"p.balance > ? AND p.surName != ?", @[ @"100", @"Okafor" ] )
+```
+- **Numbers**: a string that is strictly a number becomes one: `15`, `-3`, `0`, `15.5`, `.5`, `1e3`. A zip code like `04101`, a phone number like `608-555-0199` and a date like `2026-12-05` stay text. Quote a value to keep it text: `'15'`.
+- **Dates and times**: SQLite keeps them as text, so write them the way it does, and they sort and compare in order: a date `2026-12-05`, a time `14:30:00`, a timestamp `2026-12-05 14:30:00` (24-hour clock). `12/05/2026` is text too, but won't sort as a date. An NSDate in a values array becomes `2026-12-05 19:30:00` in UTC, as SQLite's `CURRENT_TIMESTAMP` is (**fn SQLDateText( date )**).
+- **NULL**: `NULL`, or an empty value (`Elif,,Demir`). `'NULL'` is the text.
+- **Text with a comma or a quote** in a comma-separated string: quote it, `'Smith, Jr.'`, with a quote doubled, `'O''Brien'`.
+- **Images and other binary data**: a value `'base64:iVBORw0...'` or a data URI `'data:image/png;base64,iVBORw0...'` is decoded and stored as a BLOB. **fn SQLImagePNGData( image )** gives an image's PNG bytes; **fn SQLBase64Encode( data )** and **fn SQLBase64Decode( text )** convert; a BLOB comes back as NSData, and `fn ImageWithData( blob )` makes it an image again.
+
+**Quotes in your data** (from JSON, another table, or a user's typing) need no escaping: a value passed for a `?` is bound, so it never becomes part of the SQL, quotes and all. Only text you write into a list yourself needs quoting, with its quotes doubled: **fn SQLQuoteText( text )** does that (`O'Brien` becomes `'O''Brien'`). Better still, write `?` and pass the value.
+
+## A whole query from JSON
+**fn QueryFromJSON( json )**: a query from JSON text (NULL when the text is not a JSON object). **fn QueryFromDictionary( dict )** does the same from a dictionary you already have.
+The keys are `tables`, `columns`, `associations`, `filters`, `orderby` - each a list as above, or an array of items - and `values`, the array for the `?` placeholders. An array of filters is joined with AND.
+```
+{ "tables": "person p", "columns": [ "p.surName Surname", "p.balance Balance" ],
+  "filters": "p.surName NOT IN ( ?, ? ) OR p.balance IS NULL", "values": [ "Okafor", "Fischer" ],
+  "orderby": "p.balance DESC" }
+```
+
+## The results as a list (CSV)
+A SELECT's rows come back as an array of dictionaries, which suits a table view. For a simpler app that just writes them to the screen or a file, turn them into a list: the first line the column names, then a line per row, every value in double quotes (a quote inside doubled), the way Numbers and Excel read a CSV file.
+**fn ResultsToCSV( query, rows )**: the query's results as that list. The column names come from the query, in its order.
+**fn RowsToCSV( rows, columnNames )**: the same for any rows, with the columns you name. **fn QueryColumnNames( query )** gives a query's.
+NULL is an empty field, a date is `2026-12-05 14:30:00`, and an image (a BLOB) is its base64 text.
+```
+rows = fn MutableArrayNew
+fn SQLGenExecute( db, fn GenerateSelectSQL( query ), fn QueryParameterValues( query ), rows )
+list = fn ResultsToCSV( query, rows )
+// "ID","Given Name","Surname","Balance"
+// "4","Tom","Becker","75.25"
 ```
 
 ## The values and the names
@@ -192,10 +247,10 @@ Values never go into the SQL text; they're bound to `?` placeholders. That means
 Tables and columns are quoted, so names like `Order` or `Group`, or names with spaces, just work.
 An UPDATE or DELETE without a filter returns NULL instead of SQL (you can see this in example 9).
 SQLite's types come back as they went in: numbers as numbers, text as text, NULL as NSNull.
-Two limits to keep in mind. IN writes a single `?`, so it matches one value; use OR filters when you have a few. And the generator writes queries, leaving the schema to you, so create your tables with plain SQL (as CRM Database.incl does).
+One thing to keep in mind: the generator writes queries, leaving the schema to you, so create your tables with plain SQL (as CRM Database.incl does).
 
 # This example
-When the window opens, all ten examples have already run, in one scrolling output. For each one you'll see the FutureBasic that builds its dictionaries, then the SQL, the values and what came back. **Run All** (Return or Command-R) runs them again, and the **Examples** menu runs one at a time (Command-1 to Command-0). **Clear** (Command-K) empties the output. **Reset Database** makes the database again, which is handy because examples 6, 7, 8 and 10 change it. **Examples > Log to NSLog** writes the output, and the SQL Generator's own messages, to the NSLog window as well (through isLoggingOn, which is NO by default; every NSLog is gated on it).
+When the window opens, all fourteen examples have already run, in one scrolling output. For each one you'll see the FutureBasic that builds its dictionaries, then the SQL, the values and what came back. **Run All** (Return or Command-R) runs them again, and the **Examples** menu runs one at a time (Command-1 to Command-0 for the first ten). **Clear** (Command-K) empties the output. **Reset Database** makes the database again, which is handy because examples 6, 7, 8 and 10 change it. **Examples > Log to NSLog** writes the output, and the SQL Generator's own messages, to the NSLog window as well (through isLoggingOn, which is NO by default; every NSLog is gated on it).
 The database is `~/Library/Application Support/SQL Generator Example/crm.sqlite`, made the first time you launch the app:
 ```
 person   id, type, givenName, middleName, surName, balance

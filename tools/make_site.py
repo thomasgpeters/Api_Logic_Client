@@ -60,7 +60,7 @@ MODULE_PAGES = {
                   'Rows come back as an array of dictionaries'],
         'downloads': [('The module and a one-file demo', 'the module\'s four files and a demo of about 40 lines: run it and '
                        'watch the SQL it wrote and the rows it read back'),
-                      ('The example app', 'a complete project: ten examples on a CRM database, each showing the FB, the SQL '
+                      ('The example app', 'a complete project: fourteen examples on a CRM database, each showing the FB, the SQL '
                        'it produced, its values and the result; a Help window with the user guide')],
     },
     'logicbank': {
@@ -550,7 +550,7 @@ def build(out):
                        f'<a class="button secondary" href="../downloads/{m["zip"]}">Download the example app (zip)</a>'
                        f'<a class="button secondary" href="../help/{m["slug"]}/index.html">Read the user guide</a></p>'
                        f'<p>New to it? Start with the small download: the module\'s four files and a demo of about 40 lines. '
-                       f'The example app shows ten examples, each with the FB, the SQL it wrote and the result.</p>')
+                       f'The example app shows fourteen examples, each with the FB, the SQL it wrote and the result.</p>')
         else:
             buttons = (f'<p><a class="button" href="../downloads/{m["zip"]}">Download the example (zip)</a>'
                        f'<a class="button secondary" href="../help/{m["slug"]}/index.html">Read the user guide</a></p>')

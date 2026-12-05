@@ -6,6 +6,35 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — The SQL Generator takes lists and JSON; IN takes a list
+
+The author: "a comma separated list of table names in one method that method will enumerate and add the table names
+to the dictionary", the same for columns ("let me know if this is possible because of the type field"), associations,
+filters and order; "a JSON as an input"; plural names, not overloads ("add column to query ... add columns to query");
+and "Maybe it won't work IN". All in the module, so App Builder's runtime, the free module, the Web Toolkit example and
+Test_Xib_View get it at once.
+
+- New at the end of `DataObject_Super.incl`: `AddTablesToQuery`, `AddColumnsToQuery`, `AddAssociationsToQuery`,
+  `AddFiltersToQuery( statement, list, values )`, `AddOrdersToQuery`, `AddColumnsToInsert`, `AddColumnsToUpdate`,
+  `QueryFromJSON`, `QueryFromDictionary`; each tokenizes its text and calls the one-at-a-time builder per item, so the
+  dictionaries and the SQL are unchanged. The reference is `tools/sql_lists_reference.py` (13 + 2 tests, on SQLite).
+- The type field: nothing reads it when the SQL is written or bound (SQLite binds by the value's class), so the lists
+  take it from the value (`SQLValueType`). Every value - `?`, `'text'`, numbers, NULL - is bound, never pasted.
+- IN: `IN ( ? )` took a single value. A filter whose value is an array now writes one `?` per value (`FilterInSQL`),
+  and `QueryParameterValues` gives each (an empty array, one NULL). `tools/jsonapi_reference.py` follows.
+- `QueryNull` moved to `DataObject_Super.incl` (the lists use it before `DataObject.incl`).
+- Then (the author): values "can be added as a comma-separated list", "all strings", with dates and timestamps "in the
+  correct format", base64 for images, and "a place where we can check for quotes". Values: an array or one string;
+  strict numbers (04101, 2026-12-05 and 608-555-0199 stay text); dates as SQLite's text, an NSDate in UTC
+  (`SQLDateText`); `'base64:...'` / data URIs to BLOBs (`SQLBase64Encode`, `SQLBase64Decode`, `SQLImagePNGData`);
+  quotes need no escaping in bound values (tested with an injection attempt), `SQLQuoteText` for text in a list. The
+  module's comments carry examples of each (numbers, dates, times, timestamps, NULL, text, images).
+- And the results "as a comma separated list", the column names first, every value quoted: `ResultsToCSV( query,
+  rows )` (the author's name for it, first "get results as list"), on `RowsToCSV` and `QueryColumnNames`; example 14.
+- The example app: examples 11 (example 2 as lists), 12 (a query from JSON), 13 (INSERT and UPDATE with lists); the
+  user guide, README, feature doc, H-02 in TEST_SCENARIOS. fblint caught `text` (an FB keyword) and `for ... in fn`
+  (FB needs an array variable): fixed before hand-over.
+
 ## 2026-12-05 — The SQL Generator's diagram names all three layers
 
 The author asked whether a query is "a dictionary of arrays" or "an array of dictionaries". Checked in

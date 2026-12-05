@@ -92,6 +92,20 @@ rows = fn MutableArrayNew
 fn SQLGenExecute( db, sql, fn QueryParameterValues( query ), rows )   // rows: dictionaries, "Surname" -> value
 ```
 
+Or write each part as a list, in one call each (the same dictionaries, so the same SQL):
+
+```
+query = fn InitQueryDictionary
+fn AddTablesToQuery( query, @"person p, contact c" )
+fn AddColumnsToQuery( query, @"p.givenName 'Given Name', p.surName Surname, c.contact Contact" )
+fn AddAssociationsToQuery( query, @"c.personID = p.id" )
+fn AddFiltersToQuery( query, @"c.type IN ('Email', 'Phone') AND p.balance > ?", @[ fn NumberWithDouble( 100.0 ) ] )
+fn AddOrdersToQuery( query, @"p.surName, c.type DESC" )
+```
+
+or the whole query as JSON, `fn QueryFromJSON( json )`, with the keys `tables`, `columns`, `associations`,
+`filters`, `values` and `orderby`.
+
 In a single-file program, include the four files at the top instead, and link SQLite with
 `#build CompilerOptions @"-lsqlite3 -Wno-unused-command-line-argument"`, as the one-file demo does.
 
@@ -100,7 +114,9 @@ In a single-file program, include the four files at the top instead, and link SQ
 ![The SQL Generator's object model: a query is a dictionary of arrays of dictionaries](SQL%20Generator%20Object%20Model.svg)
 
 A query is a dictionary. `AddTableToQuery`, `AddColumnToQuery`, `AddAssociationToQuery` and
-`AddFilterToQuery` each add a small dictionary to one of its arrays; INSERT, UPDATE and DELETE each have a
+`AddFilterToQuery` each add a small dictionary to one of its arrays (the plurals - `AddTablesToQuery`,
+`AddColumnsToQuery`, `AddAssociationsToQuery`, `AddFiltersToQuery`, `AddOrdersToQuery` - read a
+comma-separated list and call them once per item; `QueryFromJSON` calls the plurals); INSERT, UPDATE and DELETE each have a
 dictionary of their own. The Generate functions read them and write the SQL, and `QueryParameterValues`
 lists the values for its placeholders, in order.
 
@@ -112,9 +128,18 @@ lists the values for its placeholders, in order.
 - An UPDATE or DELETE without a filter gets NULL instead of SQL, so you can't change a whole table by
   accident.
 - An array of dictionaries (what a SELECT gives you) goes back in with one INSERT.
+- IN takes a list: `IN ( ?, ?, ? )`, one placeholder per value.
+- A list or JSON needs no types: a value is bound by its class (NSNumber, NSString, NSData, NSNull).
+- The values can be one comma-separated string, all strings: `@"Personal, Elif, Demir, 0"`. Strict numbers become
+  numbers (`15.5`); `04101` and `2026-12-05` stay text. Dates and times are written as SQLite keeps them
+  (`2026-12-05 14:30:00`); an NSDate is converted (UTC). `'base64:...'` or a data URI is stored as a BLOB, so an
+  image goes in from text (`SQLImagePNGData`, `SQLBase64Encode`, `SQLBase64Decode`).
+- `ResultsToCSV( query, rows )`: the results as a list (CSV) - the column names, then a line per row,
+  every value quoted - for a simple app that writes them to the screen or a file.
+- Quotes in the data need no escaping - values are bound. For text written into a list, `SQLQuoteText` doubles
+  them: `'O''Brien'`.
 
-Two things to know: IN writes a single `?`, so use OR filters for a few values; and you create your tables
-yourself, with plain SQL.
+One thing to know: you create your tables yourself, with plain SQL.
 
 ## Files in this folder
 
@@ -123,7 +148,7 @@ yourself, with plain SQL.
 | `DataObject.glbl`, `DataObject_Super.incl`, `DataObject.incl`, `SQL Generator SQLite.incl` | the module |
 | `SQL Generator - Smallest Program.fb` | the one-file demo |
 | `CRM Database.incl` | the example database: tables and sample people |
-| `CRM Examples.incl`, `Example Code.txt` | the ten examples, and the FB each one shows |
+| `CRM Examples.incl`, `Example Code.txt` | the fourteen examples, and the FB each one shows |
 | `Example Output.incl`, `Rich Text.incl` | the coloured output and the SQL-command-line tables |
 | `Help.incl`, `User Guide.txt`, `SQL Generator Diagram.png` | the Help window and its text |
 | `Windows.incl`, `Menus.incl`, `EventHandlers.incl`, `SQLGeneratorExample.main`, `SQLGeneratorExample.glbl` | the app |

@@ -337,6 +337,10 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
 
 ## Verify on a Mac - what was built before the Start here test cases
 
+- [ ] **Doing** - The SQL Generator's lists and JSON, IN with a list, values as strings, dates, base64 images, results as a list (2026-12-05): the example app builds; examples 11 to 14
+      as `TEST_SCENARIOS.md` H-02 says; Test_Xib_View and a generated app still build (the module changed in every copy).
+- [ ] Rename `InitAssociationsDictionary` (it makes an array) - every copy of the module at once.
+
 The Start here test cases (`TEST_SCENARIOS.md` area S) cover most of these; tick them from the test results.
 
 The Studio

@@ -59,7 +59,7 @@ mode work without extra code).
   projects (its Hello button and menu were removed at the author's request, 2026-11-25). Keep the
   Studio's, the template's and Test_Xib_View's settings in step with it.
 - `src/SQLGeneratorExample/` — the SQL Generator shared on its own (MIT): the module, a SQLite runner,
-  ten examples on a CRM database, a Help window and About box; README, LICENSE, a draft post for the FB
+  fourteen examples on a CRM database (lists and JSON among them), a Help window and About box; README, LICENSE, a draft post for the FB
   list (`docs/features/SQL_GENERATOR_FEATURE.md`). Its module files stay identical to `src/Runtime`'s
   and Test_Xib_View's (`run_tests.sh` checks).
 - `src/LogicBankExample/` — LogicBank for FutureBasic shared on its own (MIT): the module (Logic *.incl, Data Model.incl,
