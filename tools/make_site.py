@@ -411,6 +411,7 @@ def example_dmgs(out):
 
 
 def build(out):
+    out = os.path.abspath(out)      # a relative out (../imagery-fb-site/) must still match the DMG it already holds
     examples_found = example_dmgs(out)
     aside = os.path.join(os.path.dirname(os.path.abspath(out)), '.examples-aside')
     for name, path in list(examples_found.items()):
