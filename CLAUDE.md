@@ -47,7 +47,7 @@ mode work without extra code).
   - `ERD Generator.incl` — Model > Show Model Diagram: `<project>/Model ERD.html` from the `Templates/ERD` page, the model and `Rules.json`.
   - `Project Tiles.incl` — the Welcome page's projects as tiles (three across: the target's icon, name, description, created and author) and the search above them; a List / Tiles switch.
   - `Recent Projects.incl` — the Recent Projects list (`Recent Projects.json` in Application Support, 200 kept), shown on the Welcome view, filtered by the search.
-  - `Settings Window.incl` — App Builder > Settings… (⌘,): the Default project view (List or Tiles).
+  - `Settings Window.incl` — App Builder > Settings… (⌘,): the Workspace (its folder: Choose…, Default, Show in Finder; `StudioWorkspaceURL`) and the Default project view (List or Tiles).
   - `ALS Model.incl` — an ALS project's model, parsed as text (never run): `database/models.py`, else `app_model.yaml` / `admin.yaml` (attributes, keys, relationships, display column).
   - `ALS Project.incl` — where that model is: an ALS project folder, a model file, or a public GitHub repository (raw.githubusercontent.com); the copy in `<project>/ALS Model/`; the ALS model -> the Studio's.
   - `Open ALS Project.incl` — the API Logic Server Project view (`ALSProjectView.xib`): point at the ALS project (type, Folder…, Model File…, or drop on a subclassed view) → a project (the Professional catalyst).

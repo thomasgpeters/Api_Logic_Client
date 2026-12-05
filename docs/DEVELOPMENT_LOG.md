@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — The workspace in Settings
+
+- Author: "add another setting for the workspace ... a path setting for the workspace and it should be defaulted to the
+  workspace. There should be a button to open workspace from that Settings button in the Finder."
+- Settings (⌘,) has a Workspace row: the path (selectable, middle truncated, the whole path as its tool tip),
+  Choose… (a folder; a new one can be made in the panel), Default (dimmed until another folder is chosen), Show in
+  Finder. Kept in the user default `Workspace Path`; not set means Application Support's `workspace`, as before.
+- One place decides: `StudioWorkspaceURL` (Studio Library.incl) reads the setting, makes the folder when missing, and
+  falls back to the default one when the chosen folder cannot be made (a drive not connected). Project Workspace.incl's
+  three paths and Open Project's starting folder now ask it instead of building Application Support's path.
+- Projects made before stay where they are: Recent Projects keeps their paths. The runtime and templates are put into a
+  new workspace the first time Generate App or the diagram needs them (`StudioLibraryReady`). S-06a.
+
 ## 2026-12-05 — Help › Your Licence… did nothing: macOS moves the Help menu's items
 
 - Author: "I can't open the License page in the app", then "that menu shows no window", "no alerts".

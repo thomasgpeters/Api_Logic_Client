@@ -225,7 +225,8 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       Collection View for FutureBasic (below) once it has run on the Mac: `ProjectTileView.xib` (drafted) as the item,
       its fields bound to each project; then the generated apps' `Record Tiles.incl` the same way.
 - [ ] **Doing** - **Settings... (⌘,)** with the Default project view (2026-11-29; S-06).
-- [ ] **Planning** - More in Settings: the repository / library folder, the workspace location; `Settings.plist` in
+- [x] **Complete** - The workspace location in Settings: its path, Choose…, Default, Show in Finder (2026-12-05; S-06a).
+- [ ] **Planning** - More in Settings: the repository / library folder; `Settings.plist` in
       Application Support, secrets in the Keychain; groups for ALS / APIs, AI providers, SMTP notifications.
 - [ ] **Doing** - Right-click menus on Recent Projects and the Objects list; a Project menu that follows the page
       (2026-11-27; S-27, B-08).

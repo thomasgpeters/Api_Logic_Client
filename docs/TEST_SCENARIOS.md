@@ -66,6 +66,15 @@ Purpose: Settings chooses how the Welcome page opens.
 2. Choose List, close the window, quit and start App Builder. -> The Welcome page opens with the list.
 3. Set it back to Tiles. -> The Welcome page shows tiles at once.
 
+### S-06a The workspace in Settings
+Purpose: Settings shows the workspace, opens it, and moves it.
+1. App Builder menu, Settings... (Command-,). -> Workspace: the path ending in "App Builder for FutureBasic/workspace"; Default is dimmed.
+2. Show in Finder. -> A Finder window with the workspace folder selected.
+3. Choose..., make a new folder (for example "FB Projects" in Documents), Choose. -> The path is that folder; Default is enabled.
+4. Create a project from samples/Telecom/telecom.sqlite. -> Help, Show Workspace in Finder shows the new folder, with the project in it (and Runtime and Templates after Generate App).
+5. Recent Projects: open a project made before the change. -> It opens from where it was.
+6. Settings, Default. -> The path is the Application Support workspace again; Default is dimmed.
+
 ### S-07 The Telecom project
 Purpose: A project from a sample database with rules.
 1. Create Project, Choose..., pick samples/Telecom/telecom.sqlite in the repository. -> The page lists 12 tables (Zone, Country, PartnerNetwork, ..., TravelPlanCountry) and fills in the name.

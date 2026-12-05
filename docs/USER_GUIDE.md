@@ -113,7 +113,10 @@ URL, user name, password). *Model → Open API Logic Server Metadata…* (⌘J) 
 ## 5. Where your files live
 
 Everything lives in your Application Support folder. *Help → Show Workspace in Finder* opens it
-(`~/Library` is hidden in Finder):
+(`~/Library` is hidden in Finder). To keep your projects somewhere else, choose another folder in
+*App Builder → Settings…* (⌘,), **Workspace**: **Choose…** picks the folder, **Default** goes back to the one
+below, **Show in Finder** opens it. New projects are made in the chosen folder, with the runtime and templates;
+projects made before stay where they are and still open from Recent Projects.
 
 ```
 ~/Library/Application Support/App Builder for FutureBasic/
@@ -620,7 +623,8 @@ python3 tools/rules_bridge.py export --rules "<project>/Rules.json" --model "<pr
   to edit it right on the tile; Return saves it as the project's tag-line. Click a tile to pick it;
   click its name, or double-click the tile, to open it. Right-click a tile for the same menu as the list's rows: Open,
   Show in Finder, Remove from Recent Projects, Delete Project…. *App Builder → Settings…* (⌘,)
-  sets the **Default project view**, the one the page opens with: Tiles, until you choose List.
+  sets the **Default project view**, the one the page opens with: Tiles, until you choose List, and the
+  **Workspace** (section 5).
 - **Search:** type in *Search projects* to show only the projects whose name, model or folder contain
   the text; clear it to see them all. App Builder remembers your last 200 projects.
 - **Open Project…** (⌘O): choose a project's `Project.json` in the workspace.
@@ -683,7 +687,7 @@ names it), and the Control popup needs an attribute selected in the table.
 | | Project Settings… | ⌘; | a project |
 | | Show Project in Finder | ⌥⌘R | a project |
 | | Delete Project… | | a project, or one selected in Recent Projects |
-| App Builder | Settings… (Default project view: List or Tiles) | ⌘, | |
+| App Builder | Settings… (Workspace; Default project view: List or Tiles) | ⌘, | |
 | Edit | Undo · Cut · Copy · Paste · Select All | ⌘Z ⌘X ⌘C ⌘V ⌘A | |
 | Model | Open SQLite Database… | ⌘D | |
 | | Open API Logic Server Metadata… | ⌘J | Professional |
