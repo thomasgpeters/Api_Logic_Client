@@ -54,7 +54,7 @@ MODULE_PAGES = {
         'new': ['Lists in one call: AddTablesToQuery, AddColumnsToQuery, AddFiltersToQuery, AddOrdersToQuery, '
                 'AddAssociationsToQuery, AddColumnsToInsert, AddColumnsToUpdate',
                 'A whole query from JSON or a dictionary: QueryFromJSON, QueryFromDictionary',
-                'Values as one string ("Personal, Elif, Demir, 0"): numbers, dates and NULL recognised, quotes kept as text',
+                'Values as one string, the SQL way ("\'Personal\', \'O\'\'Brien\', 0, NULL"): text in quotes, numbers and NULL bare',
                 'IN and NOT IN write one placeholder per value',
                 'Dates (NSDate) stored as SQLite text; images as BLOBs, with base64 in and out',
                 'Quotes from outside data handled: SQLQuoteText for text written into a list',
