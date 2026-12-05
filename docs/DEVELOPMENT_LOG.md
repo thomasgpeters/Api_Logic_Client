@@ -6,6 +6,16 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Build fixes from the author's first build of Groups A-C
+
+The author's build (FB 7.1.6, macOS 15.8) stopped in translation with 9 errors:
+- `handle` as a local in `PagesCanvasMouseDown` (Page Designer Canvas.incl): FB's `Handle` type. Renamed
+  `handleIndex`; also in the Record Files example (`indexHandle`).
+- `for path in ALS_SECURITY_FILES` (ALS Project.incl): a `#define` cannot be iterated; now a `CFArrayRef` local.
+- Warnings for `·` and `©` in string literals: written `\u00B7` / `\u00A9` (Page Designer Canvas, the Studio's footer,
+  App Shell's copyright pattern, App Sign In, a Mac test).
+- `fblint` now reports all three (LESSONS 5, 5a, 5b), so the same mistakes are caught here before a hand-over.
+
 ## 2026-12-05 — The Professional app signs in (Group C: P6)
 
 - ALS security detected (`ALS Project.incl`): `SECURITY_ENABLED` from `config/config.py`, `config/default.env`, `.env`

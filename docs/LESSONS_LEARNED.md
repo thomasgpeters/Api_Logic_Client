@@ -44,6 +44,14 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    `fblint` reports a definition with no declaration.
 5. **A variable named after an FB keyword** (`mode`, `index`, `text`, `resources`, ...): the translator misreads the
    line. **Guard:** `fblint` reports keywords used as names (it caught `resources` in the page designer).
+   `handle` is FB's `Handle` type and is not in the headers' Key Words list (2026-12-05, `PagesCanvasMouseDown`:
+   "Unexpected token before name", then six follow-on errors); `fblint` now adds it, as it does `width`.
+5a. **`for x in` a `#define`d array** (2026-12-05, `ALSProjectReadSecurity`): "Arithmetic variable expected", then
+   "'next' unknown". The `#define` is pasted in as an expression. **Guard:** assign it to a `CFArrayRef` local first;
+   `fblint` reports `for ... in NAME` with an upper-case name.
+5b. **Latin-1 characters in a string literal** (`·` U+00B7, `©` U+00A9, `é`, `ö`): "String literal contains unsupported
+   character(s). Please use unicode ( i.e. '\u00nn' )" (a warning, 2026-12-05). `…`, `“`, `→` and other characters
+   beyond U+00FF compile as they are. **Guard:** write them `\u00B7`, `\u00A9`; `fblint` reports any in U+0080-U+00FF.
 6. **A header newer than the author's FB** (`Tlbx Security.incl`, 2026-11-26): "Missing or invalid source file".
    **Guard:** check a `Tlbx` header's date; declare the few calls ourselves.
 
