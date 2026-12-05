@@ -186,6 +186,11 @@ python3 tools/fblint.py ~/Library/Application\ Support/Api_Logic_Client/workspac
 - **No line may start with a colon, even in C** (2026-11-29, the Studio's build: clang "expected ':'"): FB's translator
   treats a leading `:` as a statement separator and drops it, also inside `BeginCFunction` blocks. A `? :` written over
   several lines loses its colons. Keep the expression on one line, or write `if` / `else`. `fblint` reports it.
+28. **A Help menu item is found by its tag, not its place** (2026-12-05). macOS adds its own items to the top of the
+    Help menu while the app runs, and the item number FB passes to the menu handler is the item's place in the menu, so
+    a Help command arrives as another number. Give each Help item its number as its tag when it is made
+    (`MenuItemSetTag( _mHelp, _iX, _iX )`), switch on `fn MenuItemTag( _mHelp, itemID )` in the handler, and find the
+    item by `fn MenuIndexOfItemWithTag( _mHelp, _iX )` to change it later (LESSONS 12f).
 
 ## Deprecated — don't write these
 

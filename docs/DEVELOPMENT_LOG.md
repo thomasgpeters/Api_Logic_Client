@@ -6,6 +6,20 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Help › Your Licence… did nothing: macOS moves the Help menu's items
+
+- Author: "I can't open the License page in the app", then "that menu shows no window", "no alerts".
+- Found on the Mac with temporary alerts (be05ed3, 1f97489, 15789cd; the second crashed the app itself, an autoreleased
+  string kept in a static and a menu item's target messaged): the menu command never reached `LicenceShow`. macOS
+  15 puts "Send Studio for FB Feedback to Apple" and two separators at the top of the Help menu, and FB's item number
+  in `DoMenu` is the item's place: Your Licence… arrived as item 6, not 4. App Builder Help and Show Workspace were
+  moved too.
+- Fixed: each Help item carries its number as its tag, `DoMenu` reads the tag (`MenuItemTag`), and the licence's
+  title change finds the item by it (`StudioHelpItem`, Menus.incl). The same fix in the SQL Generator and LogicBank
+  examples, whose Help menus are built the same way. The temporary alerts removed. LESSONS 12f; FB Coding Rules 28.
+- Not a Licence page problem: the page was never asked for. A window of its own was tried and taken back (author:
+  "building it as a cocoa window is not an option. we need to identify this issue").
+
 ## 2026-11-29 — PDF Designer: the design, the route decided
 
 - Author: a new module, "a PDF designer with templates", in Professional and sold on its own; the C++ version is
