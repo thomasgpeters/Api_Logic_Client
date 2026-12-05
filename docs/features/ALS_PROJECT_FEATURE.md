@@ -7,21 +7,22 @@ ALS generated there. The model file sits in the same place for any database: `da
 ## What the developer sees
 
 *Project > New Professional Project…* (⇧⌘N), or **New Professional Project…** on the New Lite
-Project page, opens the **API Logic Server Project** page. Point at the ALS project one of four ways:
+Project page, opens the **API Logic Server Project** page. Its card has a tab for each way of pointing at the ALS
+project (author, 2026-12-05: "too confusing, can you create tabs for each of the ways ... put the tab group into the
+create project card"); the Project Name above the tabs and the summary and API Server below them belong to every tab:
 
-| | |
+| Tab | |
 |---|---|
-| type or paste | a folder, a model file, or a GitHub address, then **Read** |
-| **Folder…** | the ALS project's folder (a clone of its repository); its `database/` or `ui/` folder works too |
-| **Model File…** | `database/models.py` (or `ui/app/app_model.yaml`, `ui/admin/admin.yaml`) |
-| drop | the folder or the file onto the drop zone |
+| **Folder** | **Choose Folder…**, or drop the ALS project's folder (a clone of its repository); its `database/` or `ui/` folder works too |
+| **Model File** | **Choose Model File…**, or drop `database/models.py` (or `ui/app/app_model.yaml`, `ui/admin/admin.yaml`) |
+| **GitHub** | a public repository's address, then **Read** (or Return); a local path typed there works too |
+| **Running Server** | **Connect to a Running Server…**: the older route, the server's `/metadata` (no relationships) |
 
 The page shows what the model holds - *"17 resources, 56 relationships: Category, Customer, …"* -
 and where it came from, suggests the project's name (the folder's or the repository's), and asks
 for the **API Server** the generated app talks to (`http://localhost:5656` by default). **Create**
 keeps a copy of the model in the project and opens it: the entity list, definitions, design, XIBs
-and bindings work exactly as for a SQLite project. **From a Running Server…** is the older route
-(the server's `/metadata`, which has no relationships).
+and bindings work exactly as for a SQLite project.
 
 GitHub addresses (a **public** repository; no sign-in, no GitHub API):
 
@@ -36,8 +37,8 @@ The files are read over plain HTTPS from `raw.githubusercontent.com`.
 
 | | |
 |---|---|
-| `src/AppBuilder/ALSProjectView.xib` | the page: name, ALS project field, Read, Folder…, Model File…, the drop zone's box and label, summary, API Server, From a Running Server…, Cancel, Create |
-| `src/AppBuilder/Open ALS Project.incl` | the page's actions; `ALSProjectSetUp` makes the drop zone |
+| `src/AppBuilder/ALSProjectView.xib` | the page: name, the tab's line, Choose Folder…, Choose Model File…, the drop label, the GitHub field and Read, Connect to a Running Server…, summary, API Server, Cancel, Create |
+| `src/AppBuilder/Open ALS Project.incl` | the page's actions; `ALSProjectSetUp` makes the tabs (a segmented control), the drop box and the drop zone and puts them in the card; `OpenALSShowTab` shows one tab's controls |
 | `src/AppBuilder/ALS Project.incl` | finding the model (folder, file, GitHub), keeping the copy, `ALSProjectStudioModel` |
 | `src/AppBuilder/ALS Model.incl` | parsing it (`ALSModelFromModelsPy`, `ALSModelFromYAML`, `ALSModelFromText`); moved here from `src/Professional/` - the Studio reads it |
 | `src/AppBuilder/Project Actions.incl` | `LoadALSModel` (the project's copy -> the Studio model); `LoadModelFile` opens `.py` / `.yaml` with it |
@@ -54,6 +55,10 @@ The files are read over plain HTTPS from `raw.githubusercontent.com`.
 - **A copy in the project**: `<project>/ALS Model/models.py` (or `app_model.yaml` / `admin.yaml`), and
   `admin.yaml` beside it. The project's `source` is the copy, so it opens again without the original
   or the network. `Project.json` keeps `alsSource` (where it came from) and `edition: professional`.
+- **Tabs as a segmented control, not an NSTabView**: an NSTabView takes the other tabs' views out of the window, and
+  FB finds controls by tag in the window, so every control stays in the card and `OpenALSShowTab` hides the others
+  (the Welcome page's List / Tiles switch is the same control). The drop box is made in code too, with a tag, so it
+  hides with its tab (a box in a XIB has no tag FB can find).
 - **The drop zone is a subclassed view made in code** (author: FB's translator writes the subclass;
   only its own classes exist): `subclass view` laid over the XIB's box, `ViewRegisterForDraggedFileTypes`,
   the drop as `_viewPerformDragOperation` with `DialogEventArray` (FB Examples, DragDrop View).

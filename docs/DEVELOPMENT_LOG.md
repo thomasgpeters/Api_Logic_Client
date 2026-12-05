@@ -6,6 +6,20 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — New Professional Project: a tab for each way in
+
+The author: "the Professional, Create Project is too confusing, can you create tabs for each of the ways we can create
+a project? ... put the tab group into the create project card." The card now has Project Name, then four tabs -
+**Folder** (Choose Folder… or drop), **Model File** (Choose Model File… or drop), **GitHub** (address, Read),
+**Running Server** (Connect to a Running Server…, moved into the card) - a line saying what the tab asks for, and
+the summary and API Server shared by all. The tabs are a segmented control made in code, not an NSTabView (its hidden
+tabs' controls leave the window, where FB finds controls by tag); the drop box is made in code with a tag so it hides
+with its tab (`Open ALS Project.incl`: `ALSProjectSetUp`, `ALSProjectIntoCard`, `OpenALSShowTab`). On Folder and Model File
+the drop zone fills the tab, a download symbol (`square.and.arrow.down`) centred in it over "Drop folder or file"
+(author: "fill the whole area with the dropbox on that tab ... a simple download drop icon in the middle"); the
+Choose buttons sit at the right of the tab's line. fblint caught `tab`
+as a keyword before hand-over. To check on a Mac: B-05, B-06.
+
 ## 2026-12-05 — Build fixes from the author's first build of Groups A-C
 
 The author's build (FB 7.1.6, macOS 15.8) stopped in translation with 9 errors:

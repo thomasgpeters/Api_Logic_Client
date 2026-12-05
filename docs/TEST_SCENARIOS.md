@@ -340,13 +340,14 @@ Before: Three or more projects (for example from the samples' databases).
 ### B-05 A project from an API Logic Server project (Professional)
 Purpose: The model read from an ALS project, never run.
 Before: A Professional licence; an ALS project folder, or a public GitHub address of one.
-1. Project menu, New Professional Project... -> The New Professional Project page opens, in the Welcome page's style: the logo heading, the form in a card (the drop zone inside it), From a Running Server... at the left and Cancel and Create at the right, below the card. Make the window wider and taller: the drop zone stays over its box.
-2. Drop the ALS project's folder on the drop zone (or Folder..., or type the GitHub address and Read). -> The page shows what the model holds and where it came from, and fills in the Project Name.
-3. Enter the API Server address (http://localhost:5656 by default) and Create. -> The project opens with the model's entities; ALS Model/ in the project folder holds a copy of the model.
+1. Project menu, New Professional Project... -> The New Professional Project page opens, in the Welcome page's style: the logo heading, then a card with Project Name, four tabs under it (Folder, Model File, GitHub, Running Server; Folder chosen), a line saying what the tab asks for with Choose Folder... at its right, a drop zone across the whole card with a download icon in its middle and "Drop folder or file" under it, the summary and API Server; Cancel and Create at the right, below the card.
+2. Click each tab. -> Model File: Choose Model File... and the same drop zone. GitHub: an address field and Read, nothing else. Running Server: only Connect to a Running Server.... Folder again: as at first. The line under the tabs changes with each. Make the window wider and taller: the tabs and the icon stay centred, the drop zone spans the card.
+3. Folder tab: drop the ALS project's folder on the drop zone (or Choose Folder...). -> The page shows what the model holds and where it came from, and fills in the Project Name. GitHub tab: type a public repository's address and Read: the same.
+4. Enter the API Server address (http://localhost:5656 by default) and Create. -> The project opens with the model's entities; ALS Model/ in the project folder holds a copy of the model.
 
 ### B-06 The running server form
 Purpose: The form's layout.
-1. On the API Logic Server Project page, click From a Running Server... -> At the top: the logo, the product's name, "A project from a running API Logic Server". Below: a rounded card with the form.
+1. On the New Professional Project page, the Running Server tab, Connect to a Running Server... -> At the top: the logo, the product's name, "A project from a running API Logic Server". Below: a rounded card with the form.
 2. Look at the buttons. -> Cancel, then Create, at the right; Create is dimmed until the form is filled in.
 3. Cancel. -> Back to where you were.
 
