@@ -18,7 +18,7 @@ Three files:
 
 Open `Responsive Window.fb` in FutureBasic and run it (a single-file build, no project: FB finds `Window.xib` beside
 it, as in its own *Tabless TabView* example). Resize the window. Click Save (or press Return): a dialog says which
-button you clicked and its tag. Open `Window.xib` in Xcode to see the hierarchy and the masks (below: *See it in Xcode*).
+button you clicked and its tag. Open `Window.xib` in Xcode to see the hierarchy and the masks (below: *See it in Xcode*; to build one yourself: *Set it up in Interface Builder*).
 
 ## Why a XIB
 
@@ -68,6 +68,50 @@ The tile is a box (custom style, `controlBackgroundColor`: white in light mode, 
 groups are plain views - nothing drawn - that hold their heading and fields together, so a whole section moves as one.
 The tile's title sits above the tile, outside it. The button is **not** in the tile: it belongs to the window, so it
 sits on its own, pinned to the bottom right.
+
+## Set it up in Interface Builder
+
+Where each setting is, step by step, to build a window like this one yourself. Xcode's right-hand panel holds the
+inspectors; the icons along its top choose one (View > Inspectors lists them, with their keys). Four matter here:
+**Identity** (a view's name), **Attributes** (what it shows, its tag), **Size** (its frame and how it grows) and the
+**File** inspector (the XIB as a whole).
+
+1. **Autoresizing, not constraints, for each view.** Select a view; in the **Size inspector** set **Layout** to
+   **Autoresizing Mask**. Only then is the *Autoresizing* box below it used at run time. (A XIB that has *Use Auto
+   Layout* ticked - File inspector, *Interface Builder Document* - still takes autoresizing masks view by view this
+   way; in the file it is the pair `fixedFrame="YES"` and `translatesAutoresizingMaskIntoConstraints="NO"`. Without
+   *Autoresizing Mask* the view keeps the size it was drawn at.)
+   *Screenshot 1: the Size inspector of the White Tile - Layout: Autoresizing Mask, all four struts and both arrows on.*
+2. **The mask.** In the same inspector's **Autoresizing** box, click the struts and arrows on or off (solid red: on).
+   The struts outside the inner square are the margins: a solid strut keeps that margin fixed, a dashed one lets it
+   stretch. The two arrows inside are the width and the height: solid lets the view grow. The **Example** animation
+   beside it plays the result. The table under *The rules* below gives the setting for each kind of view.
+   *Screenshot 2: the City field - left, top and right struts on, the width arrow on.*
+   *Screenshot 3: the Postcode field - top and right struts on, the left strut and the width arrow off.*
+   *Screenshot 4: the Save button - right and bottom struts on, nothing else.*
+3. **Group, don't stack.** Select the views of one section (the Address heading and its fields), then **Editor >
+   Embed In > Custom View**. They move into a new plain view, and keep their places. For the tile: **Editor > Embed
+   In > Box**.
+4. **The tile.** Select the box; in the **Attributes inspector**, *Box*: **Box Type** Custom, **Title Position** None,
+   **Border Width** 0, **Corner Radius** 10, **Fill Color** *Control Background Color* (System) - white in light mode,
+   dark grey in dark mode, with no code.
+   *Screenshot 5: the box's Attributes inspector.*
+5. **Names in the outline.** Select a view in the **Document Outline** (Editor > Show Document Outline) and click its
+   name once more, or press Return, and type the name - or set **Label** in the **Identity inspector**, *Document*
+   section. Names are for people only: the code never sees them.
+   *Screenshot 6: the Document Outline with the groups open.*
+6. **Tags for the code.** In the **Attributes inspector**, the **Tag** field (in the *Control* or *View* section):
+   Street 10, City 11, State 12, Postcode 13, Country 14, Phone 15, Email 16, Save 20. FB finds each view by it.
+7. **A heading is a label.** Drag a *Label* from the Library (View > Show Library, or the **+** button at the top of
+   the window); in the Attributes inspector it is not editable and not selectable. Set its **Font** to *System Bold*.
+8. **The popup's items.** Select the State popup, open it in the outline (*State Popup* > *Menu*), and add or rename
+   its *Menu Item*s; or set them in code, as the Studio does for lists that change.
+9. **The Return key.** Select Save; in the Attributes inspector, **Key Equivalent**: click the field and press Return.
+10. **The window's smallest size.** Select the window; in the **Size inspector** tick **Minimum Content Size** and
+    enter 560 x 450, so the layout is never squeezed past what it was drawn for.
+    *Screenshot 7: the window's Size inspector.*
+11. **Try it without running.** Drag the window's bottom-right corner on the canvas: Interface Builder moves the views
+    by their masks, as the app will.
 
 ## The rules (best practices)
 

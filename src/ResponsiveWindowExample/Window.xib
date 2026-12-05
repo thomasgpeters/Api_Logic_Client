@@ -29,7 +29,7 @@
                         </textFieldCell>
                     </textField>
                     <!-- the white tile: fills the window between its title and the button (width- and height-sizable) -->
-                    <box boxType="custom" borderWidth="0.0" cornerRadius="10" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="box-003" userLabel="White Tile">
+                    <box boxType="custom" borderWidth="0.0" cornerRadius="10" title="Box" titlePosition="noTitle" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="box-003" userLabel="White Tile">
                         <rect key="frame" x="20" y="62" width="600" height="340" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
                         <view key="contentView" id="bcv-004">

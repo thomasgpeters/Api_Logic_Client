@@ -28,7 +28,8 @@ What makes it work is two things you set once in the XIB:
 1. Nesting. The white tile (a box) holds two plain group views, Address and Contact Information, each a heading over
    its fields. Each field follows its group, each group follows the tile, and a whole section moves as one.
 
-2. The autoresizing mask on each view - the struts and springs in Xcode's Size inspector. The rules I use:
+2. The autoresizing mask on each view - the struts and springs in Xcode's Size inspector, with that inspector's
+   Layout set to Autoresizing Mask (otherwise the mask is ignored). The rules I use:
    - form fields scale (width sizable); the label beside a field stays left
    - a field of a fixed size (State, Postcode) slides right, pinned to its row's right edge, while City scales
    - the tile fills the window; its title sits above it, outside it
@@ -61,7 +62,8 @@ What makes it work is two things you set once in the XIB:
 1. Nesting. The window holds a card (a box), the card holds a white tile, the tile holds a tab group, the tab group
    holds the fields. Each view follows the one it is in.
 
-2. The autoresizing mask on each view - the struts and springs in Xcode's Size inspector. The rules I use:
+2. The autoresizing mask on each view - the struts and springs in Xcode's Size inspector, with that inspector's
+   Layout set to Autoresizing Mask (otherwise the mask is ignored). The rules I use:
    - buttons float right (left margin flexible), and the window's own buttons keep to the bottom, outside the card
    - text fields scale (width sizable); a label beside a field stays left
    - the logo floats left

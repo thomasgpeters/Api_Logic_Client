@@ -72,7 +72,9 @@ Every XIB we write and read has this shape (our generated Form part, trimmed):
   `flexibleMinY` (bottom margin grows: the view stays near the **top**), `flexibleMaxY`
   (stays near the bottom). The masks we use: `features/RESPONSIVE_LAYOUT_FEATURE.md`.
 - `translatesAutoresizingMaskIntoConstraints="NO"` with `fixedFrame="YES"` is how Xcode writes a
-  view laid out by frame; we do not use Auto Layout constraints.
+  view laid out by frame; we do not use Auto Layout constraints. **Both** are needed in a XIB with
+  `useAutolayout="YES"`: without `fixedFrame` the mask is ignored and the view never resizes (Size
+  inspector: *Layout* is *Autoresizing Mask*; LESSONS 6c, `tools/check_xib_layout.py`).
 - A view-based **table** is a `scrollView` → `clipView` → `tableView` (with `tableColumns`,
   each holding a `prototypeCellViews` / `tableCellView` whose `identifier` matches the column),
   plus `scroller`s and a `tableHeaderView`. FB keys rows by **column identifier**.

@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Responsive Window: setting it up in Interface Builder; boxes that never resized
+
+The author: "tell the user how to set up the view so that it works as a responsive window design ... where in the
+properties are the settings under interface builder" (the author takes the screenshots). The example's README has a
+new section, *Set it up in Interface Builder*: the inspectors (Identity, Attributes, Size, File), Layout set to
+Autoresizing Mask, the Autoresizing box, Embed In > Custom View / Box, the tile's box attributes, names, tags, a
+heading label, popup items, the Return key, the window's minimum size, resizing on the canvas - with seven marked
+screenshots. Writing it found a real fault: the boxes our scripts added had `translatesAutoresizingMaskIntoConstraints="NO"`
+without `fixedFrame="YES"`, so their masks were ignored and they kept their drawn size - the White Tile, and the
+Studio's page cards and tiles in ProjectSettingsView, ProjectDetailView and ProjectCreateView (likely part of "not
+using the whole window"). Fixed in all four XIBs; `tools/check_xib_layout.py` now reports it (LESSONS 6c, XIB
+Reference section 3). Not yet seen on a Mac.
+
 ## 2026-12-05 — Responsive Window: a XIB example for the FB list
 
 The author: "make a list post with a small example of a xib file that has hierarchy and best practices for

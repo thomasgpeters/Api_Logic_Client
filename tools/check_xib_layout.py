@@ -10,7 +10,10 @@ In every XIB under src/AppBuilder, each view's autoresizing mask is checked:
 - the logo (an image view at the page's top left, under the root view) floats left: flexibleMaxX;
 - the page card (a box under the root view) uses the whole window: widthSizable and heightSizable (author, 2026-12-05:
   "we're not using the whole window for the white tile/card view"), and the page's buttons under it keep to the
-  bottom: flexibleMaxY.
+  bottom: flexibleMaxY;
+- a view with a mask, in a XIB that uses Auto Layout, is marked fixedFrame="YES" next to
+  translatesAutoresizingMaskIntoConstraints="NO": that pair is how Xcode writes "Layout: Autoresizing Mask"; without
+  fixedFrame the view has no constraints and no mask at run time, and never moves (author, 2026-12-05).
 Run: python3 tools/check_xib_layout.py [files...]; exit 1 on a problem.
 """
 import sys, glob, os
@@ -35,11 +38,14 @@ def check(path):
     tree = ET.parse(path)
     parents = {c: p for p in tree.iter() for c in p}
     roots = [v for v in tree.getroot().find('objects') if v.tag in ('customView', 'view')]
+    autolayout = tree.getroot().get('useAutolayout') == 'YES'
     for e in tree.iter():
         name = f"{os.path.basename(path)}: {e.tag} {e.get('id')}"
         m = mask(e)
         if e.find('autoresizingMask') is None:
             continue
+        if autolayout and e.get('translatesAutoresizingMaskIntoConstraints') == 'NO' and e.get('fixedFrame') != 'YES':
+            problems.append(f'{name}: its mask is ignored - fixedFrame="YES" (Size inspector, Layout: Autoresizing Mask)')
         if e.tag == 'button':
             cell = e.find('buttonCell')
             kind = cell.get('type') if cell is not None else ''

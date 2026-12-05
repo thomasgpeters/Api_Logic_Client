@@ -12,7 +12,7 @@
             <rect key="frame" x="0.0" y="0.0" width="885" height="332" />
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
             <subviews>
-                <box boxType="custom" borderWidth="0.0" cornerRadius="12" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="pd-card" userLabel="Page card">
+                <box boxType="custom" borderWidth="0.0" cornerRadius="12" title="Box" titlePosition="noTitle" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pd-card" userLabel="Page card">
                     <rect key="frame" x="2" y="2" width="881" height="328" />
                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
                     <view key="contentView" id="pd-card-cv">
@@ -28,7 +28,7 @@
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
                                 </textFieldCell>
                             </textField>
-                            <box boxType="custom" borderWidth="0.0" cornerRadius="10" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="pd-design" userLabel="Design tile">
+                            <box boxType="custom" borderWidth="0.0" cornerRadius="10" title="Box" titlePosition="noTitle" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pd-design" userLabel="Design tile">
                                 <rect key="frame" x="12" y="240" width="855" height="44" />
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                                 <view key="contentView" id="pd-design-cv">

@@ -60,7 +60,7 @@ Gw
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
                                 </textFieldCell>
                             </textField>
-                            <box title="Api Logic Project" translatesAutoresizingMaskIntoConstraints="NO" id="o2C-dg-jgz" boxType="custom" borderWidth="0.0" cornerRadius="10" titlePosition="noTitle" userLabel="Server tile">
+                            <box title="Api Logic Project" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="o2C-dg-jgz" boxType="custom" borderWidth="0.0" cornerRadius="10" titlePosition="noTitle" userLabel="Server tile">
                                 <rect key="frame" x="103" y="55" width="437" height="150" />
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                                 <view key="contentView" id="pBh-TA-r0d">
