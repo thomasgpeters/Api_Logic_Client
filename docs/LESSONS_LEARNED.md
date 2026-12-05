@@ -52,7 +52,8 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
 7. **The splitter moved the white cards, not the List and the Form** (2026-11-28). A part loaded with `nibview` is
    the nib's own `NSView`, whose tag FB keeps in its own records; Cocoa's `viewWithTag:` never finds it. **Guard:**
    find FB's views through FB (`fn WindowViewWithTag( window, tag )`) and hand them to the C; Cocoa's lookup only
-   for views made in Cocoa or FB controls with real tags.
+   for views made in Cocoa or FB controls with real tags. The same for a page FB makes with `view` (2026-12-05: the Licence page
+   opened blank; its contents went to what `StudioFindView` returned).
 8. **"View does not exist ... tag 40100"** (2026-11-27). FB's tag functions look only in the current output window,
    which is not always the app's window when an event arrives. **Guard:** set the output window first
    (`WindowSetOutput`), or find the view across windows.

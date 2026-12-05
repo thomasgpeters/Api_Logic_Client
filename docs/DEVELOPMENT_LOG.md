@@ -17,7 +17,11 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 - Fixed: each Help item carries its number as its tag, `DoMenu` reads the tag (`MenuItemTag`), and the licence's
   title change finds the item by it (`StudioHelpItem`, Menus.incl). The same fix in the SQL Generator and LogicBank
   examples, whose Help menus are built the same way. The temporary alerts removed. LESSONS 12f; FB Coding Rules 28.
-- Not a Licence page problem: the page was never asked for. A window of its own was tried and taken back (author:
+- Then the page opened blank (the trail right, nothing under the heading): its contents were built into the view
+  `StudioFindView( _licenceView )` returned, and Cocoa's tag search does not reliably find a view FB made (LESSONS 7):
+  nothing, or another view tagged 9. Now `fn WindowViewWithTag( _window, _licenceView )`, FB's own lookup; the same for
+  the Pages and Rules pages, made the same way and not yet tried on a Mac (S-26).
+- At first not a Licence page problem: the page was never asked for. A window of its own was tried and taken back (author:
   "building it as a cocoa window is not an option. we need to identify this issue").
 
 ## 2026-11-29 — PDF Designer: the design, the route decided
