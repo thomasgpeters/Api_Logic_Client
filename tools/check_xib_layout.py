@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Responsive window design in the Studio's XIBs (author, 2026-12-05: "buttons should float right, and fields should
+scale. Logo should float left. stuff like that matters when it comes to UX design").
+
+In every XIB under src/AppBuilder, each view's autoresizing mask is checked:
+- a push button (not a checkbox or radio) floats right: flexibleMinX, never widthSizable;
+- an editable text field or search field scales: widthSizable;
+- the logo (an image view at the page's top left, under the root view) floats left: flexibleMaxX.
+Run: python3 tools/check_xib_layout.py [files...]; exit 1 on a problem.
+"""
+import sys, glob, os
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'AppBuilder')
+# buttons that are deliberately not on the right: the page's left-hand actions
+LEFT_BUTTONS = set()
+# XIBs in the project's resources that nothing loads (FB editor leftovers), and ProjectTileView.xib, a draft tile item
+# whose buttons are the tile's own (BACKLOG UI-2)
+SKIPPED = {'Button.xib', 'TextField.xib', 'Label.xib', 'View.xib', 'Window.xib', 'AttributeDetailView.xib',
+           'ProjectTileView.xib'}
+
+
+def mask(e):
+    m = e.find('autoresizingMask')
+    return set() if m is None else {k for k, v in m.attrib.items() if v == 'YES'}
+
+
+def check(path):
+    problems = []
+    tree = ET.parse(path)
+    parents = {c: p for p in tree.iter() for c in p}
+    roots = [v for v in tree.getroot().find('objects') if v.tag in ('customView', 'view')]
+    for e in tree.iter():
+        name = f"{os.path.basename(path)}: {e.tag} {e.get('id')}"
+        m = mask(e)
+        if e.find('autoresizingMask') is None:
+            continue
+        if e.tag == 'button':
+            cell = e.find('buttonCell')
+            kind = cell.get('type') if cell is not None else ''
+            if kind in ('check', 'radio') or e.get('id') in LEFT_BUTTONS:
+                continue
+            if 'flexibleMinX' not in m or 'widthSizable' in m:
+                problems.append(f'{name} ("{cell.get("title") if cell is not None else ""}"): a button floats right - flexibleMinX, not widthSizable')
+        elif e.tag in ('textField', 'searchField'):
+            cell = e.find('textFieldCell') if e.tag == 'textField' else e.find('searchFieldCell')
+            if cell is not None and cell.get('editable') == 'YES' and 'widthSizable' not in m:
+                problems.append(f'{name}: a field scales - widthSizable')
+        elif e.tag == 'imageView':
+            p = parents.get(parents.get(e))
+            if p in roots and 'flexibleMaxX' not in m:
+                problems.append(f'{name}: the logo floats left - flexibleMaxX')
+    return problems
+
+
+def main():
+    files = sys.argv[1:] or sorted(f for f in glob.glob(os.path.join(ROOT, '*.xib')) if os.path.basename(f) not in SKIPPED)
+    problems = [p for f in files for p in check(f)]
+    for p in problems:
+        print(p)
+    print(f'check_xib_layout: {len(files)} XIBs, {len(problems)} problems')
+    return 1 if problems else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -6,6 +6,44 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Every page nested in its XIB: the review, and the first pages converted
+
+The author: "please review all the pages in the app, including the welcome page for this proper design trend", then
+"can you validate the design pattern is also used in the pages and views of the generated apps?" Two audits, the
+Studio's pages and the generated apps, against the pattern the create pages now follow (page card > white tiles >
+controls, nested in the XIB, autoresizing masks; code only for colours and for what varies in number): responsive
+window design (the author's term), every page following the window's size as it changes.
+
+**The Studio.** Only the two create pages followed it. Converted now:
+- *Entity Details* (`ProjectDetailView.xib`): a page card holds the summary, a white tile with the design row
+  (Control, Form, icon and its preview: tags 79-82), the auto-complete row under the tile (83-87, hidden until the
+  attribute is one; the table still gives way, `ProjectFitAttributeTable`) and the attribute table. The nine controls
+  `Windows.incl` made and placed from the view's top are gone; only their tool tips are set in code. The fixed popups'
+  items (Form, letters, results) are in the XIB; Control, icon and Show keep being filled in code.
+- *Project Settings* (`ProjectSettingsView.xib`): a page card with an About tile and a Branding tile; the symbol label,
+  popup and preview and the sign-in logo (306-310), made in code until now, are in the Branding tile.
+- *Raised cards*: `StudioRaisedCard` made a box in code behind the page's controls; `StudioRaisedCardAround` now styles
+  the XIB's page card (found from a control in it) and adds the shadow.
+- *The running server form* (`ProjectCreateView.xib`): its titled system box is a white tile with a heading.
+- *Welcome*: the List / Tiles switch, the search field and the nothing-found line (300002-300004) are in the card in
+  `WelcomeView.xib`. The tiles' scrolling area stays in code (a scroll view in a XIB has no tag FB finds, and its
+  tiles come and go), placed once at the table's frame under the nothing-found line.
+
+Still to convert (backlog UI-2): the Rules, Licence and Pages pages (built entirely in code, card included), the
+Settings window, the main window's footer, the Welcome tiles from `ProjectTileView.xib`.
+
+**The generated apps** do not follow the pattern yet: their Form and List XIBs are flat, and the shell makes the
+cards and titles in code beside each part and moves them by hand (`ShellCard`, `ShellPlacePart`,
+`ShellScrollingPart`, the hand-made splitter). The plan - a page XIB per page with an `NSSplitView`, the Form's fields
+in a white tile, an `AppShell.xib` - is in the backlog (UI-2); it changes the generator and the runtime together, so it
+is its own step. To check on a Mac: S-33.
+
+Then the author: "buttons should float right, and fields should scale. Logo should float left. stuff like that matters
+when it comes to UX design." Now a rule with a check (`tools/check_xib_layout.py`, in `run_tests.sh`; the rule in
+`reference/XIB Reference.md` 6). It found: the running server form's fields and its tile at fixed widths (now they
+scale; the Project Name label stays left), the Welcome search field fixed (it scales, the switch beside the heading),
+Connect to a Running Server and New Professional Project… on the left (both now float right).
+
 ## 2026-12-05 — New Professional Project: the form's spacing
 
 The author, on the Folder or File build: the tabs half on grey and half on white looked wrong; the drop area too tall;

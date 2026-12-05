@@ -265,6 +265,18 @@ Before: A test Professional licence; the Northwind ALS project with security on 
 11. The app from the security-off copy: Log In, Sign In. -> "This server has no sign-in turned on (its security is off): the app works without signing in."; the app lists without signing in, and does not open the sign-in window at start.
 12. Project Settings: paste your own logo into the Sign-in logo well; Done; Generate; build and run. -> The sign-in window shows your logo (in light and dark mode).
 
+### S-33 Responsive window design: pages nested in their XIBs
+Purpose: The Studio's pages follow the window as it is resized: each page's card, its white tiles and their controls are nested in the page's XIB (UI-2).
+Before: A project open (Northwind).
+1. Projects (the Welcome page); resize the window, narrow and wide, short and tall. -> The card follows; the List / Tiles switch and the search field stay at the right of the card's title row; typing in the search filters the list and the tiles; a search that finds nothing shows "No project matches ..." centred over the list; the x clears it.
+2. Open the project; select an entity. -> Entity Details is a raised card: the summary, a white tile with the Control, Form and Icon popups and the icon's preview, the attribute table under it. Resize the window: the tile and the table widen with it, the popups stay at the left.
+3. Select an attribute whose control is Auto-complete. -> The Auto-complete row appears under the tile (Show, After 1 letter, Up to 8 results); the table gives it room. Select another attribute. -> The row hides; the table takes the room back.
+4. Change the Form popup to 2 columns, the Icon popup to another symbol; select another entity and back. -> Both kept.
+5. Project Settings. -> A raised card with an About tile (the text, its count) and a Branding tile (the icon well, Tag-line, Copyright, Sign-in logo on the right for a Professional project, the symbol row at the bottom); Done at the bottom right. Resize: the tiles widen, the Sign-in logo stays at the tile's right, Done at the corner.
+6. Choose a symbol; type a tag-line over 80 characters; paste a picture into the icon well. -> The preview shows the symbol; the tag-line stops at 80 (a beep); the picture shows; Done saves (Project.json).
+7. New Project from a running server (the Running Server tab, then the form). -> Its fields sit on a white tile headed "API Logic Server".
+8. On every page above and on New Lite Project / New Professional Project, widen and narrow the window. -> Buttons stay at the right (New Professional Project…, Connect to a Running Server… included); text fields and the search field widen and narrow with the window; the logo stays at the top left.
+
 ## A. Studio for FB: first launch and licence
 
 ### A-01 Build and launch the Studio

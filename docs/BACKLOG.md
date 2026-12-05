@@ -19,7 +19,7 @@ Each item's detail is further down in this file (or the document named). IDs sta
 
 | # | ID | Item | In short |
 |---|---|---|---|
-| 1 | T-01 | Test on the Mac | Merge, `tools/update.sh`, the Start here cases S-01 to S-32 (S-26: pages, the canvas; S-29 to S-32: editions, the Professional app, sign-in) |
+| 1 | T-01 | Test on the Mac | Merge, `tools/update.sh`, the Start here cases S-01 to S-33 (S-26: pages, the canvas; S-29 to S-32: editions, the Professional app, sign-in; S-33: responsive window design) |
 | 2 | T-02 | Form layout popup bug | It "pops back to automatic"; needs its log lines |
 | 3 | P1 | ~~New Lite / New Professional Project~~ (built, Mac test S-29) | Edition chosen at creation; menus, views and Generate follow the project |
 | 4 | P3+P4 | ~~Professional data layer~~ (built, Mac test S-31) | Read an existing ALS project; the app does everything through the API |
@@ -36,6 +36,7 @@ Each item's detail is further down in this file (or the document named). IDs sta
 | 15 | R-1 | Lite release | Payments, signed licences, the production key, DMG, FB list post |
 | 16 | M-1 | Marketing: Lite as the seed | What Lite gives, what Professional adds, the upgrade path |
 | 17 | UI-1 | Modern look controls | Toggle, combo box, date display, calendar and colour pickers; then the Map view |
+| 18 | UI-2 | Responsive window design | The rest of the Studio's pages, then the generated apps (a page XIB per page, a split view) |
 
 ## From Imagery LogicBank Studio's ALS client (C++, reviewed 2026-12-05)
 
@@ -461,6 +462,36 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
       shadows) applied to parts; light, dark, colourful, base.
 - [ ] **Planning** - `Toast.incl` - an in-app toast for Saved / refused.
 - [ ] **Planning** - Carousel prototype in Test_Xib_View (collection view + Quick Look thumbnails).
+- [ ] **Doing** - **UI-2: responsive window design - every page nested in its XIB** (author, 2026-12-05: "review all the pages in the app ... for
+      this proper design trend"; "validate the design pattern is also used in the pages and views of the generated
+      apps"). The pattern: page view > page card (a box) > white tiles (boxes) > controls, each with its autoresizing
+      mask, so Cocoa places everything as the window changes; code sets colours only (`StudioCardAround`,
+      `StudioBoxAround`, `StudioRaisedCardAround`) and makes only what varies in number (tiles, crumbs, checkboxes per
+      attribute). Reviewed 2026-12-05 (two audits, the Studio's pages and the generated apps).
+  - [x] **Doing** (built, Mac test) - New Lite Project, New Professional Project (57e24c4).
+  - [x] **Doing** (built, Mac test) - Entity Details (`ProjectDetailView.xib`: the design row a white tile, the
+    auto-complete row under it, the table in the card), Project Settings (`ProjectSettingsView.xib`: About and Branding
+    tiles, the symbol and sign-in logo in the XIB), the running server form (its fields a white tile), the Welcome
+    page's search field, List / Tiles switch and nothing-found line (in the card). `StudioRaisedCard`, which made a box
+    in code, is gone.
+  - [ ] **Planning** - Welcome tiles from `ProjectTileView.xib` (it exists, unused; switch it from constraints to
+    autoresizing masks), only the grid placement in code.
+  - [ ] **Planning** - The Rules page (`RulesView.xib`: card > sentence tile > table > detail tile; every control fixed).
+  - [ ] **Planning** - The Licence page (`LicenceView.xib`: status tile, Includes tile, the buttons with tags).
+  - [ ] **Planning** - The Pages view (`PagesView.xib`: the three columns and the canvas as a `ViewSC` with an
+    identifier; the bottom tile); the Add Entity to Page sheet's fixed rows.
+  - [ ] **Planning** - The Settings window as a `nibwindow`; the main window's footer and heading icon in
+    `MainWindow.xib`. Generate Progress stays in code (stack views; the steps vary).
+  - [ ] **Planning** - **Generated apps.** Today each Form and List XIB is flat (no box), and the shell builds the cards
+    and titles in code beside the part (`ShellCard`, `ShellPlacePart`, `ShellScrollingPart`), with a hand-made splitter
+    that moves five or six sibling views (`ABSplitHandle`). The plan: (1) a page XIB per page, generated: page view >
+    `NSSplitView` (`autosaveName`) > List card (scroll/table, the tiles' area and the Grid / Tiles switch) and Form
+    card (title, a scroll view whose document is the Form's fields in a white tile) - one `nibview` per page, the four
+    functions above removed; (2) the Form's masks fixed (labels `flexibleMaxX`, fields `widthSizable`, never both
+    margins and width flexible); (3) record tiles from a tile XIB, the labels inside the tile's box; (4) `AppShell.xib`
+    for the window chrome (nav bar, header, footer, navigator), code setting colours, logo, names and the nav buttons;
+    (5) the sign-in and Settings windows as XIBs; (6) `ALS App.incl` retired. `features/APP_SHELL_FEATURE.md` says
+    "built in code, not a XIB" and changes with it.
 
 ## Professional edition - started 2026-11-25 (author: "we must not fall behind" on multi-user, three tiers)
 
