@@ -77,7 +77,14 @@ page beside it changes as you work; until then, the Welcome page uses the whole 
 
 ## 4. Creating a project
 
-**Create Project** opens the **New Project** page.
+A project is **Lite** or **Professional**, chosen when you create it, and App Builder follows it from then on:
+*Project → New Lite Project…* (⌘N) makes a Lite project from a SQLite database; *Project → New Professional
+Project…* (⇧⌘N, shown with a Professional licence) makes a client for an API Logic Server project. With a Lite
+project open you see Lite's menus and pages; with a Professional one, Professional's are added (Pages, Import /
+Export Rules), and *Generate* names the edition it makes: **Generate Lite App** or **Generate Professional App**.
+Nothing else to switch.
+
+**Create Project** opens the **New Lite Project** page.
 
 1. Click **Choose…** and pick your SQLite database. The page shows what it found, for example
    *"14 tables, 2 views: Category, Customer, Employee, …"*.
@@ -92,7 +99,7 @@ If a project with that name already exists, App Builder asks whether to **open i
 
 ### From an API Logic Server project (Professional)
 
-*Project → New Project from API Logic Server…* (⇧⌘N), or **API Logic Server Project…** on the New
+*Project → New Professional Project…* (⇧⌘N), or **New Professional Project…** on the New Lite
 Project page, starts from the model API Logic Server generated (its resources, attributes, keys and
 relationships) instead of a database. Point App Builder at the ALS project:
 
@@ -105,6 +112,10 @@ The page shows what the model holds and where it came from, and fills in the Pro
 the **API Server** the generated app will talk to (`http://localhost:5656` by default) and click
 **Create**. App Builder keeps a copy of the model in the project (`ALS Model/`), so the project
 opens again without the original. It reads the model; it never runs it.
+
+The summary also says whether the ALS project has **security** on (its `SECURITY_ENABLED`, in `config/config.py`,
+`config/default.env` or `.env`): *Security on: the app will sign in…* or *Security off*. The generated app follows it
+(8.2).
 
 **A running server instead?** **From a Running Server…** on that page opens the server form (base
 URL, user name, password). *Model → Open API Logic Server Metadata…* (⌘J) reads a saved
@@ -210,6 +221,10 @@ Dates are stored as `1996-07-04`, times as `14:30:00`, and dates with times as
 - **Tag-line**: a short description under the app's name, up to 80 characters.
 - **Copyright**: at the left of the footer (nothing there when it is empty: the app's name is already in its header). Its company also heads the window's title:
   *Imagery Business Systems, LLC | Northwind* (just the app's name when the copyright names no company).
+- **Sign-in logo** (Professional projects): the logo at the top of the app's sign-in window. Paste or drag your own
+  logo into the well; it is kept as `<project>/Branding/signin_logo.png`. Left empty, the sign-in window shows the
+  Imagery logo (the colour one in light mode, the white one in dark mode). The window also shows the copyright above,
+  in small type (Imagery's when the copyright is empty).
 
 **Done** saves everything in `Project.json`. The project's heading in App Builder shows the same
 icon, the picture or else the symbol.
@@ -323,21 +338,44 @@ it), **Default** goes back to the app's own database, and **Show in Finder** ope
 selected. The page on screen shows the records from the database in use at once, and the app remembers the
 folder (`App Settings.incl`, replaced on every Generate App).
 
+A **Professional** app has no database of its own: its *Settings…* shows the **API Logic Server** it works
+through, for example `http://localhost:5656`. Type another address and click **Use** (it must start with
+`http://` or `https://`); **Default** goes back to the server the app was generated for. Every user of the app
+works through that server, which keeps the data; the page on screen asks the new server for its records at once
+(user default `Server URL`).
+
 Change the colours in `Theme.incl` (yours). Add pages of your own in `Windows.incl`, after
 `AppPagesBuild`; the file shows how.
 
 ### 8.2 Editions
 
-The app is generated as the **Lite** edition, free and open source: it opens the project's SQLite
-database itself and runs the business rules inside the app. The **Professional** edition, a
-three-tier app that talks to an API Logic Server, is in development (`design/Editions Design.md`).
+The app is generated in the open project's edition, and *Generate* says which.
 
-A project read from an API Logic Server (the ALS page, the server form or a metadata file) can
-generate XIBs, bindings and the model diagram, but not a Lite app. For a Lite app, create the
-project from the server's SQLite database instead (*New Project*); it gives the same model.
+- **Lite** (*Generate Lite App*), free and open source: the app opens the project's SQLite database itself and runs
+  the business rules inside the app. When it runs, it opens the database (`Data: opened …` in the NSLog window) and
+  activates its rules (`Logic: rules active for N entities`).
+- **Professional** (*Generate Professional App*, a Professional project and licence): a three-tier app. It works
+  through the API Logic Server named on the New Professional Project page (**API Server**, for example
+  `http://localhost:5656`): every list, save and delete goes to the server, and the server runs the business rules
+  and keeps the data, so many people can use the app at once. A record someone else saved since you read it is
+  refused ("row altered by another user"): Refresh, then make your change again. The app has everything a Lite app
+  has - the pages, Forms, Lists, tiles, search, lookups - and its *Settings…* names the server (8.1). Its rules
+  belong on the server: write them in the Rules page and *Model → Export Rules to declare_logic.py*. A project
+  with no API Server address is not generated; App Builder says what to fill in.
 
-When the app runs, it opens the project's database (`Data: opened …` in the NSLog window) and
-activates its rules (`Logic: rules active for N entities`).
+  **Signing in.** When the ALS project has security on, the app opens with its **Sign In** window: your logo (or
+  Imagery's, Project Settings), *Sign in to <server>*, the user name (remembered) and the password, and the copyright
+  at the bottom. Sign In (Return) signs in with the server's own login and the app keeps the token it receives for
+  every request; nothing goes to the server before that ("Sign in first"). Tick **Remember the password (in the
+  Keychain)** to have it filled in next time: it is kept encrypted in the macOS Keychain, nowhere else; untick it to
+  forget it. The Keychain only fills in the field: every sign-in is still checked by the server against your user
+  record there, and only the server gives the app its token. When the token expires the app says *Your session has expired. Sign in again* - click **Log In**. A
+  wrong password, a server that cannot be reached and a server with no sign-in turned on each get their own message.
+  On the server, passwords are kept as hashes (pbkdf2:sha256 in `app_user.password_hash`, the login the Imagery apps
+  share); the app sends the password over the connection and never stores it in its settings.
+
+A Lite app needs a SQLite database: a project read from an API Logic Server makes a Professional app, or create the
+project from the server's SQLite database (*New Lite Project*), which gives the same model.
 
 ## 9. Screens: FutureBasic's nib keywords
 
@@ -720,12 +758,12 @@ names it), and the Control popup needs an attribute selected in the table.
 
 | Menu | Command | Key | Needs |
 |---|---|---|---|
-| Project | New Project… | ⌘N | |
-| | New Project from API Logic Server… (shown with Professional) | ⇧⌘N | Professional |
+| Project | New Lite Project… | ⌘N | |
+| | New Professional Project… (shown with Professional) | ⇧⌘N | Professional |
 | | Open Project… | ⌘O | |
 | | Recent Projects | ⌘1 | |
 | | Entity Definitions | ⌘2 | a project |
-| | Pages (shown with Professional) | ⌘3 | a project, Professional |
+| | Pages (shown with Professional, hidden while a Lite project is open) | ⌘3 | a Professional project |
 | | Rules | ⌘4 | a project; an Anthropic API key to translate |
 | | Clear Recent Projects | | |
 | | Close Project | ⇧⌘W | a project |
@@ -737,8 +775,8 @@ names it), and the Control popup needs an attribute selected in the table.
 | Model | Open SQLite Database… | ⌘D | |
 | | Open API Logic Server Metadata… | ⌘J | Professional |
 | | Show Model Diagram | ⇧⌘D | a project |
-| | Import Rules… · Export Rules… | ⌥⌘I · ⌥⌘E | a project, Professional |
-| Generate | Generate App | ⌘G | a project, a licence |
+| | Import Rules… · Export Rules… (hidden while a Lite project is open) | ⌥⌘I · ⌥⌘E | a Professional project |
+| Generate | Generate Lite App / Generate Professional App (the open project's edition) | ⌘G | a project, a licence |
 | | Generate XIBs | ⇧⌘X | a project, a licence |
 | | Generate XIB for *entity* | ⌘E | an entity selected, a licence |
 | | Generate Binding Code | ⌘B | a project, a licence |
@@ -784,6 +822,17 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
 - **Suggest Rules and Suggest Controls**: the AI proposing rules and Form controls for a model.
 - **Apps from API Logic Server projects** (Professional): App Builder opens, designs and generates
   screens for them; the data side that talks to the server, and sign-in, come next.
+- **Pages of several parts** (Professional, Project → Pages): *Generate App* already writes each part's screens,
+  `<Page> - <Entity> Form.xib` and `... List.xib`, with their tags in `Model Tags.incl` (`_orderEntryOrdersView`);
+  the generated app does not show the pages yet. Pages with a problem in the designer are left out, and you are told.
+  In the Pages view, **New Page...** asks first for the page's title and its primary entity; **Add Entity...** (the
+  button over the parts, the right-click menu, or a double-click in the palette) adds the next one. The sheet sets how
+  the entity shows (Detail, List, Tiles, List with detail), whether a Detail has the record navigator, the part it
+  follows (the model's relationship proposed) and which attributes it shows; the key is always shown. Double-click a
+  part to change it. The parts are cards on a canvas: drag them where you like (the place is kept), and the dashed
+  connectors - the relationships in the model, named, with their cardinality - follow. To relate two parts, drag from
+  the small circle under one card onto a card below it. **All Pages** shows every page as a card and the links between
+  them; double-click one to open it. Right-click a card for its commands.
 - **More Form controls**: toggle switch, combo box, calendar and colour pickers, formatted date and
   time displays (`BACKLOG.md` → Modern look).
 - **Renaming** the project file and the repository to the product's name.

@@ -12,6 +12,7 @@ it is missing. Once there, it's yours: regenerating never overwrites it (delete 
 | `App/Menus.incl` | `BuildMenus`: File, Edit and Records (New Record, Save, Delete, Refresh) |
 | `App/Theme.incl` | `ApplyTheme`: the app's colours |
 | `App/Rules.incl` | `DeclareRules`: the app's business rules (LogicBank for FutureBasic) |
+| `App/SignInLogo.png`, `App/SignInLogoDark.png` | a Professional app's sign-in logo (the Imagery logo, for light and dark) when the project has none of its own; written on every generation, not only when missing |
 | `ERD/Model ERD.html` | not copied into apps: the Studio's model diagram page (*Show Model Diagram*) |
 
 `Windows.incl` (`BuildWindows`: the theme, the shell and the pages) follows the same rule, but it is generated

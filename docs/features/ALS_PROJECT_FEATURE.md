@@ -6,7 +6,7 @@ ALS generated there. The model file sits in the same place for any database: `da
 
 ## What the developer sees
 
-*Project > New Project from API Logic Server…* (⇧⌘N), or **API Logic Server Project…** on the New
+*Project > New Professional Project…* (⇧⌘N), or **New Professional Project…** on the New Lite
 Project page, opens the **API Logic Server Project** page. Point at the ALS project one of four ways:
 
 | | |
@@ -64,9 +64,15 @@ The files are read over plain HTTPS from `raw.githubusercontent.com`.
   (Category is stored in `CategoryTableNameTest`; the table is kept as `table`).
 - GitHub is read while the developer waits (one small file, a few requests at most); a private
   repository (a Keychain token) and *Refresh Model* are backlog.
-- **Generate App**: an ALS project is an Professional app (three-tier). In this open build
-  (`Edition.incl`: Lite only) the model can be browsed, designed and its XIBs and bindings generated;
-  Generate App explains that the app is the Professional edition.
+- **Security** (P6, 2026-12-05): whether the ALS project signs users in. Read from `SECURITY_ENABLED` in
+  `config/config.py`, `config/default.env` and `.env`, in that order, the last one set winning (ALS 17
+  keeps `SECURITY_ENABLED = false` in `default.env`; `config.py` reads the environment); any value but
+  false / no / 0 is on. The `security/` folder is no evidence: every project has one. From GitHub,
+  `config.py` and `default.env` are fetched as well (a missing file is no error). The summary says
+  *Security on: the app will sign in...* or *Security off*; `Project.json` keeps `alsSecurity`, and the
+  generated app signs in when it is on (`features/PROFESSIONAL_DATA_FEATURE.md` -> Signing in).
+- **Generate App**: an ALS project is a Professional app (three-tier): Generate Professional App, with a
+  Professional licence (`Edition.incl`).
 
 ## Verify
 
@@ -76,7 +82,8 @@ The files are read over plain HTTPS from `raw.githubusercontent.com`.
   lookups whose display column exists; Northwind: Employee's two lookups to Department, none for
   Order -> Location, Customer shown by `CompanyName`, keyKind, Category's table). With `--github`:
   `ApiLogicServer/basic_demo` and `ApiLogicServer/demo` read over raw.githubusercontent.com; a
-  repository without a model refused. 25 checks. In `run_tests.sh` (projects: `ALS_PROJECTS`;
+  repository without a model refused; ten security cases (config.py / default.env / .env, quotes,
+  comments, the last one set wins) and each project's setting. 25 checks on the Northwind project. In `run_tests.sh` (projects: `ALS_PROJECTS`;
   network: `ALS_GITHUB=1`).
 - On a Mac: ⇧⌘N; drop an ALS project folder (`ApiLogicServer create --project_name=nw --db_url=nw-`)
   on the drop zone -> *17 resources …*; Create -> the entity list; Employee's definitions show

@@ -6,6 +6,128 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — The Professional app signs in (Group C: P6)
+
+- ALS security detected (`ALS Project.incl`): `SECURITY_ENABLED` from `config/config.py`, `config/default.env`, `.env`
+  (the last one set wins; anything but false / no / 0 is on; the `security/` folder every project has is no evidence),
+  from a folder, a model file or GitHub. The API Logic Server Project page says which; `Project.json` keeps
+  `alsSecurity`. Reference and test: `tools/als_project_reference.py` (ten cases; 25 checks on Northwind).
+- `App Sign In.incl` (new, Professional runtime): the sign-in window, at start when security is on and on Log In.
+  Branded (author: "branded with a imagery logo and a small copyright. The logo should be in the preferences"): the
+  logo from Project Settings' new **Sign-in logo** well (`<project>/Branding/signin_logo.png`, Project.json
+  `signInLogoPath`), Imagery's when empty (`Templates/App/SignInLogo.png`, `SignInLogoDark.png` for dark mode;
+  copies of the canonical logos), deployed by Generate as `SignInLogo.png` / `SignInLogoDark.png`; the project's
+  copyright small at the bottom, else Imagery's.
+- The password (author: "This password needs to be stored as encrypted"): looked up across the suite - the Imagery
+  apps keep login passwords on the server as werkzeug pbkdf2:sha256 hashes (`app_user.password_hash`, Imagery
+  LogicBank Studio's SQL auth provider). The app cannot sign in with a hash, so its own copy, only when the user ticks
+  *Remember the password*, is a Keychain item (encrypted by macOS; the Security calls declared in the file, as
+  Licence.incl does). The author confirmed the split: the Keychain for the desktop app, the user record in ALS, and
+  authentication against ALS for the token. The password in memory is dropped once the login is answered.
+- `App Data Professional.incl`: login failures in LogicBank Studio's words (not reachable, no sign-in turned on,
+  internal error, wrong password); a 401 drops the token ("Your session has expired. Sign in again"); with security
+  on and no token, requests answer "Sign in first (Log In)." without reaching the server. Lite's `AppDataSignIn`
+  just answers.
+- Edition.incl: `EditionWindowRuntimeFiles` (Lite: the Settings database part; Professional: App Sign In, the
+  Settings server part). The generated `AppPagesLogin` opens the window; the main program does at start when
+  security is on.
+- Editions Design: a business may own both App Builder and Imagery LogicBank Studio; then LogicBank Studio writes the
+  Professional rules, which live in ALS (author). LogicBank for FutureBasic stays the Lite edition's.
+- To check on a Mac: S-32.
+
+## 2026-12-05 — The Professional app: everything through API Logic Server (Group B: P2, P3, P4)
+
+- `App Data Professional.incl` (new runtime): the same data interface as `App Data Lite.incl` over `ALS Client.incl` -
+  one request at a time in a queue (a page asks for lookups, then records), answers on the main thread, lists paged
+  by offset to `meta.total`, rows made into Lite-shaped records (the key from `id` when missing), `S_CheckSum` kept per
+  record and sent with each update (optimistic locking), the server's answer merged into the saved record, 401/422
+  told as "sign in again" (P6 does the sign-in). The server is read for every request (`AppDataServerURL`).
+- The Settings window split by edition: `App Settings.incl` (the window, the menu) with the edition's part before it -
+  `App Settings Database.incl` (Lite, as before) or `App Settings Server.incl` (Professional). Group A's
+  `AppSettingsServerUse` / `AppSettingsServerURL` became `AppDataServerUse( url, security )` / `AppDataServerURL` in
+  the data layer: the data layer comes before the shell in the build order, the Settings part after it.
+- Edition.incl: the Professional runtime list (`Data Model`, `ALS Client`, `App Data Professional`), the Settings
+  part, the start-up (`AppDataServerUse` with the project's API Server and `alsSecurity`, P6), the refusal (a
+  Professional project needs an http(s) server). App Generator: no rule files for Professional; a README paragraph.
+  P2 holds by construction: every screen file is shared; only the data layer, the Settings part and the rules differ.
+- `tools/check_app_pages.py` now lints a generated project in each edition (Lite 30 files, Professional 21: no
+  SQLite, no rules - every call resolves).
+- To check on a Mac: S-31 (a running Northwind ALS), S-30.
+
+## 2026-12-05 — Editions: Lite and Professional projects; the server in the app's Settings (Group A: P1, P5)
+
+- P1: *Project > New Lite Project…* (⌘N) and *New Professional Project…* (⇧⌘N, with the licence); the two pages are
+  headed the same. The open project's edition decides the rest (`StudioUpdateCommands`, Menus.incl): Pages and Import /
+  Export Rules are hidden while a Lite project is open (shown, greyed, with none open); the Pages view refuses a Lite
+  project; *Generate* names the edition - Generate Lite App / Generate Professional App (author: "smart enough to know").
+  `LicenceUpdateMenus` now keeps the licence's answer in two BOOLs and leaves the hiding to `StudioUpdateCommands`
+  (Menus.incl comes before Licence.incl and Edition.incl in the build order, so it reads `Project.json` itself:
+  `StudioProjectIsProfessional`). Generating a Professional app still stops with an alert until P3+P4.
+- P5: the generated app's Settings show **API Logic Server** (Use, Default) when the main program has called
+  `AppSettingsServerUse( url )`; the generated address is registered (`UserDefaultsRegisterDefaults`, never saved), the
+  user's choice is the user default `Server URL`; `AppSettingsServerURL` is what the Professional data layer reads per
+  request. A Lite app shows the database folder as before.
+- Checked here: fblint 0 problems (Studio and runtime), run_tests. To check on a Mac: S-29 now; S-30 after P3+P4.
+
+## 2026-12-05 — Page designer: the canvas, in FutureBasic (branch claude/page-designer)
+
+- Author: "go ahead and build the canvas in FutureBASIC". Reference first: `canvas_place`, `page_place`, `smart_anchors`
+  (VCP's eight anchors per card, the closest pair; middles first on a tie, so cards in line meet in the middle),
+  `canvas_hit`, `relate` in `tools/pages_reference.py`, with tests.
+- `Page Designer Canvas.incl` (new, before `Page Designer.incl`): a subclassed view in a scroll view where the parts
+  table was; `_viewDrawRect` draws a faint grid, the connectors (dashed `BezierPath`, an arrowhead, a badge with the
+  association's name and cardinality) and the cards (system colours: light and dark follow); `_viewMouseDown` /
+  `Dragged` / `Up` pick, move (saved as "x", "y"), and draw a connector from a card's circle (`PagesProposedLinks`
+  decides); double-click; `_viewMenuForEvent` and a new right-click menu `_mPagesContext` (Menus.incl); an entity
+  dropped from Entities (`ViewRegisterForDraggedTypes`). This Page / All Pages switch. No Objective-C in it: the Pages
+  view (still Objective-C) gets a canvas callback and nine small C functions the canvas calls; the parts table is
+  hidden and keeps the selection; a dropped entity's card lands where it was dropped.
+- Author's requirements for Professional, recorded (not built): P1 New Lite / New Professional Project and the Studio
+  following the project's edition; P2 Professional keeps every Lite feature; P3 App Builder reads ALS projects, never
+  makes them; P4 every operation through the API; P5 the server's URL in the app's Settings; P6 security detected,
+  login and token (`design/Editions Design.md` -> Requirements; `BACKLOG.md`, priority 4).
+- Checked here: fblint 0 problems, the reference's tests, the Objective-C block with GNUstep (only its known AppKit
+  gaps). To check on a Mac: S-26 steps 11-15 - above all the drop (FB's drag events with a custom type) and the
+  right-click (`_viewMenuForEvent`), which no FB example shows.
+
+## 2026-12-05 — Page designer: the Add Entity to Page sheet; the canvas designed (branch claude/page-designer)
+
+- Author: New Page asks first for the primary entity; the entity's attributes as checkboxes, the key always on
+  (read as read-only); Detail ("scalar"), List, Tiles ("grid"), List with detail; navigable or not; Add Entity to
+  Page; more entities by right-click, double-click or a toolbar button, the relationship defaulted from the model.
+- Reference: `part_shows` (a part's attributes, the key always), `tiles` as a display, the check for an attribute
+  the entity does not have and a key left out; tests in `tools/pages_reference.py`.
+- FB: `Pages.json` parts gain `attributes` and `navigator`; `PagePartAttributes` (`Page Parts.incl`) hides the others
+  in a part's XIBs, each keeping its tag; Tiles uses the part's List. `Page Designer.incl`: the sheet
+  (`ABPagesEntitySheet`) on New Page..., Add Entity... (button, right-click menus, a double-click in the palette) and a
+  double-click on a part; `PagesDesignerFields` gives it each entity's attributes, key and hidden ones.
+- VCP's Stack Builder read (read-only): cards at saved places, dragged; connectors with 8 anchors per card, the
+  shortest pair, a badge. Designed the Pages work area the same way, at two levels (a page's parts; all pages), with
+  the author's Customer -> Orders -> Open Order -> Order + items + summary example (`Page Designer Design.md`, "The work
+  area as a canvas"). Filtering on pages added to the backlog (author: "a later step").
+- Author: FutureBasic and its Cocoa toolbox before any Objective-C or C - a coding rule (7a), the canvas designed on FB's
+  view events and BezierPath calls (headers checked), the Studio's existing `BeginCFunction` blocks in the backlog to
+  port. Author: building an app that integrates with ALS stays Professional; Lite is the marketplace's seed
+  (`Editions Design.md`); marketing material later (backlog).
+- Not yet on a Mac (S-26 steps 7-10).
+
+## 2026-12-05 — Page designer, phase 3: every page part its own XIBs and tags (branch claude/page-designer)
+
+- Author: "create a new branch ... we're gonna start working on the page designer"; answers: the design document is
+  enough; the generated app first; running pages wait for ALS; Generate App overwrites a part's XIBs; Save saves the
+  part with the focus (recorded in `Page Designer Design.md`, Decided 2026-12-05).
+- Reference first: `part_name`, `part_nibs`, `part_constants` and the check for two parts named alike in
+  `tools/pages_reference.py` (tests: names, a second part numbered, titles with punctuation or starting with a digit,
+  XIB names, a hidden attribute keeping its place, a List 20000 above, the clash reported).
+- FB: `Page Parts.incl` (new, before `XIB Generator.incl`): `PagePartName`, `PagePartNib`, the part tag constants.
+  `XIB Generator.incl`: `XibViewDocument` / `XibListDocument` take the name their constants are made from (the
+  entity's or the part's); `XibGeneratePart` writes a part's XIBs and Model Tags block; `XibPartNibs` lists them for
+  the project's Resources (`App Generator.incl`). `Binding Generator.incl`: the `...At` functions on any Form's or
+  table's tags, the old names wrapping them. `Pages Model.incl`: the check reports two parts with the same name.
+  `Project Actions.incl`: `ProjectPagesIntoDictionary` hands the checked pages to Generate App (Professional only).
+- `tools/check_app_pages.py` now lints bindings shaped as the generator writes them, with a page part's call.
+- Not yet on a Mac. Next: phase 4, the pages in the generated app.
+
 ## 2026-12-05 — Backlog: git for generated apps, GitHub or a generic server
 
 - Author: a local git server on the Mac ("not GitHub ... but it does have some user interface"); Git on / off and the

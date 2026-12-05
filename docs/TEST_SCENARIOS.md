@@ -194,6 +194,17 @@ Before: S-25 step 3; the Telecom project open.
 2. Drag Account from the palette onto the parts. -> A sheet asks Detail / List / List with detail; choose List with detail. -> The part is listed.
 3. Drag Plan onto the parts. -> The sheet proposes the link from Account (its plans); accept. -> The second part follows the first.
 4. Rename the page, add a second page, drag it above the first. -> Each change sticks; <project>/Pages.json holds them.
+5. Generate App (Command-G). -> No alert about the pages. FBapp/ holds "<page> - Account List.xib", "<page> - Account Form.xib" and "<page> - Plan ..." for each part; Model Tags.incl has a block per part (_<page>AccountView = 10000 or the part's tags); the project builds in FutureBasic (the app still shows a page per entity).
+6. Give two pages titles that differ only in punctuation ("Plans" and "Plans!") with the same entity, then Generate App. -> An alert: the pages are left out, naming the two parts; the app is generated.
+7. New Page... -> A sheet: Page title, Entity, Shown as, Navigation, Attributes, and the button Add Entity to Page. Choose Account, Detail; uncheck two attributes (the key's box is checked and cannot be unchecked). Add Entity to Page. -> A page titled Account, its one part "Account - Detail, with navigation, n attributes". Cancel instead: no page is made.
+8. Add Entity... (the button over the parts). Choose Plan. -> Follows offers the relationship from Account, chosen; choose Tiles; Add Entity to Page. -> The part follows Account. Right-click the parts and the pages: Add Entity... is on both menus.
+9. Double-click the Plan part. -> The same sheet, its entity fixed, its choices shown; change it to List and Save. -> The part says List. Pages.json: "attributes" on the Account part (the checked names), "navigator": true, the Plan part's display "list".
+10. Generate App. -> The Account part's Form XIB has the unchecked attributes hidden, every field still at its tag.
+11. The work area (This Page). -> A grey canvas with a faint grid; each part a card (entity, how it shows, what it follows, its attributes), a coloured bar at its left; a dashed connector with an arrow from Account to Plan, its badge the association's name and "1 : n". Switch the Mac to dark mode: the canvas and cards follow.
+12. Drag the Plan card to the right and down. -> The connector follows, meeting the cards at their nearest edges; Pages.json gains "x" and "y" on the part; close and reopen the Pages view: the card is where you left it.
+13. Drag from the small circle under the Account card onto the Plan card. -> Plan follows Account (the model's relationship). Drag from Plan's circle onto Account. -> A red line under the canvas: Account comes before Plan on the page. Add an entity not related to either and draw a connector to it. -> "... are not related in the model."
+14. Drag an entity from Entities onto an empty place. -> The Add Entity sheet; Add Entity to Page puts the card where it was dropped. Double-click an empty place: the sheet again. Right-click a card: Add Entity..., Change Part..., Remove Part, New Page..., Open Page, Remove Page (those that apply enabled).
+15. All Pages. -> Each page a card listing its parts; a link between pages drawn as a connector. Drag a page card: it stays. Double-click a page card: This Page shows that page.
 
 ### S-27 Right-click menus
 Purpose: The context menus and a Project menu that follows the page.
@@ -204,6 +215,55 @@ Purpose: The context menus and a Project menu that follows the page.
 Purpose: The Web Toolkit's Orders example (H-04, H-07, H-08 in detail).
 1. Run H-04 (the Orders example in a browser). -> The page works: orders, items, totals by the rules.
 2. Run H-07 in Safari on the Mac, Develop > Enter Responsive Design Mode, an iPhone's size. -> Tables become cards; the On the phone card: Where am I? gives a location. (On a real iPhone, location and the camera need the page over HTTPS: from the Mac's plain address Safari refuses them.)
+
+### S-29 Lite and Professional projects
+Purpose: The open project's edition decides the menus, the views and what Generate makes (author, 2026-12-05: a seamless transition).
+Before: S-25 step 3 (a test Professional licence); a Lite project (from a SQLite database) and a Professional one (from an API Logic Server project).
+1. Open the Project menu. -> New Lite Project... (Command-N) and New Professional Project... (Shift-Command-N).
+2. New Lite Project... -> The page is headed New Lite Project; its button New Professional Project... opens the New Professional Project page.
+3. Open the Lite project; open the Project, Model and Generate menus. -> No Pages, no Import / Export Rules; Generate's first item is Generate Lite App.
+4. Open the Professional project. -> Pages and Import / Export Rules are back; the item is Generate Professional App (S-31 generates it).
+5. Close the project. -> Pages and Import / Export Rules are shown, greyed; the item is Generate App.
+6. Remove the licence (or run without one) and open the Professional project. -> Lite's menus only; Generate Lite App.
+
+### S-30 A Professional app's server
+Purpose: The generated Professional app's Settings name its API Logic Server.
+Before: S-31 steps 1-3 (a Professional app generated, built and running); a second server, or the same one under another address (http://127.0.0.1:5656 for http://localhost:5656).
+1. The app's menu, Settings... (Command-,). -> API Logic Server: the address the app was generated for; Use and Default (Default greyed).
+2. Type ftp://example and Use. -> An alert: that is not a server address; nothing changes.
+3. Type another running server's address and Use. -> The page shows that server's records; Default is enabled. Quit and reopen: the same server.
+4. Default. -> The generated address again; Default greyed.
+5. A Lite app's Settings... -> The database folder, as before (no server).
+
+### S-31 A Professional app: everything through the server
+Purpose: A Professional app lists, adds, changes and deletes through API Logic Server, with every Lite screen (P2, P3, P4).
+Before: A test Professional licence; the Northwind ALS project running (ApiLogicServer run, http://localhost:5656, security off); a Professional project from it (New Professional Project, API Server http://localhost:5656).
+1. Generate Professional App. -> The progress sheet ends Done. FBapp/ has App Data Professional.incl, ALS Client.incl, App Settings Server.incl; no Data SQLite.incl, Logic *.incl, Rules.incl or Studio Rules.incl. The .main calls AppDataServerUse( @"http://localhost:5656", NO ).
+2. Clear the API Server field, Project Settings saved, Generate Professional App. -> An alert: the project names no server; nothing generated. Put the address back.
+3. Build the app in FutureBasic and run it. -> The Build Log has no errors; the window as a Lite app's: navigation, the Customer page lists the server's customers (all of them, more than one page's worth for Order).
+4. Choose a Customer, change its City, Save. -> "Saved."; the list shows the new City; the ALS Admin app (http://localhost:5656) shows it too.
+5. New, fill in a Customer with a new Id, Save. -> It is in the list and on the server.
+6. Change the same Customer in the Admin app, then change it in the app without Refresh and Save. -> "The record was not saved.": row altered by another user. Refresh, change, Save: saved.
+7. Delete the new Customer. -> Gone from the list and the server.
+8. An Order: change its Quantity on a detail so a rule refuses it (beyond the credit limit). -> The rule's message from the server, as the alert's text.
+9. Stop the server; Refresh. -> The status line says the server could not be reached; start it again; Refresh lists again.
+10. The page's lookups (an Order's Customer Dropdown), search, tiles, the record popover. -> As in a Lite app.
+
+### S-32 A Professional app signs in (security on)
+Purpose: A secured ALS project's app signs in with the server's login, sends the token, and asks again when it expires; the sign-in window is branded; a remembered password is in the Keychain (P6).
+Before: A test Professional licence; the Northwind ALS project with security on (SECURITY_ENABLED=true in its .env, a user in its app_user table), running at http://localhost:5656; a second copy of the project with security off.
+1. New Professional Project from the secured project's folder. -> The summary says "Security on: the app will sign in"; from the other copy, "Security off". Create the secured one.
+2. Project Settings: the Sign-in logo well is shown (it is hidden for a Lite project). Leave it empty; a copyright "© 2026 Example Co". Done. Generate Professional App. -> FBapp/ has App Sign In.incl, SignInLogo.png, SignInLogoDark.png; the .main calls AppDataServerUse( @"http://localhost:5656", YES ) and then fn AppDataSignIn( APP_COPYRIGHT ).
+3. Build and run. -> The Sign In window opens before any list: the Imagery logo at the top, "Sign in to http://localhost:5656", User name, Password, "Remember the password (in the Keychain)" off, Cancel / Sign In, "© 2026 Example Co" small at the bottom. Switch the Mac to dark mode: the white Imagery logo.
+4. Cancel. -> The window closes; the pages say "Sign in first (Log In)."; no request reached the server (its log).
+5. Log In; a wrong password; Sign In. -> "Sign-in failed. Check the user name and password."
+6. Log In; the right password, Remember ticked; Sign In. -> The pages list the server's records; saves and deletes work.
+7. Quit and run again. -> The user name and password are filled in, Remember ticked; Return signs in. Keychain Access lists an item "Sign-in to http://localhost:5656"; the app's preferences (defaults read <bundle id>) hold the user name, not the password.
+8. Run again, untick Remember, Sign In; quit and run. -> The password field is empty; the Keychain item is gone.
+9. Let the token expire (or restart the server with a new JWT secret); Refresh. -> "Your session has expired. Sign in again (Log In)."; Log In signs in again and Refresh lists.
+10. Stop the server; Log In, Sign In. -> "The server is not reachable (http://localhost:5656)." Start it again.
+11. The app from the security-off copy: Log In, Sign In. -> "This server has no sign-in turned on (its security is off): the app works without signing in."; the app lists without signing in, and does not open the sign-in window at start.
+12. Project Settings: paste your own logo into the Sign-in logo well; Done; Generate; build and run. -> The sign-in window shows your logo (in light and dark mode).
 
 ## A. Studio for FB: first launch and licence
 
@@ -227,7 +287,7 @@ Before: No licence on this Mac (a fresh install, or the Keychain item "App Build
 5. Right-click an entity in the list. -> Only Show Model Diagram.
 6. Help menu. -> App Builder Help, Show Workspace in Finder, then Upgrade to Professional...
 7. Choose Upgrade to Professional... -> The Licence page: "You are using the Lite edition: free, with no licence needed", what Professional adds (its features listed as Professional), Upgrade to Professional... and Enter Licence...
-8. Press Shift-Command-N (New Project from API Logic Server's shortcut). -> A beep; nothing else.
+8. Press Shift-Command-N (New Professional Project's shortcut). -> A beep; nothing else.
 
 ### A-03 Professional licence
 Purpose: A Professional licence opens everything.
@@ -280,7 +340,7 @@ Before: Three or more projects (for example from the samples' databases).
 ### B-05 A project from an API Logic Server project (Professional)
 Purpose: The model read from an ALS project, never run.
 Before: A Professional licence; an ALS project folder, or a public GitHub address of one.
-1. Project menu, New Project from API Logic Server... -> The API Logic Server Project page opens, in the Welcome page's style: the logo heading, the form in a card (the drop zone inside it), From a Running Server... at the left and Cancel and Create at the right, below the card. Make the window wider and taller: the drop zone stays over its box.
+1. Project menu, New Professional Project... -> The New Professional Project page opens, in the Welcome page's style: the logo heading, the form in a card (the drop zone inside it), From a Running Server... at the left and Cancel and Create at the right, below the card. Make the window wider and taller: the drop zone stays over its box.
 2. Drop the ALS project's folder on the drop zone (or Folder..., or type the GitHub address and Read). -> The page shows what the model holds and where it came from, and fills in the Project Name.
 3. Enter the API Server address (http://localhost:5656 by default) and Create. -> The project opens with the model's entities; ALS Model/ in the project folder holds a copy of the model.
 

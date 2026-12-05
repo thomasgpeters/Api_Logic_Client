@@ -14,6 +14,32 @@ layout rules in `Type Mapping.incl`.
 regenerations. Constants for every tag go to `Model Tags.incl`
 (`_customerCompanyName`, `_customerListTable`); names keep CamelCase.
 
+## Page parts (Professional, the page designer - built 2026-12-05, not yet on a Mac)
+
+A page in `Pages.json` is made of parts; every part gets XIBs of its own, so the same entity can be on several pages
+(`docs/design/Page Designer Design.md`, phase 3).
+
+| | Name | Tags |
+|---|---|---|
+| the part (`Page Parts.incl`, `PagePartName`) | page title + entity in PascalCase: `OrderEntryOrders`; the entity's second part on the page `OrderEntryOrders2` | its `tagBase` (10000 to 19900, in hundreds; the designer assigns it) |
+| its Form (Detail, List with detail) | `Order Entry - Orders Form.xib` | `_orderEntryOrdersView` = tagBase, each field tagBase + its place in the model + 1 |
+| its List (List, List with detail) | `Order Entry - Orders List.xib` | `_orderEntryOrdersList` = tagBase + 20000, `ListScroll` +1, `ListTable` +2 |
+
+- Written by Generate App (`XibGeneratePart`, after the entities' own XIBs) for a Professional project whose pages pass
+  the designer's check (`ProjectPagesIntoDictionary` in `Project Actions.incl`; with a problem left the app is
+  generated without them and the user is told); listed in the project's Resources (`XibPartNibs`). Generate XIB for one
+  entity writes its parts too.
+- The binding is the entity's: `<Entity>RecordToFormAt( aRecord, formTag )`, `FormToRecordAt( formTag )`,
+  `FormSetUpAt( formTag )`, `FillLookupAt( entity, records, formTag )`, `RecordsToListAt( records, tableTag )`. A
+  field's tag is `formTag + _<entity><Field> - _<entity>View`, so it keeps its place after any Form's tag. The old
+  names call them with the entity's own tags; nothing changes for a project without pages.
+- **Attributes** (2026-12-05): a part's `attributes` in `Pages.json` are the ones it shows (absent: all). The others
+  are written as hidden controls (`PagePartAttributes` gives them `formControl` "Hidden"), so every field keeps its tag;
+  the key always shows. **Tiles** uses the part's List XIB (the records as cards over it, `Record Tiles.incl`).
+  `navigator` (Detail only) asks for the record navigator in phase 4.
+- Overwritten on every Generate App, like the entities' (the merge with the developer's changes is a later step). A
+  part's XIBs are not deleted when its page is renamed or the part removed.
+
 ## Decisions
 
 - **Form layout:** 1, 2 or 3 columns (`TypeMapFormColumns`): the designer's choice (entity

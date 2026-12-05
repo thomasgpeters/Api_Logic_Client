@@ -28,8 +28,9 @@ mode work without extra code).
   - `SQLite Access.incl` — our own minimal SQLite declarations (open read-only, prepare, step, columns).
   - `SQLite Model.incl` — the model from a SQLite file: columns, keys (`keyKind`), relationships.
   - `Type Mapping.incl` — the rules: control kind, FB type, size, Title, widths, plus the designer's adjustments (`design` per attribute, saved in `Design.json`).
-  - `XIB Generator.incl` — Form and List parts per entity; `Model Tags.incl`; model entries.
-  - `Binding Generator.incl` — `<Entity> Binding.incl` (record ↔ Form, records → List).
+  - `Page Parts.incl` — a page's parts as the generated app names them (Professional): `PagePartName`, `PagePartNib`, the part tag constants.
+  - `XIB Generator.incl` — Form and List parts per entity, and per page part (`XibGeneratePart`); `Model Tags.incl`; model entries.
+  - `Binding Generator.incl` — `<Entity> Binding.incl` (record ↔ Form, records → List; the `...At` functions take a Form's or table's tag, so a page part uses the entity's binding).
   - `Studio Library.incl` — the runtime and templates in the workspace (`workspace/Runtime`, `workspace/Templates`): installed from the repository folder, updated from the Model menu; also `AppSupportFolderURL`.
   - `Licence.incl` — the licence: ES256, verified offline (Security framework; its calls declared at the top of `Licence.incl` itself, since FB's `Tlbx Security.incl` is newer than the author's FB), kept in the Keychain, `LicenceAllows( feature )`; `Licence Window.incl` — the Licence page (a page of the Studio's window: who, edition, dates, what it includes; Get the Free Lite Edition, a licence taken from the clipboard in one click, Enter Licence…, Upgrade, Renew) and the one Licence… menu item, `LicenceGate` on licensed commands (`docs/features/LICENSING_FEATURE.md`). Test keys only here (`tools/licence_test_keys`).
   - `Edition.incl` — which edition the Studio generates: Professional when the licence includes it.
@@ -37,7 +38,8 @@ mode work without extra code).
   - `Generate Progress.incl` — Generate App's progress sheet (the steps ticked, a bar, Done when finished).
   - `Project Workspace.incl` — workspace folders (`<project>/`, `<project>/FBapp/`) and `Project.json` (project settings).
   - `Pages Model.incl` — the page designer's model (Professional): `Pages.json`, the parts, the associations proposed on a drop and between pages, the check; the FB port of `tools/pages_reference.py`.
-  - `Page Designer.incl` — the Pages view (Professional, Project > Pages): pages, the entity palette, the page's parts; drag and drop, the sheet on a drop; Cocoa, the model work called back in FB.
+  - `Page Designer Canvas.incl` — the Pages view's work area (Professional): the parts (This Page) or the pages (All Pages) as cards that move, connectors for the model's relationships and the links between pages; drag from a card's circle to relate two parts; FB's toolbox only (a subclassed view), before `Page Designer.incl`, which it calls through `PagesDesigner...` C functions.
+  - `Page Designer.incl` — the Pages view (Professional, Project > Pages): pages, the entity palette, the page's parts; drag and drop; the Add Entity to Page sheet (New Page..., Add Entity..., a double-click on a part: entity, Detail / List / Tiles / List with detail, navigator, follows, attributes); Cocoa, the model work called back in FB.
   - `New Project.incl` — the New Project view (`NewProjectView.xib`): name + SQLite database → a project (the lite edition's catalyst); the ALS form is one button away.
   - `Project Settings.incl` — the Project Settings view (`ProjectSettingsView.xib`): the About text (≤ 250 chars, the app's `Credits.rtf`) and branding (logo, tag-line, copyright for the app shell).
   - `Rules Bridge.incl` — Import / Export Rules (declare_logic.py; still "coming") and `Studio Rules.incl` on Generate App, from `Rules.json` (rules that no longer fit the model written switched off).
@@ -106,8 +108,10 @@ mode work without extra code).
     LogicDelete). Rules are FB functions registered with `@fn` and called through a C cast.
   - `App Data Lite.incl` — the app's data interface (list / save / remove / login, answers in `AppDataDone`), Lite edition: SQLite + the rules engine.
   - `App Shell.incl` — the generated app's frame: nav bar, header, footer, pages, theme menu (`features/APP_SHELL_FEATURE.md`); its buttons are pills (`Pill Buttons.incl`, `gThemePillButtons`).
-  - `App Settings.incl` — the app's Settings… (⌘,): the database's folder (Choose…, Default, Show in Finder; user default `Database Folder`, read by `Data Model.incl`); it answers through callbacks, so the app's templates need nothing.
-  - `Binding Support.incl`; `Auto Complete.incl` (a foreign key as a text field that finds the parent record as you type: the list under or over the field, the key kept behind the scenes; its settings in App Builder's row under the Control popup); `Record Popover.incl` (a lookup Dropdown's info button: the chosen parent's details in a popover); `Record Tiles.incl` (a List's records as tiles, three or four across: the name as a subheading, other fields smaller; a Grid / Tiles switch in the List card's title row). `ALS Client.incl`, `ALS Binding.incl`, `ALS App.incl` are no longer copied into apps: the start of the Professional runtime, to move to its private repository.
+  - `App Settings.incl` — the app's Settings… (⌘,): the window; its part is the edition's - `App Settings Database.incl` (Lite: the database's folder - Choose…, Default, Show in Finder; user default `Database Folder`, read by `Data Model.incl`) or `App Settings Server.incl` (Professional: the API Logic Server's address - Use, Default; user default `Server URL`); it answers through callbacks, so the app's templates need nothing.
+  - `App Data Professional.incl` — the app's data interface, Professional edition (the same functions as `App Data Lite.incl`): every list, save and delete through the API Logic Server (`ALS Client.incl`), one request at a time, S_CheckSum on updates; the rules run on the server (`docs/features/PROFESSIONAL_DATA_FEATURE.md`). A Professional app's runtime: `Data Model.incl`, `ALS Client.incl`, this file, the shared files (`Edition.incl` lists them).
+  - `App Sign In.incl` — the Professional app's sign-in (when the ALS project has security on, `Project.json` `alsSecurity`): branded with the project's sign-in logo (Project Settings; Imagery's by default, `Templates/App/SignInLogo.png`) and copyright; ALS's login gives the token; a password the user asks to remember is kept in the macOS Keychain only, while ALS keeps its own hash and does the authentication.
+  - `Binding Support.incl`; `Auto Complete.incl` (a foreign key as a text field that finds the parent record as you type: the list under or over the field, the key kept behind the scenes; its settings in App Builder's row under the Control popup); `Record Popover.incl` (a lookup Dropdown's info button: the chosen parent's details in a popover); `Record Tiles.incl` (a List's records as tiles, three or four across: the name as a subheading, other fields smaller; a Grid / Tiles switch in the List card's title row). `ALS Client.incl` is copied into Professional apps; `ALS Binding.incl` and `ALS App.incl` are not (the first ALS app shell, kept for the record).
 - `src/Templates/AI/` — the Rules page's prompt (`Rules Prompt.md`) and the answer's JSON schema, copied into the workspace with the other templates so the prompt can be tuned there.
 - `src/Templates/` — starting files for generated apps, copied only when missing
   (from `workspace/Templates`, see above): `ERD/Model ERD.html` (the model diagram page), `Project/Settings2.plist`, `App/EventHandlers.incl`,
@@ -188,6 +192,7 @@ These apply to hand-written code **and to everything the generator emits**.
   divider lines — the current translator rejects both.
 - No `#build` in projects (single-file `.fb` programs only); compiler options
   such as `-lsqlite3` go in Build Settings.
+- FB and its Cocoa toolbox first: Objective-C / C (`BeginCFunction`) only for what the toolbox lacks, the gap named in its comment (author, 2026-12-05).
 - Verify every toolbox name/signature in FutureBasic_Documentation's headers, and check the header's date: a `Tlbx` header
   dated 2026 may be newer than the author's FB (declare the calls ourselves, as the top of `Licence.incl` does).
 - `View…` functions take a view tag, never a window tag — use `_windowContentViewTag`.

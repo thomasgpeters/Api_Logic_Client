@@ -76,7 +76,7 @@ Keychain only, never shown in full after entry.
   files, so every regeneration is a reviewable diff.
 
 **Decided (author, 2026-12-05):** Git is a setting, on or off, and works the same with GitHub or a generic git
-server (the author runs one on the Mac). The server's base URL is in App Builder's Settings; each project names its
+server (the author runs the App Store app Git Server on the Mac: HTTP, basic authentication). The server's base URL is in App Builder's Settings; each project names its
 own repository (`Project.json`), so each generated app has its own. Generate App commits (and pushes) what it wrote.
 Backlog: *Git for generated apps*.
 

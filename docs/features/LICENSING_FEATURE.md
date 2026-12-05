@@ -39,7 +39,7 @@ Status: built here (2026-11-26); not yet built on a Mac. The License Server's si
     Enter Licence….
   - At launch, without a valid licence, the page opens. Removing a licence is no longer a menu command.
 - **The gates:** `fn LicenceGate( feature, what )`:
-  - New Project from API Logic Server… (menu and the New Project view's button), Open API Logic Server Metadata…:
+  - New Professional Project… (menu and the New Lite Project view's button), Open API Logic Server Metadata…:
     ALS projects;
   - Import / Export Rules: rules exchange;
   - Generate App / XIBs / XIB / Binding (menu and toolbar): core, so nothing is generated without a licence.

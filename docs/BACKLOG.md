@@ -13,24 +13,29 @@ any new items ... make sure the backlog has a status: planning, doing, complete"
 | **Doing** | in progress: being built, or built here and waiting for the author's Mac (the Start here test cases, `TEST_SCENARIOS.md` area S, say how to try it) |
 | **Planning** | designed or agreed, not started; or waiting on the author's decision |
 
-## Priorities (proposal, 2026-11-29 - the author decides)
+## Priority list (2026-12-05 - the author decides; work through it one by one)
 
-1. **Doing - Test on the Mac.** Merge the branch (the Welcome page's tiles, Settings, the tile name as a link, the PDF
-   Designer design, the Start here test cases are not on main yet), then `tools/update.sh` and the Start here test
-   cases S-01 to S-28 in `TEST_SCENARIOS.pdf`: the Telecom sample with its rules, the tiles, the lookups, the Rules
-   page, the Pages view. Most of what is Doing below is waiting for this.
-2. **Doing - The open bug:** the Form layout popup "pops back to automatic" (needs its log lines, below).
-3. **Planning - The user guide as a book** (author, 2026-11-29): Markdown in the repository, delivered as PDF (and on the
-   site); one source, two books (Lite, Professional). Waiting for the author's go on the outline.
-4. **Planning - Professional data:** `App Data Professional.incl` and the connection / sign-in, so an ALS project
-   generates a working three-tier app.
-5. **Planning - The PDF Designer with the Page Designer** (Professional's selling pair): ECM headless first (its
-   repository), then the FB client, the designer, Save as PDF Template.
-6. **Planning - Lite release:** not until it can be paid for (author, 2026-11-28): payments through the License Server
-   (Stripe done in test mode there, PayPal to come), signed Lite licences, the production key; then the DMG and one post
-   to the FB list (`docs/FB List Post.md`).
-7. **Planning - Modern look controls** for generated Forms (toggle switch, combo box, date display, calendar picker,
-   colour picker), then the Map view.
+Each item's detail is further down in this file (or the document named). IDs stay with an item when the order changes.
+
+| # | ID | Item | In short |
+|---|---|---|---|
+| 1 | T-01 | Test on the Mac | Merge, `tools/update.sh`, the Start here cases S-01 to S-32 (S-26: pages, the canvas; S-29 to S-32: editions, the Professional app, sign-in) |
+| 2 | T-02 | Form layout popup bug | It "pops back to automatic"; needs its log lines |
+| 3 | P1 | ~~New Lite / New Professional Project~~ (built, Mac test S-29) | Edition chosen at creation; menus, views and Generate follow the project |
+| 4 | P3+P4 | ~~Professional data layer~~ (built, Mac test S-31) | Read an existing ALS project; the app does everything through the API |
+| 5 | P2 | ~~Professional keeps Lite~~ (built with P3+P4) | Only Professional features added, under a valid licence |
+| 6 | P5 | ~~Server URL in the app's Settings~~ (built, Mac test S-30) | The ALS base URL, changeable without regenerating |
+| 7 | P6 | ~~Security and sign-in~~ (built, Mac test S-32) | Detect ALS security; login, token on every call, 401 signs in again; branded window, password in the Keychain |
+| 8 | PD-1 | Page designer, phase 4 | The generated app shows the pages: parts stacked, linked, Open Order / Go to |
+| 9 | PD-2 | Canvas follow-ups | Parts' order follows the cards; page links drawn on All Pages; stale part XIBs removed |
+| 10 | PD-3 | Filtering on pages | Fixed filters on parts and links; the user's filter at run time |
+| 11 | T-03 | Objective-C to FB toolbox | Port the Studio's `BeginCFunction` blocks (Pages view first) |
+| 12 | G-1 | Git for generated apps | Git on / off, server URL in Settings, a repository per app (GitHub or Git Server) |
+| 13 | D-1 | User guide as a book | Markdown -> PDF, one book for Lite, one for Professional |
+| 14 | PDF-1 | PDF Designer with the Page Designer | ECM headless, the FB client, Save as PDF Template |
+| 15 | R-1 | Lite release | Payments, signed licences, the production key, DMG, FB list post |
+| 16 | M-1 | Marketing: Lite as the seed | What Lite gives, what Professional adds, the upgrade path |
+| 17 | UI-1 | Modern look controls | Toggle, combo box, date display, calendar and colour pickers; then the Map view |
 
 ## From Imagery LogicBank Studio's ALS client (C++, reviewed 2026-12-05)
 
@@ -75,8 +80,10 @@ folder (`src/Project.cpp`, `src/ModelPy.cpp`). What it learned against live serv
     developer's own commits sit between, so a regeneration is a reviewable diff and a hand edit to a generated file
     is never lost.
   - **Creating the repository:** GitHub through its REST API with the token; a generic server through its own API
-    where it has one (Gitea / Forgejo / GitLab answer `POST /api/v1/user/repos` or similar - which server the author
-    runs decides), else the developer creates it once and App Builder only pushes. Every other operation is plain
+    the author's is the Mac App Store app **Git Server** (2026-12-05; not Gitea): repositories and users made in
+    its own window, git over HTTP with basic authentication (a Git Server user and password, kept in the Keychain).
+    No API for creating a repository is known, so with it the developer creates the project's repository once in
+    Git Server and App Builder only pushes (check on the Mac whether it offers more); other servers the same. Every other operation is plain
     `git` (`/usr/bin/git`, NSTask), the same for both.
   - Design first in `Generator App Design.md` (Git), FB only (no Python); a failed push never fails Generate App -
     the sheet says so. Until it is built the user guide (12.1) tells the developer to keep `FBapp/` under git.
@@ -295,8 +302,25 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
 
 - [ ] **Doing** - **The page designer** (author, 2026-11-27; Professional; `design/Page Designer Design.md`): phase 1
       (`tools/pages_reference.py`) and 2a (`Pages Model.incl`) done; 2b, the Pages view, built (2026-11-28), not yet on a
-      Mac (S-26). Next: a page dragged onto another, Show Page Flow Diagram in the Studio, `App Pages.incl` generated
-      from `Pages.json`, the XIBs per part, Save as PDF Template.
+      Mac (S-26). Phase 3, the XIBs and tags per part and the bindings' `...At` functions, built (2026-12-05, branch
+      `claude/page-designer`, S-26 steps 5-6). The Add Entity to Page sheet (the primary entity on New Page, attributes,
+      Detail / List / Tiles / List with detail, navigator, the part it follows) built (2026-12-05, S-26 steps 7-10).
+      The work area as a canvas of cards and connectors, as VCP's Stack Builder, in FB (`Page Designer Canvas.incl`,
+      built 2026-12-05, S-26 steps 11-15). Next: the parts' order following the cards; a link between pages drawn on All
+      Pages; phase 4, `App Pages.incl` from `Pages.json` (parts stacked,
+      linking, the focus, Go to); a page dragged onto another, Show Page Flow Diagram in the Studio, Save as PDF Template;
+      a part's stale XIBs removed when its page is renamed.
+- [ ] **Planning** - **Port the Studio's Objective-C to FB's toolbox** (author, 2026-12-05: FutureBasic and its Cocoa
+      toolbox before any Objective-C or C): `BeginCFunction` blocks in `Page Designer.incl` (the Pages view and the Add
+      Entity to Page sheet), `Rules Page.incl`, `Rules Model.incl`, `Licence Window.incl`, `Generate Progress.incl`,
+      `Branding.incl`. For each: what the toolbox covers (headers checked), ported; what it does not, kept with the gap
+      named. The Pages work area's canvas is written in FB from the start (`design/Page Designer Design.md`).
+- [ ] **Planning** - **Filtering on pages** (author, 2026-12-05: "we could filter as well and we'll work on filtering at a
+      later step"): a part's records narrowed beyond its relationship - a fixed filter (a status, a date range, the
+      signed-in user), a filter on a link between pages (Customers -> their *open* Orders), and the user's own filter
+      at run time over the search. Stored on the part or the association in `Pages.json`, shown on the connector's
+      badge in the canvas, run through the SQL Generator's filters (`AddFilterToQuery`) and ALS's `filter[...]`.
+      Reference first in `tools/pages_reference.py`. Design: `design/Page Designer Design.md` -> Filters (later).
 - [ ] **Doing** - **Bug:** Form layout popup - choosing "3 columns" pops back to "automatic". Diagnostics are in
       (`DesignFormColumnsChosen`): send the NSLog lines "Form layout popup: item …" and "Form layout of …".
 - [ ] **Doing** - A crash seen in the Studio (2026-11-24): not seen again since the crash fixes of 2026-11-27 (globals
@@ -439,6 +463,55 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
 - [ ] **Planning** - Carousel prototype in Test_Xib_View (collection view + Quick Look thumbnails).
 
 ## Professional edition - started 2026-11-25 (author: "we must not fall behind" on multi-user, three tiers)
+
+- [x] **Planning (1)** - **P1: New Lite Project / New Professional Project** (author, 2026-12-05). Two items in the Project
+      menu; the project's `edition` set at creation (`Project.json`); the Studio's menus, screens and views follow the
+      open project's edition (Professional ones only for a Professional project and a valid licence); the New Project
+      window differs (SQLite database / ALS project). Done when: a Lite and a Professional project open one after the
+      other each show only their own menus and views.
+      *Built 2026-12-05 (Group A):* Project > New Lite Project… / New Professional Project…; the pages headed the same;
+      Pages and Import / Export Rules hidden while a Lite project is open (`StudioUpdateCommands`, Menus.incl); the
+      Pages view refuses a Lite project; *Generate* names the edition it makes - **Generate Lite App** / **Generate
+      Professional App** (author: "the generate app menu item should be smart enough to know if the project is a light
+      edition or professional edition project"). Mac test: TEST_SCENARIOS S-29. Every new Professional command follows
+      the same rule: shown with the licence, and only while no project or a Professional one is open.
+- [x] **Planning (2)** - **P3 + P4: the Professional data layer on the API** (author, 2026-12-05). App Builder reads an
+      existing ALS project (never makes one) and generates an app whose list / get / insert / update / delete go to the
+      JSON:API (`App Data Professional.incl` on `ALS Client.incl`), behind the same app data interface as Lite.
+      **P2:** every Lite feature stays; only Professional features are added, under a valid Professional licence.
+      Done when: the Northwind ALS project generates an app that lists, adds, changes and removes records through ALS.
+      *Built 2026-12-05 (Group B):* `App Data Professional.incl` (queue, paging, S_CheckSum, merged answers),
+      `App Settings Server.incl` / `App Settings Database.incl` (the Settings window split by edition), Edition.incl's
+      Professional runtime list and start-up, Generate Professional App. `features/PROFESSIONAL_DATA_FEATURE.md`.
+      Mac test: S-31 (with a running Northwind ALS). Not yet: lookups by parent filter (all rows today).
+- [x] **Planning (3)** - **P5: the server's base URL in the generated app's Settings** (author, 2026-12-05), kept in the
+      user defaults like Lite's database folder (`App Settings.incl`). Done when: changing it points the app at another
+      server without regenerating.
+      *Built 2026-12-05 (Groups A and B):* a Professional app's Settings show **API Logic Server** (Use, Default):
+      `App Settings Server.incl`, where a Lite app has `App Settings Database.incl` (the folder). The main program's
+      `AppDataServerUse( url, security )` registers the generated address (never saved); the user's choice is the user
+      default `Server URL`; `App Data Professional.incl` reads `AppDataServerURL` for every request. Mac test: S-30.
+- [x] **Planning (4)** - **P6: security and sign-in** (author, 2026-12-05). App Builder detects whether the ALS project has
+      security on (`SECURITY_ENABLED` in its config / `.env`, a `security/` folder) and records it in `Project.json`;
+      the generated app then signs in with ALS's built-in login, keeps the token and sends it as Bearer on every call;
+      401 asks to sign in again; a server without login is told apart from a wrong password (Imagery LogicBank Studio's
+      `ApiClient` is the pattern). More login providers later. Done when: a secured ALS project's app asks for a login,
+      works with the token, and asks again when the token expires.
+      *Built 2026-12-05 (Group C):* `ALS Project.incl` reads `SECURITY_ENABLED` (`config/config.py`, `config/default.env`,
+      `.env`; folder, model file or GitHub) into `Project.json` `alsSecurity`; the API Logic Server Project page says
+      which. `App Sign In.incl` (Professional runtime): the sign-in window, shown at start when security is on and by
+      Log In; branded with a logo and a small copyright (author: "branded with a imagery logo and a small copyright.
+      The logo should be in the preferences") - the logo from Project Settings (*Sign-in logo*, empty: Imagery's), the
+      copyright the project's; "Remember the password" keeps it in the macOS Keychain, encrypted (author: "This
+      password needs to be stored as encrypted"), never elsewhere. `App Data Professional.incl`: no request before
+      sign-in, LogicBank Studio's messages (not reachable, no sign-in turned on, internal error, wrong password, session
+      expired), the password dropped once sent. Mac test: S-32. Later: other login providers (OIDC, Keycloak).
+- [ ] **Planning** - **Marketing: Lite as the marketplace's seed** (author, 2026-12-05: "the light edition is a seed
+      application for the marketplace ... we're gonna have to add some marketing materials at a later date"). Building
+      an app that integrates with API Logic Server stays Professional (`design/Editions Design.md`). Later: what Lite
+      gives free, what Professional adds (ALS, three tiers, pages, AI rules), the upgrade path in the app (Licence page,
+      Upgrade to Professional...), on the site and in the FB list post; the Imagery company material in the
+      imagery-business-systems repository, labels honest (Available / In development / Planned).
 
 Code in this repository for now (`src/Professional`, behind `Edition.incl`), moved to a private repository when sold.
 

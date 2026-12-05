@@ -21,9 +21,10 @@ toolbar on the part with the focus; the same entity twice on a page later; the W
 ## Words
 
 - **Page**: a navigation-bar item of the generated app. It has a title, an icon and its parts, top to bottom.
-- **Part**: one entity on a page, shown one of three ways:
-  - **Detail** (the author's "scalar"): one record in a Form;
+- **Part**: one entity on a page, shown one of four ways:
+  - **Detail** (the author's "scalar"): one record in a Form, with the navigator or without;
   - **List**: many records in a grid (with the tiles switch, as now);
+  - **Tiles**: the same records as cards (2026-12-05);
   - **List with detail**: a List and, below it, the Form of the row chosen (today's page, as one part).
 - **Association**: a named, directed link between two parts of a page, or from a part to another page, riding on a
   relationship of the model, with its cardinality (below). A part's *follows* and a page's *links* are associations.
@@ -54,6 +55,129 @@ A new view, **Pages**, beside Entity Definitions (toolbar and Project menu):
 - Saved in the project as `Pages.json`; the model diagram is unaffected.
 - With no `Pages.json`, App Builder proposes today's pages: one per entity, List with detail. *Start from the
   model's pages* fills the designer with them, to edit.
+
+## Adding a page and its entities (author, 2026-12-05)
+
+"The user clicks add page and then the first dialogue that comes up is select primary entity ... the user should be
+presented with the list of properties or the attributes for the entity to add to the page ... they also specify the
+type of view ... is it navigable ... they can click add entity to page."
+
+One sheet, **Add Entity to Page**, does every addition:
+
+```
+┌ Add an Entity to "Order Entry" ─────────────────────────────────────────┐
+│ Page title   [ Order Entry            ]        (New Page only)          │
+│ Entity       [ Orders               ▾ ]        (the primary entity first)│
+│ Shown as     [ Detail ▾ ]  Detail · List · Tiles · List with detail      │
+│ [x] Navigation: first, previous, next, last    (Detail only)            │
+│ Follows      [ Customers to Orders (1 : n) ▾ ]  (not on the first part)  │
+│ Attributes   [x] OrderID   (key: always on the page, read-only)          │
+│              [x] CustomerID                                              │
+│              [ ] ShipVia          ...            [All] [None]            │
+│                                         [Cancel]  [Add Entity to Page]   │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+- **New Page** opens it with a page title and the entity to choose: the **primary entity**, which becomes the page's
+  first part (the driver). Cancel, and no page is made. The title starts as the entity's name.
+- **Add Entity…** (a button over the page's parts, and on the page's right-click menu), a drop from the palette or a
+  double-click in it open it for the next part: the entity (already chosen on a drop), how it shows, its attributes,
+  and the part it **follows**, defaulted to the relationship the model proposes (`PagesProposedLinks`); *Not linked*
+  is offered too.
+- **Shown as:** *Detail* (one record, the author's "scalar"), *List* (a grid of records), *Tiles* (the records as
+  cards, Record Tiles.incl: the author's "grid"), *List with detail* (a List and the Form of its row).
+- **Navigation** (Detail only): the record navigator - first, previous, next, last - over the records the part has
+  (the driver: the entity's; a follower: those of the part it follows). On by default for the first part, off after.
+- **Attributes:** every attribute of the entity, in the model's order, checked unless the designer hid it in Entity
+  Definitions; the key's are checked and cannot be unchecked (shown read-only when the database makes them). Only
+  the checked ones get controls in the part's XIB and columns in its List; an unchecked one keeps its tag's place.
+- **Double-click a part** to open the same sheet on it (its entity fixed) and change any of it.
+- The generated app (Professional, with pages) lists **the pages** in its navigation bar, not the entities as the Lite
+  edition does (phase 4).
+
+In `Pages.json` a part gains `"attributes"` (the checked names, in the model's order; absent: all, as before) and
+`"navigator"` (true or false; Detail only); `"display"` gains `"tiles"`. The check reports an attribute the entity
+does not have and a key left out.
+
+## The work area as a canvas (author, 2026-12-05, after VCP's Stack Builder)
+
+"This work area should contain a very similar look to Visual Control Plane's designer ... a drag and drop environment
+with tiles or cards that can be moved around in the workspace; the connections between each card ... represent the
+relationship." And: "the sections within a page are related through the model and the pages are related through the
+model."
+
+**What VCP does** (read-only, `src/ui/CanvasBase.*`, `StackBuilderView.cpp`, Wt): a pill tray of resources over a
+canvas; each node a card at its own `x, y` (saved with the stack), dragged with the mouse and saved on release; a
+connection is `{ source, target, label }`, drawn as a dashed SVG line with an arrowhead and a badge at its midpoint;
+each card has 8 anchors (top and bottom at 25 / 50 / 75 %, left and right at the middle) and the connector takes the
+shortest of the 64 pairs, so it follows the cards wherever they are dragged; right-click a card for its menu,
+double-click to configure it.
+
+**The same in the Studio** (in FB, `Page Designer Canvas.incl`, built 2026-12-05): the Studio's window keeps its navigation bar on the left
+(the pages) and its toolbar at the top (New Page..., Add Entity..., Show Page Flow Diagram); the work area is a canvas,
+at two levels:
+
+```
+ Page: Customer Orders                                    Page flow (all pages)
+┌──────────────────────┐                                 ┌──────────────────┐  Customer's orders  ┌──────────────┐
+│ Customers · Detail   │                                 │ Customer Orders  │ ─ ─ ─ 1 : n ─ ─ ─ ▶ │ Order        │
+│ driver, navigation   │                                 │ Customers  Orders│   Open Order        │ Order  Items │
+└──────────┬───────────┘                                 └──────────────────┘                     │ Summary      │
+           ┊ Customers to Orders  1 : n                                                           └──────────────┘
+┌──────────▼───────────┐
+│ Orders · List        │──── Open Order ▶ (to the page Order)
+└──────────────────────┘
+```
+
+- **A page's canvas** (a page chosen in the navigation bar): each part a card - entity, how it shows, navigation, the
+  number of attributes. The connector between two cards is the part's **association** (`follows`): its name and
+  cardinality on the badge, the arrow toward the part that receives the record. The model proposes it (the sheet's
+  Follows); nothing is related by hand that the model does not relate.
+- **The page flow canvas** (the top of the navigation bar, *All Pages*): each page a card listing its parts; the
+  connectors are the **links between pages** (drill-in), from the part they start at, labelled with the association's
+  name - the Page Flow diagram, live and editable.
+- **Cards move freely**; their place is saved (`"x"`, `"y"` on a part; on a page for the flow canvas) and the
+  connectors follow (VCP's anchors: the shortest of the 64 pairs). On a page, the order of the parts in the generated
+  app is to be the cards' order from top to bottom (then left to right), so dragging a card above another reorders the
+  page (not yet: the parts keep the order they were added in, since a part follows one above it and moving it means
+  renumbering what follows it).
+- **Adding:** drag an entity from the palette onto the canvas (the card lands where it is dropped), or New Page... /
+  Add Entity... - the sheet in each case (above).
+- **Relating:** drag from a card's edge onto another card: on a page, the sheet offers the associations the model has
+  between the two entities (the part's Follows); on the flow canvas, the links between the two pages. Not related in
+  the model: the sheet says so and nothing is drawn.
+- **Right-click a card:** Change Part... / Open Page, Remove; on a connector: Change Association..., Remove.
+  **Double-click a card:** the sheet on a part; the page's canvas on a page card.
+- **Written in FutureBasic with FB's Cocoa toolbox, no Objective-C** (author, 2026-12-05: "we need to use FutureBASIC
+  and the toolbox calls to Cocoa before writing any Objective-C or C"). Every call below is in FB's headers
+  (`Toolboxes/Headers/CocoaUI`, FB 7.1.6): the canvas is a subclassed view (`ViewSC`) in a scroll view,
+  `ViewSetFlipped`; it draws in `_viewDrawRect` - connectors with `BezierPathInit`, `BezierPathMoveToPoint`,
+  `BezierPathLineToPoint`, `BezierPathSetLineDash`, `BezierPathStroke`, arrowheads with `BezierPathStrokeFillPolygon`,
+  badges with `BezierPathStrokeFillRoundedRect` - in the system colours, so light and dark mode follow. Cards are
+  subviews (a box with labels); `_viewMouseDown` / `_viewMouseDragged` / `_viewMouseUp` move them
+  (`ViewSetFrameOrigin`, `ViewSetNeedsDisplay` for the connectors) and start a connector from a card's edge;
+  `_viewMenuForEvent` gives the right-click menus; `ViewRegisterForDraggedTypes` with `_viewDraggingEntered` /
+  `_viewPerformDragOperation` takes the palette's drop. Objective-C only for what the toolbox lacks, and then said so.
+  The connector rule, `smartAnchors`, goes into `tools/pages_reference.py` first and is tested there.
+
+**The author's example**, on Northwind:
+
+1. Page *Customer Orders*: Customers (Detail, the driver, with navigation) and Orders (List), connected by *Customers to
+   Orders* (1 : n): the list shows the current customer's orders.
+2. A link from the Orders card to the page *Order*, named *Open Order*: in the generated app the Orders List has an
+   **Open Order** button in its title row, and a double-click on a row does the same (one link: the double-click
+   follows it; several: the button is a menu, the double-click takes the first).
+3. Page *Order*: Orders (Detail, the driver, opened on the chosen order), Order Details (List, follows Orders: 1 : n),
+   and a **Summary**: a third part on Orders itself, Detail, no navigation, *the same record* (1 : 1), showing only the
+   order's totals. A total kept by the business rules (`Order.AmountTotal = sum( OrderDetail.Amount )`, LogicBank
+   for FutureBasic) is an attribute like any other, stored or derived (`Derived Attributes Design.md`); the Summary
+   needs no new kind of part. Shown read-only when a rule writes it.
+
+All of this is in `Pages.json` already (parts, `follows`, `links`, the same-record association) except the cards'
+places. Phase 2c builds the canvas; phase 4 the Open Order button and the double-click.
+
+**Filters (later; `BACKLOG.md`):** a part's records narrowed beyond its relationship (Customers -> their *open* orders,
+the signed-in user's), on a part or on an association; shown on the connector's badge.
 
 ## Links, from the relationships
 
@@ -225,13 +349,37 @@ components such as the individual layouts in multi-entity pages designed by the 
    display and link changed in place, Remove Part keeping the others' links (and the page's links) right; Start from
    the Model's Pages; every change saved and checked, the problems shown. **2c, next:** a page dragged onto another
    (its links), page icons, parts reordered by drag, Show Page Flow Diagram. Remaining of 2 (Cocoa drag and drop: the palette as a drag source, the page as a drop target;
-   the sheet on drop; a page dragged onto another, the sheet of their associations; Show Page Flow Diagram). The
+   the sheet on drop; a page dragged onto another, the sheet of their associations; Show Page Flow Diagram). **The
+   canvas, built (2026-12-05, not yet on a Mac):** `Page Designer Canvas.incl`, in FB with FB's toolbox (a subclassed
+   view; "The work area as a canvas"): This Page and All Pages, cards moved and their places saved, connectors from the
+   model, a connector drawn from a card's circle to relate two parts, drop, double-click and right-click; the
+   geometry from `tools/pages_reference.py` (`canvas_place`, `page_place`, `smart_anchors`, `canvas_hit`, `relate`).
+   Not yet: a link between pages drawn on All Pages (still the sheet of 2c), the parts' order following the cards. The
    associations, the links between pages and the diagram are in phase 1's reference already.
 3. Parts with a tag base (XIB and binding generators); today's pages regenerated the same way, so nothing changes
-   for a project without `Pages.json`.
+   for a project without `Pages.json`. **Built (2026-12-05, not yet on a Mac):** `Page Parts.incl` names each part
+   (`PagePartName`: "OrderEntryOrders", the entity's second part on a page "...2"; `PagePartNib`: "Order Entry -
+   Orders Form" / "... List"); Generate App, for a Professional project whose pages pass the check, writes every
+   part's XIBs (`XibGeneratePart`) and its constants in `Model Tags.incl` (`_orderEntryOrdersView`, its fields, its
+   List 20000 above), and lists the XIBs in the project; the bindings got `...At` functions that take the Form's tag
+   (`<Entity>RecordToFormAt( aRecord, formTag )`, `FormToRecordAt`, `FormSetUpAt`, `FillLookupAt`) or the table's
+   (`RecordsToListAt( records, tableTag )`), the old names one-line calls of them with the entity's own tags. The
+   check reports two parts with the same name. Reference: `part_name`, `part_nibs`, `part_constants` in
+   `tools/pages_reference.py`; the generated bindings' shape linted by `tools/check_app_pages.py`. Not yet: the parts
+   on a page (phase 4), and a part's XIBs left behind when a page is renamed or a part removed (delete them by hand
+   for now).
 4. The generated app: pages of parts, linking, the focus; the links between pages (Go to, the crumb trail, Back).
 5. The invoice example on Northwind (Order Entry) as a test scenario; then the samples (Customs: an entry with its
    lines and its fees).
+
+## Decided (author, 2026-12-05, starting phase 3)
+
+1. Requirements: this document as written.
+2. The generated app first (phases 3 and 4), the designer's remaining work (2c) alongside.
+3. Running pages wait for the ALS data layer: the pages are written against the app's data interface (`App Data
+   *.incl`), and a page of several parts is not run on the Lite edition's SQLite.
+4. Generate App overwrites a part's XIBs (no merge with the developer's changes for now; "The screens as XIBs" keeps
+   the merge as the later step). Save saves the part with the focus; a change in another part waits for its turn.
 
 ## Decided (author, 2026-11-27)
 

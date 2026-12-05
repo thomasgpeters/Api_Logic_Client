@@ -10,6 +10,7 @@ Checks, on each ALS project folder (made with `ApiLogicServer create`):
     with the parent's keys, and a lookup on every single-column key to a parent (Employee has two,
     to Department; Order -> Location is composite and has none); display columns that exist
   - GitHub addresses parse into repository, branch and path (no network)
+  - security: SECURITY_ENABLED from config/config.py, config/default.env and .env (ten cases, no project needed)
 With --github, also reads public repositories over raw.githubusercontent.com, as the Studio does
 (main, else master; database/models.py, else ui/app/app_model.yaml, else ui/admin/admin.yaml).
 """
@@ -239,6 +240,50 @@ def studio_model(als, display_model=None):                # ALSProjectStudioMode
 
 
 # --- the test --------------------------------------------------------------------------------
+SECURITY_FILES = ['config/config.py', 'config/default.env', '.env']    # read in this order: the later one wins
+
+
+def security_setting(text, is_env):                       # ALSProjectSecuritySetting
+    """The SECURITY_ENABLED a file sets: True, False, or None when it sets none.
+    config.py (older projects): a literal `SECURITY_ENABLED = True / False`; a line that reads the environment
+    (os.getenv) sets nothing. An env file (config/default.env, .env): `SECURITY_ENABLED = value` or
+    `SECURITY_ENABLED=value`, quotes allowed, `export ` allowed; as ALS's config.py decides, any value but
+    false / no (and empty) is on."""
+    found = None
+    for line in (text or '').replace('\r', '\n').split('\n'):
+        t = line.strip()
+        if t.startswith('#'):
+            continue
+        if t.startswith('export '):
+            t = t[len('export '):].strip()
+        if not t.startswith('SECURITY_ENABLED') or '=' not in t:
+            continue
+        name, value = t.split('=', 1)
+        if name.strip() != 'SECURITY_ENABLED' or value.startswith('='):
+            continue                                                  # SECURITY_ENABLED_X, or ==
+        value = value.split('#', 1)[0].strip().strip('"').strip("'").strip()
+        if is_env:
+            if value:
+                found = value.lower() not in ('false', 'no')
+        elif value in ('True', 'False'):
+            found = value == 'True'
+    return found
+
+
+def security_on(texts):                                   # ALSProjectSecurityFromTexts
+    """texts: config/config.py, config/default.env, .env (None when missing). Off unless a file turns it on."""
+    on = False
+    for i, text in enumerate(texts):
+        setting = security_setting(text, i > 0)
+        if setting is not None:
+            on = setting
+    return on
+
+
+def read_security(folder):                                # ALSProjectReadSecurity
+    return security_on([read_file(os.path.join(folder, p)) for p in SECURITY_FILES])
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     if '--test' not in sys.argv:
@@ -257,6 +302,23 @@ def main():
     check('GitHub addresses: repository, branch and path (or not an address)',
           all(github_parts(a) == want for a, want in cases.items()),
           {a: github_parts(a) for a in cases})
+
+    nw_config = '''    SECURITY_ENABLED = os.getenv("SECURITY_ENABLED",False)
+    if os.getenv('SECURITY_ENABLED'):  # e.g. export SECURITY_ENABLED=true
+        SECURITY_ENABLED = security_export not in ["false", "no"]  # NO SEC
+'''
+    cases = [((nw_config, 'SECURITY_ENABLED = false\n', None), False, 'ALS 17 (config.py reads the environment; default.env false)'),
+             ((nw_config, 'SECURITY_ENABLED = true\n', None), True, 'default.env true'),
+             ((nw_config, 'SECURITY_ENABLED = false\n', 'SECURITY_ENABLED=true\n'), True, '.env overrides default.env'),
+             ((nw_config, 'SECURITY_ENABLED = true\n', 'export SECURITY_ENABLED="no"\n'), False, '.env no, quoted, export'),
+             (('    SECURITY_ENABLED = True  # you must also: ApiLogicServer add-db\n', None, None), True, 'older config.py literal True'),
+             (('    SECURITY_ENABLED = False\n', None, None), False, 'older config.py literal False'),
+             ((None, '# SECURITY_ENABLED = true\nSECURITY_ENABLED_X = true\n', None), False, 'comments and other names ignored'),
+             ((None, "SECURITY_ENABLED = 'sql'  # on\n", None), True, 'any value but false / no is on, comment after it'),
+             ((None, 'SECURITY_ENABLED =\n', None), False, 'empty value: off'),
+             ((None, None, None), False, 'no files: off')]
+    for texts, want, what in cases:
+        check(f'security: {what}', security_on(list(texts)) == want, security_on(list(texts)))
 
     for project in args:
         name = os.path.basename(project.rstrip('/'))
@@ -287,6 +349,7 @@ def main():
         lookups = {(r, x['name']): x['lookup'] for r, res in model.items() for x in res['attributes'] if 'lookup' in x}
         bad = [k for k, l in lookups.items() if l['display'] not in {x['name'] for x in model[l['entity']]['attributes']}]
         check(f'{name}: {len(lookups)} lookups, each display column a column of its parent', lookups and not bad, bad)
+        check(f'{name}: security read from config (a bool)', isinstance(read_security(project), bool))
         if name == 'nw':
             check('nw: Employee has two lookups to Department (WorksFor, OnLoan)',
                   lookups.get(('Employee', 'WorksForDepartmentId'), {}).get('entity') == 'Department' and
