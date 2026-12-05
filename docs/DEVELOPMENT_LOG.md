@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — New Professional Project: Folder or File, and Git (GitHub or another server)
+
+The author, on the white-card build: "We only need one drop area for both folder and files. also, put the GitHub as
+Git, and allow generic git repositories as well. maybe use radio group." Three tabs now: **Folder or File** (one drop
+area, one **Choose…** whose panel takes a folder or a model file), **Git** (a radio group, GitHub or Another Git
+server, the address, Read) and **Running Server**. Another Git server is cloned with `/usr/bin/git clone --depth 1`
+into `Application Support/.../Git Clones/<repo>` and read as a folder (`ALSProjectReadGit`, FB's NSTask wrapper; git
+asks nothing - `GIT_TERMINAL_PROMPT=0`, ssh in batch mode - and its message is shown when the clone fails). The drop
+icon had drifted far above its label in the author's screenshot: Cocoa shares a view's growth among its flexible
+margins in proportion to their sizes, so the two now sit together in one small view centred in the well
+(`ALSProjectDropWellCentre`). Tag 414 (the Model File button) is the GitHub radio; 427 the Another Git server radio.
+To check on a Mac: B-05.
+
 ## 2026-12-05 — New Professional Project: one tab at a time, on a white card
 
 The author's build of the tabs (screenshot: "it's all wrong") had the tabs and the drop box at the bottom of the card,

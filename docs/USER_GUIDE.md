@@ -102,17 +102,16 @@ If a project with that name already exists, App Builder asks whether to **open i
 *Project → New Professional Project…* (⇧⌘N), or **New Professional Project…** on the New Lite
 Project page, starts from the model API Logic Server generated (its resources, attributes, keys and
 relationships) instead of a database. Name the project, then point App Builder at the ALS project with one
-of the four tabs in the card:
+of the three tabs in the card:
 
 | Tab | What you do |
 |---|---|
-| **Folder** | **Choose Folder…**, or drop the ALS project's folder on the drop zone (its `database/` or `ui/` folder works too) |
-| **Model File** | **Choose Model File…**, or drop `database/models.py` (or `ui/app/app_model.yaml`, `ui/admin/admin.yaml`) |
-| **GitHub** | type or paste a **public repository's address** (`https://github.com/owner/repo`, or `…/tree/<branch>/<subfolder>`), then **Read** (or Return) |
+| **Folder or File** | **Choose…**, or drop on the drop area the ALS project's folder (its `database/` or `ui/` folder works too) or its model file (`database/models.py`, `ui/app/app_model.yaml` or `ui/admin/admin.yaml`) |
+| **Git** | choose **GitHub** or **Another Git server**, type or paste the repository's address, then **Read** (or Return). GitHub: a **public repository** (`https://github.com/owner/repo`, or `…/tree/<branch>/<subfolder>`), read over HTTPS. Another Git server (GitLab, Bitbucket, your company's own): `https://…/repo.git` or `git@server:owner/repo.git`, cloned with `git` (Xcode's command line tools); a private repository uses your own git set-up (an SSH key or a credential helper) - App Builder never asks for a password |
 | **Running Server** | **Connect to a Running Server…**: the server form (below) |
 
-The line under the tabs says what the chosen tab asks for. The page opens on Folder; on Folder and Model File the
-drop zone fills the tab (a download icon, *Drop folder or file*), and either tab takes a folder or a model file.
+The line under the tabs says what the chosen tab asks for, and only that tab's controls show. The page opens on
+Folder or File, where the drop area fills the tab (a download icon over *Drop folder or file*).
 
 The page shows what the model holds and where it came from, and fills in the Project Name. Enter
 the **API Server** the generated app will talk to (`http://localhost:5656` by default) and click

@@ -61,7 +61,9 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    A view added to a XIB card after the page is laid out gets no autoresizing from the XIB size: its frame is taken
    in the card as it is now, grown with the window. And a transparent view (a drop zone) added after a control sits
    over it and takes its clicks. **Guard:** place such views as autoresizing would have from the XIB's size
-   (`ALSProjectIntoCard`), and add clickable controls last, so nothing lies over them.
+   (`ALSProjectIntoCard`), and add clickable controls last, so nothing lies over them. Cocoa shares the growth among
+   a view's flexible margins **in proportion to their sizes**, not evenly: views meant to stay together (an icon over
+   its label) go in one container with equal margins (`ALSProjectDropWellCentre`).
 7. **The splitter moved the white cards, not the List and the Form** (2026-11-28). A part loaded with `nibview` is
    the nib's own `NSView`, whose tag FB keeps in its own records; Cocoa's `viewWithTag:` never finds it. **Guard:**
    find FB's views through FB (`fn WindowViewWithTag( window, tag )`) and hand them to the C; Cocoa's lookup only
