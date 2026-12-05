@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Landing pages for the free modules
+
+The author: "make landing pages for the free modules too". `/sql-generator/`, `/logicbank/` and `/web-toolkit/` are
+now landing pages like the examples' (`landing()`): a lead, the download buttons with Read the README and Read the
+user guide, a picture (the SQL Generator's object model, LogicBank's rules diagram, the Orders example in a browser),
+What it does, The downloads. Each README moved to `readme.html` beside it, with the downloads and Back to the summary.
+The text is in `MODULE_PAGES` in `tools/make_site.py`. Checked in headless Chromium, desktop and phone.
+
 ## 2026-12-05 — Northwind: a landing page like the Responsive Window's
 
 The author: "make a landing page for the Northwind example too". `/examples/northwind/` now has the same layout as

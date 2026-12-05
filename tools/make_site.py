@@ -44,6 +44,56 @@ SITE_URL = 'https://thomasgpeters.github.io/imagery-fb-site/'   # fb.imagery-bus
 APP_BUILDER_RELEASED = False
 YEAR = '2026'
 
+# each module's landing page (author, 2026-12-05: "make landing pages for the free modules too"): a lead, a picture,
+# what it does, what each download holds; the README moves to readme.html
+MODULE_PAGES = {
+    'sql-generator': {
+        'lead': 'Use a SQL database from FutureBasic without writing the SQL yourself. Describe each statement with '
+                'dictionaries and arrays (its tables, columns, joins and filters) and the SQL Generator writes safe, '
+                'parameterized SQL for SQLite.',
+        'picture': ('src/SQLGeneratorExample/SQL Generator Diagram.png', 'The SQL Generator: a query is a dictionary of arrays'),
+        'shows': ['SELECT, INSERT (one row or many), UPDATE and DELETE, described as dictionaries',
+                  'Joins and filters, with AND and OR',
+                  'Every value bound to a placeholder, never pasted into the SQL',
+                  'Table and column names quoted for you',
+                  'An UPDATE or DELETE with no filter is refused: it never changes a whole table',
+                  'Rows come back as an array of dictionaries'],
+        'downloads': [('The module and a one-file demo', 'the module\'s four files and a demo of about 40 lines: run it and '
+                       'watch the SQL it wrote and the rows it read back'),
+                      ('The example app', 'a complete project: ten examples on a CRM database, each showing the FB, the SQL '
+                       'it produced, its values and the result; a Help window with the user guide')],
+    },
+    'logicbank': {
+        'lead': 'Business rules for your FutureBasic app, declared once and enforced on every save. Say what must be true '
+                '(an order\'s total is the sum of its items; a balance never goes over the credit limit) and the engine '
+                'keeps it true, whatever changes and in whatever order.',
+        'picture': ('src/LogicBankExample/LogicBank Diagram.png', 'LogicBank for FutureBasic: the example\'s rules'),
+        'shows': ['Sums and counts kept up to date on the parent, as children are added, changed or deleted',
+                  'Formulas, and values copied from a parent',
+                  'Constraints: a save that breaks one is refused and rolled back, with a message you can show',
+                  'Parent checks and delete actions (prevent, or delete the children)',
+                  'Rules written as FB functions; the engine is FB too',
+                  'Works with data in memory or in SQLite (with the SQL Generator)'],
+        'downloads': [('The example app', 'the module and an example on Customer, Order and Item with no database: the rules '
+                       'in plain words, and a story of thirteen saves run a step at a time; a Help window with the user guide')],
+    },
+    'web-toolkit': {
+        'lead': 'Web applications written in FutureBasic. You write FB, the widgets of a page and the functions their events '
+                'call, and the toolkit serves the page to any browser. Clicks reach your FB code in the background; the page '
+                'never reloads.',
+        'picture': ('docs/brief/orders-web.png', 'The Orders example in a browser'),
+        'shows': ['Pages built from widgets in FB: fields, buttons, tables, tabs, messages',
+                  'Events answered in the background (AJAX): only what changed comes back',
+                  'A page lifecycle, sessions, and light and dark themes',
+                  'Pages laid out in XIB files, with the Layout Tool',
+                  'Your business logic in FB on the server: LogicBank\'s rules, the SQL Generator\'s queries',
+                  'Behind nginx (FastCGI); a preview, version 0.9'],
+        'downloads': [('The module', 'the toolkit\'s files, its web.js and web.css, the app template, the Layout Tool and the '
+                       'user guide'),
+                      ('The Orders example', 'customers, orders and items on a web page, every save through LogicBank\'s '
+                       'rules, kept in SQLite; how to run it with nginx')],
+    },
+}
 MODULES = [
     {'slug': 'sql-generator', 'name': 'SQL Generator', 'folder': 'src/SQLGeneratorExample', 'zip': 'SQL-Generator-Example-App',
      # the gentle start (author, 2026-11-27): the module's four files and the one-file demo, nothing more
@@ -504,7 +554,23 @@ def build(out):
         else:
             buttons = (f'<p><a class="button" href="../downloads/{m["zip"]}">Download the example (zip)</a>'
                        f'<a class="button secondary" href="../help/{m["slug"]}/index.html">Read the user guide</a></p>')
-        body = after_title(markdown_to_html(readme), buttons)
+        readme_buttons = buttons.replace('</p><p>', '</p>\n<p>').split('</p>')[0] + \
+            f'<a class="button secondary" href="index.html">Back to the summary</a></p>'
+        write(out, f'{m["slug"]}/readme.html', page(m['name'] + ': README', after_title(markdown_to_html(readme), readme_buttons), 1, m['blurb']))
+        info = MODULE_PAGES[m['slug']]
+        picture = None
+        if os.path.exists(os.path.join(ROOT, info['picture'][0])):
+            os.makedirs(os.path.join(out, m['slug']), exist_ok=True)
+            shutil.copy(os.path.join(ROOT, info['picture'][0]), os.path.join(out, m['slug'], 'Picture.png'))
+            picture = ('Picture.png', info['picture'][1])
+        first = buttons.split('</p>')[0][len('<p>'):]
+        landing_buttons = first.replace('<a class="button secondary" href="../help/',
+                                        '<a class="button secondary" href="readme.html">Read the README</a><a class="button secondary" href="../help/', 1)
+        body = landing('free module &middot; MIT', m['name'], info['lead'], landing_buttons, picture,
+                       [('What it does', bullets(esc(t) for t in info['shows'])),
+                        ('The downloads', bullets(f'<strong>{esc(t)}</strong>: {esc(d)}' for t, d in info['downloads']))],
+                       'Free, MIT: use it in free or commercial apps, change it, share it. Made by Imagery Business Systems, LLC, '
+                       'along with the <a href="../index.html">other FutureBasic tools</a> on this site.')
         write(out, f'{m["slug"]}/index.html', page(m['name'], body, 1, m['blurb']))
         help_dir = os.path.join(out, 'help', m['slug'])
         os.makedirs(help_dir, exist_ok=True)
