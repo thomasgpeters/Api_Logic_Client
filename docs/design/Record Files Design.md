@@ -70,6 +70,33 @@ What the generator would write per entity, as the example's `Orders Records.incl
   pages do not change; LogicBank for FutureBasic's rules run the same way (its data layer is already separate,
   as `Data Memory.incl` shows).
 
-Open before it is offered: record checksums; text wider than 255 bytes; changing a record's layout (a new column
+Open before it is offered: record checksums; text wider than 255 bytes (below: a memo file); changing a record's layout (a new column
 means rewriting the file - the generator would write a converter); several processes at once (`open "R"` is
 exclusive: one app at a time).
+
+## Long text: a memo file (proposed, 2026-12-05)
+
+Author: "255 characters ... is not good for large text like for an application like a curriculum based learning
+application, where the paragraphs are big." A record must keep its fixed size (that is what makes record n one seek
+away), so a `Str255` field cannot grow, and a `CFStringRef` field would store a pointer, not the text.
+
+The answer dBase gave its memo fields: the text lives in a second file beside the record file, and the record holds
+only where it starts.
+
+- **The record:** a `long` per long-text column (`long lessonBodyMemo`): the text's first block in the memo file,
+  0 when there is none. The record stays small and fixed; short text stays in `Str63` / `Str255` fields.
+- **The memo file** (`<Entity>.memo`): `open "R"` with fixed blocks of 512 bytes. Block 0 is the header (magic,
+  version, block size, first free block). A text is UTF-8 in a chain of blocks, each 8 bytes (next block, bytes
+  used) and 504 of text: no length limit, a 3,000-character paragraph is six or seven blocks.
+- **The calls** (`Record Memo.incl`), CFStringRef in and out, so the app never sees a Pascal string:
+  `fn RecordMemoWrite( memoFileID, firstBlock, text ) as long` writes the text (re-using the old chain's blocks,
+  freeing what is left over) and returns the first block to keep in the record; `fn RecordMemoRead( memoFileID,
+  firstBlock ) as CFStringRef`; `fn RecordMemoFree( memoFileID, firstBlock )` when the record is deleted.
+- **Space** is reused through a free list, as the record file's slots are; nothing has to be compacted.
+- **Searching** long text is not done through an index (an index key is at most a few hundred bytes); a search reads
+  the memos, or the app keeps a short key field (a title) indexed beside it.
+- **Recovery:** a chain is written before the record that points to it, so a stop leaves at worst an unreferenced
+  chain; the open-after-a-stop check can rebuild the free list from the records' memo columns.
+- **App Builder:** a text column longer than 255 in the model becomes a memo column (`long ...Memo`) and a memo file
+  for the entity.
+

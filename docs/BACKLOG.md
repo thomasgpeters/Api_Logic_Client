@@ -727,6 +727,9 @@ announced on the FutureBasic list. Parts per sample: `README.md` (use case, user
 - [ ] **Planning** - A stop in the middle: Force Quit during a Run, open again - recovered, Check sound.
 - [ ] **Planning** - Record checksums, before it is offered in App Builder.
 - [ ] **Planning** - App Builder: "Record files with B-tree indexes" as a data choice beside SQLite.
+- [ ] **Proposed** - Long text in record files: a memo file (`Record Memo.incl`, blocks of 512 bytes chained, a free
+  list; the record keeps the first block's number), so paragraphs have no 255-character limit (author, 2026-12-05:
+  a curriculum app's paragraphs). Design: `design/Record Files Design.md`, "Long text: a memo file".
 
 ## The FutureBasic site (`features/SITE_FEATURE.md`)
 
