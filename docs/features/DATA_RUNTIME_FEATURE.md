@@ -64,3 +64,15 @@ layout (build order checked).
 - [ ] Generate App; the project builds with the Data files first in the Runtime group
 - [ ] NSLog shows "Data: opened …/Database/db.sqlite" at launch
 - [ ] Test_Xib_View still lists, inserts, updates and deletes persons (builder changes)
+
+## The database's folder (2026-12-05)
+
+Author: "The generated app should also have a settings dialogue ... the database with a button to open the folder ...
+The location is a folder setting for where the database lives". `App Settings.incl` (runtime, after `App Toolbar.incl`)
+adds *Settings…* (⌘,) to the application menu (`AppSettingsMenu`, called by the generated `.main` after `BuildMenus`):
+the database's folder and file, Choose…, Default, Show in Finder. The menu item and the buttons answer through
+`MenuItemSetActionCallback` / `ControlSetActionCallback`, so the app's own Menus.incl and EventHandlers.incl (templates,
+never overwritten) need nothing. The folder is the user default `Database Folder`; `Data Model.incl` keeps the default
+database (`gDataDefaultDatabase`, from `DataDatabaseFound`) and `DataDatabaseUpdate` picks the chosen folder's file
+while it is there. Choose closes the database first (its last changes written into the file), copies it (or uses the
+one already there), then `DataOpen` and `ShellShowPage` show its records. Verify: G-08.

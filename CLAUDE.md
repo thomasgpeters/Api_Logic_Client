@@ -47,7 +47,7 @@ mode work without extra code).
   - `ERD Generator.incl` — Model > Show Model Diagram: `<project>/Model ERD.html` from the `Templates/ERD` page, the model and `Rules.json`.
   - `Project Tiles.incl` — the Welcome page's projects as tiles (three across: the target's icon, name, description, created and author) and the search above them; a List / Tiles switch.
   - `Recent Projects.incl` — the Recent Projects list (`Recent Projects.json` in Application Support, 200 kept), shown on the Welcome view, filtered by the search.
-  - `Settings Window.incl` — App Builder > Settings… (⌘,): the Default project view (List or Tiles).
+  - `Settings Window.incl` — App Builder > Settings… (⌘,): the Workspace (its folder: Choose…, Default, Show in Finder; `StudioWorkspaceURL`) and the Default project view (List or Tiles).
   - `ALS Model.incl` — an ALS project's model, parsed as text (never run): `database/models.py`, else `app_model.yaml` / `admin.yaml` (attributes, keys, relationships, display column).
   - `ALS Project.incl` — where that model is: an ALS project folder, a model file, or a public GitHub repository (raw.githubusercontent.com); the copy in `<project>/ALS Model/`; the ALS model -> the Studio's.
   - `Open ALS Project.incl` — the API Logic Server Project view (`ALSProjectView.xib`): point at the ALS project (type, Folder…, Model File…, or drop on a subclassed view) → a project (the Professional catalyst).
@@ -106,6 +106,7 @@ mode work without extra code).
     LogicDelete). Rules are FB functions registered with `@fn` and called through a C cast.
   - `App Data Lite.incl` — the app's data interface (list / save / remove / login, answers in `AppDataDone`), Lite edition: SQLite + the rules engine.
   - `App Shell.incl` — the generated app's frame: nav bar, header, footer, pages, theme menu (`features/APP_SHELL_FEATURE.md`); its buttons are pills (`Pill Buttons.incl`, `gThemePillButtons`).
+  - `App Settings.incl` — the app's Settings… (⌘,): the database's folder (Choose…, Default, Show in Finder; user default `Database Folder`, read by `Data Model.incl`); it answers through callbacks, so the app's templates need nothing.
   - `Binding Support.incl`; `Auto Complete.incl` (a foreign key as a text field that finds the parent record as you type: the list under or over the field, the key kept behind the scenes; its settings in App Builder's row under the Control popup); `Record Popover.incl` (a lookup Dropdown's info button: the chosen parent's details in a popover); `Record Tiles.incl` (a List's records as tiles, three or four across: the name as a subheading, other fields smaller; a Grid / Tiles switch in the List card's title row). `ALS Client.incl`, `ALS Binding.incl`, `ALS App.incl` are no longer copied into apps: the start of the Professional runtime, to move to its private repository.
 - `src/Templates/AI/` — the Rules page's prompt (`Rules Prompt.md`) and the answer's JSON schema, copied into the workspace with the other templates so the prompt can be tuned there.
 - `src/Templates/` — starting files for generated apps, copied only when missing

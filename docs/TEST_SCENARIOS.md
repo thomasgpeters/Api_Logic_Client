@@ -66,6 +66,15 @@ Purpose: Settings chooses how the Welcome page opens.
 2. Choose List, close the window, quit and start App Builder. -> The Welcome page opens with the list.
 3. Set it back to Tiles. -> The Welcome page shows tiles at once.
 
+### S-06a The workspace in Settings
+Purpose: Settings shows the workspace, opens it, and moves it.
+1. App Builder menu, Settings... (Command-,). -> Workspace: the path ending in "App Builder for FutureBasic/workspace"; Default is dimmed.
+2. Show in Finder. -> A Finder window with the workspace folder selected.
+3. Choose..., make a new folder (for example "FB Projects" in Documents), Choose. -> The path is that folder; Default is enabled.
+4. Create a project from samples/Telecom/telecom.sqlite. -> Help, Show Workspace in Finder shows the new folder, with the project in it (and Runtime and Templates after Generate App).
+5. Recent Projects: open a project made before the change. -> It opens from where it was.
+6. Settings, Default. -> The path is the Application Support workspace again; Default is dimmed.
+
 ### S-07 The Telecom project
 Purpose: A project from a sample database with rules.
 1. Create Project, Choose..., pick samples/Telecom/telecom.sqlite in the repository. -> The page lists 12 tables (Zone, Country, PartnerNetwork, ..., TravelPlanCountry) and fills in the name.
@@ -502,6 +511,16 @@ Before: In App Builder, a text attribute with Values "R = Retail, W = Wholesale,
 3. Save, then look at the record in the List. -> The stored value is W.
 4. In the second field, type "Extra large" and Save. -> The value is kept as typed (other values allowed).
 5. Quit the app, start it again, and type "ext" in that field. -> Extra large is offered with the list's values.
+
+### G-08 The database folder in the app's Settings
+Purpose: A generated app shows where its database is, opens the folder, and moves it.
+Before: Generate App for Northwind and build it.
+1. In the app, the application menu, Settings... (Command-,). -> A Settings window: Database folder (the folder of northwind.sqlite) and the file's name under it; Default is dimmed.
+2. Show in Finder. -> A Finder window with the database file selected.
+3. Choose..., make a folder (for example "Northwind Data" in Documents), Choose. -> The folder is shown; Default is enabled; the page shows the same records; the folder holds a copy of the database.
+4. Change a record and Save; quit and start the app. -> The change is there, and Settings still shows the new folder.
+5. Default. -> The app's own database again: the change from step 4 is not in it (it stays in the copy).
+6. Choose the new folder again. -> "northwind.sqlite is already in that folder": Use It. -> The change from step 4 is back.
 
 ### G-30 The example DMG (Northwind)
 Purpose: A generated app shared with its source and database runs on a Mac that never had the project.

@@ -17,7 +17,7 @@
 9. [Screens: FutureBasic's nib keywords](#9-screens-futurebasics-nib-keywords)
 10. [Business rules](#10-business-rules)
 11. [Importing and exporting ALS rules](#11-importing-and-exporting-als-rules-declare_logicpy)
-12. [Making the generated app your own](#12-making-the-generated-app-your-own)
+12. [Making the generated app your own](#12-making-the-generated-app-your-own) (12.1 after delivery)
 13. [Opening projects again](#13-opening-projects-again)
 14. [Checking your work](#14-checking-your-work)
 15. [Troubleshooting](#15-troubleshooting)
@@ -113,7 +113,10 @@ URL, user name, password). *Model → Open API Logic Server Metadata…* (⌘J) 
 ## 5. Where your files live
 
 Everything lives in your Application Support folder. *Help → Show Workspace in Finder* opens it
-(`~/Library` is hidden in Finder):
+(`~/Library` is hidden in Finder). To keep your projects somewhere else, choose another folder in
+*App Builder → Settings…* (⌘,), **Workspace**: **Choose…** picks the folder, **Default** goes back to the one
+below, **Show in Finder** opens it. New projects are made in the chosen folder, with the runtime and templates;
+projects made before stay where they are and still open from Recent Projects.
 
 ```
 ~/Library/Application Support/App Builder for FutureBasic/
@@ -312,6 +315,13 @@ record's name as a subheading and up to four other fields in smaller text. Click
 record in the Form, as you would a row. The record you are on has a ring round its tile, and the
 footer's navigator moves the ring from tile to tile, scrolling to keep it in view. The page remembers
 your choice while the app runs.
+
+**Settings.** The app's own *Settings…* (⌘,, in the application menu) shows where its data is: the
+**Database folder** and the SQLite file's name. **Choose…** moves the database to another folder (a copy:
+the file it leaves stays as it is; when a file of that name is already there, you choose to use it or replace
+it), **Default** goes back to the app's own database, and **Show in Finder** opens the folder with the file
+selected. The page on screen shows the records from the database in use at once, and the app remembers the
+folder (`App Settings.incl`, replaced on every Generate App).
 
 Change the colours in `Theme.incl` (yours). Add pages of your own in `Windows.incl`, after
 `AppPagesBuild`; the file shows how.
@@ -608,6 +618,44 @@ python3 tools/rules_bridge.py export --rules "<project>/Rules.json" --model "<pr
   drawn in system colours): Save in the accent colour, Delete in red. For classic push buttons, set
   `gThemePillButtons = NO` in `Theme.incl`.
 
+### 12.1 After delivery: updating an app you have given out
+
+Once an app is in other people's hands you keep working on it, and there are two ways forward. Use both;
+which one depends on what is changing.
+
+**Go back to App Builder when the change comes from the model.** A new table or column, a removed
+column, another control for a field, a rule written as a sentence, the About text or the branding: change
+it in App Builder (or in the database, then open the project again so App Builder reads it) and run *Generate App*. App Builder rewrites
+only its own files (the *Regenerated* list above), so your `EventHandlers.incl`, `Menus.incl`,
+`Windows.incl`, `Theme.incl` and `Rules.incl` come through unchanged, and the runtime is refreshed with
+any fixes made to it since. This is the way forward for as long as the app's shape is the model's.
+
+**Work as a FutureBasic developer for everything else.** What a button does, a menu, a window of your
+own, a report, a rule the sentences cannot say: open `FBapp/<name>.fbeproj` in FutureBasic and write
+it in the files that are yours (search for `CUSTOMIZE:`). The project is a normal FB project: the
+runtime is copied into it, so it builds on any Mac with FutureBasic, without App Builder.
+
+**Two things to know before regenerating a delivered app:**
+
+- **A generated file you edited is overwritten.** If you changed a XIB, a binding, `App Pages.incl` or
+  the runtime by hand, regenerating puts it back. Move the change into a file that is yours, or into the
+  model, first. Keep `FBapp/` under git (it is in the workspace, *App Builder → Settings…* shows where):
+  after *Generate App*, `git diff` shows exactly what App Builder changed, and a lost edit is one
+  `git checkout` away.
+- **Your users' databases are not changed by a new version.** A delivered app copies its database to
+  the user's Application Support folder on the first run and keeps using that copy (or the file in the
+  folder chosen in its Settings). A new version that expects a new column will not find it there. Until
+  App Builder does this for you (backlog), add the column yourself at start-up, in your own code: run
+  `ALTER TABLE <table> ADD COLUMN <column> <type>` before the first page opens (a column that already
+  exists only gives an error you can ignore). Removing or renaming a column needs a copy of the table;
+  test it on a copy of a real user's database.
+
+**Taking the app over for good.** If the app has grown away from the model, you can stop using App
+Builder for it: copy `FBapp/` out of the workspace into your own source folder and carry on in
+FutureBasic. This is one way: App Builder does not read your changes back, so a later *Generate App*
+into that folder would overwrite its generated files. The runtime then stays at the version you copied;
+newer runtimes are in App Builder's `workspace/Runtime` folder if you want to bring one over by hand.
+
 ## 13. Opening projects again
 
 - **Welcome page:** double-click a project in Recent Projects. *Project → Recent Projects* (⌘1)
@@ -620,7 +668,8 @@ python3 tools/rules_bridge.py export --rules "<project>/Rules.json" --model "<pr
   to edit it right on the tile; Return saves it as the project's tag-line. Click a tile to pick it;
   click its name, or double-click the tile, to open it. Right-click a tile for the same menu as the list's rows: Open,
   Show in Finder, Remove from Recent Projects, Delete Project…. *App Builder → Settings…* (⌘,)
-  sets the **Default project view**, the one the page opens with: Tiles, until you choose List.
+  sets the **Default project view**, the one the page opens with: Tiles, until you choose List, and the
+  **Workspace** (section 5).
 - **Search:** type in *Search projects* to show only the projects whose name, model or folder contain
   the text; clear it to see them all. App Builder remembers your last 200 projects.
 - **Open Project…** (⌘O): choose a project's `Project.json` in the workspace.
@@ -683,7 +732,7 @@ names it), and the Control popup needs an attribute selected in the table.
 | | Project Settings… | ⌘; | a project |
 | | Show Project in Finder | ⌥⌘R | a project |
 | | Delete Project… | | a project, or one selected in Recent Projects |
-| App Builder | Settings… (Default project view: List or Tiles) | ⌘, | |
+| App Builder | Settings… (Workspace; Default project view: List or Tiles) | ⌘, | |
 | Edit | Undo · Cut · Copy · Paste · Select All | ⌘Z ⌘X ⌘C ⌘V ⌘A | |
 | Model | Open SQLite Database… | ⌘D | |
 | | Open API Logic Server Metadata… | ⌘J | Professional |

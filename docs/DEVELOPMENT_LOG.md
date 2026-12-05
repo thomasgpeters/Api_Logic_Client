@@ -6,6 +6,68 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Backlog: git for generated apps, GitHub or a generic server
+
+- Author: a local git server on the Mac ("not GitHub ... but it does have some user interface"); Git on / off and the
+  server's base URL in App Builder's Settings, a repository name per project, "each generated app has its own
+  repository", the same whether GitHub or a generic git server. Recorded in `BACKLOG.md` (it replaces the plainer
+  "Generate App commits to git" item) and decided in `Generator App Design.md` (Git). Not built.
+
+## 2026-12-05 — Review: Imagery LogicBank Studio's ALS connection (C++)
+
+- Author: "review how my C++ code builds applications using Wt C++ and most importantly, the API Logic Server
+  connections". Read-only, at its main (a6d7a92).
+- Found: Studio does not generate applications. Its screens are hand-written Wt views over its own ALS (made by
+  `genai-logic create` from its schema); a customer's ALS project is named by its folder (and a Git remote), the model
+  read from `database/models.py`, `docs/db.dbml` or `app_model.yaml` - never `/metadata`. Its JSON:API client
+  (libcurl, JWT from `/auth/login`, one large `page[limit]`, foreign keys as attributes) carries lessons from live
+  servers the FB side lacks: a client key on POST for PostgreSQL, null not "", `filter[x]=null` read as text, errors
+  made readable. Backlog: *From Imagery LogicBank Studio's ALS client*.
+- The FB side already does more on two points: paging by offset until `meta.total`, and a model from a public GitHub
+  repository.
+
+## 2026-12-05 — After delivery: App Builder or FutureBasic (user guide 12.1)
+
+- Author: "We'll need a section in the documentation that represents the developers need to update an existing
+  application after it's been delivered. Do we go back to app builder or do we give them the way forward as a normal
+  FutureBASIC developer".
+- Answer, in `USER_GUIDE.md` 12.1: both, by what changes. What the model drives (tables, columns, controls, rules as
+  sentences, About, branding) goes back through App Builder and Generate App, which rewrites only its own files; what
+  the developer owns (actions, menus, windows, reports, rules in FB) is plain FutureBasic in the files that are theirs.
+  Taking the app over for good (copying `FBapp/` out) is allowed and one way.
+- Found while writing it: a new version of a delivered app opens the user's existing copy of the database, which no
+  one upgrades - a new column is not there. The guide gives the hand fix (`ALTER TABLE ... ADD COLUMN` at start-up);
+  the runtime doing it is a backlog item, with git after Generate App.
+
+## 2026-12-05 — The generated app's Settings: the database's folder
+
+- Author: "The generated app should also have a settings dialogue ... the database with a button to open the folder
+  ... I think it's better just to open the folder. The location is a folder setting for where the database lives".
+- `src/Runtime/App Settings.incl` (new, in `AppRuntimeFiles` after `App Toolbar.incl`): Settings… (⌘,) in the
+  application menu, a window with the database's folder and file, Choose…, Default, Show in Finder. The generated
+  `.main` calls `AppSettingsMenu` after `BuildMenus`. Everything answers through FB's callbacks
+  (`MenuItemSetActionCallback`, `ControlSetActionCallback`), so existing projects get it on the next Generate App with
+  their own Menus.incl and EventHandlers.incl untouched.
+- `Data Model.incl` (and its copies in the LogicBank and Web Toolkit examples): `gDataDefaultDatabase` keeps where the
+  app keeps its database; `DataDatabaseUpdate` picks the file in the chosen folder (user default `Database Folder`)
+  while it is there; `DataDatabasePath` for the window.
+- Choose closes the database (its last changes written into the file), copies it into the folder (or uses / replaces
+  the file of that name already there), reopens and shows the page's records again. Default goes back; the copy keeps
+  what was changed in it. `check_app_pages.py` lints it with the generated pages. G-08.
+
+## 2026-12-05 — The workspace in Settings
+
+- Author: "add another setting for the workspace ... a path setting for the workspace and it should be defaulted to the
+  workspace. There should be a button to open workspace from that Settings button in the Finder."
+- Settings (⌘,) has a Workspace row: the path (selectable, middle truncated, the whole path as its tool tip),
+  Choose… (a folder; a new one can be made in the panel), Default (dimmed until another folder is chosen), Show in
+  Finder. Kept in the user default `Workspace Path`; not set means Application Support's `workspace`, as before.
+- One place decides: `StudioWorkspaceURL` (Studio Library.incl) reads the setting, makes the folder when missing, and
+  falls back to the default one when the chosen folder cannot be made (a drive not connected). Project Workspace.incl's
+  three paths and Open Project's starting folder now ask it instead of building Application Support's path.
+- Projects made before stay where they are: Recent Projects keeps their paths. The runtime and templates are put into a
+  new workspace the first time Generate App or the diagram needs them (`StudioLibraryReady`). S-06a.
+
 ## 2026-12-05 — Help › Your Licence… did nothing: macOS moves the Help menu's items
 
 - Author: "I can't open the License page in the app", then "that menu shows no window", "no alerts".
@@ -17,7 +79,11 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 - Fixed: each Help item carries its number as its tag, `DoMenu` reads the tag (`MenuItemTag`), and the licence's
   title change finds the item by it (`StudioHelpItem`, Menus.incl). The same fix in the SQL Generator and LogicBank
   examples, whose Help menus are built the same way. The temporary alerts removed. LESSONS 12f; FB Coding Rules 28.
-- Not a Licence page problem: the page was never asked for. A window of its own was tried and taken back (author:
+- Then the page opened blank (the trail right, nothing under the heading): its contents were built into the view
+  `StudioFindView( _licenceView )` returned, and Cocoa's tag search does not reliably find a view FB made (LESSONS 7):
+  nothing, or another view tagged 9. Now `fn WindowViewWithTag( _window, _licenceView )`, FB's own lookup; the same for
+  the Pages and Rules pages, made the same way and not yet tried on a Mac (S-26).
+- At first not a Licence page problem: the page was never asked for. A window of its own was tried and taken back (author:
   "building it as a cocoa window is not an option. we need to identify this issue").
 
 ## 2026-11-29 — PDF Designer: the design, the route decided

@@ -52,7 +52,9 @@ author's name; the icon represents the target"; "default project view"; "three c
   `ProjectTilesWatchRightClicks`) and opens the list's own menu (`_mRecentContext`, attached to each tile's panel,
   click area and name), so its commands need no code of their own; a click on the tile's name (a borderless button over the tile's clear button, as the pencil is) or a
   double-click opens. `RecentProjectPath` reads what the table shows (it is filtered).
-- `Settings Window.incl`: *App Builder → Settings…* (⌘,), Default project view (user default `Projects View`);
+- `Settings Window.incl`: *App Builder → Settings…* (⌘,), the Workspace (user default `Workspace Path`, read by
+  `StudioWorkspaceURL` in `Studio Library.incl`; not set: Application Support's `workspace`; Choose…, Default, Show
+  in Finder; author, 2026-12-05) and the Default project view (user default `Projects View`);
   Tiles until the user chooses (author, 2026-11-29). The tiles sit in the Welcome page's white rounded card, where the
   list sits (the card's content view; no background of their own). A tile's fill is a little lighter than the
   window's background but not white (`ProjectTilesFillColor`: light mode halfway to white, dark mode a shade above the card).
