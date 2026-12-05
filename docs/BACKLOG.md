@@ -13,26 +13,29 @@ any new items ... make sure the backlog has a status: planning, doing, complete"
 | **Doing** | in progress: being built, or built here and waiting for the author's Mac (the Start here test cases, `TEST_SCENARIOS.md` area S, say how to try it) |
 | **Planning** | designed or agreed, not started; or waiting on the author's decision |
 
-## Priorities (proposal, 2026-11-29 - the author decides)
+## Priority list (2026-12-05 - the author decides; work through it one by one)
 
-1. **Doing - Test on the Mac.** Merge the branch (the Welcome page's tiles, Settings, the tile name as a link, the PDF
-   Designer design, the Start here test cases are not on main yet), then `tools/update.sh` and the Start here test
-   cases S-01 to S-28 in `TEST_SCENARIOS.pdf`: the Telecom sample with its rules, the tiles, the lookups, the Rules
-   page, the Pages view. Most of what is Doing below is waiting for this.
-2. **Doing - The open bug:** the Form layout popup "pops back to automatic" (needs its log lines, below).
-3. **Planning - The user guide as a book** (author, 2026-11-29): Markdown in the repository, delivered as PDF (and on the
-   site); one source, two books (Lite, Professional). Waiting for the author's go on the outline.
-4. **Planning - Professional, P1 to P6** (author, 2026-12-05; `design/Editions Design.md` -> Requirements, the items
-   under Professional edition below), in this order: P1 the project's edition chosen at creation and the Studio
-   following it; P3 + P4 the Professional data layer on the API (`App Data Professional.incl`), P2 keeping every Lite
-   feature; P5 the server's URL in the app's Settings; P6 security found in the ALS project, and the login and token.
-5. **Planning - The PDF Designer with the Page Designer** (Professional's selling pair): ECM headless first (its
-   repository), then the FB client, the designer, Save as PDF Template.
-6. **Planning - Lite release:** not until it can be paid for (author, 2026-11-28): payments through the License Server
-   (Stripe done in test mode there, PayPal to come), signed Lite licences, the production key; then the DMG and one post
-   to the FB list (`docs/FB List Post.md`).
-7. **Planning - Modern look controls** for generated Forms (toggle switch, combo box, date display, calendar picker,
-   colour picker), then the Map view.
+Each item's detail is further down in this file (or the document named). IDs stay with an item when the order changes.
+
+| # | ID | Item | In short |
+|---|---|---|---|
+| 1 | T-01 | Test on the Mac | Merge, `tools/update.sh`, the Start here cases S-01 to S-28 (S-26: pages, the canvas) |
+| 2 | T-02 | Form layout popup bug | It "pops back to automatic"; needs its log lines |
+| 3 | P1 | New Lite / New Professional Project | Edition chosen at creation; the Studio's menus and views follow the project |
+| 4 | P3+P4 | Professional data layer | Read an existing ALS project; the app does everything through the API |
+| 5 | P2 | Professional keeps Lite | Only Professional features added, under a valid licence |
+| 6 | P5 | Server URL in the app's Settings | The ALS base URL, changeable without regenerating |
+| 7 | P6 | Security and sign-in | Detect ALS security; login, token on every call, 401 signs in again |
+| 8 | PD-1 | Page designer, phase 4 | The generated app shows the pages: parts stacked, linked, Open Order / Go to |
+| 9 | PD-2 | Canvas follow-ups | Parts' order follows the cards; page links drawn on All Pages; stale part XIBs removed |
+| 10 | PD-3 | Filtering on pages | Fixed filters on parts and links; the user's filter at run time |
+| 11 | T-03 | Objective-C to FB toolbox | Port the Studio's `BeginCFunction` blocks (Pages view first) |
+| 12 | G-1 | Git for generated apps | Git on / off, server URL in Settings, a repository per app (GitHub or Git Server) |
+| 13 | D-1 | User guide as a book | Markdown -> PDF, one book for Lite, one for Professional |
+| 14 | PDF-1 | PDF Designer with the Page Designer | ECM headless, the FB client, Save as PDF Template |
+| 15 | R-1 | Lite release | Payments, signed licences, the production key, DMG, FB list post |
+| 16 | M-1 | Marketing: Lite as the seed | What Lite gives, what Professional adds, the upgrade path |
+| 17 | UI-1 | Modern look controls | Toggle, combo box, date display, calendar and colour pickers; then the Map view |
 
 ## From Imagery LogicBank Studio's ALS client (C++, reviewed 2026-12-05)
 
