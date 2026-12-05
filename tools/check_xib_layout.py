@@ -5,7 +5,10 @@ scale. Logo should float left. stuff like that matters when it comes to UX desig
 In every XIB under src/AppBuilder, each view's autoresizing mask is checked:
 - a push button (not a checkbox or radio) floats right: flexibleMinX, never widthSizable;
 - an editable text field or search field scales: widthSizable;
-- the logo (an image view at the page's top left, under the root view) floats left: flexibleMaxX.
+- the logo (an image view at the page's top left, under the root view) floats left: flexibleMaxX;
+- the page card (a box under the root view) uses the whole window: widthSizable and heightSizable (author, 2026-12-05:
+  "we're not using the whole window for the white tile/card view"), and the page's buttons under it keep to the
+  bottom: flexibleMaxY.
 Run: python3 tools/check_xib_layout.py [files...]; exit 1 on a problem.
 """
 import sys, glob, os
@@ -40,12 +43,17 @@ def check(path):
             kind = cell.get('type') if cell is not None else ''
             if kind in ('check', 'radio') or e.get('id') in LEFT_BUTTONS:
                 continue
+            if parents.get(parents.get(e)) in roots and 'flexibleMaxY' not in m:
+                problems.append(f'{name}: a page button keeps to the bottom, under the card - flexibleMaxY')
             if 'flexibleMinX' not in m or 'widthSizable' in m:
                 problems.append(f'{name} ("{cell.get("title") if cell is not None else ""}"): a button floats right - flexibleMinX, not widthSizable')
         elif e.tag in ('textField', 'searchField'):
             cell = e.find('textFieldCell') if e.tag == 'textField' else e.find('searchFieldCell')
             if cell is not None and cell.get('editable') == 'YES' and 'widthSizable' not in m:
                 problems.append(f'{name}: a field scales - widthSizable')
+        elif e.tag == 'box' and parents.get(parents.get(e)) in roots:
+            if not {'widthSizable', 'heightSizable'} <= m:
+                problems.append(f'{name}: the page card uses the whole window - widthSizable and heightSizable')
         elif e.tag == 'imageView':
             p = parents.get(parents.get(e))
             if p in roots and 'flexibleMaxX' not in m:

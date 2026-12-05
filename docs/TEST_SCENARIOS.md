@@ -275,7 +275,7 @@ Before: A project open (Northwind).
 5. Project Settings. -> A raised card with an About tile (the text, its count) and a Branding tile (the icon well, Tag-line, Copyright, Sign-in logo on the right for a Professional project, the symbol row at the bottom); Done at the bottom right. Resize: the tiles widen, the Sign-in logo stays at the tile's right, Done at the corner.
 6. Choose a symbol; type a tag-line over 80 characters; paste a picture into the icon well. -> The preview shows the symbol; the tag-line stops at 80 (a beep); the picture shows; Done saves (Project.json).
 7. New Project from a running server (the Running Server tab, then the form). -> Its fields sit on a white tile headed "API Logic Server".
-8. On every page above and on New Lite Project / New Professional Project, widen and narrow the window. -> Buttons stay at the right (New Professional Project…, Connect to a Running Server… included); text fields and the search field widen and narrow with the window; the logo stays at the top left.
+8. On every page above and on New Lite Project / New Professional Project, widen and narrow the window, make it taller and shorter. -> The grey card and its white tile fill the window, wide and tall (the drop area grows with it); buttons stay at the bottom right (New Professional Project…, Connect to a Running Server… included); text fields and the search field widen and narrow with the window; the logo stays at the top left.
 
 ## A. Studio for FB: first launch and licence
 

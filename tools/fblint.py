@@ -148,6 +148,39 @@ def style_problems(path, text):
 FN_DEF = re.compile(r'^\s*(?:(void)\s+|(\w+)\s+)?local\s+fn\s+(\w+)(\s*\(.*?\))?(.*)$')
 
 
+def unused_locals(path, text):
+    """A local declared in a fn and never used again: clang warns "unused variable" when FB compiles it (author's
+    build, 2026-12-05: Windows.incl's BuildSubViews kept a CGRect after the code that used it moved into a XIB)."""
+    problems = []
+    decl = re.compile(r'\s*(?:[A-Z]\w*Ref|long|BOOL|double|NSInteger|NSUInteger|SInt64|SInt32|ptr|CGRect|CGFloat|CGPoint|CGSize|CFRange|NSRect)\s+(.*)$')
+    lines = text.replace('\r', '\n').split('\n')
+    body = None
+    for no, line in enumerate(lines, 1):
+        code = mask_strings(line).split('//')[0]
+        if re.match(r'\s*(?:void\s+)?local\s+fn\b', code):
+            body = []
+            continue
+        if body is None:
+            continue
+        if re.match(r'\s*end\s+fn\b', code):
+            for dno, names, _ in body:
+                for name in names:
+                    used = any(re.search(r'\b' + re.escape(name) + r'\b', c) for n2, _, c in body if n2 != dno)
+                    if not used:
+                        problems.append(f'{path}:{dno}: local "{name}" is never used - clang warns "unused variable"; remove it')
+            body = None
+            continue
+        names = []
+        dm = decl.match(code)
+        if dm:
+            for part in split_args(dm.group(1)):
+                pm = re.match(r'\s*(\w+)\s*(=.*)?$', part)
+                if pm and not pm.group(2):
+                    names.append(pm.group(1))
+        body.append((no, names, code))
+    return problems
+
+
 def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=frozenset(), arity=None, object_params=None, global_names=None, object_globals=None):
     raw = open(path, 'rb').read()
     try:
@@ -650,6 +683,7 @@ def main(argv):
             if p.endswith(('.fb', '.bas')): problems += opt_in_problems([p], opt)
     for p in files:
         problems += style_problems(p, open(p, 'rb').read().decode('utf-8', 'replace').replace('\r\n', '\n').replace('\r', '\n'))
+        problems += unused_locals(p, open(p, 'rb').read().decode('utf-8', 'replace'))
     for line in problems: print(line)
     print(f'fblint: {len(files)} files, {len(problems)} problems')
     return 1 if problems else 0

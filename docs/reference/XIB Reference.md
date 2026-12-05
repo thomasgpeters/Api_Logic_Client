@@ -154,7 +154,7 @@ per document, frames inside their superview, base64 key equivalents.)*
 - **Responsive window design** (author, 2026-12-05). A page is nested: page view > page card (a box) > white tiles
   (boxes) > controls, so Cocoa's autoresizing places everything as the window changes; code sets colours only and
   makes only what varies in number. In every mask: **buttons float right** (`flexibleMinX`, never `widthSizable`),
-  **fields scale** (`widthSizable`), **the logo floats left** (`flexibleMaxX`); a row's label stays left
+  **fields scale** (`widthSizable`), **the logo floats left** (`flexibleMaxX`); **the page card uses the whole window** (`widthSizable heightSizable`, the white tiles in it too, the page's buttons under it at the bottom: `flexibleMaxY`); a row's label stays left
   (`flexibleMaxX`) so it keeps beside its field. Controls that must stay together share one container with equal
   margins (Cocoa shares growth among flexible margins in proportion to their sizes). `tools/check_xib_layout.py`
   checks the Studio's XIBs (author: "stuff like that matters when it comes to UX design").

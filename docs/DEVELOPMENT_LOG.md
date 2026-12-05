@@ -44,6 +44,18 @@ when it comes to UX design." Now a rule with a check (`tools/check_xib_layout.py
 scale; the Project Name label stays left), the Welcome search field fixed (it scales, the switch beside the heading),
 Connect to a Running Server and New Professional Project… on the left (both now float right).
 
+The author's build had one warning, clang's "unused variable 'r'" in `BuildSubViews` (`Windows.incl`): the bounds it
+held were for the controls now in the XIB. Removed; `fblint` now reports a local that is declared and never used
+(LESSONS, the build).
+
+Then, with screenshots of both create pages: "we're not using the whole window for the white tile/card view. Same on
+both views." The page cards had been kept at their XIB height at the top of the page (a choice made here on
+2026-12-05, now reversed): both cards and their white tiles now stretch with the window's height; on the Professional
+page the drop area grows with the tile (the summary under it, the API Server row at the card's bottom), on the Lite
+page the tables found; Cancel, Create and New Professional Project… stay at the page's bottom right.
+`check_xib_layout.py` now also checks that a page card is width- and height-sizable and that the page's buttons keep
+to the bottom.
+
 ## 2026-12-05 — New Professional Project: the form's spacing
 
 The author, on the Folder or File build: the tabs half on grey and half on white looked wrong; the drop area too tall;

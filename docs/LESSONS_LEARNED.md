@@ -54,6 +54,10 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    beyond U+00FF compile as they are. **Guard:** write them `\u00B7`, `\u00A9`; `fblint` reports any in U+0080-U+00FF.
 6. **A header newer than the author's FB** (`Tlbx Security.incl`, 2026-11-26): "Missing or invalid source file".
    **Guard:** check a `Tlbx` header's date; declare the few calls ourselves.
+7. **clang "unused variable 'r'" in `Windows.incl`** (2026-12-05). The controls `BuildSubViews` made and placed from
+   the page's top moved into `ProjectDetailView.xib`; the `CGRect r` that held the page's bounds stayed declared. FB
+   passes the declaration to clang, which warns. **Guard:** `fblint` reports a local declared in a fn (without a
+   value) and never used again; when code moves into a XIB, check what it leaves behind.
 
 ## Run time
 
