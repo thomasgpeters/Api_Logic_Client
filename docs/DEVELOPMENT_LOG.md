@@ -6,6 +6,27 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Page designer: the Add Entity to Page sheet; the canvas designed (branch claude/page-designer)
+
+- Author: New Page asks first for the primary entity; the entity's attributes as checkboxes, the key always on
+  (read as read-only); Detail ("scalar"), List, Tiles ("grid"), List with detail; navigable or not; Add Entity to
+  Page; more entities by right-click, double-click or a toolbar button, the relationship defaulted from the model.
+- Reference: `part_shows` (a part's attributes, the key always), `tiles` as a display, the check for an attribute
+  the entity does not have and a key left out; tests in `tools/pages_reference.py`.
+- FB: `Pages.json` parts gain `attributes` and `navigator`; `PagePartAttributes` (`Page Parts.incl`) hides the others
+  in a part's XIBs, each keeping its tag; Tiles uses the part's List. `Page Designer.incl`: the sheet
+  (`ABPagesEntitySheet`) on New Page..., Add Entity... (button, right-click menus, a double-click in the palette) and a
+  double-click on a part; `PagesDesignerFields` gives it each entity's attributes, key and hidden ones.
+- VCP's Stack Builder read (read-only): cards at saved places, dragged; connectors with 8 anchors per card, the
+  shortest pair, a badge. Designed the Pages work area the same way, at two levels (a page's parts; all pages), with
+  the author's Customer -> Orders -> Open Order -> Order + items + summary example (`Page Designer Design.md`, "The work
+  area as a canvas"). Filtering on pages added to the backlog (author: "a later step").
+- Author: FutureBasic and its Cocoa toolbox before any Objective-C or C - a coding rule (7a), the canvas designed on FB's
+  view events and BezierPath calls (headers checked), the Studio's existing `BeginCFunction` blocks in the backlog to
+  port. Author: building an app that integrates with ALS stays Professional; Lite is the marketplace's seed
+  (`Editions Design.md`); marketing material later (backlog).
+- Not yet on a Mac (S-26 steps 7-10).
+
 ## 2026-12-05 — Page designer, phase 3: every page part its own XIBs and tags (branch claude/page-designer)
 
 - Author: "create a new branch ... we're gonna start working on the page designer"; answers: the design document is

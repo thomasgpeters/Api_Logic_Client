@@ -14,7 +14,11 @@ A project's pages are kept in <project>/Pages.json:
                                 "name": "Customers to Customer Orders", "cardinality": "oneToMany",
                                 "fks": ["CustomerID"], "parentKeys": ["CustomerID"], "through": null } ] } ] }
 
-    display   detail (one record: the author's "scalar") | list | listDetail (a List and the Form of its row)
+    display   detail (one record: the author's "scalar") | list | tiles (the records as cards: the author's "grid",
+              2026-12-05) | listDetail (a List and the Form of its row)
+    attributes  (2026-12-05) the attributes the part shows, in the model's order; absent: all (the designer's hidden ones
+              aside). The entity's key is always among them (the check reports it left out).
+    navigator (2026-12-05) a Detail with the record navigator (first, previous, next, last); absent: false
     follows   null for the page's driver (part 0: the navigator and the search move it) or a part that is not linked;
               else the earlier part it follows and how:
                 children  this part lists the children of that part's current record (its fks = their parentKeys)
@@ -82,7 +86,8 @@ import json, os, sqlite3, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sqlite_model import read_model, q   # noqa: E402
 
-DISPLAYS = ('detail', 'list', 'listDetail')
+DISPLAYS = ('detail', 'list', 'tiles', 'listDetail')
+LISTS = ('list', 'tiles', 'listDetail')                # the displays that list records
 TAG_FIRST, TAG_LAST, TAG_STEP, LIST_OFFSET = 10000, 19900, 100, 20000
 
 
@@ -145,7 +150,7 @@ def proposed_links(model, parts, entity):
     for index, part in enumerate(parts):
         other = part['entity']
         if other == entity:
-            if part['display'] in ('list', 'listDetail'):
+            if part['display'] in LISTS:
                 add(index, other, 'same', None, [], [])
             continue                                   # a self-relationship (an employee's manager): later
         for rel in rels:
@@ -249,13 +254,20 @@ def part_nibs(page, index):
     nibs = {}
     if part.get('display') in ('detail', 'listDetail'):
         nibs['form'] = stem + ' Form'
-    if part.get('display') in ('list', 'listDetail'):
-        nibs['list'] = stem + ' List'
+    if part.get('display') in LISTS:
+        nibs['list'] = stem + ' List'                  # Tiles too: the List's records, shown as cards
     return nibs
 
 
+def part_shows(model, part, name):
+    """Does the part show this attribute? Its attributes list (when it has one) says; the key always shows."""
+    chosen = part.get('attributes')
+    return chosen is None or name in chosen or name in model[part['entity']]['keys']
+
+
 def part_constants(model, page, index, hidden=()):
-    """The part's lines in Model Tags.incl, as XIB Generator.incl writes an entity's: (constant, tag)."""
+    """The part's lines in Model Tags.incl, as XIB Generator.incl writes an entity's: (constant, tag). An attribute the
+    part does not show (or the designer hid) keeps its tag's place, with no constant."""
     part = page['parts'][index]
     name = part_name(page, index)
     prefix = name[0].lower() + name[1:]
@@ -265,7 +277,7 @@ def part_constants(model, page, index, hidden=()):
     if 'form' in nibs:
         lines.append(('_%sView' % prefix, base))
         for i, a in enumerate(model[part['entity']]['attributes']):
-            if a['name'] not in hidden:
+            if a['name'] not in hidden and part_shows(model, part, a['name']):
                 lines.append(('_%s%s' % (prefix, _pascal_words(a['name'].replace(' ', '_'))), base + i + 1))
     if 'list' in nibs:
         lines += [('_%sList' % prefix, base + LIST_OFFSET), ('_%sListScroll' % prefix, base + LIST_OFFSET + 1),
@@ -303,6 +315,15 @@ def check_pages(model, pages):
                 continue
             if part.get('display') not in DISPLAYS:
                 problems.append(f'{at}: display {part.get("display")!r}')
+            chosen = part.get('attributes')
+            if chosen is not None:
+                attr_names = [a['name'] for a in model[entity]['attributes']]
+                for a in chosen:
+                    if a not in attr_names:
+                        problems.append(f'{at}: {entity} has no attribute {a!r}')
+                for k in model[entity]['keys']:
+                    if k not in chosen:
+                        problems.append(f'{at}: its key {k!r} is left out (a part always shows its key)')
             if page.get('title'):
                 name = part_name(page, i)
                 if name in names:
@@ -426,7 +447,7 @@ def drop(model, page, entity, display):
 # ------------------------------------------------------------------------------------------------- the page flow
 
 CARD_NOTATION = {'oneToMany': '1 : n', 'manyToOne': 'n : 1', 'oneToOne': '1 : 1', 'manyToMany': 'n : n'}
-DISPLAY_NAMES = {'detail': 'Detail', 'list': 'List', 'listDetail': 'List with detail'}
+DISPLAY_NAMES = {'detail': 'Detail', 'list': 'List', 'tiles': 'Tiles', 'listDetail': 'List with detail'}
 
 
 def _esc(t):
@@ -831,6 +852,23 @@ def run_tests():
                        {'title': 'Order-Entry', 'parts': [{'entity': 'Orders', 'display': 'detail', 'follows': None, 'tagBase': 10100}]}]}
     check('the check reports two parts with the same name in code',
           any('OrderEntryOrders, is already' in p for p in check_pages(model, clash)), check_pages(model, clash))
+    # the Add Entity sheet's choices (2026-12-05): tiles, the attributes shown, the navigator
+    t = {'title': 'Orders', 'parts': [{'entity': 'Orders', 'display': 'tiles', 'follows': None, 'tagBase': 10100}]}
+    check('Tiles: the List\'s XIB, the records as cards', part_nibs(t, 0) == {'list': 'Orders - Orders List'}, part_nibs(t, 0))
+    check('a Detail can follow a Tiles part of the same entity (its card chosen)',
+          any(l['how'] == 'same' for l in proposed_links(model, t['parts'], 'Orders')))
+    names_ = [a['name'] for a in model['Orders']['attributes']]
+    few = {'title': 'Few', 'parts': [{'entity': 'Orders', 'display': 'detail', 'navigator': True, 'follows': None, 'tagBase': 10000,
+                                      'attributes': ['OrderID', 'CustomerID', 'OrderDate']}]}
+    c = part_constants(model, few, 0)
+    check('only the attributes chosen get constants, each at its place in the model',
+          c == [('_fewOrdersView', 10000)] + [('_fewOrders' + n, 10000 + names_.index(n) + 1) for n in ('OrderID', 'CustomerID', 'OrderDate')], c)
+    nokey = {'title': 'Few', 'parts': [{'entity': 'Orders', 'display': 'detail', 'follows': None, 'attributes': ['CustomerID', 'Nope']}]}
+    got = check_pages(model, {'pages': [nokey]})
+    check('the check reports a key left out and an attribute the entity does not have',
+          any("key 'OrderID' is left out" in p for p in got) and any("no attribute 'Nope'" in p for p in got), got)
+    check('...and the key shows even so', ('_fewOrdersOrderID', 10001) in part_constants(model, dict(nokey, parts=[dict(nokey['parts'][0], tagBase=10000)]), 0))
+    check('a page of chosen attributes and Tiles passes the check', check_pages(model, {'pages': [few, t]}) == [], check_pages(model, {'pages': [few, t]}))
     check('...and not the same entity twice on a page (numbered)', not any('name in code' in p for p in check_pages(model, {'pages': [entry]})),
           check_pages(model, {'pages': [entry]}))
 

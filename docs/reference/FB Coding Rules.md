@@ -60,6 +60,12 @@ python3 tools/fblint.py ~/Library/Application\ Support/Api_Logic_Client/workspac
 
 ## Toolbox calls
 
+7a. **FutureBasic and FB's Cocoa toolbox first; Objective-C or C only for what the toolbox does not offer** (author,
+    2026-12-05: "we need to use FutureBASIC and the toolbox calls to Cocoa before writing any Objective-C or C code").
+    Look in `Toolboxes/Headers` (`CocoaUI/View.incl`'s events: `_viewDrawRect`, `_viewMouseDown` / `Dragged` / `Up`,
+    `_viewMenuForEvent`, the dragging events; `BezierPath.incl`; `TableView.incl` ...) before writing a
+    `BeginCFunction` block; when one is still needed, its header comment names the gap it fills. Existing blocks are
+    ported as they are touched (`BACKLOG.md`).
 8. **Verify every toolbox name and signature in `Toolboxes/Headers`** of
    FutureBasic_Documentation, not from memory. Statement syntax (`tableview`,
    `nibview`, `button`, `alert` …) is in each header's opening comment.

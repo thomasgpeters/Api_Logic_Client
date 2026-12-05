@@ -298,9 +298,23 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
 - [ ] **Doing** - **The page designer** (author, 2026-11-27; Professional; `design/Page Designer Design.md`): phase 1
       (`tools/pages_reference.py`) and 2a (`Pages Model.incl`) done; 2b, the Pages view, built (2026-11-28), not yet on a
       Mac (S-26). Phase 3, the XIBs and tags per part and the bindings' `...At` functions, built (2026-12-05, branch
-      `claude/page-designer`, S-26 steps 5-6). Next: phase 4, `App Pages.incl` from `Pages.json` (parts stacked,
+      `claude/page-designer`, S-26 steps 5-6). The Add Entity to Page sheet (the primary entity on New Page, attributes,
+      Detail / List / Tiles / List with detail, navigator, the part it follows) built (2026-12-05, S-26 steps 7-10).
+      Next: the work area as a canvas of cards and connectors, as VCP's Stack Builder (design: "The work area as a
+      canvas"); phase 4, `App Pages.incl` from `Pages.json` (parts stacked,
       linking, the focus, Go to); a page dragged onto another, Show Page Flow Diagram in the Studio, Save as PDF Template;
       a part's stale XIBs removed when its page is renamed.
+- [ ] **Planning** - **Port the Studio's Objective-C to FB's toolbox** (author, 2026-12-05: FutureBasic and its Cocoa
+      toolbox before any Objective-C or C): `BeginCFunction` blocks in `Page Designer.incl` (the Pages view and the Add
+      Entity to Page sheet), `Rules Page.incl`, `Rules Model.incl`, `Licence Window.incl`, `Generate Progress.incl`,
+      `Branding.incl`. For each: what the toolbox covers (headers checked), ported; what it does not, kept with the gap
+      named. The Pages work area's canvas is written in FB from the start (`design/Page Designer Design.md`).
+- [ ] **Planning** - **Filtering on pages** (author, 2026-12-05: "we could filter as well and we'll work on filtering at a
+      later step"): a part's records narrowed beyond its relationship - a fixed filter (a status, a date range, the
+      signed-in user), a filter on a link between pages (Customers -> their *open* Orders), and the user's own filter
+      at run time over the search. Stored on the part or the association in `Pages.json`, shown on the connector's
+      badge in the canvas, run through the SQL Generator's filters (`AddFilterToQuery`) and ALS's `filter[...]`.
+      Reference first in `tools/pages_reference.py`. Design: `design/Page Designer Design.md` -> Filters (later).
 - [ ] **Doing** - **Bug:** Form layout popup - choosing "3 columns" pops back to "automatic". Diagnostics are in
       (`DesignFormColumnsChosen`): send the NSLog lines "Form layout popup: item …" and "Form layout of …".
 - [ ] **Doing** - A crash seen in the Studio (2026-11-24): not seen again since the crash fixes of 2026-11-27 (globals
@@ -443,6 +457,13 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
 - [ ] **Planning** - Carousel prototype in Test_Xib_View (collection view + Quick Look thumbnails).
 
 ## Professional edition - started 2026-11-25 (author: "we must not fall behind" on multi-user, three tiers)
+
+- [ ] **Planning** - **Marketing: Lite as the marketplace's seed** (author, 2026-12-05: "the light edition is a seed
+      application for the marketplace ... we're gonna have to add some marketing materials at a later date"). Building
+      an app that integrates with API Logic Server stays Professional (`design/Editions Design.md`). Later: what Lite
+      gives free, what Professional adds (ALS, three tiers, pages, AI rules), the upgrade path in the app (Licence page,
+      Upgrade to Professional...), on the site and in the FB list post; the Imagery company material in the
+      imagery-business-systems repository, labels honest (Available / In development / Planned).
 
 Code in this repository for now (`src/Professional`, behind `Edition.incl`), moved to a private repository when sold.
 

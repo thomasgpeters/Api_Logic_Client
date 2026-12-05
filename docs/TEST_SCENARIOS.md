@@ -196,6 +196,10 @@ Before: S-25 step 3; the Telecom project open.
 4. Rename the page, add a second page, drag it above the first. -> Each change sticks; <project>/Pages.json holds them.
 5. Generate App (Command-G). -> No alert about the pages. FBapp/ holds "<page> - Account List.xib", "<page> - Account Form.xib" and "<page> - Plan ..." for each part; Model Tags.incl has a block per part (_<page>AccountView = 10000 or the part's tags); the project builds in FutureBasic (the app still shows a page per entity).
 6. Give two pages titles that differ only in punctuation ("Plans" and "Plans!") with the same entity, then Generate App. -> An alert: the pages are left out, naming the two parts; the app is generated.
+7. New Page... -> A sheet: Page title, Entity, Shown as, Navigation, Attributes, and the button Add Entity to Page. Choose Account, Detail; uncheck two attributes (the key's box is checked and cannot be unchecked). Add Entity to Page. -> A page titled Account, its one part "Account - Detail, with navigation, n attributes". Cancel instead: no page is made.
+8. Add Entity... (the button over the parts). Choose Plan. -> Follows offers the relationship from Account, chosen; choose Tiles; Add Entity to Page. -> The part follows Account. Right-click the parts and the pages: Add Entity... is on both menus.
+9. Double-click the Plan part. -> The same sheet, its entity fixed, its choices shown; change it to List and Save. -> The part says List. Pages.json: "attributes" on the Account part (the checked names), "navigator": true, the Plan part's display "list".
+10. Generate App. -> The Account part's Form XIB has the unchecked attributes hidden, every field still at its tag.
 
 ### S-27 Right-click menus
 Purpose: The context menus and a Project menu that follows the page.

@@ -16,6 +16,11 @@ which one a project can use (`Licence.incl`, `LicenceAllows`). How licences work
 API Logic Server is open source and the same for everyone. What Professional sells is App Builder's three-tier
 generation and its client runtime, not the server.
 
+**The Lite edition is the seed for the marketplace** (author, 2026-12-05): building an application that integrates with
+API Logic Server is a Professional feature, not in Lite. Lite is free and complete for a two-tier app; it brings
+developers in, and Professional (ALS, pages, the AI rules) is what they upgrade to. Marketing material for that path
+comes later (`BACKLOG.md`).
+
 ## One app, two data layers
 
 What a user sees is the same in both editions: the shell, the pages, the XIBs, the bindings, the model diagram. Only

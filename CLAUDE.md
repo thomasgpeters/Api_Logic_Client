@@ -38,7 +38,7 @@ mode work without extra code).
   - `Generate Progress.incl` — Generate App's progress sheet (the steps ticked, a bar, Done when finished).
   - `Project Workspace.incl` — workspace folders (`<project>/`, `<project>/FBapp/`) and `Project.json` (project settings).
   - `Pages Model.incl` — the page designer's model (Professional): `Pages.json`, the parts, the associations proposed on a drop and between pages, the check; the FB port of `tools/pages_reference.py`.
-  - `Page Designer.incl` — the Pages view (Professional, Project > Pages): pages, the entity palette, the page's parts; drag and drop, the sheet on a drop; Cocoa, the model work called back in FB.
+  - `Page Designer.incl` — the Pages view (Professional, Project > Pages): pages, the entity palette, the page's parts; drag and drop; the Add Entity to Page sheet (New Page..., Add Entity..., a double-click on a part: entity, Detail / List / Tiles / List with detail, navigator, follows, attributes); Cocoa, the model work called back in FB.
   - `New Project.incl` — the New Project view (`NewProjectView.xib`): name + SQLite database → a project (the lite edition's catalyst); the ALS form is one button away.
   - `Project Settings.incl` — the Project Settings view (`ProjectSettingsView.xib`): the About text (≤ 250 chars, the app's `Credits.rtf`) and branding (logo, tag-line, copyright for the app shell).
   - `Rules Bridge.incl` — Import / Export Rules (declare_logic.py; still "coming") and `Studio Rules.incl` on Generate App, from `Rules.json` (rules that no longer fit the model written switched off).
@@ -189,6 +189,7 @@ These apply to hand-written code **and to everything the generator emits**.
   divider lines — the current translator rejects both.
 - No `#build` in projects (single-file `.fb` programs only); compiler options
   such as `-lsqlite3` go in Build Settings.
+- FB and its Cocoa toolbox first: Objective-C / C (`BeginCFunction`) only for what the toolbox lacks, the gap named in its comment (author, 2026-12-05).
 - Verify every toolbox name/signature in FutureBasic_Documentation's headers, and check the header's date: a `Tlbx` header
   dated 2026 may be newer than the author's FB (declare the calls ourselves, as the top of `Licence.incl` does).
 - `View…` functions take a view tag, never a window tag — use `_windowContentViewTag`.

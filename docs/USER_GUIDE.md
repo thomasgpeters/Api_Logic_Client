@@ -787,6 +787,11 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
 - **Pages of several parts** (Professional, Project → Pages): *Generate App* already writes each part's screens,
   `<Page> - <Entity> Form.xib` and `... List.xib`, with their tags in `Model Tags.incl` (`_orderEntryOrdersView`);
   the generated app does not show the pages yet. Pages with a problem in the designer are left out, and you are told.
+  In the Pages view, **New Page...** asks first for the page's title and its primary entity; **Add Entity...** (the
+  button over the parts, the right-click menu, or a double-click in the palette) adds the next one. The sheet sets how
+  the entity shows (Detail, List, Tiles, List with detail), whether a Detail has the record navigator, the part it
+  follows (the model's relationship proposed) and which attributes it shows; the key is always shown. Double-click a
+  part to change it.
 - **More Form controls**: toggle switch, combo box, calendar and colour pickers, formatted date and
   time displays (`BACKLOG.md` → Modern look).
 - **Renaming** the project file and the repository to the product's name.
