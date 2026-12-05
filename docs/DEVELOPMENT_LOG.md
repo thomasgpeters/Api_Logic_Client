@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Review: Imagery LogicBank Studio's ALS connection (C++)
+
+- Author: "review how my C++ code builds applications using Wt C++ and most importantly, the API Logic Server
+  connections". Read-only, at its main (a6d7a92).
+- Found: Studio does not generate applications. Its screens are hand-written Wt views over its own ALS (made by
+  `genai-logic create` from its schema); a customer's ALS project is named by its folder (and a Git remote), the model
+  read from `database/models.py`, `docs/db.dbml` or `app_model.yaml` - never `/metadata`. Its JSON:API client
+  (libcurl, JWT from `/auth/login`, one large `page[limit]`, foreign keys as attributes) carries lessons from live
+  servers the FB side lacks: a client key on POST for PostgreSQL, null not "", `filter[x]=null` read as text, errors
+  made readable. Backlog: *From Imagery LogicBank Studio's ALS client*.
+- The FB side already does more on two points: paging by offset until `meta.total`, and a model from a public GitHub
+  repository.
+
 ## 2026-12-05 — After delivery: App Builder or FutureBasic (user guide 12.1)
 
 - Author: "We'll need a section in the documentation that represents the developers need to update an existing

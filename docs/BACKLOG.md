@@ -32,6 +32,28 @@ any new items ... make sure the backlog has a status: planning, doing, complete"
 7. **Planning - Modern look controls** for generated Forms (toggle switch, combo box, date display, calendar picker,
    colour picker), then the Map view.
 
+## From Imagery LogicBank Studio's ALS client (C++, reviewed 2026-12-05)
+
+The author asked for a review of how the C++ Studio connects to API Logic Server. It does not generate apps: it is
+a rules tool whose hand-written Wt screens run over its own ALS, and it reads a customer's ALS project from its
+folder (`src/Project.cpp`, `src/ModelPy.cpp`). What it learned against live servers, for the Professional data layer
+(`DataObject_JSONAPI.incl`, `ALS Client.incl`) and the ALS project screen:
+
+- [ ] **A client key on every POST** - ALS on PostgreSQL fails a create with a UUID/text key unless the client sends
+  one (as `data.id` and `attributes.id`); ALS ignores it on auto-number tables, so read the id back from the answer
+  (Studio: `withClientKey`, `src/JsonApi.cpp`; `src/TestRunner.cpp`). `GenerateJSONAPIInsert` sends none.
+- [ ] **Empty text and dates go as JSON null, never ""** (Studio: `src/JsonApi.cpp`).
+- [ ] **`filter[x]=null` is the text "null" to SAFRS** - an "is NULL" filter must be refused or done on the client
+  (Studio filters unread notifications on the client).
+- [ ] **Errors for the user** - `errors[0].detail`, else `title`; an answer carrying SQL or a Python traceback
+  replaced by a plain sentence; 401 after sign-in: "Your session has expired. Sign in again." (no refresh token in
+  stock ALS) (Studio: `src/ApiClient.cpp`).
+- [ ] **Is it an ALS project?** - Studio's test: `api_logic_server_run.py` plus at least three of `database/models.py`,
+  `logic/declare_logic.py`, `config/default.env`, `api/expose_api_models.py`; the version from
+  `api_logic_server__version`. Compare with `ALS Project.incl` and say which the user sees.
+- [ ] **`docs/db.dbml` as a model source** - Studio reads it after `models.py`, before `app_model.yaml`
+  (`src/ModelDbml.cpp`); `ALS Model.incl` does not.
+
 ## After delivery (`docs/USER_GUIDE.md` 12.1, 2026-12-05)
 
 - [ ] **Delivered databases upgraded** - a new version of an app finds the user's copy of the database (Application
