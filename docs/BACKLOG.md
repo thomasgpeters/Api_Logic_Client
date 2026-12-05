@@ -75,9 +75,10 @@ folder (`src/Project.cpp`, `src/ModelPy.cpp`). What it learned against live serv
     developer's own commits sit between, so a regeneration is a reviewable diff and a hand edit to a generated file
     is never lost.
   - **Creating the repository:** GitHub through its REST API with the token; a generic server through its own API
-    the author's is **Gitea** (2026-12-05): `POST <server>/api/v1/user/repos` with `{"name","private"}` and the header
-    `Authorization: token <token>` (an organisation: `/api/v1/orgs/<org>/repos`); other servers: the developer creates
-    it once and App Builder only pushes. Every other operation is plain
+    the author's is the Mac App Store app **Git Server** (2026-12-05; not Gitea): repositories and users made in
+    its own window, git over HTTP with basic authentication (a Git Server user and password, kept in the Keychain).
+    No API for creating a repository is known, so with it the developer creates the project's repository once in
+    Git Server and App Builder only pushes (check on the Mac whether it offers more); other servers the same. Every other operation is plain
     `git` (`/usr/bin/git`, NSTask), the same for both.
   - Design first in `Generator App Design.md` (Git), FB only (no Python); a failed push never fails Generate App -
     the sheet says so. Until it is built the user guide (12.1) tells the developer to keep `FBapp/` under git.
