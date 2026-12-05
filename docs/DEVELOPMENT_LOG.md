@@ -6,6 +6,17 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — New Professional Project: one tab at a time, on a white card
+
+The author's build of the tabs (screenshot: "it's all wrong") had the tabs and the drop box at the bottom of the card,
+the label outside the box. The views made in code were placed with the XIB's coordinates in a card that had already
+grown; `ALSProjectIntoCard` now places them as Cocoa's autoresizing would have from the XIB's 642 x 344. Each tab's
+section is a white card (`_alsTabCard`, the Studio's tile colour; author: "the sections within each tab should appear as
+a white card"), the tabs across its top edge, the tab's line and button and the drop well (light grey) inside it with
+16 pt margins. The author: "not all methods visible at once ... switch to the desired tab, and see the controls
+appropriate for that method": the tabs are now the last view made, so the transparent drop zone can never lie over them
+and take their clicks; the other tabs' controls start hidden in the XIB too. To check on a Mac: B-05 steps 1-2.
+
 ## 2026-12-05 — New Professional Project: a tab for each way in
 
 The author: "the Professional, Create Project is too confusing, can you create tabs for each of the ways we can create

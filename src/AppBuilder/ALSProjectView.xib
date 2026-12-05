@@ -55,8 +55,8 @@
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
-                            <textField verticalHuggingPriority="750" tag="411" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="al-src">
-                                <rect key="frame" x="24" y="128" width="480" height="21"/>
+                            <textField verticalHuggingPriority="750" tag="411" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" hidden="YES" id="al-src">
+                                <rect key="frame" x="40" y="124" width="450" height="21"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="truncatingMiddle" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" placeholderString="https://github.com/owner/repo" drawsBackground="YES" id="al-src-c">
                                     <font key="font" usesAppearanceFont="YES"/>
@@ -64,8 +64,8 @@
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
-                            <button tag="412" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="al-red">
-                                <rect key="frame" x="515" y="122" width="100" height="32"/>
+                            <button tag="412" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" hidden="YES" id="al-red">
+                                <rect key="frame" x="502" y="118" width="100" height="32"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="push" title="Read" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="al-red-c">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -73,15 +73,15 @@
                                 </buttonCell>
                             </button>
                             <button tag="413" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="al-fld">
-                                <rect key="frame" x="436" y="158" width="188" height="32"/>
+                                <rect key="frame" x="414" y="156" width="188" height="32"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="push" title="Choose Folder…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="al-fld-c">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
                                 </buttonCell>
                             </button>
-                            <button tag="414" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="al-fil">
-                                <rect key="frame" x="436" y="158" width="188" height="32"/>
+                            <button tag="414" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" hidden="YES" id="al-fil">
+                                <rect key="frame" x="414" y="156" width="188" height="32"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="push" title="Choose Model File…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="al-fil-c">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -89,8 +89,8 @@
                                 </buttonCell>
                             </button>
                             <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" tag="416" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="al-drl">
-                                <rect key="frame" x="40" y="103" width="562" height="16"/>
-                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                <rect key="frame" x="56" y="106" width="530" height="16"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="center" title="Drop folder or file" id="al-drl-c">
                                     <font key="font" usesAppearanceFont="YES"/>
                                     <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
@@ -98,7 +98,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" tag="422" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="al-how">
-                                <rect key="frame" x="26" y="166" width="404" height="16"/>
+                                <rect key="frame" x="42" y="164" width="364" height="16"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="truncatingTail" title="" id="al-how-c">
                                     <font key="font" metaFont="smallSystem"/>
@@ -106,8 +106,8 @@
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
-                            <button tag="421" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="al-run">
-                                <rect key="frame" x="20" y="120" width="270" height="32"/>
+                            <button tag="421" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" hidden="YES" id="al-run">
+                                <rect key="frame" x="36" y="116" width="270" height="32"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="push" title="Connect to a Running Server…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="al-run-c">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -115,8 +115,8 @@
                                 </buttonCell>
                             </button>
                             <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" tag="417" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="al-sum">
-                                <rect key="frame" x="26" y="48" width="590" height="34"/>
-                                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                <rect key="frame" x="26" y="44" width="590" height="34"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="wordWrapping" title="" id="al-sum-c">
                                     <font key="font" metaFont="smallSystem"/>
                                     <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
