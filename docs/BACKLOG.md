@@ -19,13 +19,13 @@ Each item's detail is further down in this file (or the document named). IDs sta
 
 | # | ID | Item | In short |
 |---|---|---|---|
-| 1 | T-01 | Test on the Mac | Merge, `tools/update.sh`, the Start here cases S-01 to S-31 (S-26: pages, the canvas; S-29 to S-31: editions, the Professional app) |
+| 1 | T-01 | Test on the Mac | Merge, `tools/update.sh`, the Start here cases S-01 to S-32 (S-26: pages, the canvas; S-29 to S-32: editions, the Professional app, sign-in) |
 | 2 | T-02 | Form layout popup bug | It "pops back to automatic"; needs its log lines |
 | 3 | P1 | ~~New Lite / New Professional Project~~ (built, Mac test S-29) | Edition chosen at creation; menus, views and Generate follow the project |
 | 4 | P3+P4 | ~~Professional data layer~~ (built, Mac test S-31) | Read an existing ALS project; the app does everything through the API |
 | 5 | P2 | ~~Professional keeps Lite~~ (built with P3+P4) | Only Professional features added, under a valid licence |
 | 6 | P5 | ~~Server URL in the app's Settings~~ (built, Mac test S-30) | The ALS base URL, changeable without regenerating |
-| 7 | P6 | Security and sign-in | Detect ALS security; login, token on every call, 401 signs in again |
+| 7 | P6 | ~~Security and sign-in~~ (built, Mac test S-32) | Detect ALS security; login, token on every call, 401 signs in again; branded window, password in the Keychain |
 | 8 | PD-1 | Page designer, phase 4 | The generated app shows the pages: parts stacked, linked, Open Order / Go to |
 | 9 | PD-2 | Canvas follow-ups | Parts' order follows the cards; page links drawn on All Pages; stale part XIBs removed |
 | 10 | PD-3 | Filtering on pages | Fixed filters on parts and links; the user's filter at run time |
@@ -483,7 +483,7 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
       *Built 2026-12-05 (Group B):* `App Data Professional.incl` (queue, paging, S_CheckSum, merged answers),
       `App Settings Server.incl` / `App Settings Database.incl` (the Settings window split by edition), Edition.incl's
       Professional runtime list and start-up, Generate Professional App. `features/PROFESSIONAL_DATA_FEATURE.md`.
-      Mac test: S-31 (with a running Northwind ALS). Not yet: sign-in (P6), lookups by parent filter (all rows today).
+      Mac test: S-31 (with a running Northwind ALS). Not yet: lookups by parent filter (all rows today).
 - [x] **Planning (3)** - **P5: the server's base URL in the generated app's Settings** (author, 2026-12-05), kept in the
       user defaults like Lite's database folder (`App Settings.incl`). Done when: changing it points the app at another
       server without regenerating.
@@ -491,12 +491,21 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
       `App Settings Server.incl`, where a Lite app has `App Settings Database.incl` (the folder). The main program's
       `AppDataServerUse( url, security )` registers the generated address (never saved); the user's choice is the user
       default `Server URL`; `App Data Professional.incl` reads `AppDataServerURL` for every request. Mac test: S-30.
-- [ ] **Planning (4)** - **P6: security and sign-in** (author, 2026-12-05). App Builder detects whether the ALS project has
+- [x] **Planning (4)** - **P6: security and sign-in** (author, 2026-12-05). App Builder detects whether the ALS project has
       security on (`SECURITY_ENABLED` in its config / `.env`, a `security/` folder) and records it in `Project.json`;
       the generated app then signs in with ALS's built-in login, keeps the token and sends it as Bearer on every call;
       401 asks to sign in again; a server without login is told apart from a wrong password (Imagery LogicBank Studio's
       `ApiClient` is the pattern). More login providers later. Done when: a secured ALS project's app asks for a login,
       works with the token, and asks again when the token expires.
+      *Built 2026-12-05 (Group C):* `ALS Project.incl` reads `SECURITY_ENABLED` (`config/config.py`, `config/default.env`,
+      `.env`; folder, model file or GitHub) into `Project.json` `alsSecurity`; the API Logic Server Project page says
+      which. `App Sign In.incl` (Professional runtime): the sign-in window, shown at start when security is on and by
+      Log In; branded with a logo and a small copyright (author: "branded with a imagery logo and a small copyright.
+      The logo should be in the preferences") - the logo from Project Settings (*Sign-in logo*, empty: Imagery's), the
+      copyright the project's; "Remember the password" keeps it in the macOS Keychain, encrypted (author: "This
+      password needs to be stored as encrypted"), never elsewhere. `App Data Professional.incl`: no request before
+      sign-in, LogicBank Studio's messages (not reachable, no sign-in turned on, internal error, wrong password, session
+      expired), the password dropped once sent. Mac test: S-32. Later: other login providers (OIDC, Keycloak).
 - [ ] **Planning** - **Marketing: Lite as the marketplace's seed** (author, 2026-12-05: "the light edition is a seed
       application for the marketplace ... we're gonna have to add some marketing materials at a later date"). Building
       an app that integrates with API Logic Server stays Professional (`design/Editions Design.md`). Later: what Lite

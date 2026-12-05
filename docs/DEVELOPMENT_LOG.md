@@ -6,6 +6,35 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — The Professional app signs in (Group C: P6)
+
+- ALS security detected (`ALS Project.incl`): `SECURITY_ENABLED` from `config/config.py`, `config/default.env`, `.env`
+  (the last one set wins; anything but false / no / 0 is on; the `security/` folder every project has is no evidence),
+  from a folder, a model file or GitHub. The API Logic Server Project page says which; `Project.json` keeps
+  `alsSecurity`. Reference and test: `tools/als_project_reference.py` (ten cases; 25 checks on Northwind).
+- `App Sign In.incl` (new, Professional runtime): the sign-in window, at start when security is on and on Log In.
+  Branded (author: "branded with a imagery logo and a small copyright. The logo should be in the preferences"): the
+  logo from Project Settings' new **Sign-in logo** well (`<project>/Branding/signin_logo.png`, Project.json
+  `signInLogoPath`), Imagery's when empty (`Templates/App/SignInLogo.png`, `SignInLogoDark.png` for dark mode;
+  copies of the canonical logos), deployed by Generate as `SignInLogo.png` / `SignInLogoDark.png`; the project's
+  copyright small at the bottom, else Imagery's.
+- The password (author: "This password needs to be stored as encrypted"): looked up across the suite - the Imagery
+  apps keep login passwords on the server as werkzeug pbkdf2:sha256 hashes (`app_user.password_hash`, Imagery
+  LogicBank Studio's SQL auth provider). The app cannot sign in with a hash, so its own copy, only when the user ticks
+  *Remember the password*, is a Keychain item (encrypted by macOS; the Security calls declared in the file, as
+  Licence.incl does). The author confirmed the split: the Keychain for the desktop app, the user record in ALS, and
+  authentication against ALS for the token. The password in memory is dropped once the login is answered.
+- `App Data Professional.incl`: login failures in LogicBank Studio's words (not reachable, no sign-in turned on,
+  internal error, wrong password); a 401 drops the token ("Your session has expired. Sign in again"); with security
+  on and no token, requests answer "Sign in first (Log In)." without reaching the server. Lite's `AppDataSignIn`
+  just answers.
+- Edition.incl: `EditionWindowRuntimeFiles` (Lite: the Settings database part; Professional: App Sign In, the
+  Settings server part). The generated `AppPagesLogin` opens the window; the main program does at start when
+  security is on.
+- Editions Design: a business may own both App Builder and Imagery LogicBank Studio; then LogicBank Studio writes the
+  Professional rules, which live in ALS (author). LogicBank for FutureBasic stays the Lite edition's.
+- To check on a Mac: S-32.
+
 ## 2026-12-05 — The Professional app: everything through API Logic Server (Group B: P2, P3, P4)
 
 - `App Data Professional.incl` (new runtime): the same data interface as `App Data Lite.incl` over `ALS Client.incl` -

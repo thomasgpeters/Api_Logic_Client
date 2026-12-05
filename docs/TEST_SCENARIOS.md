@@ -249,6 +249,22 @@ Before: A test Professional licence; the Northwind ALS project running (ApiLogic
 9. Stop the server; Refresh. -> The status line says the server could not be reached; start it again; Refresh lists again.
 10. The page's lookups (an Order's Customer Dropdown), search, tiles, the record popover. -> As in a Lite app.
 
+### S-32 A Professional app signs in (security on)
+Purpose: A secured ALS project's app signs in with the server's login, sends the token, and asks again when it expires; the sign-in window is branded; a remembered password is in the Keychain (P6).
+Before: A test Professional licence; the Northwind ALS project with security on (SECURITY_ENABLED=true in its .env, a user in its app_user table), running at http://localhost:5656; a second copy of the project with security off.
+1. New Professional Project from the secured project's folder. -> The summary says "Security on: the app will sign in"; from the other copy, "Security off". Create the secured one.
+2. Project Settings: the Sign-in logo well is shown (it is hidden for a Lite project). Leave it empty; a copyright "© 2026 Example Co". Done. Generate Professional App. -> FBapp/ has App Sign In.incl, SignInLogo.png, SignInLogoDark.png; the .main calls AppDataServerUse( @"http://localhost:5656", YES ) and then fn AppDataSignIn( APP_COPYRIGHT ).
+3. Build and run. -> The Sign In window opens before any list: the Imagery logo at the top, "Sign in to http://localhost:5656", User name, Password, "Remember the password (in the Keychain)" off, Cancel / Sign In, "© 2026 Example Co" small at the bottom. Switch the Mac to dark mode: the white Imagery logo.
+4. Cancel. -> The window closes; the pages say "Sign in first (Log In)."; no request reached the server (its log).
+5. Log In; a wrong password; Sign In. -> "Sign-in failed. Check the user name and password."
+6. Log In; the right password, Remember ticked; Sign In. -> The pages list the server's records; saves and deletes work.
+7. Quit and run again. -> The user name and password are filled in, Remember ticked; Return signs in. Keychain Access lists an item "Sign-in to http://localhost:5656"; the app's preferences (defaults read <bundle id>) hold the user name, not the password.
+8. Run again, untick Remember, Sign In; quit and run. -> The password field is empty; the Keychain item is gone.
+9. Let the token expire (or restart the server with a new JWT secret); Refresh. -> "Your session has expired. Sign in again (Log In)."; Log In signs in again and Refresh lists.
+10. Stop the server; Log In, Sign In. -> "The server is not reachable (http://localhost:5656)." Start it again.
+11. The app from the security-off copy: Log In, Sign In. -> "This server has no sign-in turned on (its security is off): the app works without signing in."; the app lists without signing in, and does not open the sign-in window at start.
+12. Project Settings: paste your own logo into the Sign-in logo well; Done; Generate; build and run. -> The sign-in window shows your logo (in light and dark mode).
+
 ## A. Studio for FB: first launch and licence
 
 ### A-01 Build and launch the Studio

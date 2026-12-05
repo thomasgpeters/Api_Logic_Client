@@ -10,8 +10,8 @@ which one a project can use (`Licence.incl`, `LicenceAllows`). How licences work
 | Tiers | two: the app and its SQLite database | three: the app, an API Logic Server, the database |
 | Data | `App Data Lite.incl`: the app opens the database itself (`Data Records.incl`) | `App Data Professional.incl`: JSON:API calls to the server (`ALS Client.incl`) |
 | Business rules | in the app: LogicBank for FutureBasic, `Studio Rules.incl` and `Rules.incl` | on the server: LogicBank in ALS, `declare_logic.py` exported by App Builder |
-| Sign-in | none (the database is on this Mac) | the header's Log In: the server's sign-in |
-| Status | built | the data side started (`features/PROFESSIONAL_DATA_FEATURE.md`) |
+| Sign-in | none (the database is on this Mac) | the server's sign-in when its security is on: `App Sign In.incl`, at start and on Log In |
+| Status | built | built 2026-12-05, to be tested on a Mac (`features/PROFESSIONAL_DATA_FEATURE.md`) |
 
 API Logic Server is open source and the same for everyone. What Professional sells is App Builder's three-tier
 generation and its client runtime, not the server.
@@ -54,7 +54,13 @@ edition). P-numbers are used in both places.
   user name and password), receives a token (JWT) and sends it on every call (`Authorization: Bearer`); a 401 means sign
   in again. Other login providers come later. The pattern is Imagery LogicBank Studio's `ApiClient` (C++): login keeps
   the token, every request carries it, 401 says "your session has expired, sign in again", and a server with no login
-  turned on is told apart from a wrong password.
+  turned on is told apart from a wrong password. (Built 2026-12-05: `ALS Project.incl` reads `SECURITY_ENABLED` into
+  `Project.json` `alsSecurity`; `App Sign In.incl` is the sign-in window, branded with the project's sign-in logo -
+  Imagery's unless the developer chose their own in Project Settings - and a small copyright; a password the user asks
+  to remember is kept in the macOS Keychain, encrypted. On the server the password is a werkzeug pbkdf2:sha256 hash in
+  `app_user.password_hash`, as in every Imagery app with ALS's SQL login (Imagery LogicBank Studio's
+  `auth_provider.py`); the app sends the password over HTTPS and never hashes it. The Keychain only fills in the field:
+  the user authenticates against ALS, never against the Keychain, because the token comes from ALS.)
 
 ## One app, two data layers
 
@@ -121,6 +127,13 @@ LogicBank for FutureBasic is an open module, so holding rule kinds back from Lit
 
 **A Professional client also runs the rules locally, as a preview.** The app shows "this would be refused" as you type,
 while the server makes the final decision.
+
+**Professional rules can be written in Imagery LogicBank Studio** (author, 2026-12-05: "It's possible for a business to
+purchase both App Builder for FutureBASIC and Imagery LogicBank Studio, and in that way LogicBank Studio will be used to
+create business rules for the model"). LogicBank for FutureBasic, built into the generated app, is the Lite edition's
+only: a Professional app is connected to API Logic Server, and its business rules live in the ALS layer, not in the
+app. A business with both products writes and governs those rules in LogicBank Studio, against the same ALS project
+App Builder reads; App Builder's own Rules page and Export Rules remain for a business without it.
 
 **Upgrading carries the rules over.** The same sentences work in both editions: moving a project from Lite to
 Professional exports its rules to `declare_logic.py` unchanged.

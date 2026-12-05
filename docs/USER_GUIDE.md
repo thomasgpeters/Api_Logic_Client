@@ -113,6 +113,10 @@ the **API Server** the generated app will talk to (`http://localhost:5656` by de
 **Create**. App Builder keeps a copy of the model in the project (`ALS Model/`), so the project
 opens again without the original. It reads the model; it never runs it.
 
+The summary also says whether the ALS project has **security** on (its `SECURITY_ENABLED`, in `config/config.py`,
+`config/default.env` or `.env`): *Security on: the app will sign in…* or *Security off*. The generated app follows it
+(8.2).
+
 **A running server instead?** **From a Running Server…** on that page opens the server form (base
 URL, user name, password). *Model → Open API Logic Server Metadata…* (⌘J) reads a saved
 `/metadata?include=attributes` response. Neither gives the relationships.
@@ -217,6 +221,10 @@ Dates are stored as `1996-07-04`, times as `14:30:00`, and dates with times as
 - **Tag-line**: a short description under the app's name, up to 80 characters.
 - **Copyright**: at the left of the footer (nothing there when it is empty: the app's name is already in its header). Its company also heads the window's title:
   *Imagery Business Systems, LLC | Northwind* (just the app's name when the copyright names no company).
+- **Sign-in logo** (Professional projects): the logo at the top of the app's sign-in window. Paste or drag your own
+  logo into the well; it is kept as `<project>/Branding/signin_logo.png`. Left empty, the sign-in window shows the
+  Imagery logo (the colour one in light mode, the white one in dark mode). The window also shows the copyright above,
+  in small type (Imagery's when the copyright is empty).
 
 **Done** saves everything in `Project.json`. The project's heading in App Builder shows the same
 icon, the picture or else the symbol.
@@ -354,6 +362,17 @@ The app is generated in the open project's edition, and *Generate* says which.
   has - the pages, Forms, Lists, tiles, search, lookups - and its *Settings…* names the server (8.1). Its rules
   belong on the server: write them in the Rules page and *Model → Export Rules to declare_logic.py*. A project
   with no API Server address is not generated; App Builder says what to fill in.
+
+  **Signing in.** When the ALS project has security on, the app opens with its **Sign In** window: your logo (or
+  Imagery's, Project Settings), *Sign in to <server>*, the user name (remembered) and the password, and the copyright
+  at the bottom. Sign In (Return) signs in with the server's own login and the app keeps the token it receives for
+  every request; nothing goes to the server before that ("Sign in first"). Tick **Remember the password (in the
+  Keychain)** to have it filled in next time: it is kept encrypted in the macOS Keychain, nowhere else; untick it to
+  forget it. The Keychain only fills in the field: every sign-in is still checked by the server against your user
+  record there, and only the server gives the app its token. When the token expires the app says *Your session has expired. Sign in again* - click **Log In**. A
+  wrong password, a server that cannot be reached and a server with no sign-in turned on each get their own message.
+  On the server, passwords are kept as hashes (pbkdf2:sha256 in `app_user.password_hash`, the login the Imagery apps
+  share); the app sends the password over the connection and never stores it in its settings.
 
 A Lite app needs a SQLite database: a project read from an API Logic Server makes a Professional app, or create the
 project from the server's SQLite database (*New Lite Project*), which gives the same model.

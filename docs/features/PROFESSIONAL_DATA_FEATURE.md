@@ -23,7 +23,7 @@ the record popover, Settings - because those talk only to the app data interface
 | | Lite | Professional |
 |---|---|---|
 | data runtime (`EditionDataRuntimeFiles`) | Data SQLite, DataObject*, Data Model, Data Records, Logic Rules / Row / Engine, `App Data Lite.incl` | Data Model (Model.json: columns, keys), `ALS Client.incl`, `App Data Professional.incl` |
-| Settings part (`EditionSettingsRuntimeFile`) | `App Settings Database.incl` (the folder) | `App Settings Server.incl` (the server's address) |
+| the edition's windows (`EditionWindowRuntimeFiles`) | `App Settings Database.incl` (Settings: the folder) | `App Sign In.incl` (the sign-in), `App Settings Server.incl` (Settings: the server's address) |
 | main program (`EditionMainStart`) | `DataOpen`, `DeclareStudioRules`, `DeclareRules`, `LogicActivate` | `AppDataServerUse( @"<the project's API Server>", <security> )` |
 | business rules | in the app (`Studio Rules.incl`, `Rules.incl`) | on the server (Model > Export Rules to declare_logic.py); the rule files are not written |
 
@@ -37,15 +37,46 @@ the record popover, Settings - because those talk only to the app data interface
   is refused ("row altered by another user"), not overwritten. The answer's record (a new key, the rules' values) is
   merged into the saved record; the page then lists again, which reads the new checksums.
 - **The server's id** is the key's values joined by commas ("ALFKI", "10248", "Paris,France").
-- **401 / 422**: "Your session has expired, or you have not signed in. Click Log In..." (sign-in itself: P6).
+- **401 / 422**: "Your session has expired. Sign in again (Log In)."; the token is dropped, so the next request asks
+  for a sign-in.
 - **No server**: every request answers "No server is set: choose one in Settings…".
 - The server is read for every request (`AppDataServerURL`: the user default `Server URL`, else the one registered at
   start), so a change in Settings takes effect at once.
 - The SQL Generator's JSON:API side (`DataObject_JSONAPI.incl`, below) is for the developer's own queries with
   filters and joins; the pages need only list and save, so the data layer calls `ALS Client.incl` directly.
 
+## Signing in (built 2026-12-05: P6)
+
+App Builder reads whether the ALS project has security on (`ALS Project.incl`: `SECURITY_ENABLED` in
+`config/config.py`, `config/default.env`, `.env` - the last one set wins; anything but false / no is on; the
+`security/` folder every project has is no evidence) and keeps it in `Project.json` as `alsSecurity`. The main program
+passes it to `AppDataServerUse( url, security )` and, when on, opens the sign-in window before the first page.
+
+`App Sign In.incl` (Professional only; Lite's `AppDataSignIn` just answers):
+- **The window**: the logo at the top (`SignInLogo.png`, `SignInLogoDark.png` in dark mode: the project's *Sign-in
+  logo* from Project Settings, or Imagery's from `Templates/App`), "Sign in to <server>", User name (remembered in the
+  user default `Server User`), Password, *Remember the password (in the Keychain)*, Cancel / Sign In (Return), and the
+  copyright small at the bottom (the project's, else "© <year> Imagery Business Systems, LLC").
+- **The password**: sent once to the server's login and dropped (`gALSPassword` cleared when the answer comes). Kept
+  only when the user ticks *Remember*, and then only in the macOS Keychain, encrypted (a generic password item:
+  service "<bundle id> sign-in", account "<user>@<server>"), as the Studio keeps its licence and AI key. Never in the
+  user defaults, a file or the log. On the server the password is a werkzeug pbkdf2:sha256 hash in
+  `app_user.password_hash`, the Imagery suite's login (Imagery LogicBank Studio's `auth_provider.py`, `studio-user.py`).
+  **Two copies, two jobs** (author, 2026-12-05: "the password should be stored in the keychain for desktop
+  applications, but the password needs to be in API Logic Server as well for that user record. They authenticate
+  against the API Logic Server, not against the keychain, because we need a token"): the Keychain only fills in the
+  field on this Mac; every sign-in is checked by ALS against its user record, and only ALS issues the token. A
+  password changed on the server makes the remembered one fail ("Sign-in failed"): type the new one, Remember ticked.
+- **Login**: `POST /api/auth/login`, then `/api/authentication-User/login` on a 404; the token is kept and sent as
+  `Authorization: Bearer` on every request (`ALS Client.incl`).
+- **Messages** (Imagery LogicBank Studio's `ApiClient`): no answer -> "The server is not reachable (<server>)."; 404 /
+  405 -> "This server has no sign-in turned on (its security is off)..."; 500 and above -> an internal error; anything
+  else -> "Sign-in failed. Check the user name and password."; a 401 later -> "Your session has expired. Sign in again".
+- **No request before sign-in**: with security on and no token, every request but the login answers "Sign in first
+  (Log In)." without going to the server.
+
 Checked here: fblint on the runtime and on a generated project in each edition (`tools/check_app_pages.py`: a
-Professional project with no SQLite or rules file resolves every call). To check on a Mac: TEST_SCENARIOS S-31.
+Professional project with no SQLite or rules file resolves every call). To check on a Mac: TEST_SCENARIOS S-31 and S-32.
 
 ## The mapping
 
