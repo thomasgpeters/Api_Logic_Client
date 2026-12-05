@@ -297,8 +297,10 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
 
 - [ ] **Doing** - **The page designer** (author, 2026-11-27; Professional; `design/Page Designer Design.md`): phase 1
       (`tools/pages_reference.py`) and 2a (`Pages Model.incl`) done; 2b, the Pages view, built (2026-11-28), not yet on a
-      Mac (S-26). Next: a page dragged onto another, Show Page Flow Diagram in the Studio, `App Pages.incl` generated
-      from `Pages.json`, the XIBs per part, Save as PDF Template.
+      Mac (S-26). Phase 3, the XIBs and tags per part and the bindings' `...At` functions, built (2026-12-05, branch
+      `claude/page-designer`, S-26 steps 5-6). Next: phase 4, `App Pages.incl` from `Pages.json` (parts stacked,
+      linking, the focus, Go to); a page dragged onto another, Show Page Flow Diagram in the Studio, Save as PDF Template;
+      a part's stale XIBs removed when its page is renamed.
 - [ ] **Doing** - **Bug:** Form layout popup - choosing "3 columns" pops back to "automatic". Diagnostics are in
       (`DesignFormColumnsChosen`): send the NSLog lines "Form layout popup: item …" and "Form layout of …".
 - [ ] **Doing** - A crash seen in the Studio (2026-11-24): not seen again since the crash fixes of 2026-11-27 (globals

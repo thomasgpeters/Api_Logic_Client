@@ -784,6 +784,9 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
 - **Suggest Rules and Suggest Controls**: the AI proposing rules and Form controls for a model.
 - **Apps from API Logic Server projects** (Professional): App Builder opens, designs and generates
   screens for them; the data side that talks to the server, and sign-in, come next.
+- **Pages of several parts** (Professional, Project → Pages): *Generate App* already writes each part's screens,
+  `<Page> - <Entity> Form.xib` and `... List.xib`, with their tags in `Model Tags.incl` (`_orderEntryOrdersView`);
+  the generated app does not show the pages yet. Pages with a problem in the designer are left out, and you are told.
 - **More Form controls**: toggle switch, combo box, calendar and colour pickers, formatted date and
   time displays (`BACKLOG.md` → Modern look).
 - **Renaming** the project file and the repository to the product's name.

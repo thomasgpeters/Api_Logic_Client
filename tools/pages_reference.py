@@ -46,6 +46,9 @@ What this file is the reference for (the FB port lives in the Studio and the gen
     resolve_page( db, model, page, driver )  each part's records for a driver record, as the generated app shows them
     page_flow_svg( pages )                   the page flow diagram: pages, their parts, the associations between them
     assign_tags( pages ) / part_tags( part ) each part's tags (below)
+    part_name( page, index )                 a part's name in code: "OrderEntryOrders" (its Model Tags constants)
+    part_nibs( page, index )                 its XIBs: { "form": "Order Entry - Orders Form", "list": ... } (phase 3)
+    part_constants( model, page, index )     its lines in Model Tags.incl: [ (name, tag), ... ]
 
 Tags (author, 2026-11-28: "let the system auto assign the tag numbers ... but allow the developer to change it"):
     each part has a "tagBase", a block of 100 tags of its own, so the same entity can be on several pages. The part's
@@ -55,6 +58,18 @@ Tags (author, 2026-11-28: "let the system auto assign the tag numbers ... but al
     buttons' tags (100000 + tag * 10 + n) below the cards' (part + 500000): room for 100 parts. assign_tags gives
     every part without one the lowest free base (after each change in the designer, and in the default pages); the
     developer may type another, and check_pages reports one out of range, not in hundreds, or used twice.
+
+Parts in the generated app (phase 3, author 2026-11-28: "XIBs should be smaller components such as the individual
+layouts in multi-entity pages"): every part has its own XIBs and its own constants, so the same entity can be on
+several pages. A part's name is its page's title and its entity in PascalCase ("Order Entry" + "Orders" ->
+"OrderEntryOrders"; a character that cannot be in an FB name is left out, a name starting with a digit gets "Page"
+before it); an entity a second time on the same page (a List and the Detail of its row, "same") is "OrderEntryOrders2".
+Its XIBs are "<Page> - <Entity>[ n] Form.xib" (detail, listDetail) and "... List.xib" (list, listDetail), "/" and ":"
+in the title made "-". Its constants follow the entity's own (XIB Generator.incl): _<part>View = tagBase, each shown
+attribute _<part><Attribute> = tagBase + its place in the model + 1 (a hidden one keeps its place, with no constant),
+_<part>List / ListScroll / ListTable = tagBase + 20000 / + 20001 / + 20002. The binding is the entity's, given the
+part's Form and table tags (<Entity>RecordToFormAt( aRecord, formTag ), <Entity>RecordsToListAt( records, tableTag )).
+The check reports two parts whose names are the same.
 
     python3 tools/pages_reference.py db.sqlite                 the default pages, and the links between every two entities
     python3 tools/pages_reference.py --flow Pages.json         the page flow diagram (SVG) of a project's pages
@@ -197,6 +212,67 @@ def part_tags(part):
     return {'form': b, 'firstField': b + 1, 'list': b + LIST_OFFSET, 'scroll': b + LIST_OFFSET + 1, 'table': b + LIST_OFFSET + 2}
 
 
+def _pascal_words(text):
+    """"Order Entry" -> "OrderEntry", "order_details" -> "OrderDetails": each word's first letter made capital, the rest
+    kept; anything but a letter or a digit separates words."""
+    words, word = [], ''
+    for ch in text or '':
+        if ch.isascii() and ch.isalnum():
+            word += ch
+        else:
+            if word:
+                words.append(word)
+            word = ''
+    if word:
+        words.append(word)
+    return ''.join(w[0].upper() + w[1:] for w in words)
+
+
+def part_name(page, index):
+    """A part's name in code: the page's title and the part's entity, "OrderEntryOrders"; "...2" for the entity's second
+    part on the page, and so on."""
+    parts = page.get('parts', [])
+    entity = parts[index].get('entity') or ''
+    n = sum(1 for p in parts[:index + 1] if p.get('entity') == entity)
+    name = _pascal_words(page.get('title')) + _pascal_words(entity)
+    if name[:1].isdigit():
+        name = 'Page' + name
+    return name + (str(n) if n > 1 else '')
+
+
+def part_nibs(page, index):
+    """The part's XIBs (nib names, without .xib): its Form when it shows one record, its List when it lists them."""
+    part = page['parts'][index]
+    entity = part.get('entity') or ''
+    n = sum(1 for p in page['parts'][:index + 1] if p.get('entity') == entity)
+    stem = '%s - %s%s' % ((page.get('title') or '').replace('/', '-').replace(':', '-'), entity, ' %d' % n if n > 1 else '')
+    nibs = {}
+    if part.get('display') in ('detail', 'listDetail'):
+        nibs['form'] = stem + ' Form'
+    if part.get('display') in ('list', 'listDetail'):
+        nibs['list'] = stem + ' List'
+    return nibs
+
+
+def part_constants(model, page, index, hidden=()):
+    """The part's lines in Model Tags.incl, as XIB Generator.incl writes an entity's: (constant, tag)."""
+    part = page['parts'][index]
+    name = part_name(page, index)
+    prefix = name[0].lower() + name[1:]
+    base = part['tagBase']
+    nibs = part_nibs(page, index)
+    lines = []
+    if 'form' in nibs:
+        lines.append(('_%sView' % prefix, base))
+        for i, a in enumerate(model[part['entity']]['attributes']):
+            if a['name'] not in hidden:
+                lines.append(('_%s%s' % (prefix, _pascal_words(a['name'].replace(' ', '_'))), base + i + 1))
+    if 'list' in nibs:
+        lines += [('_%sList' % prefix, base + LIST_OFFSET), ('_%sListScroll' % prefix, base + LIST_OFFSET + 1),
+                  ('_%sListTable' % prefix, base + LIST_OFFSET + 2)]
+    return lines
+
+
 def default_pages(model):
     pages = {'pages': [{'title': name, 'icon': None,
                         'parts': [{'entity': name, 'display': 'listDetail', 'follows': None}]} for name in tables(model)]}
@@ -208,6 +284,7 @@ def check_pages(model, pages):
     problems = []
     titles = set()
     bases = {}                                         # tag base -> where it is first used
+    names = {}                                         # a part's name in code -> where it is first used
     for p, page in enumerate(pages.get('pages', [])):
         where = f'page {p + 1} ({page.get("title")!r})'
         if not page.get('title'):
@@ -226,6 +303,12 @@ def check_pages(model, pages):
                 continue
             if part.get('display') not in DISPLAYS:
                 problems.append(f'{at}: display {part.get("display")!r}')
+            if page.get('title'):
+                name = part_name(page, i)
+                if name in names:
+                    problems.append(f'{at}: its name in code, {name}, is already {names[name]}\'s')
+                else:
+                    names[name] = at
             base = part.get('tagBase')
             if base is not None:                       # none yet: assign_tags gives it one
                 if not _is_base(base) or base < TAG_FIRST or base > TAG_LAST or base % TAG_STEP:
@@ -711,6 +794,45 @@ def run_tests():
     full = {'pages': [{'title': f'P{i}', 'parts': [{'entity': 'Orders', 'display': 'list', 'follows': None}]} for i in range(101)]}
     check('101 parts: 100 get tags, the last none (all taken)', assign_tags(full) == 100 and next_tag_base(full) is None
           and 'tagBase' not in full['pages'][100]['parts'][0])
+
+    # parts in the generated app: names, XIBs, constants (phase 3)
+    entry = {'title': 'Order Entry', 'parts': [
+        {'entity': 'Orders', 'display': 'list', 'follows': None, 'tagBase': 10300},
+        {'entity': 'Orders', 'display': 'detail', 'follows': {'part': 0, 'how': 'same', 'relationship': None}, 'tagBase': 10400},
+        {'entity': 'Order Details', 'display': 'listDetail', 'follows': {'part': 1, 'how': 'children'}, 'tagBase': 10500}]}
+    check('a part\'s name: the page and the entity in PascalCase, a second one numbered',
+          [part_name(entry, i) for i in range(3)] == ['OrderEntryOrders', 'OrderEntryOrders2', 'OrderEntryOrderDetails'],
+          [part_name(entry, i) for i in range(3)])
+    check('a name never starts with a digit, and keeps only letters and digits',
+          part_name({'title': '2026 Q4: Sales & Returns', 'parts': [{'entity': 'Orders'}]}, 0) == 'Page2026Q4SalesReturnsOrders',
+          part_name({'title': '2026 Q4: Sales & Returns', 'parts': [{'entity': 'Orders'}]}, 0))
+    check('a part\'s XIBs: a List, a Form, both for List with detail',
+          [part_nibs(entry, i) for i in range(3)] == [{'list': 'Order Entry - Orders List'}, {'form': 'Order Entry - Orders 2 Form'},
+                                                    {'form': 'Order Entry - Order Details Form', 'list': 'Order Entry - Order Details List'}],
+          [part_nibs(entry, i) for i in range(3)])
+    check('"/" and ":" in a title are not in a file name',
+          part_nibs({'title': 'In/Out: Today', 'parts': [{'entity': 'Orders', 'display': 'detail'}]}, 0) == {'form': 'In-Out- Today - Orders Form'})
+    c = part_constants(model, entry, 1)
+    attrs = [a['name'] for a in model['Orders']['attributes']]
+    check('a Detail\'s constants: its view at the base, each attribute at its place in the model + 1',
+          c[0] == ('_orderEntryOrders2View', 10400) and c[1] == ('_orderEntryOrders2' + attrs[0], 10401)
+          and c[len(attrs)] == ('_orderEntryOrders2' + attrs[-1], 10400 + len(attrs)) and len(c) == len(attrs) + 1, c[:3])
+    c = part_constants(model, entry, 1, hidden={attrs[1]})
+    check('a hidden attribute keeps its place, without a constant',
+          len(c) == len(attrs) and c[2] == ('_orderEntryOrders2' + attrs[2], 10403), c[:3])
+    check('a List\'s constants: 20000 above the base, then its scroll view and table',
+          part_constants(model, entry, 0) == [('_orderEntryOrdersList', 30300), ('_orderEntryOrdersListScroll', 30301),
+                                             ('_orderEntryOrdersListTable', 30302)])
+    od = part_constants(model, entry, 2)
+    check('List with detail: the Form\'s constants, then the List\'s; an attribute with a space in PascalCase',
+          od[0] == ('_orderEntryOrderDetailsView', 10500) and od[-1] == ('_orderEntryOrderDetailsListTable', 30502)
+          and ('_orderEntryOrderDetailsUnitPrice', 10500 + 1 + [a['name'] for a in model['Order Details']['attributes']].index('UnitPrice')) in od, od)
+    clash = {'pages': [{'title': 'Order Entry', 'parts': [{'entity': 'Orders', 'display': 'detail', 'follows': None, 'tagBase': 10000}]},
+                       {'title': 'Order-Entry', 'parts': [{'entity': 'Orders', 'display': 'detail', 'follows': None, 'tagBase': 10100}]}]}
+    check('the check reports two parts with the same name in code',
+          any('OrderEntryOrders, is already' in p for p in check_pages(model, clash)), check_pages(model, clash))
+    check('...and not the same entity twice on a page (numbered)', not any('name in code' in p for p in check_pages(model, {'pages': [entry]})),
+          check_pages(model, {'pages': [entry]}))
 
     print(f'pages_reference: {failed} failed')
     return failed

@@ -194,6 +194,8 @@ Before: S-25 step 3; the Telecom project open.
 2. Drag Account from the palette onto the parts. -> A sheet asks Detail / List / List with detail; choose List with detail. -> The part is listed.
 3. Drag Plan onto the parts. -> The sheet proposes the link from Account (its plans); accept. -> The second part follows the first.
 4. Rename the page, add a second page, drag it above the first. -> Each change sticks; <project>/Pages.json holds them.
+5. Generate App (Command-G). -> No alert about the pages. FBapp/ holds "<page> - Account List.xib", "<page> - Account Form.xib" and "<page> - Plan ..." for each part; Model Tags.incl has a block per part (_<page>AccountView = 10000 or the part's tags); the project builds in FutureBasic (the app still shows a page per entity).
+6. Give two pages titles that differ only in punctuation ("Plans" and "Plans!") with the same entity, then Generate App. -> An alert: the pages are left out, naming the two parts; the app is generated.
 
 ### S-27 Right-click menus
 Purpose: The context menus and a Project menu that follows the page.

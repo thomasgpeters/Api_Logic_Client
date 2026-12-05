@@ -9,7 +9,7 @@ The generator (App Generator.incl, AppPagesSource) builds App Pages.incl as text
 run here, so this check reads AppPagesSource from the generator's source and plays its string
 building for two entities (Customer, Order): each MutableStringAppendString, StringWithFormat,
 and the loop over the model's entities. It writes the result into a temporary project with the
-real runtime (src/Runtime), the app templates (src/Templates/App) and small stand-in bindings,
+real runtime (src/Runtime), the app templates (src/Templates/App) and bindings written as Binding Generator.incl writes them (with a page part's call),
 then runs fblint on it, so a generated call to a function that does not exist, a keyword used
 as a name or an unbalanced block fails here instead of in the author's build.
 """
@@ -96,11 +96,90 @@ open(G+'/App Pages.incl','w',newline='').write(''.join(out).replace('\n','\r'))
 tags=''
 for k,r in enumerate(res):
     p=pre(r['name'])
-    tags+=f'_{p}View = {100+k*100}\r_{p}List = {101+k*100}\r_{p}ListTable = {102+k*100}\r_{p}ViewHeight = 300\r'
+    tags+=f'_{p}View = {100+k*100}\r_{p}Name = {101+k*100}\r_{p}Since = {102+k*100}\r_{p}List = {20010+k*10}\r_{p}ListScroll = {20011+k*10}\r_{p}ListTable = {20012+k*10}\r_{p}ViewHeight = 300\r'
+# a page part (Page Parts.incl, XIB Generator.incl XibGeneratePart): its own constants, the binding given its tags
+tags+='\r// Order Entry: Customer, part 2  ( Order Entry - Customer Form.xib )\r_orderEntryCustomerView = 10100\r_orderEntryCustomerName = 10101\r_orderEntryCustomerList = 30100\r_orderEntryCustomerListScroll = 30101\r_orderEntryCustomerListTable = 30102\r'
 open(G+'/Model Tags.incl','w',newline='').write('/*\r *   Model Tags.incl - every view and control tag (as XIB Generator.incl writes it)\r */\r'+tags)
 for r in res:
     n=r['name']
-    open(G+f'/{n} Binding.incl','w',newline='').write(f'/*\r *   {n} Binding.incl (as Binding Generator.incl writes it)\r */\r\rvoid local fn {n}RecordToForm( aRecord as CFDictionaryRef )\rend fn\r\rlocal fn {n}FormToRecord as CFMutableDictionaryRef\rend fn = fn MutableDictionaryNew\r\rvoid local fn {n}RecordsToList( records as CFArrayRef )\rend fn\r'+f'\rvoid local fn {n}FormSetUp\rend fn\r\rlocal fn {n}Lookups as CFArrayRef\rend fn = @[]\r\rvoid local fn {n}FillLookup( lookupEntity as CFStringRef, records as CFArrayRef )\rend fn\r')
+    p=pre(n)
+    # as Binding Generator.incl writes it: the ...At functions on any Form or List, the entity's own page wrapping them
+    src=f"""/*
+ *   {n} Binding.incl (as Binding Generator.incl writes it)
+ */
+
+// record -> a {n} Form
+void local fn {n}RecordToFormAt( aRecord as CFDictionaryRef, formTag as long )
+fn BindingShowText( formTag + _{p}Name - _{p}View, aRecord, @"Name" )
+fn BindingShowDate( formTag + _{p}Since - _{p}View, aRecord, @"Since" )
+end fn
+
+void local fn {n}RecordToForm( aRecord as CFDictionaryRef )
+fn {n}RecordToFormAt( aRecord, _{p}View )
+end fn
+
+
+local fn {n}FormToRecordAt( formTag as long ) as CFMutableDictionaryRef
+CFMutableDictionaryRef aRecord = fn MutableDictionaryNew
+fn BindingTakeText( aRecord, @"Name", formTag + _{p}Name - _{p}View )
+fn BindingTakeDate( aRecord, @"Since", formTag + _{p}Since - _{p}View )
+end fn = aRecord
+
+local fn {n}FormToRecord as CFMutableDictionaryRef
+end fn = fn {n}FormToRecordAt( _{p}View )
+
+
+void local fn {n}FormSetUpAt( formTag as long )
+fn BindingFillChoices( formTag + _{p}Name - _{p}View, @[ @"A", @"B" ] )
+end fn
+
+void local fn {n}FormSetUp
+fn {n}FormSetUpAt( _{p}View )
+end fn
+
+
+local fn {n}Lookups as CFArrayRef
+end fn = @[]
+
+
+void local fn {n}FillLookupAt( lookupEntity as CFStringRef, records as CFArrayRef, formTag as long )
+if ( fn StringIsEqual( lookupEntity, @"Region" ) ) then fn BindingFillLookup( formTag + _{p}Name - _{p}View, records, @"Id", @"Name" )
+end fn
+
+void local fn {n}FillLookup( lookupEntity as CFStringRef, records as CFArrayRef )
+fn {n}FillLookupAt( lookupEntity, records, _{p}View )
+end fn
+
+
+void local fn {n}RecordsToListAt( records as CFArrayRef, tableTag as long )
+CFMutableArrayRef      rows = fn MutableArrayNew
+CFMutableDictionaryRef row
+CFDictionaryRef        aRecord
+
+for aRecord in records
+row = fn MutableDictionaryNew
+MutableDictionarySetObjectForKey( row, fn BindingString( aRecord, @"Name" ), @"Name" )
+MutableArrayAddObject( rows, row )
+next
+TableViewSetData( tableTag, rows )
+TableViewReloadData( tableTag )
+if ( fn ArrayCount( rows ) > 0 ) then TableViewScrollRowToVisible( tableTag, 0 )   // start at the first row
+end fn
+
+void local fn {n}RecordsToList( records as CFArrayRef )
+fn {n}RecordsToListAt( records, _{p}ListTable )
+end fn
+"""
+    if n=='Customer':
+        # a page part calls the same binding with its own tags (phase 4 generates these calls in App Pages.incl)
+        src+="""
+
+void local fn OrderEntryCustomerShow( aRecord as CFDictionaryRef )
+fn CustomerRecordToFormAt( aRecord, _orderEntryCustomerView )
+fn CustomerRecordsToListAt( @[ aRecord ], _orderEntryCustomerListTable )
+end fn
+"""
+    open(G+f'/{n} Binding.incl','w',newline='').write(src.replace('\n','\r'))
 R=os.path.join(ROOT,'src')+'/'
 for f in ['Data SQLite.incl','DataObject.glbl','DataObject_Super.incl','DataObject.incl','Data Model.incl','Data Records.incl','Logic Rules.incl','Logic Row.incl','Logic Engine.incl','App Data Lite.incl','Pill Buttons.incl','App Shell.incl','Binding Support.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl','Record Search.incl','App Toolbar.incl','App Settings.incl']:
     shutil.copy(R+'Runtime/'+f,G)

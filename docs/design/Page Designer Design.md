@@ -228,10 +228,29 @@ components such as the individual layouts in multi-entity pages designed by the 
    the sheet on drop; a page dragged onto another, the sheet of their associations; Show Page Flow Diagram). The
    associations, the links between pages and the diagram are in phase 1's reference already.
 3. Parts with a tag base (XIB and binding generators); today's pages regenerated the same way, so nothing changes
-   for a project without `Pages.json`.
+   for a project without `Pages.json`. **Built (2026-12-05, not yet on a Mac):** `Page Parts.incl` names each part
+   (`PagePartName`: "OrderEntryOrders", the entity's second part on a page "...2"; `PagePartNib`: "Order Entry -
+   Orders Form" / "... List"); Generate App, for a Professional project whose pages pass the check, writes every
+   part's XIBs (`XibGeneratePart`) and its constants in `Model Tags.incl` (`_orderEntryOrdersView`, its fields, its
+   List 20000 above), and lists the XIBs in the project; the bindings got `...At` functions that take the Form's tag
+   (`<Entity>RecordToFormAt( aRecord, formTag )`, `FormToRecordAt`, `FormSetUpAt`, `FillLookupAt`) or the table's
+   (`RecordsToListAt( records, tableTag )`), the old names one-line calls of them with the entity's own tags. The
+   check reports two parts with the same name. Reference: `part_name`, `part_nibs`, `part_constants` in
+   `tools/pages_reference.py`; the generated bindings' shape linted by `tools/check_app_pages.py`. Not yet: the parts
+   on a page (phase 4), and a part's XIBs left behind when a page is renamed or a part removed (delete them by hand
+   for now).
 4. The generated app: pages of parts, linking, the focus; the links between pages (Go to, the crumb trail, Back).
 5. The invoice example on Northwind (Order Entry) as a test scenario; then the samples (Customs: an entry with its
    lines and its fees).
+
+## Decided (author, 2026-12-05, starting phase 3)
+
+1. Requirements: this document as written.
+2. The generated app first (phases 3 and 4), the designer's remaining work (2c) alongside.
+3. Running pages wait for the ALS data layer: the pages are written against the app's data interface (`App Data
+   *.incl`), and a page of several parts is not run on the Lite edition's SQLite.
+4. Generate App overwrites a part's XIBs (no merge with the developer's changes for now; "The screens as XIBs" keeps
+   the merge as the later step). Save saves the part with the focus; a change in another part waits for its turn.
 
 ## Decided (author, 2026-11-27)
 

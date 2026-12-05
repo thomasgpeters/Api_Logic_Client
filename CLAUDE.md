@@ -28,8 +28,9 @@ mode work without extra code).
   - `SQLite Access.incl` — our own minimal SQLite declarations (open read-only, prepare, step, columns).
   - `SQLite Model.incl` — the model from a SQLite file: columns, keys (`keyKind`), relationships.
   - `Type Mapping.incl` — the rules: control kind, FB type, size, Title, widths, plus the designer's adjustments (`design` per attribute, saved in `Design.json`).
-  - `XIB Generator.incl` — Form and List parts per entity; `Model Tags.incl`; model entries.
-  - `Binding Generator.incl` — `<Entity> Binding.incl` (record ↔ Form, records → List).
+  - `Page Parts.incl` — a page's parts as the generated app names them (Professional): `PagePartName`, `PagePartNib`, the part tag constants.
+  - `XIB Generator.incl` — Form and List parts per entity, and per page part (`XibGeneratePart`); `Model Tags.incl`; model entries.
+  - `Binding Generator.incl` — `<Entity> Binding.incl` (record ↔ Form, records → List; the `...At` functions take a Form's or table's tag, so a page part uses the entity's binding).
   - `Studio Library.incl` — the runtime and templates in the workspace (`workspace/Runtime`, `workspace/Templates`): installed from the repository folder, updated from the Model menu; also `AppSupportFolderURL`.
   - `Licence.incl` — the licence: ES256, verified offline (Security framework; its calls declared at the top of `Licence.incl` itself, since FB's `Tlbx Security.incl` is newer than the author's FB), kept in the Keychain, `LicenceAllows( feature )`; `Licence Window.incl` — the Licence page (a page of the Studio's window: who, edition, dates, what it includes; Get the Free Lite Edition, a licence taken from the clipboard in one click, Enter Licence…, Upgrade, Renew) and the one Licence… menu item, `LicenceGate` on licensed commands (`docs/features/LICENSING_FEATURE.md`). Test keys only here (`tools/licence_test_keys`).
   - `Edition.incl` — which edition the Studio generates: Professional when the licence includes it.

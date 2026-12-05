@@ -6,6 +6,23 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Page designer, phase 3: every page part its own XIBs and tags (branch claude/page-designer)
+
+- Author: "create a new branch ... we're gonna start working on the page designer"; answers: the design document is
+  enough; the generated app first; running pages wait for ALS; Generate App overwrites a part's XIBs; Save saves the
+  part with the focus (recorded in `Page Designer Design.md`, Decided 2026-12-05).
+- Reference first: `part_name`, `part_nibs`, `part_constants` and the check for two parts named alike in
+  `tools/pages_reference.py` (tests: names, a second part numbered, titles with punctuation or starting with a digit,
+  XIB names, a hidden attribute keeping its place, a List 20000 above, the clash reported).
+- FB: `Page Parts.incl` (new, before `XIB Generator.incl`): `PagePartName`, `PagePartNib`, the part tag constants.
+  `XIB Generator.incl`: `XibViewDocument` / `XibListDocument` take the name their constants are made from (the
+  entity's or the part's); `XibGeneratePart` writes a part's XIBs and Model Tags block; `XibPartNibs` lists them for
+  the project's Resources (`App Generator.incl`). `Binding Generator.incl`: the `...At` functions on any Form's or
+  table's tags, the old names wrapping them. `Pages Model.incl`: the check reports two parts with the same name.
+  `Project Actions.incl`: `ProjectPagesIntoDictionary` hands the checked pages to Generate App (Professional only).
+- `tools/check_app_pages.py` now lints bindings shaped as the generator writes them, with a page part's call.
+- Not yet on a Mac. Next: phase 4, the pages in the generated app.
+
 ## 2026-12-05 — Backlog: git for generated apps, GitHub or a generic server
 
 - Author: a local git server on the Mac ("not GitHub ... but it does have some user interface"); Git on / off and the
