@@ -11,7 +11,7 @@ repository already holds, so the site and the apps never disagree:
     /help/sql-generator/      the example apps' user guides (User Guide.txt), as web pages - what their Help shows
     /help/logicbank/
     /samples/, /samples/<name>/   the sample applications: their READMEs, their downloads
-    /responsive-window/       the small examples for the FB list (SMALL_EXAMPLES): the README, the download
+    /responsive-window/       the small examples for the FB list (SMALL_EXAMPLES): a summary with the download; readme.html
     /app-builder/             App Builder: Lite and Professional, registration on the Imagery License Server
     /app-builder/editions.html  the editions compared, feature by feature (EDITION_FEATURES), each with its status
     /downloads/*.zip          each module's example app (MIT), each sample; the SQL Generator's module alone with a one-file demo;
@@ -70,10 +70,28 @@ MODULES = [
      'blurb': 'Web applications written in FutureBasic, with widgets, events answered in the background (AJAX), a page lifecycle, '
               'and pages you can lay out in XIB files with the Layout Tool. Your business logic runs in FB, on the server, behind nginx.'},
 ]
-# small single-file examples for the FB list (author, 2026-12-05): (folder, page and zip name, title, blurb)
-SMALL_EXAMPLES = [('src/ResponsiveWindowExample', 'responsive-window', 'Responsive-Window-Example', 'Responsive Window',
-             'A window laid out in a XIB that follows its size: fields that scale, buttons that float right, '
-             'no frame arithmetic in the code. One .fb, one XIB, a README.')]
+# small single-file examples for the FB list (author, 2026-12-05): a landing page each - a few lines, what is in the
+# download, the button (the author: "when people click on a link in one of my posts they get my branding") - and the
+# README on its own page. A picture named Screenshot.png in the folder is shown on the landing page (and ships in the zip).
+SMALL_EXAMPLES = [
+    {'folder': 'src/ResponsiveWindowExample', 'slug': 'responsive-window', 'zip': 'Responsive-Window-Example',
+     'title': 'Responsive Window',
+     'blurb': 'A window laid out in a XIB that follows its size: fields that scale, buttons that float right, '
+              'no frame arithmetic in the code. One .fb, one XIB, a README.',
+     'lead': 'A FutureBasic window laid out in a XIB that keeps its layout as you resize it. There is no frame arithmetic '
+             'in the code, not one CGRectMake: Cocoa does the layout, from what the XIB says.',
+     'shows': ['A white tile that fills the window and keeps its margins',
+               'Fields that widen and narrow with the window',
+               'Fixed-size fields (State, Postcode) pinned to the right while City scales',
+               'A Save button that floats right and keeps to the bottom',
+               'Light and dark mode with no code',
+               'Every view named, so the hierarchy reads in Xcode\'s Document Outline'],
+     'contents': [('Responsive Window.fb', 'the program, about 50 lines: it loads the window and answers the button'),
+                  ('Window.xib', 'the window: every view nested, each with its autoresizing mask'),
+                  ('README.md', 'how it works, the rules, and where each setting is in Interface Builder')],
+     'how': 'Unzip, open Responsive Window.fb in FutureBasic and run it: a single-file build, no project. '
+            'FB finds Window.xib beside it. Then resize the window.'},
+]
 SAMPLES = [('Telecom', 'A mobile carrier\'s travel plans, priced from its roaming agreements.'),
            ('Customs', 'Automated customs clearance, set in Bermuda: duty, risk lanes, release and the port gate.'),
            ('FlightPlanner', 'VFR flight planning: wind, weight and balance, runways, weather and a go / no-go decision.')]
@@ -469,16 +487,34 @@ def build(out):
         write(out, f'help/{m["slug"]}/index.html',
               page(m['name'] + ': User Guide', guide_to_html(guide, '') + f'\n<p><a class="button" href="../../downloads/{m["zip"]}">Download (zip)</a></p>', 2))
 
-    # the small examples: README, download
+    # the small examples: a landing page (summary, download) and the README on its own page
     small_cards = []
-    for folder, slug, zip_top, title, blurb in SMALL_EXAMPLES:
-        zip_name = f'{zip_top}-{released(folder)}.zip'
-        zip_folder(os.path.join(ROOT, folder), os.path.join(out, 'downloads', zip_name), zip_top)
-        readme = open(os.path.join(ROOT, folder, 'README.md'), encoding='utf-8').read()
-        body = after_title(markdown_to_html(readme), f'<p><a class="button" href="../downloads/{zip_name}">Download the example (zip)</a></p>')
-        write(out, f'{slug}/index.html', page(title, body, 1, blurb))
-        small_cards.append(f'<div class="card"><span class="tag">example &middot; MIT</span><h3><a href="{slug}/index.html">{esc(title)}</a></h3>'
-                           f'<p>{esc(blurb)}</p><p><a href="downloads/{zip_name}">Download</a></p></div>')
+    for x in SMALL_EXAMPLES:
+        folder = os.path.join(ROOT, x['folder'])
+        zip_name = f'{x["zip"]}-{released(x["folder"])}.zip'
+        zip_folder(folder, os.path.join(out, 'downloads', zip_name), x['zip'])
+        size = f'{os.path.getsize(os.path.join(out, "downloads", zip_name)) / 1024:.0f} KB'
+        picture = ''
+        if os.path.exists(os.path.join(folder, 'Screenshot.png')):
+            os.makedirs(os.path.join(out, x['slug']), exist_ok=True)
+            shutil.copy(os.path.join(folder, 'Screenshot.png'), os.path.join(out, x['slug'], 'Screenshot.png'))
+            picture = f'<p><img class="figure" src="Screenshot.png" alt="{html.escape(x["title"])}"></p>\n'
+        body = (f'<span class="tag">free example &middot; MIT</span>\n<h1>{esc(x["title"])}</h1>\n<p class="lead">{esc(x["lead"])}</p>\n'
+                f'<p><a class="button" href="../downloads/{zip_name}">Download the example (zip, {size})</a>'
+                f'<a class="button secondary" href="readme.html">Read the README</a></p>\n{picture}'
+                f'<h2>What it shows</h2>\n<ul>{"".join(f"<li>{esc(t)}</li>" for t in x["shows"])}</ul>\n'
+                f'<h2>In the download</h2>\n<table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>'
+                + ''.join(f'<tr><td><code>{esc(f)}</code></td><td>{esc(d)}</td></tr>' for f, d in x['contents'])
+                + f'</tbody></table>\n<h2>Run it</h2>\n<p>{esc(x["how"])}</p>\n'
+                f'<p><a class="button" href="../downloads/{zip_name}">Download the example (zip, {size})</a></p>\n'
+                f'<p>Free, MIT. Made by Imagery Business Systems, LLC, along with the <a href="../index.html">other FutureBasic tools</a> on this site.</p>')
+        write(out, f'{x["slug"]}/index.html', page(x['title'], body, 1, x['blurb']))
+        readme = open(os.path.join(folder, 'README.md'), encoding='utf-8').read()
+        write(out, f'{x["slug"]}/readme.html', page(x['title'] + ': README', after_title(markdown_to_html(readme),
+              f'<p><a class="button" href="../downloads/{zip_name}">Download the example (zip, {size})</a>'
+              f'<a class="button secondary" href="index.html">Back to the summary</a></p>'), 1, x['blurb']))
+        small_cards.append(f'<div class="card"><span class="tag">example &middot; MIT</span><h3><a href="{x["slug"]}/index.html">{esc(x["title"])}</a></h3>'
+                           f'<p>{esc(x["blurb"])}</p><p><a href="downloads/{zip_name}">Download</a> &middot; <a href="{x["slug"]}/readme.html">README</a></p></div>')
 
     # the samples
     cards = []

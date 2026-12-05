@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Responsive Window: a branded landing page for the post's link
+
+The author: "a download page with summary information, very high-level, and a button to download this demo ... so
+when people click on a link in one of my posts they get my branding." `/responsive-window/` is now a summary (the
+lead, what it shows, what is in the download, how to run it, the download button twice, Imagery's header and footer);
+the README moved to `/responsive-window/readme.html`. `SMALL_EXAMPLES` holds the summary's text; a `Screenshot.png`
+in the example's folder is shown on the page when there is one. Checked in headless Chromium: light, dark, phone.
+
 ## 2026-12-05 — Responsive Window on the site: its page and its zip
 
 The author: "make a zip of the folder for the download link". `tools/make_site.py` now has small examples
