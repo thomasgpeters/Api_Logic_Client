@@ -1,0 +1,48 @@
+Subject: A window laid out in a XIB that follows its size - a small example
+
+Hi all,
+
+Most of us build windows by hand: a CGRectMake for every control, and the arithmetic again on resize - or a window
+that never resizes. I've been moving my own FB apps to XIB windows, and the difference is worth sharing, so here is
+the smallest example I could make.
+
+Responsive Window: one .fb file (about 50 lines), one Window.xib, and a README, in one folder. Build the .fb as a
+single file; FB finds the XIB beside it.
+
+It is a window with a white tile titled Customer - an address and contact information - and a Save button. Run it and
+resize the window:
+
+- the tile fills the window and keeps its margins
+- the fields widen and narrow with it
+- State (a two-letter popup) and Postcode keep their size at the right of the City row, while City scales
+- Save stays at the bottom right
+
+There is not a single CGRectMake in the code. nibwindow loads the window, and the code answers the click (the button
+just says "You clicked Save" and its tag). There is no resize handler at all: Cocoa does the layout.
+
+What makes it work is two things you set once in the XIB:
+
+1. Nesting. The white tile (a box) holds two plain group views, Address and Contact Information, each a heading over
+   its fields. Each field follows its group, each group follows the tile, the tile follows the window. Save is not in
+   the tile: it belongs to the window.
+
+2. The autoresizing mask on each view - the struts and springs in Xcode's Size inspector, with that inspector's
+   Layout set to Autoresizing Mask (otherwise the mask is ignored). The rules I use:
+   - form fields scale (width sizable); the label beside a field stays left
+   - a field of a fixed size (State, Postcode) slides right, pinned to its row's right edge, while City scales
+   - a group of fields scales with the width and keeps to the top
+   - the tile scales both ways; its title sits above it, outside it
+   - the window's buttons float right and keep to the bottom, outside the tile
+
+The README goes through all of it: how the code and the XIB connect, the hierarchy (open Window.xib in Xcode and look
+at the Document Outline - every view is named), what each mask setting means, what Cocoa does when the window grows,
+step by step where each setting is in Interface Builder, and a few lessons that cost me time. One of them: Cocoa
+shares the growth among flexible margins in proportion to their sizes, not half and half, so views meant to stay
+together drift apart unless they share a group. Tabs go in the XIB the same way - Bernie's Tabless TabView example
+shows how.
+
+Download: [link]
+
+Free, MIT. Questions and better ways welcome.
+
+[your name]
