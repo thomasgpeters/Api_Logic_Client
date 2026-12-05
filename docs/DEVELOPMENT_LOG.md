@@ -6,6 +6,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 - SQL Generator 1.1: the version number, a cleanup, the list post
+
+- The module has a version: 1.1, in `DataObject.glbl`'s header, the example's README and Info.plist (1.1, build 2),
+  and on its landing page (the tag and a "New in 1.1" section, `MODULE_PAGES['sql-generator']['version']` in
+  `tools/make_site.py`). Raise all four together.
+- Cleanup of the new module code: a leftover `end fn = valueList = ( digits > 0 )` (lint does not catch it) fixed,
+  declarations merged, a quoted value copied a run at a time (a base64 image is long), the header's examples tidied.
+- `docs/FB List Post - SQL Generator 1.1.txt`: the short post for the list.
+
 ## 2026-12-05 — The SQL Generator takes lists and JSON; IN takes a list
 
 The author: "a comma separated list of table names in one method that method will enumerate and add the table names
@@ -31,6 +40,9 @@ Test_Xib_View get it at once.
   module's comments carry examples of each (numbers, dates, times, timestamps, NULL, text, images).
 - And the results "as a comma separated list", the column names first, every value quoted: `ResultsToCSV( query,
   rows )` (the author's name for it, first "get results as list"), on `RowsToCSV` and `QueryColumnNames`; example 14.
+- Then (the author): the demo must exercise every new method, annotated, the caller kept apart from the module.
+  Examples 15 to 18 (quotes from JSON, dates and times, what a string becomes, an image in a BLOB), a `note` table,
+  `// Module:` lines on every example and a map at the top of `CRM Examples.incl`; the README's table.
 - The example app: examples 11 (example 2 as lists), 12 (a query from JSON), 13 (INSERT and UPDATE with lists); the
   user guide, README, feature doc, H-02 in TEST_SCENARIOS. fblint caught `text` (an FB keyword) and `for ... in fn`
   (FB needs an array variable): fixed before hand-over.

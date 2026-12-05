@@ -816,7 +816,7 @@ them. INSERT (one row, or an array of rows), UPDATE and DELETE each have a dicti
 UPDATE or DELETE without a filter gets no SQL at all.
 
 The module is also shared on its own, MIT-licensed: `src/SQLGeneratorExample/` holds an example
-project (fourteen examples on a small CRM database, with a user guide in its Help window) and a
+project (eighteen examples on a small CRM database, with a user guide in its Help window) and a
 one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the whole API.
 
 ## 18. What is not built yet

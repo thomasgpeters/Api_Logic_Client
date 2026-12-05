@@ -514,6 +514,22 @@ def test():
     rows = db2.execute(generate_select_sql(q), parameter_values(q)).fetchall()
     check('SQLite: the image back byte for byte; the date compared as text, the price as a number', rows == [('Lamp', 15.5, '04101', png)], str(rows)[:120])
 
+    # the example app's examples 15 to 17 (CRM Examples.incl): their values and queries
+    vals = value_list("15, -3, 0.5, 1e3, 04101, 2026-12-05, 14:30:00, 608-555-0199, '15', NULL, , O'Brien")
+    check('example 17: what each string becomes', vals == [15, -3, 0.5, 1000.0, '04101', '2026-12-05', '14:30:00', '608-555-0199', '15', None, None, "O'Brien"], str(vals))
+    crm.executescript("CREATE TABLE note ( id INTEGER PRIMARY KEY, personID INTEGER, written TEXT, body TEXT, picture BLOB );"
+                      "INSERT INTO person VALUES (6,'Personal','Se\u00e1n',NULL,'O''Brien',0);"
+                      "INSERT INTO note VALUES (1,6,'2026-12-05 09:00:00','Wants it \"done right\"; won''t pay for ''extras''.',NULL),"
+                      "(2,1,'2026-11-30 09:15:00','Asked for a quote on the harbor job.',NULL),(3,4,'2026-12-04 11:05:00','Left a message.',NULL);")
+    q = query_from_dictionary({'tables': 'person p, note n', 'columns': "p.givenName 'Given Name', p.surName Surname, n.body Note",
+                               'associations': 'n.personID = p.id', 'filters': 'p.surName = ' + quote_text("O'Brien")})
+    rows = crm.execute(generate_select_sql(q), parameter_values(q)).fetchall()
+    check('example 15: quotes from JSON found through SQLQuoteText and QueryFromDictionary', rows == [('Se\u00e1n', "O'Brien", 'Wants it "done right"; won\'t pay for \'extras\'.')], str(rows))
+    q = init_query(); add_tables(q, 'note n, person p'); add_columns(q, 'n.written Written, p.surName Surname')
+    add_associations(q, 'n.personID = p.id'); add_filters(q, 'n.written >= ? AND n.written < ?', '2026-12-01, 2100-01-01 00:00:00'); add_orders(q, 'n.written DESC')
+    rows = crm.execute(generate_select_sql(q), parameter_values(q)).fetchall()
+    check('example 16: a date range as one string, newest first', rows == [('2026-12-05 09:00:00', "O'Brien"), ('2026-12-04 11:05:00', 'Becker')], str(rows))
+
     # quotes in the data (author, 2026-12-05: "the quote will break the sequel"): bound values need nothing; text written
     # into a list is quoted with quote_text
     tricky = ["O'Brien", 'say "hi"', "it''s", "x'); DROP TABLE person; --", "Smith, Jr."]

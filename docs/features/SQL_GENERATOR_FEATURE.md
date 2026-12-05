@@ -10,7 +10,7 @@ SQL of Test_Xib_View, and since 2026-11-25 a module shared on its own (MIT).
 | | |
 |---|---|
 | `src/Runtime/DataObject*.{glbl,incl}` | the copy generated apps get |
-| `src/SQLGeneratorExample/` | the example project (FB project from `src/CleanApp`) with the module, `SQL Generator SQLite.incl` (a runner), fourteen examples on a CRM database, the Help window, About box, `SQL Generator - Smallest Program.fb` (the module in the fewest lines, a single-file program), `README.md`, `LICENSE` (MIT), `ANNOUNCEMENT.md` (draft for the FB list) |
+| `src/SQLGeneratorExample/` | the example project (FB project from `src/CleanApp`) with the module, `SQL Generator SQLite.incl` (a runner), eighteen examples on a CRM database, the Help window, About box, `SQL Generator - Smallest Program.fb` (the module in the fewest lines, a single-file program), `README.md`, `LICENSE` (MIT), `ANNOUNCEMENT.md` (draft for the FB list) |
 | Test_Xib_View `DataObject*` | the author's app |
 | `docs/design/SQL Generator Object Model.svg` | the object model, drawn by `tools/make_sql_generator_svg.py` |
 
@@ -80,8 +80,18 @@ and the method names plural, not overloads (FB has none): `AddColumnToQuery` -> 
   there was no "get results" - the runner fills an array of dictionaries - so `ResultsToCSV( query, rows )` (the author: "results to CSV ... more accurate") is
   new, on `RowsToCSV( rows, columnNames )` and `QueryColumnNames( query )`, in `DataObject.incl`. RFC 4180: every
   value in double quotes, `"` doubled, CRLF; NULL empty; NSData as base64; NSDate as SQLite text. Example 14.
+- **The demo exercises every new function** (author: "the sample application ... also exercises these new methods
+  ... the demo itself annotated"): examples 15 (JSON with quotes, `SQLQuoteText`, `QueryFromDictionary`), 16 (an
+  NSDate, a date range, ORDER BY a timestamp), 17 (`SQLListValues`: what each string becomes; an UPDATE from
+  strings), 18 (the app's logo through `SQLImagePNGData`, `SQLBase64Encode`, `'base64:...'`, back with
+  `ImageWithData`, checked with `SQLBase64Decode`). A `note` table (written TEXT, body, picture BLOB; created IF NOT
+  EXISTS so an older database gets it), its sample rows through `AddColumnsToInsert`. `CRM Examples.incl` opens with
+  the caller / module boundary and a map of example -> module functions; each example has a `// Module:` line;
+  `Example Code.txt` says the same. The demo shows a BLOB as `<BLOB, n bytes>` and the picture itself (`OutImage`).
+  The demo's lookup `ExamplePersonID` uses the lists too. Examples 15 to 17 are checked by
+  `tools/sql_lists_reference.py` on the same data.
 - Examples 11 (example 2 as lists, IN and ?), 12 (a query from JSON, NOT IN, IS NULL), 13 (INSERT and UPDATE
-  with lists), 14 (the results as a list). Examples 11 to 14 have no Command-key (1 to 0 are taken).
+  with lists), 14 (the results as a list). Examples 11 to 18 have no Command-key (1 to 0 are taken).
 
 ## The example app
 
@@ -101,7 +111,7 @@ five made-up people, made through the INSERT builder.
 
 ## Verify on a Mac
 
-- [ ] The example project builds (FB 7.0.38) and runs; Run All shows all fourteen examples
+- [ ] The example project builds (FB 7.0.38) and runs; Run All shows all eighteen examples
 - [ ] Joins (examples 2, 4) work - the first real use of `AddAssociationToQuery`
 - [ ] Example 10 inserts three rows in one statement; example 1 then lists them
 - [ ] Example 11 shows the same SQL shape as example 2 (with `IN ( ?, ? )`) and lists Fischer, Raman, Santos (Phone, then Email); example 12 (JSON) lists Raman, Santos, Becker (and Noah after example 10); example 13 adds Elif Demir and then gives her 64.5 and the middle name Su

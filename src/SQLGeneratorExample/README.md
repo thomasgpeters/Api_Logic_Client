@@ -6,6 +6,11 @@ every value kept apart from it.
 
 It's free and MIT licensed: use it in free or commercial apps, change it, share it.
 
+**Version 1.1** (2026-12-05). New: lists in one call (`AddColumnsToQuery( q, @"p.givenName, p.surName" )` and its
+siblings), a whole query from JSON (`QueryFromJSON`), values as one string (numbers, dates and NULL recognised),
+one placeholder per IN value, dates and base64 images, `SQLQuoteText` for quotes in outside data, and results as CSV
+(`ResultsToCSV`). Version 1.0 code runs unchanged.
+
 ## Start small
 
 The quickest way in is the one-file demo. Download `SQL-Generator-Module-<date>.zip` (the module's four files and
@@ -141,14 +146,35 @@ lists the values for its placeholders, in order.
 
 One thing to know: you create your tables yourself, with plain SQL.
 
+## The demo and the module
+
+The module is four files - `DataObject.glbl`, `DataObject_Super.incl`, `DataObject.incl` and its SQLite runner
+`SQL Generator SQLite.incl` - in the project's **SQL Generator** group. Everything else is the demo: the caller,
+the code your own app would have. The demo never changes the module; it only calls it. `CRM Examples.incl` begins
+with a list of which example shows which of the module's functions, and each example says, above it, the
+functions it calls:
+
+| Examples | The module's functions they call |
+|---|---|
+| 1 to 5 | `InitQueryDictionary`, `AddTableToQuery`, `AddColumnToQuery`, `AddAssociationToQuery`, `AddFilterToQuery`, `AddOrderToQuery`, `GenerateSelectSQL`, `QueryParameterValues` |
+| 6 to 10 | INSERT, UPDATE, DELETE one column at a time; a refused UPDATE; many rows in one INSERT |
+| 11 | the lists: `AddTablesToQuery`, `AddColumnsToQuery`, `AddAssociationsToQuery`, `AddFiltersToQuery` (IN), `AddOrdersToQuery` |
+| 12 | `QueryFromJSON` |
+| 13 | `AddColumnsToInsert`, `AddColumnsToUpdate`, values as one string |
+| 14 | `ResultsToCSV` (`RowsToCSV`, `QueryColumnNames`) |
+| 15 | data from JSON with quotes; `SQLQuoteText`; `QueryFromDictionary` |
+| 16 | an NSDate (`SQLDateText`), a date range, ORDER BY a timestamp |
+| 17 | what a string value becomes (`SQLListValues`); an UPDATE from strings |
+| 18 | an image in a BLOB: `SQLImagePNGData`, `SQLBase64Encode`, `'base64:...'`, `SQLBase64Decode` |
+
 ## Files in this folder
 
 | | |
 |---|---|
 | `DataObject.glbl`, `DataObject_Super.incl`, `DataObject.incl`, `SQL Generator SQLite.incl` | the module |
 | `SQL Generator - Smallest Program.fb` | the one-file demo |
-| `CRM Database.incl` | the example database: tables and sample people |
-| `CRM Examples.incl`, `Example Code.txt` | the fourteen examples, and the FB each one shows |
+| `CRM Database.incl` | the example database: tables, sample people and their notes |
+| `CRM Examples.incl`, `Example Code.txt` | the eighteen examples, and the FB each one shows |
 | `Example Output.incl`, `Rich Text.incl` | the coloured output and the SQL-command-line tables |
 | `Help.incl`, `User Guide.txt`, `SQL Generator Diagram.png` | the Help window and its text |
 | `Windows.incl`, `Menus.incl`, `EventHandlers.incl`, `SQLGeneratorExample.main`, `SQLGeneratorExample.glbl` | the app |

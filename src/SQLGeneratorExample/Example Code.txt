@@ -1,4 +1,5 @@
 The FB each example shows (CRM Examples.incl has the same lines). "### n" starts example n.
+Every "fn" here is a call into the module (DataObject*.incl) or its SQLite runner (SQLGen...); the rest is the demo.
 
 ### 1
 query = fn InitQueryDictionary
@@ -128,3 +129,53 @@ fn AddOrdersToQuery( query, @"p.surName" )
 rows = fn MutableArrayNew
 fn SQLGenExecute( db, fn GenerateSelectSQL( query ), fn QueryParameterValues( query ), rows )
 csv = fn ResultsToCSV( query, rows )   // "ID","Given Name","Surname","Balance" then a line per row
+
+### 15
+// JSON from outside, quotes and all: its values are bound to ?, so they need no escaping
+person = fn JSONSerializationJSONObjectWithData( fn StringData( json, NSUTF8StringEncoding ), 0, NULL )
+surName = fn DictionaryObjectForKey( person, @"surName" )                  // O'Brien
+statement = fn InitInsertIntoDictionary
+fn AddTableToInsert( statement, @"person" )
+fn AddColumnsToInsert( statement, @"type, givenName, surName", @[ type, givenName, surName ] )
+sql = fn GenerateInsertIntoSQL( statement )
+// text written INTO a list is quoted, a quote inside doubled: p.surName = 'O''Brien'
+filterText = fn StringWithFormat( @"p.surName = %@", fn SQLQuoteText( surName ) )
+query = fn QueryFromDictionary( @{ @"tables":@"person p, note n", @"columns":@"p.givenName 'Given Name', p.surName Surname, n.body Note", @"associations":@"n.personID = p.id", @"filters":filterText } )
+sql = fn GenerateSelectSQL( query )
+
+### 16
+// an NSDate is written as SQLite keeps a timestamp: '2026-12-05 19:30:00' (UTC)
+statement = fn InitInsertIntoDictionary
+fn AddTableToInsert( statement, @"note" )
+fn AddColumnsToInsert( statement, @"personID, written, body", @[ personID, fn DateNow, @"Called back: all settled." ] )
+sql = fn GenerateInsertIntoSQL( statement )
+// dates as strings stay text and compare in order: YYYY-MM-DD, HH:MM:SS, YYYY-MM-DD HH:MM:SS
+query = fn InitQueryDictionary
+fn AddTablesToQuery( query, @"note n, person p" )
+fn AddColumnsToQuery( query, @"n.written Written, p.surName Surname, n.body Note" )
+fn AddAssociationsToQuery( query, @"n.personID = p.id" )
+fn AddFiltersToQuery( query, @"n.written >= ? AND n.written < ?", @"2026-12-01, 2100-01-01 00:00:00" )
+fn AddOrdersToQuery( query, @"n.written DESC" )
+sql = fn GenerateSelectSQL( query )
+now = fn SQLDateText( fn DateNow )
+
+### 17
+// every value may be a string: strict numbers become numbers; 04101, dates, times, phones and 'quoted' stay text
+values = fn SQLListValues( @"15, -3, 0.5, 1e3, 04101, 2026-12-05, 14:30:00, 608-555-0199, '15', NULL, , O'Brien" )
+statement = fn InitUpdateDictionary
+fn AddTableToUpdate( statement, @"person" )
+fn AddColumnsToUpdate( statement, @"balance, middleName", @"125.50, NULL" )
+fn AddFiltersToQuery( statement, @"surName = ?", @"Okafor" )
+sql = fn GenerateUpdateSQL( statement )
+
+### 18
+// an image: PNG bytes in a BLOB; as text it travels as base64
+png = fn SQLImagePNGData( fn ImageNamed( @"imagery_logo" ) )
+base64Text = fn SQLBase64Encode( png )                                      // iVBORw0KGgo...
+statement = fn InitInsertIntoDictionary
+fn AddTableToInsert( statement, @"note" )
+fn AddColumnsToInsert( statement, @"personID, written, body, picture", fn StringWithFormat( @"%ld, 2026-12-05 12:00:00, 'Her company logo, on file.', 'base64:%@'", personID, base64Text ) )
+sql = fn GenerateInsertIntoSQL( statement )
+// read back: the BLOB is NSData, an image again with ImageWithData; SQLBase64Decode turns the text back into bytes
+image = fn ImageWithData( blob )
+bytes = fn SQLBase64Decode( base64Text )

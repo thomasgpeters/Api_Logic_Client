@@ -1,0 +1,27 @@
+Subject: SQL Generator 1.1 - lists in one call, JSON, CSV
+
+Hi all,
+
+A new version of the SQL Generator is up: 1.1. Your 1.0 code runs unchanged; this release makes the calls shorter.
+
+What's new:
+
+- Lists in one call. AddColumnsToQuery( q, @"p.givenName, p.surName, p.balance" ) instead of one call per column.
+  The same for tables, joins, filters, ORDER BY, and the columns of an INSERT or UPDATE.
+- Values as one string. "Personal, Elif, Demir, 0" - numbers, dates and NULL are recognised; anything in quotes
+  stays text, so a phone number or a zip code with a leading 0 is never turned into a number.
+- A whole query from JSON or a dictionary: QueryFromJSON.
+- IN and NOT IN write one placeholder per value.
+- Dates (NSDate) are stored as SQLite text, and images as BLOBs, with base64 in and out.
+- Quotes in outside data (JSON, another table) are safe: values are bound, never pasted into the SQL, and
+  SQLQuoteText is there for text you write into a list yourself (O'Brien -> 'O''Brien').
+- Results as CSV: ResultsToCSV gives the column names on the first line, then every value quoted.
+
+The example app now has eighteen examples on a CRM database, each naming the module functions it calls, so you
+can see where your code ends and the module begins.
+
+Download: https://thomasgpeters.github.io/imagery-fb-site/sql-generator/
+
+Free, MIT. Questions and better ways welcome.
+
+[your name]

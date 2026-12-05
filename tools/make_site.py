@@ -48,6 +48,18 @@ YEAR = '2026'
 # what it does, what each download holds; the README moves to readme.html
 MODULE_PAGES = {
     'sql-generator': {
+        # the module's version (author, 2026-12-05: "put a version number ... increment the version number"): also in
+        # DataObject.glbl's header, the example's README and Info.plist; raise all four together
+        'version': '1.1',
+        'new': ['Lists in one call: AddTablesToQuery, AddColumnsToQuery, AddFiltersToQuery, AddOrdersToQuery, '
+                'AddAssociationsToQuery, AddColumnsToInsert, AddColumnsToUpdate',
+                'A whole query from JSON or a dictionary: QueryFromJSON, QueryFromDictionary',
+                'Values as one string ("Personal, Elif, Demir, 0"): numbers, dates and NULL recognised, quotes kept as text',
+                'IN and NOT IN write one placeholder per value',
+                'Dates (NSDate) stored as SQLite text; images as BLOBs, with base64 in and out',
+                'Quotes from outside data handled: SQLQuoteText for text written into a list',
+                'Results as CSV: ResultsToCSV, column names first, every value quoted',
+                'Eighteen examples in the app, each naming the module functions it calls'],
         'lead': 'Use a SQL database from FutureBasic without writing the SQL yourself. Describe each statement with '
                 'dictionaries and arrays (its tables, columns, joins and filters) and the SQL Generator writes safe, '
                 'parameterized SQL for SQLite.',
@@ -60,7 +72,7 @@ MODULE_PAGES = {
                   'Rows come back as an array of dictionaries'],
         'downloads': [('The module and a one-file demo', 'the module\'s four files and a demo of about 40 lines: run it and '
                        'watch the SQL it wrote and the rows it read back'),
-                      ('The example app', 'a complete project: fourteen examples on a CRM database, each showing the FB, the SQL '
+                      ('The example app', 'a complete project: eighteen examples on a CRM database, each showing the FB, the SQL '
                        'it produced, its values and the result; a Help window with the user guide')],
     },
     'logicbank': {
@@ -550,7 +562,7 @@ def build(out):
                        f'<a class="button secondary" href="../downloads/{m["zip"]}">Download the example app (zip)</a>'
                        f'<a class="button secondary" href="../help/{m["slug"]}/index.html">Read the user guide</a></p>'
                        f'<p>New to it? Start with the small download: the module\'s four files and a demo of about 40 lines. '
-                       f'The example app shows fourteen examples, each with the FB, the SQL it wrote and the result.</p>')
+                       f'The example app shows eighteen examples, each with the FB, the SQL it wrote and the result.</p>')
         else:
             buttons = (f'<p><a class="button" href="../downloads/{m["zip"]}">Download the example (zip)</a>'
                        f'<a class="button secondary" href="../help/{m["slug"]}/index.html">Read the user guide</a></p>')
@@ -566,8 +578,10 @@ def build(out):
         first = buttons.split('</p>')[0][len('<p>'):]
         landing_buttons = first.replace('<a class="button secondary" href="../help/',
                                         '<a class="button secondary" href="readme.html">Read the README</a><a class="button secondary" href="../help/', 1)
-        body = landing('free module &middot; MIT', m['name'], info['lead'], landing_buttons, picture,
-                       [('What it does', bullets(esc(t) for t in info['shows'])),
+        version = f' &middot; version {info["version"]}' if info.get('version') else ''
+        new = [(f'New in {info["version"]}', bullets(esc(t) for t in info['new']))] if info.get('new') else []
+        body = landing('free module &middot; MIT' + version, m['name'], info['lead'], landing_buttons, picture,
+                       [('What it does', bullets(esc(t) for t in info['shows']))] + new + [
                         ('The downloads', bullets(f'<strong>{esc(t)}</strong>: {esc(d)}' for t, d in info['downloads']))],
                        'Free, MIT: use it in free or commercial apps, change it, share it. Made by Imagery Business Systems, LLC, '
                        'along with the <a href="../index.html">other FutureBasic tools</a> on this site.')
