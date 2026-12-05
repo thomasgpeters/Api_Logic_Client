@@ -44,9 +44,10 @@ edition). P-numbers are used in both places.
   (`/api/<Resource>`), not to a database: a multi-user, three-tier app with ALS in the middle, brokering the
   connections and talking to the database. The data layer is considerably different from Lite's
   (`App Data Professional.incl` on `ALS Client.incl`), behind the same app data interface, so the screens are the same.
+  (Built 2026-12-05 with P2 and P3: `features/PROFESSIONAL_DATA_FEATURE.md` -> The generated app's data layer.)
 - **P5 - The app's Settings has the server's base URL** (the ALS host serving the API middleware), beside or in place of
-  the database folder Lite shows. (Built 2026-12-05: `App Settings.incl` - API Logic Server, Use, Default, when the
-  main program calls `AppSettingsServerUse`; the user default `Server URL`; `AppSettingsServerURL` for the data layer.)
+  the database folder Lite shows. (Built 2026-12-05: `App Settings Server.incl` - API Logic Server, Use, Default; the
+  main program's `AppDataServerUse`; the user default `Server URL`; `AppDataServerURL` for every request.)
 - **P6 - Security follows the ALS project.** An ALS project may have security on (authentication) or off. App Builder
   finds out which when it reads the project (its `config/config.py` / `.env` `SECURITY_ENABLED`, `security/`) and keeps
   it in `Project.json`. When it is on, the generated app signs in with ALS's built-in login (`POST /api/auth/login`,

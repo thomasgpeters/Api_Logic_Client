@@ -222,18 +222,32 @@ Before: S-25 step 3 (a test Professional licence); a Lite project (from a SQLite
 1. Open the Project menu. -> New Lite Project... (Command-N) and New Professional Project... (Shift-Command-N).
 2. New Lite Project... -> The page is headed New Lite Project; its button New Professional Project... opens the New Professional Project page.
 3. Open the Lite project; open the Project, Model and Generate menus. -> No Pages, no Import / Export Rules; Generate's first item is Generate Lite App.
-4. Open the Professional project. -> Pages and Import / Export Rules are back; the item is Generate Professional App. Generate it: until the Professional app arrives (BACKLOG P3+P4), an alert says it is next and how to make a Lite app now.
+4. Open the Professional project. -> Pages and Import / Export Rules are back; the item is Generate Professional App (S-31 generates it).
 5. Close the project. -> Pages and Import / Export Rules are shown, greyed; the item is Generate App.
 6. Remove the licence (or run without one) and open the Professional project. -> Lite's menus only; Generate Lite App.
 
-### S-30 A Professional app's server (after BACKLOG P3+P4)
+### S-30 A Professional app's server
 Purpose: The generated Professional app's Settings name its API Logic Server.
-Before: A Professional app generated and built; its API Logic Server running.
+Before: S-31 steps 1-3 (a Professional app generated, built and running); a second server, or the same one under another address (http://127.0.0.1:5656 for http://localhost:5656).
 1. The app's menu, Settings... (Command-,). -> API Logic Server: the address the app was generated for; Use and Default (Default greyed).
 2. Type ftp://example and Use. -> An alert: that is not a server address; nothing changes.
 3. Type another running server's address and Use. -> The page shows that server's records; Default is enabled. Quit and reopen: the same server.
 4. Default. -> The generated address again; Default greyed.
 5. A Lite app's Settings... -> The database folder, as before (no server).
+
+### S-31 A Professional app: everything through the server
+Purpose: A Professional app lists, adds, changes and deletes through API Logic Server, with every Lite screen (P2, P3, P4).
+Before: A test Professional licence; the Northwind ALS project running (ApiLogicServer run, http://localhost:5656, security off); a Professional project from it (New Professional Project, API Server http://localhost:5656).
+1. Generate Professional App. -> The progress sheet ends Done. FBapp/ has App Data Professional.incl, ALS Client.incl, App Settings Server.incl; no Data SQLite.incl, Logic *.incl, Rules.incl or Studio Rules.incl. The .main calls AppDataServerUse( @"http://localhost:5656", NO ).
+2. Clear the API Server field, Project Settings saved, Generate Professional App. -> An alert: the project names no server; nothing generated. Put the address back.
+3. Build the app in FutureBasic and run it. -> The Build Log has no errors; the window as a Lite app's: navigation, the Customer page lists the server's customers (all of them, more than one page's worth for Order).
+4. Choose a Customer, change its City, Save. -> "Saved."; the list shows the new City; the ALS Admin app (http://localhost:5656) shows it too.
+5. New, fill in a Customer with a new Id, Save. -> It is in the list and on the server.
+6. Change the same Customer in the Admin app, then change it in the app without Refresh and Save. -> "The record was not saved.": row altered by another user. Refresh, change, Save: saved.
+7. Delete the new Customer. -> Gone from the list and the server.
+8. An Order: change its Quantity on a detail so a rule refuses it (beyond the credit limit). -> The rule's message from the server, as the alert's text.
+9. Stop the server; Refresh. -> The status line says the server could not be reached; start it again; Refresh lists again.
+10. The page's lookups (an Order's Customer Dropdown), search, tiles, the record popover. -> As in a Lite app.
 
 ## A. Studio for FB: first launch and licence
 

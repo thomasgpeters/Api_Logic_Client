@@ -341,16 +341,22 @@ Change the colours in `Theme.incl` (yours). Add pages of your own in `Windows.in
 
 ### 8.2 Editions
 
-The app is generated as the **Lite** edition, free and open source: it opens the project's SQLite
-database itself and runs the business rules inside the app. The **Professional** edition, a
-three-tier app that talks to an API Logic Server, is in development (`design/Editions Design.md`).
+The app is generated in the open project's edition, and *Generate* says which.
 
-A project read from an API Logic Server (the ALS page, the server form or a metadata file) can
-generate XIBs, bindings and the model diagram, but not a Lite app. For a Lite app, create the
-project from the server's SQLite database instead (*New Project*); it gives the same model.
+- **Lite** (*Generate Lite App*), free and open source: the app opens the project's SQLite database itself and runs
+  the business rules inside the app. When it runs, it opens the database (`Data: opened …` in the NSLog window) and
+  activates its rules (`Logic: rules active for N entities`).
+- **Professional** (*Generate Professional App*, a Professional project and licence): a three-tier app. It works
+  through the API Logic Server named on the New Professional Project page (**API Server**, for example
+  `http://localhost:5656`): every list, save and delete goes to the server, and the server runs the business rules
+  and keeps the data, so many people can use the app at once. A record someone else saved since you read it is
+  refused ("row altered by another user"): Refresh, then make your change again. The app has everything a Lite app
+  has - the pages, Forms, Lists, tiles, search, lookups - and its *Settings…* names the server (8.1). Its rules
+  belong on the server: write them in the Rules page and *Model → Export Rules to declare_logic.py*. A project
+  with no API Server address is not generated; App Builder says what to fill in.
 
-When the app runs, it opens the project's database (`Data: opened …` in the NSLog window) and
-activates its rules (`Logic: rules active for N entities`).
+A Lite app needs a SQLite database: a project read from an API Logic Server makes a Professional app, or create the
+project from the server's SQLite database (*New Lite Project*), which gives the same model.
 
 ## 9. Screens: FutureBasic's nib keywords
 

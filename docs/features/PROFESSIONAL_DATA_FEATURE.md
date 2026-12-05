@@ -13,6 +13,40 @@ So the pages, bindings and examples do not know which edition they run on.
 | `src/Runtime/ALS Client.incl` | sends the requests (Bearer token, paging, errors) |
 | `tools/jsonapi_reference.py` | the reference and its test: 19 checks against a running server |
 
+## The generated app's data layer (built 2026-12-05: P2, P3, P4)
+
+A Professional app is generated from a Professional project (Project > New Professional Project...) with a
+Professional licence. It has every Lite screen - the shell, pages, Forms, Lists, tiles, search, lookups, auto-complete,
+the record popover, Settings - because those talk only to the app data interface (`AppDataList`, `AppDataSave`,
+`AppDataRemove`, `AppDataLookup`, `AppDataLogin`, answers in `AppDataDone`). Only what is behind it changes:
+
+| | Lite | Professional |
+|---|---|---|
+| data runtime (`EditionDataRuntimeFiles`) | Data SQLite, DataObject*, Data Model, Data Records, Logic Rules / Row / Engine, `App Data Lite.incl` | Data Model (Model.json: columns, keys), `ALS Client.incl`, `App Data Professional.incl` |
+| Settings part (`EditionSettingsRuntimeFile`) | `App Settings Database.incl` (the folder) | `App Settings Server.incl` (the server's address) |
+| main program (`EditionMainStart`) | `DataOpen`, `DeclareStudioRules`, `DeclareRules`, `LogicActivate` | `AppDataServerUse( @"<the project's API Server>", <security> )` |
+| business rules | in the app (`Studio Rules.incl`, `Rules.incl`) | on the server (Model > Export Rules to declare_logic.py); the rule files are not written |
+
+`App Data Professional.incl`:
+- **One request at a time**, queued in the order asked (a page asks for its lookups, then its records); the answer
+  hops to the main thread (`dispatchmain`) and goes to the same `AppDataDone` as Lite's.
+- **Lists** page by offset until `meta.total` rows have arrived. Each row becomes a record like Lite's: its
+  attributes, the key filled in from the row's `id` when the attributes lack it.
+- **Saves**: a new record leaves out a key the server makes (or one left empty); an update sends the entity's columns
+  and the `S_CheckSum` the record was last read with (kept per `<entity>/<id>`), so a record another user saved first
+  is refused ("row altered by another user"), not overwritten. The answer's record (a new key, the rules' values) is
+  merged into the saved record; the page then lists again, which reads the new checksums.
+- **The server's id** is the key's values joined by commas ("ALFKI", "10248", "Paris,France").
+- **401 / 422**: "Your session has expired, or you have not signed in. Click Log In..." (sign-in itself: P6).
+- **No server**: every request answers "No server is set: choose one in Settings…".
+- The server is read for every request (`AppDataServerURL`: the user default `Server URL`, else the one registered at
+  start), so a change in Settings takes effect at once.
+- The SQL Generator's JSON:API side (`DataObject_JSONAPI.incl`, below) is for the developer's own queries with
+  filters and joins; the pages need only list and save, so the data layer calls `ALS Client.incl` directly.
+
+Checked here: fblint on the runtime and on a generated project in each edition (`tools/check_app_pages.py`: a
+Professional project with no SQLite or rules file resolves every call). To check on a Mac: TEST_SCENARIOS S-31.
+
 ## The mapping
 
 | Statement dictionary | SQL | JSON:API |

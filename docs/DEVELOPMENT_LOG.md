@@ -6,6 +6,25 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — The Professional app: everything through API Logic Server (Group B: P2, P3, P4)
+
+- `App Data Professional.incl` (new runtime): the same data interface as `App Data Lite.incl` over `ALS Client.incl` -
+  one request at a time in a queue (a page asks for lookups, then records), answers on the main thread, lists paged
+  by offset to `meta.total`, rows made into Lite-shaped records (the key from `id` when missing), `S_CheckSum` kept per
+  record and sent with each update (optimistic locking), the server's answer merged into the saved record, 401/422
+  told as "sign in again" (P6 does the sign-in). The server is read for every request (`AppDataServerURL`).
+- The Settings window split by edition: `App Settings.incl` (the window, the menu) with the edition's part before it -
+  `App Settings Database.incl` (Lite, as before) or `App Settings Server.incl` (Professional). Group A's
+  `AppSettingsServerUse` / `AppSettingsServerURL` became `AppDataServerUse( url, security )` / `AppDataServerURL` in
+  the data layer: the data layer comes before the shell in the build order, the Settings part after it.
+- Edition.incl: the Professional runtime list (`Data Model`, `ALS Client`, `App Data Professional`), the Settings
+  part, the start-up (`AppDataServerUse` with the project's API Server and `alsSecurity`, P6), the refusal (a
+  Professional project needs an http(s) server). App Generator: no rule files for Professional; a README paragraph.
+  P2 holds by construction: every screen file is shared; only the data layer, the Settings part and the rules differ.
+- `tools/check_app_pages.py` now lints a generated project in each edition (Lite 30 files, Professional 21: no
+  SQLite, no rules - every call resolves).
+- To check on a Mac: S-31 (a running Northwind ALS), S-30.
+
 ## 2026-12-05 — Editions: Lite and Professional projects; the server in the app's Settings (Group A: P1, P5)
 
 - P1: *Project > New Lite Project…* (⌘N) and *New Professional Project…* (⇧⌘N, with the licence); the two pages are
