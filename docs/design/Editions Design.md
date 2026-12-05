@@ -30,8 +30,11 @@ edition). P-numbers are used in both places.
   Professional Project...*. The choice is the project's `edition` in `Project.json`; the Studio then shows that
   edition's menus, screens and views - a Professional project its Professional ones, a Lite project the Lite ones -
   and moving between projects of the two editions is seamless. The New Project window differs: Lite points at a SQLite
-  database, Professional at an API Logic Server project. (Today: `EditionOfProject` reads `edition`, and *API Logic
-  Server Project...* exists; the menu items, the flag set at creation and the screens following the project are not.)
+  database, Professional at an API Logic Server project. Commands follow too: *Generate* knows the open project's edition
+  and says so - **Generate Lite App** or **Generate Professional App** (author: "the generate app menu item should be
+  smart enough to know if the project is a light edition or professional edition project"). The rule for every
+  Professional command: shown with the licence, and only while no project or a Professional project is open.
+  (Built 2026-12-05: `StudioUpdateCommands` in `Menus.incl`; the Pages view refuses a Lite project.)
 - **P2 - Professional adds, it does not take away.** A Professional app has everything a Lite app has (the shell,
   pages, Forms, Lists, tiles, search, lookups, Settings...). Only the Professional features are switched on, and only
   when there is a valid Professional licence key.
@@ -42,7 +45,8 @@ edition). P-numbers are used in both places.
   connections and talking to the database. The data layer is considerably different from Lite's
   (`App Data Professional.incl` on `ALS Client.incl`), behind the same app data interface, so the screens are the same.
 - **P5 - The app's Settings has the server's base URL** (the ALS host serving the API middleware), beside or in place of
-  the database folder Lite shows.
+  the database folder Lite shows. (Built 2026-12-05: `App Settings.incl` - API Logic Server, Use, Default, when the
+  main program calls `AppSettingsServerUse`; the user default `Server URL`; `AppSettingsServerURL` for the data layer.)
 - **P6 - Security follows the ALS project.** An ALS project may have security on (authentication) or off. App Builder
   finds out which when it reads the project (its `config/config.py` / `.env` `SECURITY_ENABLED`, `security/`) and keeps
   it in `Project.json`. When it is on, the generated app signs in with ALS's built-in login (`POST /api/auth/login`,

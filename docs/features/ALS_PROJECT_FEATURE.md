@@ -6,7 +6,7 @@ ALS generated there. The model file sits in the same place for any database: `da
 
 ## What the developer sees
 
-*Project > New Project from API Logic Server…* (⇧⌘N), or **API Logic Server Project…** on the New
+*Project > New Professional Project…* (⇧⌘N), or **New Professional Project…** on the New Lite
 Project page, opens the **API Logic Server Project** page. Point at the ALS project one of four ways:
 
 | | |

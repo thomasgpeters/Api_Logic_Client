@@ -19,12 +19,12 @@ Each item's detail is further down in this file (or the document named). IDs sta
 
 | # | ID | Item | In short |
 |---|---|---|---|
-| 1 | T-01 | Test on the Mac | Merge, `tools/update.sh`, the Start here cases S-01 to S-28 (S-26: pages, the canvas) |
+| 1 | T-01 | Test on the Mac | Merge, `tools/update.sh`, the Start here cases S-01 to S-29 (S-26: pages, the canvas; S-29: editions) |
 | 2 | T-02 | Form layout popup bug | It "pops back to automatic"; needs its log lines |
-| 3 | P1 | New Lite / New Professional Project | Edition chosen at creation; the Studio's menus and views follow the project |
+| 3 | P1 | ~~New Lite / New Professional Project~~ (built, Mac test S-29) | Edition chosen at creation; menus, views and Generate follow the project |
 | 4 | P3+P4 | Professional data layer | Read an existing ALS project; the app does everything through the API |
 | 5 | P2 | Professional keeps Lite | Only Professional features added, under a valid licence |
-| 6 | P5 | Server URL in the app's Settings | The ALS base URL, changeable without regenerating |
+| 6 | P5 | ~~Server URL in the app's Settings~~ (built; used once P3+P4 lands) | The ALS base URL, changeable without regenerating |
 | 7 | P6 | Security and sign-in | Detect ALS security; login, token on every call, 401 signs in again |
 | 8 | PD-1 | Page designer, phase 4 | The generated app shows the pages: parts stacked, linked, Open Order / Go to |
 | 9 | PD-2 | Canvas follow-ups | Parts' order follows the cards; page links drawn on All Pages; stale part XIBs removed |
@@ -464,19 +464,29 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
 
 ## Professional edition - started 2026-11-25 (author: "we must not fall behind" on multi-user, three tiers)
 
-- [ ] **Planning (1)** - **P1: New Lite Project / New Professional Project** (author, 2026-12-05). Two items in the Project
+- [x] **Planning (1)** - **P1: New Lite Project / New Professional Project** (author, 2026-12-05). Two items in the Project
       menu; the project's `edition` set at creation (`Project.json`); the Studio's menus, screens and views follow the
       open project's edition (Professional ones only for a Professional project and a valid licence); the New Project
       window differs (SQLite database / ALS project). Done when: a Lite and a Professional project open one after the
       other each show only their own menus and views.
+      *Built 2026-12-05 (Group A):* Project > New Lite Project… / New Professional Project…; the pages headed the same;
+      Pages and Import / Export Rules hidden while a Lite project is open (`StudioUpdateCommands`, Menus.incl); the
+      Pages view refuses a Lite project; *Generate* names the edition it makes - **Generate Lite App** / **Generate
+      Professional App** (author: "the generate app menu item should be smart enough to know if the project is a light
+      edition or professional edition project"). Mac test: TEST_SCENARIOS S-29. Every new Professional command follows
+      the same rule: shown with the licence, and only while no project or a Professional one is open.
 - [ ] **Planning (2)** - **P3 + P4: the Professional data layer on the API** (author, 2026-12-05). App Builder reads an
       existing ALS project (never makes one) and generates an app whose list / get / insert / update / delete go to the
       JSON:API (`App Data Professional.incl` on `ALS Client.incl`), behind the same app data interface as Lite.
       **P2:** every Lite feature stays; only Professional features are added, under a valid Professional licence.
       Done when: the Northwind ALS project generates an app that lists, adds, changes and removes records through ALS.
-- [ ] **Planning (3)** - **P5: the server's base URL in the generated app's Settings** (author, 2026-12-05), kept in the
+- [x] **Planning (3)** - **P5: the server's base URL in the generated app's Settings** (author, 2026-12-05), kept in the
       user defaults like Lite's database folder (`App Settings.incl`). Done when: changing it points the app at another
       server without regenerating.
+      *Built 2026-12-05 (Group A):* `App Settings.incl` shows **API Logic Server** (Use, Default) instead of the
+      database when the main program calls `AppSettingsServerUse( url )` (registered, never saved; the user's choice is
+      the user default `Server URL`); the data layer reads `AppSettingsServerURL` per request. The Professional main
+      program that calls it comes with P3+P4. Mac test: S-30 (after P3+P4).
 - [ ] **Planning (4)** - **P6: security and sign-in** (author, 2026-12-05). App Builder detects whether the ALS project has
       security on (`SECURITY_ENABLED` in its config / `.env`, a `security/` folder) and records it in `Project.json`;
       the generated app then signs in with ALS's built-in login, keeps the token and sends it as Bearer on every call;

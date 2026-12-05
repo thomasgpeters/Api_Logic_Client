@@ -6,6 +6,21 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Editions: Lite and Professional projects; the server in the app's Settings (Group A: P1, P5)
+
+- P1: *Project > New Lite Project…* (⌘N) and *New Professional Project…* (⇧⌘N, with the licence); the two pages are
+  headed the same. The open project's edition decides the rest (`StudioUpdateCommands`, Menus.incl): Pages and Import /
+  Export Rules are hidden while a Lite project is open (shown, greyed, with none open); the Pages view refuses a Lite
+  project; *Generate* names the edition - Generate Lite App / Generate Professional App (author: "smart enough to know").
+  `LicenceUpdateMenus` now keeps the licence's answer in two BOOLs and leaves the hiding to `StudioUpdateCommands`
+  (Menus.incl comes before Licence.incl and Edition.incl in the build order, so it reads `Project.json` itself:
+  `StudioProjectIsProfessional`). Generating a Professional app still stops with an alert until P3+P4.
+- P5: the generated app's Settings show **API Logic Server** (Use, Default) when the main program has called
+  `AppSettingsServerUse( url )`; the generated address is registered (`UserDefaultsRegisterDefaults`, never saved), the
+  user's choice is the user default `Server URL`; `AppSettingsServerURL` is what the Professional data layer reads per
+  request. A Lite app shows the database folder as before.
+- Checked here: fblint 0 problems (Studio and runtime), run_tests. To check on a Mac: S-29 now; S-30 after P3+P4.
+
 ## 2026-12-05 — Page designer: the canvas, in FutureBasic (branch claude/page-designer)
 
 - Author: "go ahead and build the canvas in FutureBASIC". Reference first: `canvas_place`, `page_place`, `smart_anchors`

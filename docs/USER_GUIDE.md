@@ -77,7 +77,14 @@ page beside it changes as you work; until then, the Welcome page uses the whole 
 
 ## 4. Creating a project
 
-**Create Project** opens the **New Project** page.
+A project is **Lite** or **Professional**, chosen when you create it, and App Builder follows it from then on:
+*Project → New Lite Project…* (⌘N) makes a Lite project from a SQLite database; *Project → New Professional
+Project…* (⇧⌘N, shown with a Professional licence) makes a client for an API Logic Server project. With a Lite
+project open you see Lite's menus and pages; with a Professional one, Professional's are added (Pages, Import /
+Export Rules), and *Generate* names the edition it makes: **Generate Lite App** or **Generate Professional App**.
+Nothing else to switch.
+
+**Create Project** opens the **New Lite Project** page.
 
 1. Click **Choose…** and pick your SQLite database. The page shows what it found, for example
    *"14 tables, 2 views: Category, Customer, Employee, …"*.
@@ -92,7 +99,7 @@ If a project with that name already exists, App Builder asks whether to **open i
 
 ### From an API Logic Server project (Professional)
 
-*Project → New Project from API Logic Server…* (⇧⌘N), or **API Logic Server Project…** on the New
+*Project → New Professional Project…* (⇧⌘N), or **New Professional Project…** on the New Lite
 Project page, starts from the model API Logic Server generated (its resources, attributes, keys and
 relationships) instead of a database. Point App Builder at the ALS project:
 
@@ -322,6 +329,12 @@ the file it leaves stays as it is; when a file of that name is already there, yo
 it), **Default** goes back to the app's own database, and **Show in Finder** opens the folder with the file
 selected. The page on screen shows the records from the database in use at once, and the app remembers the
 folder (`App Settings.incl`, replaced on every Generate App).
+
+A **Professional** app has no database of its own: its *Settings…* shows the **API Logic Server** it works
+through, for example `http://localhost:5656`. Type another address and click **Use** (it must start with
+`http://` or `https://`); **Default** goes back to the server the app was generated for. Every user of the app
+works through that server, which keeps the data; the page on screen asks the new server for its records at once
+(user default `Server URL`).
 
 Change the colours in `Theme.incl` (yours). Add pages of your own in `Windows.incl`, after
 `AppPagesBuild`; the file shows how.
@@ -720,12 +733,12 @@ names it), and the Control popup needs an attribute selected in the table.
 
 | Menu | Command | Key | Needs |
 |---|---|---|---|
-| Project | New Project… | ⌘N | |
-| | New Project from API Logic Server… (shown with Professional) | ⇧⌘N | Professional |
+| Project | New Lite Project… | ⌘N | |
+| | New Professional Project… (shown with Professional) | ⇧⌘N | Professional |
 | | Open Project… | ⌘O | |
 | | Recent Projects | ⌘1 | |
 | | Entity Definitions | ⌘2 | a project |
-| | Pages (shown with Professional) | ⌘3 | a project, Professional |
+| | Pages (shown with Professional, hidden while a Lite project is open) | ⌘3 | a Professional project |
 | | Rules | ⌘4 | a project; an Anthropic API key to translate |
 | | Clear Recent Projects | | |
 | | Close Project | ⇧⌘W | a project |
@@ -737,8 +750,8 @@ names it), and the Control popup needs an attribute selected in the table.
 | Model | Open SQLite Database… | ⌘D | |
 | | Open API Logic Server Metadata… | ⌘J | Professional |
 | | Show Model Diagram | ⇧⌘D | a project |
-| | Import Rules… · Export Rules… | ⌥⌘I · ⌥⌘E | a project, Professional |
-| Generate | Generate App | ⌘G | a project, a licence |
+| | Import Rules… · Export Rules… (hidden while a Lite project is open) | ⌥⌘I · ⌥⌘E | a Professional project |
+| Generate | Generate Lite App / Generate Professional App (the open project's edition) | ⌘G | a project, a licence |
 | | Generate XIBs | ⇧⌘X | a project, a licence |
 | | Generate XIB for *entity* | ⌘E | an entity selected, a licence |
 | | Generate Binding Code | ⌘B | a project, a licence |

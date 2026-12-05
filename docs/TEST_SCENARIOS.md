@@ -216,6 +216,25 @@ Purpose: The Web Toolkit's Orders example (H-04, H-07, H-08 in detail).
 1. Run H-04 (the Orders example in a browser). -> The page works: orders, items, totals by the rules.
 2. Run H-07 in Safari on the Mac, Develop > Enter Responsive Design Mode, an iPhone's size. -> Tables become cards; the On the phone card: Where am I? gives a location. (On a real iPhone, location and the camera need the page over HTTPS: from the Mac's plain address Safari refuses them.)
 
+### S-29 Lite and Professional projects
+Purpose: The open project's edition decides the menus, the views and what Generate makes (author, 2026-12-05: a seamless transition).
+Before: S-25 step 3 (a test Professional licence); a Lite project (from a SQLite database) and a Professional one (from an API Logic Server project).
+1. Open the Project menu. -> New Lite Project... (Command-N) and New Professional Project... (Shift-Command-N).
+2. New Lite Project... -> The page is headed New Lite Project; its button New Professional Project... opens the New Professional Project page.
+3. Open the Lite project; open the Project, Model and Generate menus. -> No Pages, no Import / Export Rules; Generate's first item is Generate Lite App.
+4. Open the Professional project. -> Pages and Import / Export Rules are back; the item is Generate Professional App. Generate it: until the Professional app arrives (BACKLOG P3+P4), an alert says it is next and how to make a Lite app now.
+5. Close the project. -> Pages and Import / Export Rules are shown, greyed; the item is Generate App.
+6. Remove the licence (or run without one) and open the Professional project. -> Lite's menus only; Generate Lite App.
+
+### S-30 A Professional app's server (after BACKLOG P3+P4)
+Purpose: The generated Professional app's Settings name its API Logic Server.
+Before: A Professional app generated and built; its API Logic Server running.
+1. The app's menu, Settings... (Command-,). -> API Logic Server: the address the app was generated for; Use and Default (Default greyed).
+2. Type ftp://example and Use. -> An alert: that is not a server address; nothing changes.
+3. Type another running server's address and Use. -> The page shows that server's records; Default is enabled. Quit and reopen: the same server.
+4. Default. -> The generated address again; Default greyed.
+5. A Lite app's Settings... -> The database folder, as before (no server).
+
 ## A. Studio for FB: first launch and licence
 
 ### A-01 Build and launch the Studio
@@ -238,7 +257,7 @@ Before: No licence on this Mac (a fresh install, or the Keychain item "App Build
 5. Right-click an entity in the list. -> Only Show Model Diagram.
 6. Help menu. -> App Builder Help, Show Workspace in Finder, then Upgrade to Professional...
 7. Choose Upgrade to Professional... -> The Licence page: "You are using the Lite edition: free, with no licence needed", what Professional adds (its features listed as Professional), Upgrade to Professional... and Enter Licence...
-8. Press Shift-Command-N (New Project from API Logic Server's shortcut). -> A beep; nothing else.
+8. Press Shift-Command-N (New Professional Project's shortcut). -> A beep; nothing else.
 
 ### A-03 Professional licence
 Purpose: A Professional licence opens everything.
@@ -291,7 +310,7 @@ Before: Three or more projects (for example from the samples' databases).
 ### B-05 A project from an API Logic Server project (Professional)
 Purpose: The model read from an ALS project, never run.
 Before: A Professional licence; an ALS project folder, or a public GitHub address of one.
-1. Project menu, New Project from API Logic Server... -> The API Logic Server Project page opens, in the Welcome page's style: the logo heading, the form in a card (the drop zone inside it), From a Running Server... at the left and Cancel and Create at the right, below the card. Make the window wider and taller: the drop zone stays over its box.
+1. Project menu, New Professional Project... -> The New Professional Project page opens, in the Welcome page's style: the logo heading, the form in a card (the drop zone inside it), From a Running Server... at the left and Cancel and Create at the right, below the card. Make the window wider and taller: the drop zone stays over its box.
 2. Drop the ALS project's folder on the drop zone (or Folder..., or type the GitHub address and Read). -> The page shows what the model holds and where it came from, and fills in the Project Name.
 3. Enter the API Server address (http://localhost:5656 by default) and Create. -> The project opens with the model's entities; ALS Model/ in the project folder holds a copy of the model.
 
