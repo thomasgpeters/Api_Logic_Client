@@ -108,6 +108,15 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    right-click on a Mac is also a Control-click (a left click with Control held): code that watches right-clicks
    watches both.
 
+12f. **Help › Your Licence… did nothing** (2026-12-05, macOS 15.8 on an M4: "it doesn't open a window"). macOS adds items
+   of its own to the top of the Help menu once the app runs ("Send ... Feedback to Apple" and two separators), and the
+   item number FB passes to `DoMenu` is the item's place in the menu: Your Licence… (4) arrived as 6 and matched no
+   case; App Builder Help and Show Workspace were moved the same way. The other menus get no such items. Found with
+   two temporary alerts on the Mac: the Help menu as AppKit holds it, and what `DoMenu` received. **Guard:** every Help
+   item carries its number as its tag (`MenuItemSetTag( _mHelp, _iX, _iX )` when it is made); `DoMenu` reads
+   `fn MenuItemTag( _mHelp, itemID )`; a later change to a Help item finds it by its tag (`StudioHelpItem`). Never
+   rely on an item's place in a menu macOS also fills (Help; the application menu).
+
 ## Checking what can be checked here
 
 13. **GNUstep cannot check modern Objective-C**: its runtime has no `@[...]`, `@{...}` or `dict[key]`, so compiling
