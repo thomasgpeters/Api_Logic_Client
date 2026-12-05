@@ -21,6 +21,36 @@ API Logic Server is a Professional feature, not in Lite. Lite is free and comple
 developers in, and Professional (ALS, pages, the AI rules) is what they upgrade to. Marketing material for that path
 comes later (`BACKLOG.md`).
 
+## Requirements (author, 2026-12-05)
+
+Recorded as the author gave them; the backlog holds them as items, in priority order (`BACKLOG.md`, Professional
+edition). P-numbers are used in both places.
+
+- **P1 - A project is Lite or Professional, chosen when it is made.** The Project menu has *New Lite Project...* and *New
+  Professional Project...*. The choice is the project's `edition` in `Project.json`; the Studio then shows that
+  edition's menus, screens and views - a Professional project its Professional ones, a Lite project the Lite ones -
+  and moving between projects of the two editions is seamless. The New Project window differs: Lite points at a SQLite
+  database, Professional at an API Logic Server project. (Today: `EditionOfProject` reads `edition`, and *API Logic
+  Server Project...* exists; the menu items, the flag set at creation and the screens following the project are not.)
+- **P2 - Professional adds, it does not take away.** A Professional app has everything a Lite app has (the shell,
+  pages, Forms, Lists, tiles, search, lookups, Settings...). Only the Professional features are switched on, and only
+  when there is a valid Professional licence key.
+- **P3 - App Builder does not make API Logic Server projects.** That is ALS's own work. App Builder points at an existing
+  ALS project, reads its model (`ALS Model.incl`, `ALS Project.incl`) and generates a client app for it.
+- **P4 - A Professional app does everything through the API.** List, get, insert, update and delete go to ALS's JSON:API
+  (`/api/<Resource>`), not to a database: a multi-user, three-tier app with ALS in the middle, brokering the
+  connections and talking to the database. The data layer is considerably different from Lite's
+  (`App Data Professional.incl` on `ALS Client.incl`), behind the same app data interface, so the screens are the same.
+- **P5 - The app's Settings has the server's base URL** (the ALS host serving the API middleware), beside or in place of
+  the database folder Lite shows.
+- **P6 - Security follows the ALS project.** An ALS project may have security on (authentication) or off. App Builder
+  finds out which when it reads the project (its `config/config.py` / `.env` `SECURITY_ENABLED`, `security/`) and keeps
+  it in `Project.json`. When it is on, the generated app signs in with ALS's built-in login (`POST /api/auth/login`,
+  user name and password), receives a token (JWT) and sends it on every call (`Authorization: Bearer`); a 401 means sign
+  in again. Other login providers come later. The pattern is Imagery LogicBank Studio's `ApiClient` (C++): login keeps
+  the token, every request carries it, 401 says "your session has expired, sign in again", and a server with no login
+  turned on is told apart from a wrong password.
+
 ## One app, two data layers
 
 What a user sees is the same in both editions: the shell, the pages, the XIBs, the bindings, the model diagram. Only

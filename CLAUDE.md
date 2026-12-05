@@ -38,6 +38,7 @@ mode work without extra code).
   - `Generate Progress.incl` — Generate App's progress sheet (the steps ticked, a bar, Done when finished).
   - `Project Workspace.incl` — workspace folders (`<project>/`, `<project>/FBapp/`) and `Project.json` (project settings).
   - `Pages Model.incl` — the page designer's model (Professional): `Pages.json`, the parts, the associations proposed on a drop and between pages, the check; the FB port of `tools/pages_reference.py`.
+  - `Page Designer Canvas.incl` — the Pages view's work area (Professional): the parts (This Page) or the pages (All Pages) as cards that move, connectors for the model's relationships and the links between pages; drag from a card's circle to relate two parts; FB's toolbox only (a subclassed view), before `Page Designer.incl`, which it calls through `PagesDesigner...` C functions.
   - `Page Designer.incl` — the Pages view (Professional, Project > Pages): pages, the entity palette, the page's parts; drag and drop; the Add Entity to Page sheet (New Page..., Add Entity..., a double-click on a part: entity, Detail / List / Tiles / List with detail, navigator, follows, attributes); Cocoa, the model work called back in FB.
   - `New Project.incl` — the New Project view (`NewProjectView.xib`): name + SQLite database → a project (the lite edition's catalyst); the ALS form is one button away.
   - `Project Settings.incl` — the Project Settings view (`ProjectSettingsView.xib`): the About text (≤ 250 chars, the app's `Credits.rtf`) and branding (logo, tag-line, copyright for the app shell).

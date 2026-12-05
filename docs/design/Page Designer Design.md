@@ -113,7 +113,7 @@ each card has 8 anchors (top and bottom at 25 / 50 / 75 %, left and right at the
 shortest of the 64 pairs, so it follows the cards wherever they are dragged; right-click a card for its menu,
 double-click to configure it.
 
-**The same in the Studio** (in FB, `Page Designer Canvas.incl`): the Studio's window keeps its navigation bar on the left
+**The same in the Studio** (in FB, `Page Designer Canvas.incl`, built 2026-12-05): the Studio's window keeps its navigation bar on the left
 (the pages) and its toolbar at the top (New Page..., Add Entity..., Show Page Flow Diagram); the work area is a canvas,
 at two levels:
 
@@ -138,7 +138,9 @@ at two levels:
   name - the Page Flow diagram, live and editable.
 - **Cards move freely**; their place is saved (`"x"`, `"y"` on a part; on a page for the flow canvas) and the
   connectors follow (VCP's anchors: the shortest of the 64 pairs). On a page, the order of the parts in the generated
-  app is the cards' order from top to bottom (then left to right), so dragging a card above another reorders the page.
+  app is to be the cards' order from top to bottom (then left to right), so dragging a card above another reorders the
+  page (not yet: the parts keep the order they were added in, since a part follows one above it and moving it means
+  renumbering what follows it).
 - **Adding:** drag an entity from the palette onto the canvas (the card lands where it is dropped), or New Page... /
   Add Entity... - the sheet in each case (above).
 - **Relating:** drag from a card's edge onto another card: on a page, the sheet offers the associations the model has
@@ -347,8 +349,12 @@ components such as the individual layouts in multi-entity pages designed by the 
    display and link changed in place, Remove Part keeping the others' links (and the page's links) right; Start from
    the Model's Pages; every change saved and checked, the problems shown. **2c, next:** a page dragged onto another
    (its links), page icons, parts reordered by drag, Show Page Flow Diagram. Remaining of 2 (Cocoa drag and drop: the palette as a drag source, the page as a drop target;
-   the sheet on drop; a page dragged onto another, the sheet of their associations; Show Page Flow Diagram; the work
-   area as a canvas of cards and connectors, "The work area as a canvas"). The
+   the sheet on drop; a page dragged onto another, the sheet of their associations; Show Page Flow Diagram). **The
+   canvas, built (2026-12-05, not yet on a Mac):** `Page Designer Canvas.incl`, in FB with FB's toolbox (a subclassed
+   view; "The work area as a canvas"): This Page and All Pages, cards moved and their places saved, connectors from the
+   model, a connector drawn from a card's circle to relate two parts, drop, double-click and right-click; the
+   geometry from `tools/pages_reference.py` (`canvas_place`, `page_place`, `smart_anchors`, `canvas_hit`, `relate`).
+   Not yet: a link between pages drawn on All Pages (still the sheet of 2c), the parts' order following the cards. The
    associations, the links between pages and the diagram are in phase 1's reference already.
 3. Parts with a tag base (XIB and binding generators); today's pages regenerated the same way, so nothing changes
    for a project without `Pages.json`. **Built (2026-12-05, not yet on a Mac):** `Page Parts.incl` names each part

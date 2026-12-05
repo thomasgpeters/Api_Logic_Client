@@ -6,6 +6,27 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Page designer: the canvas, in FutureBasic (branch claude/page-designer)
+
+- Author: "go ahead and build the canvas in FutureBASIC". Reference first: `canvas_place`, `page_place`, `smart_anchors`
+  (VCP's eight anchors per card, the closest pair; middles first on a tie, so cards in line meet in the middle),
+  `canvas_hit`, `relate` in `tools/pages_reference.py`, with tests.
+- `Page Designer Canvas.incl` (new, before `Page Designer.incl`): a subclassed view in a scroll view where the parts
+  table was; `_viewDrawRect` draws a faint grid, the connectors (dashed `BezierPath`, an arrowhead, a badge with the
+  association's name and cardinality) and the cards (system colours: light and dark follow); `_viewMouseDown` /
+  `Dragged` / `Up` pick, move (saved as "x", "y"), and draw a connector from a card's circle (`PagesProposedLinks`
+  decides); double-click; `_viewMenuForEvent` and a new right-click menu `_mPagesContext` (Menus.incl); an entity
+  dropped from Entities (`ViewRegisterForDraggedTypes`). This Page / All Pages switch. No Objective-C in it: the Pages
+  view (still Objective-C) gets a canvas callback and nine small C functions the canvas calls; the parts table is
+  hidden and keeps the selection; a dropped entity's card lands where it was dropped.
+- Author's requirements for Professional, recorded (not built): P1 New Lite / New Professional Project and the Studio
+  following the project's edition; P2 Professional keeps every Lite feature; P3 App Builder reads ALS projects, never
+  makes them; P4 every operation through the API; P5 the server's URL in the app's Settings; P6 security detected,
+  login and token (`design/Editions Design.md` -> Requirements; `BACKLOG.md`, priority 4).
+- Checked here: fblint 0 problems, the reference's tests, the Objective-C block with GNUstep (only its known AppKit
+  gaps). To check on a Mac: S-26 steps 11-15 - above all the drop (FB's drag events with a custom type) and the
+  right-click (`_viewMenuForEvent`), which no FB example shows.
+
 ## 2026-12-05 — Page designer: the Add Entity to Page sheet; the canvas designed (branch claude/page-designer)
 
 - Author: New Page asks first for the primary entity; the entity's attributes as checkboxes, the key always on

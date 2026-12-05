@@ -46,6 +46,7 @@ include "App Generator.incl"
 // "Projects" 1
 include "Project Workspace.incl"
 include "Pages Model.incl"
+include "Page Designer Canvas.incl"
 include "Page Designer.incl"
 include "Rules Model.incl"
 include "Rules Page.incl"

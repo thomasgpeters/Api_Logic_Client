@@ -53,6 +53,18 @@ What this file is the reference for (the FB port lives in the Studio and the gen
     part_name( page, index )                 a part's name in code: "OrderEntryOrders" (its Model Tags constants)
     part_nibs( page, index )                 its XIBs: { "form": "Order Entry - Orders Form", "list": ... } (phase 3)
     part_constants( model, page, index )     its lines in Model Tags.incl: [ (name, tag), ... ]
+    canvas_place( page, index )              the designer's canvas (2026-12-05): where a part's card is (x, y, w, h)
+    page_place( pages, index )               ...and a page's card on the All Pages canvas
+    smart_anchors( a, b )                    where a connector meets two cards: the closest of 8 x 8 anchors (VCP's)
+    canvas_hit( rects, x, y )                the card under a point (the last drawn is on top)
+    relate( model, page, source, target )    a connector drawn from one part to another: the follows it gets
+
+The canvas (author, 2026-12-05: "a very similar look to Visual Control Plane's designer ... tiles or cards that can be
+moved around ... the connections between each card represent the relationship"): a part's card is placed at its "x",
+"y" (Pages.json, the canvas's points from the top left); one never moved is placed for it, the driver at the top left
+and each part below the last, one column to the right per part it follows down the chain. A page's card (All Pages)
+likewise, three across. A connector joins the anchors of two cards that are closest (each card has eight: 25, 50 and
+75 % along its top and bottom, the middle of each side; middles first on a tie), so it follows the cards wherever they are dragged.
 
 Tags (author, 2026-11-28: "let the system auto assign the tag numbers ... but allow the developer to change it"):
     each part has a "tagBase", a block of 100 tags of its own, so the same entity can be on several pages. The part's
@@ -448,6 +460,90 @@ def drop(model, page, entity, display):
 
 CARD_NOTATION = {'oneToMany': '1 : n', 'manyToOne': 'n : 1', 'oneToOne': '1 : 1', 'manyToMany': 'n : n'}
 DISPLAY_NAMES = {'detail': 'Detail', 'list': 'List', 'tiles': 'Tiles', 'listDetail': 'List with detail'}
+
+
+CARD_W, CARD_H, CANVAS_MARGIN, CARD_STEP_X, CARD_STEP_Y = 220, 72, 24, 260, 112
+PAGE_CARD_W, PAGE_CARD_HEAD, PAGE_CARD_ROW = 240, 44, 18
+
+
+def _number(value):
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def _depth(parts, index):
+    """How many parts down the follows chain a part is (the driver: 0); a chain that loops stops."""
+    depth, seen = 0, set()
+    while 0 <= index < len(parts) and index not in seen:
+        seen.add(index)
+        follows = parts[index].get('follows')
+        if not isinstance(follows, dict) or not isinstance(follows.get('part'), int) or follows['part'] >= index:
+            break
+        index = follows['part']
+        depth += 1
+    return depth
+
+
+def canvas_place(page, index):
+    """The part's card: its own x, y, else placed for it."""
+    part = page['parts'][index]
+    x, y = _number(part.get('x')), _number(part.get('y'))
+    if x is None or y is None:
+        x = CANVAS_MARGIN + _depth(page['parts'], index) * CARD_STEP_X
+        y = CANVAS_MARGIN + index * CARD_STEP_Y
+    return (x, y, CARD_W, CARD_H)
+
+
+def page_place(pages, index):
+    """A page's card on the All Pages canvas: its own x, y, else three across."""
+    page = pages['pages'][index]
+    h = PAGE_CARD_HEAD + PAGE_CARD_ROW * len(page.get('parts') or [])
+    x, y = _number(page.get('x')), _number(page.get('y'))
+    if x is None or y is None:
+        tallest = max([PAGE_CARD_HEAD + PAGE_CARD_ROW * len(p.get('parts') or []) for p in pages['pages']] or [PAGE_CARD_HEAD])
+        x = CANVAS_MARGIN + (index % 3) * (PAGE_CARD_W + 60)
+        y = CANVAS_MARGIN + (index // 3) * (tallest + 48)
+    return (x, y, PAGE_CARD_W, h)
+
+
+def _anchors(r):
+    x, y, w, h = r
+    return [(x + w * f, y) for f in (0.5, 0.25, 0.75)] + [(x + w * f, y + h) for f in (0.5, 0.25, 0.75)] + \
+        [(x, y + h / 2), (x + w, y + h / 2)]
+
+
+def smart_anchors(a, b):
+    """The anchor pair, one on each card, that is closest: ((sx, sy), (tx, ty)); the first found wins a tie (the
+    middles come first, so cards in line meet in the middle)."""
+    best, pair = None, None
+    for s in _anchors(a):
+        for t in _anchors(b):
+            d = (s[0] - t[0]) ** 2 + (s[1] - t[1]) ** 2
+            if best is None or d < best:
+                best, pair = d, (s, t)
+    return pair
+
+
+def canvas_hit(rects, x, y):
+    """The index of the card under the point, the last drawn first (it is on top); -1: none."""
+    for i in range(len(rects) - 1, -1, -1):
+        rx, ry, rw, rh = rects[i]
+        if rx <= x <= rx + rw and ry <= y <= ry + rh:
+            return i
+    return -1
+
+
+def relate(model, page, source, target):
+    """A connector drawn from part source to part target: (follows, None) - the model's link from source, the
+    proposed one first - or (None, why not)."""
+    parts = page['parts']
+    if source == target:
+        return None, 'a part cannot follow itself'
+    if target < source:
+        return None, f'{parts[target]["entity"]} comes before {parts[source]["entity"]} on the page: a part follows one above it'
+    for link in proposed_links(model, parts[:target], parts[target]['entity']):
+        if link['part'] == source:
+            return {k: link[k] for k in ('part', 'name', 'how', 'cardinality', 'relationship', 'fks', 'parentKeys', 'through')}, None
+    return None, f'{parts[source]["entity"]} and {parts[target]["entity"]} are not related in the model'
 
 
 def _esc(t):
@@ -871,6 +967,38 @@ def run_tests():
     check('a page of chosen attributes and Tiles passes the check', check_pages(model, {'pages': [few, t]}) == [], check_pages(model, {'pages': [few, t]}))
     check('...and not the same entity twice on a page (numbered)', not any('name in code' in p for p in check_pages(model, {'pages': [entry]})),
           check_pages(model, {'pages': [entry]}))
+
+    # the canvas (2026-12-05): places, anchors, the card under a point, a connector drawn
+    cpage = {'title': 'Customer Orders', 'parts': []}
+    for entity, display in (('Customers', 'detail'), ('Orders', 'list'), ('Order Details', 'list')):
+        drop(model, cpage, entity, display)
+    check('canvas: the driver at the top left', canvas_place(cpage, 0) == (24, 24, 220, 72), canvas_place(cpage, 0))
+    check('...each part below the last, a column to the right per part down the chain',
+          canvas_place(cpage, 1) == (284, 136, 220, 72) and canvas_place(cpage, 2) == (544, 248, 220, 72),
+          [canvas_place(cpage, i) for i in range(3)])
+    cpage['parts'][1]['x'], cpage['parts'][1]['y'] = 400, 30
+    check('...a card moved keeps its place', canvas_place(cpage, 1) == (400, 30, 220, 72), canvas_place(cpage, 1))
+    check('anchors: side by side, right side to left side',
+          smart_anchors((0, 0, 100, 50), (200, 0, 100, 50)) == ((100, 25.0), (200, 25.0)))
+    check('anchors: one under the other, bottom middle to top middle',
+          smart_anchors((0, 0, 100, 50), (0, 150, 100, 50)) == ((50.0, 50), (50.0, 150)))
+    check('anchors: below and well to the right, right side to left side',
+          smart_anchors((0, 0, 100, 50), (300, 200, 100, 50)) == ((100, 25.0), (300, 225.0)),
+          smart_anchors((0, 0, 100, 50), (300, 200, 100, 50)))
+    rects = [(0, 0, 100, 50), (50, 20, 100, 50)]
+    check('hit: the card on top wins where two overlap; none outside',
+          canvas_hit(rects, 60, 30) == 1 and canvas_hit(rects, 10, 10) == 0 and canvas_hit(rects, 500, 500) == -1)
+    f, why = relate(model, cpage, 0, 1)
+    check('relate: Customers to Orders, the customer\'s orders', f and f['how'] == 'children' and f['part'] == 0
+          and f['cardinality'] == 'oneToMany', (f, why))
+    f, why = relate(model, cpage, 2, 0)
+    check('relate: not upwards', f is None and 'comes before' in why, why)
+    f, why = relate(model, cpage, 0, 2)
+    check('relate: Customers and Order Details are not related directly', f is None and 'not related' in why, why)
+    pp = {'pages': [cpage, {'title': 'B', 'parts': [{}, {}]}, {'title': 'C', 'parts': []}, {'title': 'D', 'parts': []}]}
+    check('page cards: three across, then a row below the tallest', page_place(pp, 0) == (24, 24, 240, 98)
+          and page_place(pp, 2) == (624, 24, 240, 44) and page_place(pp, 3) == (24, 170, 240, 44),
+          [page_place(pp, i) for i in range(4)])
 
     print(f'pages_reference: {failed} failed')
     return failed

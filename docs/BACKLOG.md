@@ -22,8 +22,10 @@ any new items ... make sure the backlog has a status: planning, doing, complete"
 2. **Doing - The open bug:** the Form layout popup "pops back to automatic" (needs its log lines, below).
 3. **Planning - The user guide as a book** (author, 2026-11-29): Markdown in the repository, delivered as PDF (and on the
    site); one source, two books (Lite, Professional). Waiting for the author's go on the outline.
-4. **Planning - Professional data:** `App Data Professional.incl` and the connection / sign-in, so an ALS project
-   generates a working three-tier app.
+4. **Planning - Professional, P1 to P6** (author, 2026-12-05; `design/Editions Design.md` -> Requirements, the items
+   under Professional edition below), in this order: P1 the project's edition chosen at creation and the Studio
+   following it; P3 + P4 the Professional data layer on the API (`App Data Professional.incl`), P2 keeping every Lite
+   feature; P5 the server's URL in the app's Settings; P6 security found in the ALS project, and the login and token.
 5. **Planning - The PDF Designer with the Page Designer** (Professional's selling pair): ECM headless first (its
    repository), then the FB client, the designer, Save as PDF Template.
 6. **Planning - Lite release:** not until it can be paid for (author, 2026-11-28): payments through the License Server
@@ -300,8 +302,9 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       Mac (S-26). Phase 3, the XIBs and tags per part and the bindings' `...At` functions, built (2026-12-05, branch
       `claude/page-designer`, S-26 steps 5-6). The Add Entity to Page sheet (the primary entity on New Page, attributes,
       Detail / List / Tiles / List with detail, navigator, the part it follows) built (2026-12-05, S-26 steps 7-10).
-      Next: the work area as a canvas of cards and connectors, as VCP's Stack Builder (design: "The work area as a
-      canvas"); phase 4, `App Pages.incl` from `Pages.json` (parts stacked,
+      The work area as a canvas of cards and connectors, as VCP's Stack Builder, in FB (`Page Designer Canvas.incl`,
+      built 2026-12-05, S-26 steps 11-15). Next: the parts' order following the cards; a link between pages drawn on All
+      Pages; phase 4, `App Pages.incl` from `Pages.json` (parts stacked,
       linking, the focus, Go to); a page dragged onto another, Show Page Flow Diagram in the Studio, Save as PDF Template;
       a part's stale XIBs removed when its page is renamed.
 - [ ] **Planning** - **Port the Studio's Objective-C to FB's toolbox** (author, 2026-12-05: FutureBasic and its Cocoa
@@ -458,6 +461,25 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
 
 ## Professional edition - started 2026-11-25 (author: "we must not fall behind" on multi-user, three tiers)
 
+- [ ] **Planning (1)** - **P1: New Lite Project / New Professional Project** (author, 2026-12-05). Two items in the Project
+      menu; the project's `edition` set at creation (`Project.json`); the Studio's menus, screens and views follow the
+      open project's edition (Professional ones only for a Professional project and a valid licence); the New Project
+      window differs (SQLite database / ALS project). Done when: a Lite and a Professional project open one after the
+      other each show only their own menus and views.
+- [ ] **Planning (2)** - **P3 + P4: the Professional data layer on the API** (author, 2026-12-05). App Builder reads an
+      existing ALS project (never makes one) and generates an app whose list / get / insert / update / delete go to the
+      JSON:API (`App Data Professional.incl` on `ALS Client.incl`), behind the same app data interface as Lite.
+      **P2:** every Lite feature stays; only Professional features are added, under a valid Professional licence.
+      Done when: the Northwind ALS project generates an app that lists, adds, changes and removes records through ALS.
+- [ ] **Planning (3)** - **P5: the server's base URL in the generated app's Settings** (author, 2026-12-05), kept in the
+      user defaults like Lite's database folder (`App Settings.incl`). Done when: changing it points the app at another
+      server without regenerating.
+- [ ] **Planning (4)** - **P6: security and sign-in** (author, 2026-12-05). App Builder detects whether the ALS project has
+      security on (`SECURITY_ENABLED` in its config / `.env`, a `security/` folder) and records it in `Project.json`;
+      the generated app then signs in with ALS's built-in login, keeps the token and sends it as Bearer on every call;
+      401 asks to sign in again; a server without login is told apart from a wrong password (Imagery LogicBank Studio's
+      `ApiClient` is the pattern). More login providers later. Done when: a secured ALS project's app asks for a login,
+      works with the token, and asks again when the token expires.
 - [ ] **Planning** - **Marketing: Lite as the marketplace's seed** (author, 2026-12-05: "the light edition is a seed
       application for the marketplace ... we're gonna have to add some marketing materials at a later date"). Building
       an app that integrates with API Logic Server stays Professional (`design/Editions Design.md`). Later: what Lite

@@ -791,7 +791,10 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   button over the parts, the right-click menu, or a double-click in the palette) adds the next one. The sheet sets how
   the entity shows (Detail, List, Tiles, List with detail), whether a Detail has the record navigator, the part it
   follows (the model's relationship proposed) and which attributes it shows; the key is always shown. Double-click a
-  part to change it.
+  part to change it. The parts are cards on a canvas: drag them where you like (the place is kept), and the dashed
+  connectors - the relationships in the model, named, with their cardinality - follow. To relate two parts, drag from
+  the small circle under one card onto a card below it. **All Pages** shows every page as a card and the links between
+  them; double-click one to open it. Right-click a card for its commands.
 - **More Form controls**: toggle switch, combo box, calendar and colour pickers, formatted date and
   time displays (`BACKLOG.md` → Modern look).
 - **Renaming** the project file and the repository to the product's name.

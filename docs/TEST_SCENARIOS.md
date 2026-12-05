@@ -200,6 +200,11 @@ Before: S-25 step 3; the Telecom project open.
 8. Add Entity... (the button over the parts). Choose Plan. -> Follows offers the relationship from Account, chosen; choose Tiles; Add Entity to Page. -> The part follows Account. Right-click the parts and the pages: Add Entity... is on both menus.
 9. Double-click the Plan part. -> The same sheet, its entity fixed, its choices shown; change it to List and Save. -> The part says List. Pages.json: "attributes" on the Account part (the checked names), "navigator": true, the Plan part's display "list".
 10. Generate App. -> The Account part's Form XIB has the unchecked attributes hidden, every field still at its tag.
+11. The work area (This Page). -> A grey canvas with a faint grid; each part a card (entity, how it shows, what it follows, its attributes), a coloured bar at its left; a dashed connector with an arrow from Account to Plan, its badge the association's name and "1 : n". Switch the Mac to dark mode: the canvas and cards follow.
+12. Drag the Plan card to the right and down. -> The connector follows, meeting the cards at their nearest edges; Pages.json gains "x" and "y" on the part; close and reopen the Pages view: the card is where you left it.
+13. Drag from the small circle under the Account card onto the Plan card. -> Plan follows Account (the model's relationship). Drag from Plan's circle onto Account. -> A red line under the canvas: Account comes before Plan on the page. Add an entity not related to either and draw a connector to it. -> "... are not related in the model."
+14. Drag an entity from Entities onto an empty place. -> The Add Entity sheet; Add Entity to Page puts the card where it was dropped. Double-click an empty place: the sheet again. Right-click a card: Add Entity..., Change Part..., Remove Part, New Page..., Open Page, Remove Page (those that apply enabled).
+15. All Pages. -> Each page a card listing its parts; a link between pages drawn as a connector. Drag a page card: it stays. Double-click a page card: This Page shows that page.
 
 ### S-27 Right-click menus
 Purpose: The context menus and a Project menu that follows the page.
