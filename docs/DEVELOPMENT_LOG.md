@@ -6,6 +6,13 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Northwind: a landing page like the Responsive Window's
+
+The author: "make a landing page for the Northwind example too". `/examples/northwind/` now has the same layout as
+`/responsive-window/` (`landing()` in `tools/make_site.py`, used by both): the tag, the title, a lead, the download and
+About App Builder buttons, a screenshot of the app (`docs/brief/mac-app.png`), What it shows, In the DMG, Open it, How
+it was made, the download again. Each example's text and picture are in `EXAMPLE_PAGES`. Checked in headless Chromium.
+
 ## 2026-12-05 — Responsive Window: a branded landing page for the post's link
 
 The author: "a download page with summary information, very high-level, and a button to download this demo ... so

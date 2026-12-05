@@ -341,6 +341,20 @@ The Imagery name and logos are not licensed for reuse. FutureBasic is the work o
 """
 
 
+def landing(tag, title, lead, buttons, picture, sections, closing):
+    """a landing page's body (author, 2026-12-05: "summary information, very high-level, and a button to download
+    ... so when people click on a link in one of my posts they get my branding"): the tag, the title, a lead, the
+    buttons, a picture, short sections (heading, HTML), the download again, a closing line. page() adds the branding."""
+    return (f'<span class="tag">{tag}</span>\n<h1>{esc(title)}</h1>\n<p class="lead">{esc(lead)}</p>\n<p>{buttons}</p>\n'
+            + (f'<p><img class="figure" src="{picture[0]}" alt="{html.escape(picture[1])}"></p>\n' if picture else '')
+            + ''.join(f'<h2>{esc(h)}</h2>\n{body}\n' for h, body in sections)
+            + f'<p>{buttons.split("</a>")[0]}</a></p>\n<p>{closing}</p>')
+
+
+def bullets(items):
+    return '<ul>' + ''.join(f'<li>{item}</li>' for item in items) + '</ul>'
+
+
 def write(out, rel, text):
     path = os.path.join(out, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -412,6 +426,20 @@ KEEP = {'.git', '.nojekyll', 'README.md', 'CNAME', 'briefs'}
 # apps App Builder made, shared with their source (tools/make_example_dmg.sh): the name the DMG carries, and a line
 EXAMPLES = [('Northwind', 'The classic Northwind database as a native Mac app: customers, orders, products, suppliers and '
              'employees, with their lists, forms and business rules. Free and open source (MIT).')]
+# each example's landing page: its picture (a screenshot of the app, from the repository) and what it shows
+EXAMPLE_PAGES = {
+    'Northwind': {
+        'picture': 'docs/brief/mac-app.png',
+        'lead': 'The classic Northwind database as a native Mac app, written in FutureBasic: customers, orders, products, '
+                'suppliers and employees. The app, its full source and its database in one DMG. Free and open source (MIT).',
+        'shows': ['A list and a form for every table, laid out in XIB files',
+                  'A navigation bar of the business objects, and a toolbar: Search, New, Save, Delete, Refresh',
+                  'Related records picked from a list (an order\'s customer, a product\'s supplier), their details a click away',
+                  'Lists as a grid or as tiles; the record navigator: "Customer 6 of 91"',
+                  'SQLite through the SQL Generator, business rules through LogicBank for FutureBasic',
+                  'Light and dark mode with no code'],
+    },
+}
 
 
 def example_dmgs(out):
@@ -498,16 +526,17 @@ def build(out):
         if os.path.exists(os.path.join(folder, 'Screenshot.png')):
             os.makedirs(os.path.join(out, x['slug']), exist_ok=True)
             shutil.copy(os.path.join(folder, 'Screenshot.png'), os.path.join(out, x['slug'], 'Screenshot.png'))
-            picture = f'<p><img class="figure" src="Screenshot.png" alt="{html.escape(x["title"])}"></p>\n'
-        body = (f'<span class="tag">free example &middot; MIT</span>\n<h1>{esc(x["title"])}</h1>\n<p class="lead">{esc(x["lead"])}</p>\n'
-                f'<p><a class="button" href="../downloads/{zip_name}">Download the example (zip, {size})</a>'
-                f'<a class="button secondary" href="readme.html">Read the README</a></p>\n{picture}'
-                f'<h2>What it shows</h2>\n<ul>{"".join(f"<li>{esc(t)}</li>" for t in x["shows"])}</ul>\n'
-                f'<h2>In the download</h2>\n<table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>'
-                + ''.join(f'<tr><td><code>{esc(f)}</code></td><td>{esc(d)}</td></tr>' for f, d in x['contents'])
-                + f'</tbody></table>\n<h2>Run it</h2>\n<p>{esc(x["how"])}</p>\n'
-                f'<p><a class="button" href="../downloads/{zip_name}">Download the example (zip, {size})</a></p>\n'
-                f'<p>Free, MIT. Made by Imagery Business Systems, LLC, along with the <a href="../index.html">other FutureBasic tools</a> on this site.</p>')
+            picture = 'Screenshot.png'
+        body = landing('free example &middot; MIT', x['title'], x['lead'],
+                       f'<a class="button" href="../downloads/{zip_name}">Download the example (zip, {size})</a>'
+                       f'<a class="button secondary" href="readme.html">Read the README</a>',
+                       ('Screenshot.png', x['title']) if picture else None,
+                       [('What it shows', bullets(esc(t) for t in x['shows'])),
+                        ('In the download', '<table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>'
+                         + ''.join(f'<tr><td><code>{esc(f)}</code></td><td>{esc(d)}</td></tr>' for f, d in x['contents'])
+                         + '</tbody></table>'),
+                        ('Run it', f'<p>{esc(x["how"])}</p>')],
+                       'Free, MIT. Made by Imagery Business Systems, LLC, along with the <a href="../index.html">other FutureBasic tools</a> on this site.')
         write(out, f'{x["slug"]}/index.html', page(x['title'], body, 1, x['blurb']))
         readme = open(os.path.join(folder, 'README.md'), encoding='utf-8').read()
         write(out, f'{x["slug"]}/readme.html', page(x['title'] + ': README', after_title(markdown_to_html(readme),
@@ -544,22 +573,34 @@ def build(out):
         dmg = os.path.basename(path)
         shutil.copy(path, os.path.join(out, 'downloads', dmg))
         size = f'{os.path.getsize(path) / 1048576:.0f} MB'
-        write(out, f'examples/{name.lower()}/index.html', page(name + ' example app', f"""<h1>{esc(name)}</h1>
-<p class="lead">{esc(blurb)}</p>
-<p><a class="button" href="../../downloads/{dmg}">Download (DMG, {size})</a></p>
-<h2>What's in the DMG</h2>
-<ul><li><strong>{esc(name)}.app</strong>: the app, built and ready to open. Drag it to Applications.</li>
-<li><strong>{esc(name)} Source</strong>: the FutureBasic project App Builder generated. Open it in FutureBasic (7.1 or later) and build it yourself.</li>
-<li>The Northwind database, inside the app and beside the source. The first time the app runs it copies the data to
-~/Library/Application Support/{esc(name)}/, and your changes stay there.</li>
-<li>LICENSE (MIT), NOTICE (where the data comes from), and a Read Me.</li></ul>
-<p>macOS may say the first time that it cannot check the app: open System Settings, Privacy &amp; Security, and click Open Anyway.</p>
-<p>No part of FutureBasic is in the DMG. To build the source you need FutureBasic on your Mac.</p>
-<h2>How it was made</h2>
-<p>App Builder for FutureBasic read the database (its tables, keys and relationships) and wrote every window, list, form and
-binding, with the business rules in LogicBank for FutureBasic and the queries through the SQL Generator. Both modules are free
-on this site.</p>
-<p><a href="../index.html">All examples</a> &middot; <a href="../../app-builder/index.html">App Builder</a></p>""", 2, blurb))
+        info = EXAMPLE_PAGES.get(name, {})
+        picture = None
+        if info.get('picture') and os.path.exists(os.path.join(ROOT, info['picture'])):
+            os.makedirs(os.path.join(out, 'examples', name.lower()), exist_ok=True)
+            shutil.copy(os.path.join(ROOT, info['picture']), os.path.join(out, 'examples', name.lower(), 'Screenshot.png'))
+            picture = ('Screenshot.png', f'{name}, the app')
+        in_dmg = bullets([
+            f'<strong>{esc(name)}.app</strong>: the app, built and ready to open. Drag it to Applications.',
+            f'<strong>{esc(name)} Source</strong>: the FutureBasic project App Builder generated. Open it in FutureBasic (7.1 or later) and build it yourself.',
+            f'The {esc(name)} database (SQLite), inside the app and beside the source. The first time the app runs it copies the data '
+            f'to ~/Library/Application Support/{esc(name)}/, and your changes stay there.',
+            'LICENSE (MIT), NOTICE (where the data comes from), and a Read Me.'])
+        body = landing('free app with source &middot; MIT', name, info.get('lead', blurb),
+                       f'<a class="button" href="../../downloads/{dmg}">Download (DMG, {size})</a>'
+                       f'<a class="button secondary" href="../../app-builder/index.html">About App Builder</a>',
+                       picture,
+                       ([('What it shows', bullets(esc(t) for t in info['shows']))] if info.get('shows') else [])
+                       + [('In the DMG', in_dmg),
+                          ('Open it', '<p>Open the DMG and drag the app to Applications. macOS may say the first time that it cannot '
+                                      'check the app: open System Settings, Privacy &amp; Security, and click Open Anyway. No part of '
+                                      'FutureBasic is in the DMG; to build the source you need FutureBasic on your Mac.</p>'),
+                          ('How it was made', '<p>App Builder for FutureBasic read the database (its tables, keys and relationships) '
+                                              'and wrote every window, list, form and binding, with the business rules in '
+                                              '<a href="../../logicbank/index.html">LogicBank for FutureBasic</a> and the queries through the '
+                                              '<a href="../../sql-generator/index.html">SQL Generator</a>. Both modules are free on this site.</p>')],
+                       'Free, MIT. Made by Imagery Business Systems, LLC. <a href="../index.html">All examples</a> &middot; '
+                       '<a href="../../index.html">other FutureBasic tools</a> on this site.')
+        write(out, f'examples/{name.lower()}/index.html', page(name + ' example app', body, 2, blurb))
         example_cards.append(f'<div class="card"><span class="tag">free &middot; MIT</span><h3><a href="examples/{name.lower()}/index.html">{esc(name)}</a></h3>'
                              f'<p>{esc(blurb)}</p><p><a href="downloads/{dmg}">Download (DMG)</a></p></div>')
     if example_cards:
