@@ -6,6 +6,31 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — New Professional Project: the form's spacing
+
+The author, on the Folder or File build: the tabs half on grey and half on white looked wrong; the drop area too tall;
+the spacing around the white card to match the API Server's; the Project Name and API Server rows as wide as the drop
+area; the card's heading smaller than the view's title. The tabs are now above the white card on the page card's grey, 12 pt over it (first
+inside it, but there the chosen tab could not be told from the others - the author: "put the tabs above the card
+with some spacing"); the white card is 156 pt tall on both pages; the drop
+area is a 48 pt well with the summary under it, in the card; 16 pt above and below the white card; both rows (label
+left-aligned, field) run from the drop area's left edge to its right; the heading is Title 1 (the product's name
+stays Large Title). The page card keeps its height at the top of the page (Cancel and Create under it), so the form
+no longer stretches with a tall window. The New Lite Project page follows (author: "the form fields on the New lite
+Project view should also be on a white card ... the same as the white card on the Professional tab"; the heading's
+size the same): its fields on a white card of the same size and place (`NewProjectSetUp`), the heading Title 1, the
+labels left-aligned. Then the author: "the fields and cards should be embedded. there is a hierarchy to the xibs" -
+and they then follow the window. Both pages are now nested in their XIBs: page card > white card (a box) > the tab's
+controls; on the Professional page the drop zone is a subclassed view in the XIB (`ViewSC`, `identifier="415"` is its
+FB tag - FB's ViewProperty example), holding the grey well, which holds a small view with the icon over its label; the
+tabs are the XIB's segmented control (tag 423). Cocoa's autoresizing places everything; the code that placed views
+made in code (`ALSProjectIntoCard`, `StudioIntoCard`, `ALSProjectDropWellCentre`) is gone, and only the colours are
+set in code (`StudioBoxAround`: the nearest box around a control, as `StudioCardAround` finds the card; the page card
+is now found from the line under the heading, tags 407 and 428, since Project Name sits in the white card on the Lite
+page). Both white cards then moved in to 54 pt from the page card's sides, the margin of the Welcome page's
+project tiles (author: "should match the margin in the welcome screen ... more space"), the rows inside and the
+Project Name and API Server rows lined up with them. To check on a Mac: B-01 step 1, B-05 steps 1-2.
+
 ## 2026-12-05 — New Professional Project: Folder or File, and Git (GitHub or another server)
 
 The author, on the white-card build: "We only need one drop area for both folder and files. also, put the GitHub as

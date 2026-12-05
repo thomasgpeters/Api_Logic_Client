@@ -47,8 +47,8 @@ shown when the clone fails. The clone runs while the page waits (a few seconds f
 
 | | |
 |---|---|
-| `src/AppBuilder/ALSProjectView.xib` | the page: name, the tab's line, Choose…, the drop label, the Git tab's radios (GitHub, Another Git server), its field and Read, Connect to a Running Server…, summary, API Server, Cancel, Create |
-| `src/AppBuilder/Open ALS Project.incl` | the page's actions; `ALSProjectSetUp` makes the tabs (a segmented control), the white tab card, the drop well and the drop zone and puts them in the card; `ALSProjectDropWellCentre` keeps the icon on its label in the middle of the well; `OpenALSShowTab` shows one tab's controls |
+| `src/AppBuilder/ALSProjectView.xib` | the page, nested: the page card holds the heading, Project Name, the tabs and API Server; the white card under the tabs holds the tab's line, Choose…, the Git tab's radios (GitHub, Another Git server), its field and Read, Connect to a Running Server…, the drop zone (well, icon, drop label) and the summary; Cancel and Create below the page card |
+| `src/AppBuilder/Open ALS Project.incl` | the page's actions; the page is nested in `ALSProjectView.xib` (page card > the tabs, a segmented control, and the white card > the tab's controls; the drop zone a `ViewSC`, `identifier="415"`, holding the well, icon and label), and `ALSProjectSetUp` only colours the white card and the well (`StudioBoxAround`) and registers the drop; `OpenALSShowTab` shows one tab's controls |
 | `src/AppBuilder/ALS Project.incl` | finding the model (folder, file, GitHub, another Git server: `ALSProjectReadGit`), keeping the copy, `ALSProjectStudioModel` |
 | `src/AppBuilder/ALS Model.incl` | parsing it (`ALSModelFromModelsPy`, `ALSModelFromYAML`, `ALSModelFromText`); moved here from `src/Professional/` - the Studio reads it |
 | `src/AppBuilder/Project Actions.incl` | `LoadALSModel` (the project's copy -> the Studio model); `LoadModelFile` opens `.py` / `.yaml` with it |
