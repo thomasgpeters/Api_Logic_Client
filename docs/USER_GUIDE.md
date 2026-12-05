@@ -316,6 +316,13 @@ record in the Form, as you would a row. The record you are on has a ring round i
 footer's navigator moves the ring from tile to tile, scrolling to keep it in view. The page remembers
 your choice while the app runs.
 
+**Settings.** The app's own *Settings…* (⌘,, in the application menu) shows where its data is: the
+**Database folder** and the SQLite file's name. **Choose…** moves the database to another folder (a copy:
+the file it leaves stays as it is; when a file of that name is already there, you choose to use it or replace
+it), **Default** goes back to the app's own database, and **Show in Finder** opens the folder with the file
+selected. The page on screen shows the records from the database in use at once, and the app remembers the
+folder (`App Settings.incl`, replaced on every Generate App).
+
 Change the colours in `Theme.incl` (yours). Add pages of your own in `Windows.incl`, after
 `AppPagesBuild`; the file shows how.
 

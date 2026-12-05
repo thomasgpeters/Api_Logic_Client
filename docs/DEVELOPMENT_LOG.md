@@ -6,6 +6,22 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — The generated app's Settings: the database's folder
+
+- Author: "The generated app should also have a settings dialogue ... the database with a button to open the folder
+  ... I think it's better just to open the folder. The location is a folder setting for where the database lives".
+- `src/Runtime/App Settings.incl` (new, in `AppRuntimeFiles` after `App Toolbar.incl`): Settings… (⌘,) in the
+  application menu, a window with the database's folder and file, Choose…, Default, Show in Finder. The generated
+  `.main` calls `AppSettingsMenu` after `BuildMenus`. Everything answers through FB's callbacks
+  (`MenuItemSetActionCallback`, `ControlSetActionCallback`), so existing projects get it on the next Generate App with
+  their own Menus.incl and EventHandlers.incl untouched.
+- `Data Model.incl` (and its copies in the LogicBank and Web Toolkit examples): `gDataDefaultDatabase` keeps where the
+  app keeps its database; `DataDatabaseUpdate` picks the file in the chosen folder (user default `Database Folder`)
+  while it is there; `DataDatabasePath` for the window.
+- Choose closes the database (its last changes written into the file), copies it into the folder (or uses / replaces
+  the file of that name already there), reopens and shows the page's records again. Default goes back; the copy keeps
+  what was changed in it. `check_app_pages.py` lints it with the generated pages. G-08.
+
 ## 2026-12-05 — The workspace in Settings
 
 - Author: "add another setting for the workspace ... a path setting for the workspace and it should be defaulted to the
