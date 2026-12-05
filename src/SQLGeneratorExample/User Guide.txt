@@ -114,15 +114,16 @@ sql = fn GenerateSelectSQL( query )
 ```
 
 ## Values as strings, dates, images and quotes
-The values for the `?` placeholders of AddFiltersToQuery, AddColumnsToInsert and AddColumnsToUpdate can be an array or one comma-separated string, and every value can be a string:
+The values for the `?` placeholders of AddFiltersToQuery, AddColumnsToInsert and AddColumnsToUpdate can be an array or one comma-separated string. In the string, values are written the SQL way: **text in single quotes, numbers and NULL bare**. In an array each string is its own value and needs no quotes (`@"100"` becomes the number 100).
 ```
-fn AddColumnsToInsert( statement, @"type, givenName, surName, balance", @"Personal, Elif, Demir, 0" )
+fn AddColumnsToInsert( statement, @"type, givenName, surName, balance", @"'Personal', 'Elif', 'Demir', 0" )
 fn AddFiltersToQuery( query, @"p.balance > ? AND p.surName != ?", @[ @"100", @"Okafor" ] )
 ```
-- **Numbers**: a string that is strictly a number becomes one: `15`, `-3`, `0`, `15.5`, `.5`, `1e3`. A zip code like `04101`, a phone number like `608-555-0199` and a date like `2026-12-05` stay text. Quote a value to keep it text: `'15'`.
-- **Dates and times**: SQLite keeps them as text, so write them the way it does, and they sort and compare in order: a date `2026-12-05`, a time `14:30:00`, a timestamp `2026-12-05 14:30:00` (24-hour clock). `12/05/2026` is text too, but won't sort as a date. An NSDate in a values array becomes `2026-12-05 19:30:00` in UTC, as SQLite's `CURRENT_TIMESTAMP` is (**fn SQLDateText( date )**).
+- **Numbers**: bare, and strictly a number: `15`, `-3`, `0`, `15.5`, `.5`, `1e3`. A zip code, a phone number or a date is text, so it is quoted: `'04101'`, `'608-555-0199'`. `'15'` is the text 15.
+- **A word without quotes is refused**: `Personal, 'Elif'` or `04101`. The statement then gives no SQL (its Generate...SQL returns NULL), and **fn StatementListError( statement )** says why. The same holds for a value written in the list itself: `surName = 'Demir'`, not `surName = Demir`.
+- **Dates and times**: SQLite keeps them as text, so write them the way it does, in quotes, and they sort and compare in order: a date `'2026-12-05'`, a time `'14:30:00'`, a timestamp `'2026-12-05 14:30:00'` (24-hour clock). `12/05/2026` is text too, but won't sort as a date. An NSDate in a values array becomes `2026-12-05 19:30:00` in UTC, as SQLite's `CURRENT_TIMESTAMP` is (**fn SQLDateText( date )**).
 - **NULL**: `NULL`, or an empty value (`Elif,,Demir`). `'NULL'` is the text.
-- **Text with a comma or a quote** in a comma-separated string: quote it, `'Smith, Jr.'`, with a quote doubled, `'O''Brien'`.
+- **Text with a comma or a quote**: quoted like any text, `'Smith, Jr.'`, with a quote doubled, `'O''Brien'`.
 - **Images and other binary data**: a value `'base64:iVBORw0...'` or a data URI `'data:image/png;base64,iVBORw0...'` is decoded and stored as a BLOB. **fn SQLImagePNGData( image )** gives an image's PNG bytes; **fn SQLBase64Encode( data )** and **fn SQLBase64Decode( text )** convert; a BLOB comes back as NSData, and `fn ImageWithData( blob )` makes it an image again.
 
 **Quotes in your data** (from JSON, another table, or a user's typing) need no escaping: a value passed for a `?` is bound, so it never becomes part of the SQL, quotes and all. Only text you write into a list yourself needs quoting, with its quotes doubled: **fn SQLQuoteText( text )** does that (`O'Brien` becomes `'O''Brien'`). Better still, write `?` and pass the value.

@@ -10,8 +10,8 @@ What's new:
   The same for tables, joins, filters, ORDER BY, and the columns of an INSERT or UPDATE.
 - Values as one string, written the SQL way: text in single quotes, numbers and NULL bare -
   "'Personal', 'Elif', 'O''Brien', 0, NULL". A quoted value always stays text, so 'Smith, Jr.' keeps its comma
-  and a zip code like '04101' keeps its leading 0. Quotes may be left off simple text ("Personal, Elif"), but
-  quoting is the safe habit.
+  and a zip code like '04101' keeps its leading 0. A word left without quotes is refused, so nothing is guessed:
+  the statement gives no SQL and StatementListError says why.
 - A whole query from JSON or a dictionary: QueryFromJSON.
 - IN and NOT IN write one placeholder per value.
 - Dates (NSDate) are stored as SQLite text, and images as BLOBs, with base64 in and out.

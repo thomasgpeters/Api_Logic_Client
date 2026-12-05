@@ -70,6 +70,12 @@ and the method names plural, not overloads (FB has none): `AddColumnToQuery` -> 
   phone numbers stay text). Dates, times and timestamps are text in SQLite's format (`YYYY-MM-DD`, `HH:MM:SS`,
   `YYYY-MM-DD HH:MM:SS`), and an NSDate becomes that text in UTC (`SQLDateText`, also in `QueryParameterValues`),
   as `CURRENT_TIMESTAMP` is. Decision: UTC, so stored times compare with SQLite's own; show them in local time.
+- **Text in a list is quoted** (author, 2026-12-05: "the lists have to be quoted values"): in a comma-separated
+  string, and for a value written in a filter or column list, text goes in single quotes, numbers and NULL bare,
+  as in SQL. A word without quotes (`Personal`, `04101`, `2026-12-05`, `TRUE`) is refused rather than guessed at:
+  `SQLListWord` returns NULL, `SQLListRefuse` marks the statement (`listerror`, the first refusal kept, the NSLog
+  gated), every `Generate...SQL` then returns NULL, and `StatementListError( statement )` gives the reason. In an
+  array each string is its own value, so it needs no quotes (`@[ @"Elif", @"15" ]`). Example 17 shows a refusal.
 - **Images** (author: "base 64 ... so that the data can be stored in the database as an image"): `'base64:...'` or a
   data URI becomes NSData, a BLOB (`SQLStringValue` -> `SQLBase64Decode`); `SQLBase64Encode`, `SQLImagePNGData`.
   ALS (JSON:API) has no BLOB: base64 text would go there as text - not done.

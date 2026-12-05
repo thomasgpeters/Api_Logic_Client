@@ -622,11 +622,11 @@ Purpose: The eighteen examples.
 4. Reset Database, then run example 10. -> Three people added in one INSERT; example 1 then lists them.
 5. Reset Database, then run example 11 (Examples menu). -> Each part written as one list; the SQL ends with "IN ( ?, ? ) AND "p"."balance" > ?" and the values are Email, Phone, 100; four rows: Lena Fischer, Priya Raman, Maria Santos (Phone), Maria Santos (Email).
 6. Run example 12. -> The query from JSON: "NOT IN ( ?, ? ) OR "p"."balance" IS NULL", values Okafor and Fischer; Priya Raman, Maria Santos, Tom Becker, by balance, highest first.
-7. Run example 13. -> The values shown as Personal, Elif, Demir, 0 - the 0 a number; Elif Demir added; then 1 row changed: balance 64.5, middle name Su.
+7. Run example 13. -> The values shown as 'Personal', 'Elif', 'Demir', 0 - the 0 a number; Elif Demir added; then 1 row changed: balance 64.5, middle name Su.
 8. Run example 14. -> The people as a list: "ID","Given Name","Surname","Balance", then a line per person, every value in double quotes.
 9. Run example 15. -> Seán O'Brien added from JSON; the filter shown as p.surName = 'O''Brien'; one row: Seán, O'Brien and the note with its quotes as written.
 10. Run example 16. -> The note goes in with today's date and time as 2026-12-05 19:30:00 (UTC, the time now); the notes from December 2026 on, newest first.
-11. Run example 17. -> 15, -3, 0.5 and 1000 shown as numbers; 04101, 2026-12-05, 14:30:00, 608-555-0199 and '15' as text; two NULLs; then Okafor's balance 125.5.
+11. Run example 17. -> 15, -3, 0.5 and 1000 shown as numbers; 04101, 2026-12-05, 14:30:00, 608-555-0199 and '15' as text; two NULLs; then Okafor's balance 125.5; then an INSERT refused: "Refused: text in a list must be in single quotes: Personal, 'Elif'. Nothing was written."
 12. Run example 18. -> The Imagery logo shown under the row ("<BLOB, n bytes>"), and "came back byte for byte".
 13. Help menu, SQL Generator Example Help. -> The user guide opens.
 

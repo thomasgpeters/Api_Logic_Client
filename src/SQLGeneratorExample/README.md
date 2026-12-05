@@ -7,7 +7,7 @@ every value kept apart from it.
 It's free and MIT licensed: use it in free or commercial apps, change it, share it.
 
 **Version 1.1** (2026-12-05). New: lists in one call (`AddColumnsToQuery( q, @"p.givenName, p.surName" )` and its
-siblings), a whole query from JSON (`QueryFromJSON`), values as one string (numbers, dates and NULL recognised),
+siblings), a whole query from JSON (`QueryFromJSON`), values as one string (text in quotes, numbers and NULL bare),
 one placeholder per IN value, dates and base64 images, `SQLQuoteText` for quotes in outside data, and results as CSV
 (`ResultsToCSV`). Version 1.0 code runs unchanged.
 
@@ -135,9 +135,11 @@ lists the values for its placeholders, in order.
 - An array of dictionaries (what a SELECT gives you) goes back in with one INSERT.
 - IN takes a list: `IN ( ?, ?, ? )`, one placeholder per value.
 - A list or JSON needs no types: a value is bound by its class (NSNumber, NSString, NSData, NSNull).
-- The values can be one comma-separated string, all strings: `@"Personal, Elif, Demir, 0"`. Strict numbers become
-  numbers (`15.5`); `04101` and `2026-12-05` stay text. Dates and times are written as SQLite keeps them
-  (`2026-12-05 14:30:00`); an NSDate is converted (UTC). `'base64:...'` or a data URI is stored as a BLOB, so an
+- The values can be one comma-separated string, written the SQL way - text in single quotes, numbers and NULL
+  bare: `@"'Personal', 'Elif', 'Demir', 0"`. A word without quotes is refused: the statement gives no SQL, and
+  `StatementListError( statement )` says why. Zip codes, phone numbers and dates are text, so they are quoted
+  (`'04101'`, `'2026-12-05 14:30:00'`, the way SQLite keeps dates); an NSDate is converted (UTC). In an array, each
+  string is its own value and needs no quotes. `'base64:...'` or a data URI is stored as a BLOB, so an
   image goes in from text (`SQLImagePNGData`, `SQLBase64Encode`, `SQLBase64Decode`).
 - `ResultsToCSV( query, rows )`: the results as a list (CSV) - the column names, then a line per row,
   every value quoted - for a simple app that writes them to the screen or a file.

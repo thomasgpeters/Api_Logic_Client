@@ -165,6 +165,28 @@ def string_value(t, quoted=False):
     return t
 
 
+REFUSED = object()
+
+
+def word_value(t):
+    """SQLListWord: a value written in a list without quotes (author, 2026-12-05: "the lists have to be quoted values"):
+    NULL or a number; anything else is refused - text goes in single quotes, as in SQL ('Elif', 'O''Brien',
+    '2026-12-05'), so a word is never guessed at."""
+    if t.upper() == 'NULL': return None
+    if is_number(t): return float(t) if any(c in t for c in '.eE') else int(t)
+    return REFUSED
+
+
+def refuse(statement, what):
+    """SQLListRefuse: the statement is marked; its Generate...SQL then gives no SQL (the first refusal is kept)"""
+    statement.setdefault('listerror', 'text in a list must be in single quotes: ' + what)
+
+
+def list_error(statement):
+    """StatementListError: why a list was refused, or None"""
+    return statement.get('listerror')
+
+
 def quote_text(t):
     """SQLQuoteText: a value to write into a list's text, quoted: O'Brien -> 'O''Brien' (a quote doubled, as SQL does).
     Only for text you put in the list itself; values passed in the array (or JSON "values") need nothing - they are
@@ -184,8 +206,10 @@ def date_text(d):
 
 
 def value_list(values):
-    """SQLListValues: the values for the ? placeholders - an array, or one comma-separated string. Strings are read
-    with string_value (in a comma-separated string, 'quoted' stays text and may hold commas); dates become text."""
+    """SQLListValues: the values for the ? placeholders - an array, or one comma-separated string. In the string, text
+    is 'quoted' (it may hold commas; '' is a quote), numbers and NULL are bare, an empty value is NULL; a bare word is
+    refused: the whole list is None. In an array each string is read with string_value (its own value: no quotes
+    needed); dates become text."""
     if values is None: return []
     if isinstance(values, str):
         out, i, n = [], 0, len(values)
@@ -206,7 +230,11 @@ def value_list(values):
                 j = i
                 while j < n and values[j] != ',': j += 1
                 part = values[i:j].strip()
-                if part or j < n or out: out.append(string_value(part) if part else None)   # empty: NULL
+                if part:
+                    v = word_value(part)
+                    if v is REFUSED: return None                   # a word without quotes
+                    out.append(v)
+                elif j < n or out: out.append(None)                # empty: NULL
                 i = j + 1
         return out
     return [string_value(v) if isinstance(v, str) else date_text(v) for v in values]
@@ -218,7 +246,7 @@ def value_of(t, values, vi):
     if t.startswith("'"):
         inner = t[1:-1] if len(t) >= 2 and t.endswith("'") else t[1:]
         return string_value(inner.replace("''", "'"), True), vi
-    return string_value(t), vi
+    return word_value(t), vi
 
 
 # --- SQLValueType: the type a value is bound as (the binding goes by the value's class) ---------------------------
@@ -259,7 +287,9 @@ def default_alias(statement):
     return None
 
 def add_filters(statement, text, values=()):
+    given = values
     values = value_list(values)
+    if values is None: return refuse(statement, given)
     t = tokens(text)
     n, i, vi, logic = len(t), 0, 0, 0
     while i < n:
@@ -290,6 +320,7 @@ def add_filters(statement, text, values=()):
                 while i < n and t[i] != ')':
                     if t[i] != ',':
                         v, vi = value_of(t[i], values, vi)
+                        if v is REFUSED: return refuse(statement, t[i])
                         value.append(v)
                     i += 1
                 i += 1
@@ -298,17 +329,21 @@ def add_filters(statement, text, values=()):
                     op = IS_NULL if op == IS_EQUAL else IS_NOT_NULL
                 else:
                     value, vi = value_of(t[i], values, vi)
+                    if value is REFUSED: return refuse(statement, t[i])
                 i += 1
         alias, col = split_alias(column)
         add_filter(statement, alias or default_alias(statement), col, value, type_of(value), op, logic)
         logic = AND
 
 def add_column_values(statement, text, values=()):
+    given = values
     values = value_list(values)
+    if values is None: return refuse(statement, given)
     vi = 0
     for item in items(text):
         if len(item) >= 3 and item[1] == '=':          # name = value (a literal, NULL or ?)
             value, vi = value_of(item[2], values, vi)
+            if value is REFUSED: return refuse(statement, item[2])
         else:                                            # name: the next value
             value, vi = value_of('?', values, vi)
         add_column_value(statement, item[0], value, type_of(value))
@@ -494,8 +529,19 @@ def test():
     import base64, datetime
     check('numbers from strings, strictly', [is_number(t) for t in ('15', '-3', '0', '0.5', '15.5', '+2', '.5', '1e3', '2.5E-2')] == [True] * 9
           and not any(is_number(t) for t in ('04101', '2026-12-05', '608-555-0199', '1-2', '12:30', '.', '1e', '1234567890123456789', 'e5', '')))
-    vals = value_list("Personal, Elif,15.5, 04101, 2026-12-05 10:30:00, 'Smith, Jr.', 'O''Brien', '42', NULL, , 7")
+    vals = value_list("'Personal', 'Elif',15.5, '04101', '2026-12-05 10:30:00', 'Smith, Jr.', 'O''Brien', '42', NULL, , 7")
     check('a comma-separated string of values', vals == ['Personal', 'Elif', 15.5, '04101', '2026-12-05 10:30:00', 'Smith, Jr.', "O'Brien", '42', None, None, 7], str(vals))
+    for bare in ("Personal, 'Elif'", "'Elif', 04101", "2026-12-05", "'a', 608-555-0199", "Smith, Jr.", "TRUE"):
+        check('a word without quotes refuses the list: ' + bare, value_list(bare) is None)
+    w = init_write('insertintotable', False); w['insertintotable'] = 'person'
+    add_column_values(w, 'type, givenName', "Personal, 'Elif'")
+    check('a refused list marks the statement', list_error(w) == "text in a list must be in single quotes: Personal, 'Elif'", str(list_error(w)))
+    q = init_query(); add_tables(q, 'person p'); add_columns(q, 'p.id'); add_filters(q, "p.surName = Okafor")
+    check('a bare word in a filter is refused too', list_error(q) == 'text in a list must be in single quotes: Okafor')
+    q = init_query(); add_tables(q, 'person p'); add_columns(q, 'p.id'); add_filters(q, "p.type IN ('Email', Phone)")
+    check('and in an IN list', list_error(q) == 'text in a list must be in single quotes: Phone')
+    q = init_query(); add_tables(q, 'person p'); add_columns(q, 'p.id'); add_filters(q, "p.surName = 'Okafor' AND p.balance > 10.5 AND p.note = NULL")
+    check('quoted text, numbers and NULL are not refused', list_error(q) is None)
     vals = value_list(['Elif', '15.5', '04101', '2026-12-05', 3, None, datetime.datetime(2026, 12, 5, 14, 30, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=-5))), datetime.date(2026, 12, 5)])
     check('an array of strings: the same rules; dates as SQLite keeps them (UTC)', vals == ['Elif', 15.5, '04101', '2026-12-05', 3, None, '2026-12-05 19:30:00', '2026-12-05'], str(vals))
     png = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) + bytes(range(40))
@@ -503,20 +549,21 @@ def test():
     check('base64: and a data URI become bytes (a BLOB); in a string list, quoted', value_list([ 'base64:' + b64, 'data:image/png;base64,' + b64 ]) == [png, png]
           and value_list("'data:image/png;base64," + b64 + "', 1") == [png, 1])
     w = init_write('insertintotable', False); w['insertintotable'] = 'item'
-    add_column_values(w, 'name, price, zip, added, photo', "Lamp, 15.50, 04101, '2026-12-05 10:30:00', 'base64:" + b64 + "'")
+    add_column_values(w, 'name, price, zip, added, photo', "'Lamp', 15.50, '04101', '2026-12-05 10:30:00', 'base64:" + b64 + "'")
     check('INSERT from strings: types from the values', [c['type'] for c in w['columnvalues']] == [TEXT_T, REAL_T, TEXT_T, TEXT_T, BLOB_T], str([c['type'] for c in w['columnvalues']]))
     db2 = sqlite3.connect(':memory:')
     db2.execute('CREATE TABLE item ( id INTEGER PRIMARY KEY, name TEXT, price REAL, zip TEXT, added TEXT, photo BLOB )')
     cols = ', '.join(quote(c['columnname']) for c in w['columnvalues'])
     db2.execute(f'INSERT INTO "item" ( {cols} ) VALUES ( ?, ?, ?, ?, ? )', parameter_values(w))
     q = init_query(); add_tables(q, 'item i'); add_columns(q, 'i.name, i.price, i.zip, i.photo')
-    add_filters(q, "i.added >= ? AND i.price > ?", "2026-12-01, 10")
+    add_filters(q, "i.added >= ? AND i.price > ?", "'2026-12-01', 10")
     rows = db2.execute(generate_select_sql(q), parameter_values(q)).fetchall()
     check('SQLite: the image back byte for byte; the date compared as text, the price as a number', rows == [('Lamp', 15.5, '04101', png)], str(rows)[:120])
 
     # the example app's examples 15 to 17 (CRM Examples.incl): their values and queries
-    vals = value_list("15, -3, 0.5, 1e3, 04101, 2026-12-05, 14:30:00, 608-555-0199, '15', NULL, , O'Brien")
-    check('example 17: what each string becomes', vals == [15, -3, 0.5, 1000.0, '04101', '2026-12-05', '14:30:00', '608-555-0199', '15', None, None, "O'Brien"], str(vals))
+    vals = value_list("15, -3, 0.5, 1e3, '04101', '2026-12-05', '14:30:00', '608-555-0199', '15', NULL, , 'O''Brien'")
+    check('example 17: what each value becomes', vals == [15, -3, 0.5, 1000.0, '04101', '2026-12-05', '14:30:00', '608-555-0199', '15', None, None, "O'Brien"], str(vals))
+    check('example 17: the same list with a word not quoted is refused', value_list("15, 04101") is None)
     crm.executescript("CREATE TABLE note ( id INTEGER PRIMARY KEY, personID INTEGER, written TEXT, body TEXT, picture BLOB );"
                       "INSERT INTO person VALUES (6,'Personal','Se\u00e1n',NULL,'O''Brien',0);"
                       "INSERT INTO note VALUES (1,6,'2026-12-05 09:00:00','Wants it \"done right\"; won''t pay for ''extras''.',NULL),"
@@ -526,7 +573,7 @@ def test():
     rows = crm.execute(generate_select_sql(q), parameter_values(q)).fetchall()
     check('example 15: quotes from JSON found through SQLQuoteText and QueryFromDictionary', rows == [('Se\u00e1n', "O'Brien", 'Wants it "done right"; won\'t pay for \'extras\'.')], str(rows))
     q = init_query(); add_tables(q, 'note n, person p'); add_columns(q, 'n.written Written, p.surName Surname')
-    add_associations(q, 'n.personID = p.id'); add_filters(q, 'n.written >= ? AND n.written < ?', '2026-12-01, 2100-01-01 00:00:00'); add_orders(q, 'n.written DESC')
+    add_associations(q, 'n.personID = p.id'); add_filters(q, 'n.written >= ? AND n.written < ?', "'2026-12-01', '2100-01-01 00:00:00'"); add_orders(q, 'n.written DESC')
     rows = crm.execute(generate_select_sql(q), parameter_values(q)).fetchall()
     check('example 16: a date range as one string, newest first', rows == [('2026-12-05 09:00:00', "O'Brien"), ('2026-12-04 11:05:00', 'Becker')], str(rows))
 

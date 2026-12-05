@@ -6,6 +6,17 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 - SQL Generator 1.1: text in a list must be quoted
+
+- Author: "the lists have to be quoted values". In a comma-separated string of values, and for values written in a
+  filter or column list, text is in single quotes and numbers and NULL are bare, as in SQL. A word without quotes is
+  refused, not guessed at: the statement is marked, its `Generate...SQL` returns NULL, and the new
+  `StatementListError( statement )` says why (`SQLListWord`, `SQLListRefuse` in `DataObject_Super.incl`; the checks in
+  `DataObject.incl`). Arrays are unchanged: each string is its own value.
+- The reference (`tools/sql_lists_reference.py`) refuses the same lists; tests for a bare word in a values string,
+  a filter and an IN list. The demo's strings are quoted; example 17 now also shows a refused INSERT. The post, the
+  README, the user guide and the landing page say so.
+
 ## 2026-12-05 - SQL Generator 1.1: the version number, a cleanup, the list post
 
 - The module has a version: 1.1, in `DataObject.glbl`'s header, the example's README and Info.plist (1.1, build 2),

@@ -113,7 +113,7 @@ sql = fn GenerateSelectSQL( query )
 ### 13
 statement = fn InitInsertIntoDictionary
 fn AddTableToInsert( statement, @"person" )
-fn AddColumnsToInsert( statement, @"type, givenName, surName, balance", @"Personal, Elif, Demir, 0" )      // the values as one string
+fn AddColumnsToInsert( statement, @"type, givenName, surName, balance", @"'Personal', 'Elif', 'Demir', 0" )   // the values as one string: text in quotes
 sql = fn GenerateInsertIntoSQL( statement )
 statement = fn InitUpdateDictionary
 fn AddTableToUpdate( statement, @"person" )
@@ -154,19 +154,25 @@ query = fn InitQueryDictionary
 fn AddTablesToQuery( query, @"note n, person p" )
 fn AddColumnsToQuery( query, @"n.written Written, p.surName Surname, n.body Note" )
 fn AddAssociationsToQuery( query, @"n.personID = p.id" )
-fn AddFiltersToQuery( query, @"n.written >= ? AND n.written < ?", @"2026-12-01, 2100-01-01 00:00:00" )
+fn AddFiltersToQuery( query, @"n.written >= ? AND n.written < ?", @"'2026-12-01', '2100-01-01 00:00:00'" )
 fn AddOrdersToQuery( query, @"n.written DESC" )
 sql = fn GenerateSelectSQL( query )
 now = fn SQLDateText( fn DateNow )
 
 ### 17
-// every value may be a string: strict numbers become numbers; 04101, dates, times, phones and 'quoted' stay text
-values = fn SQLListValues( @"15, -3, 0.5, 1e3, 04101, 2026-12-05, 14:30:00, 608-555-0199, '15', NULL, , O'Brien" )
+// in a string, values the SQL way: numbers and NULL bare; text quoted - zip codes, dates, times and phones too
+values = fn SQLListValues( @"15, -3, 0.5, 1e3, '04101', '2026-12-05', '14:30:00', '608-555-0199', '15', NULL, , 'O''Brien'" )
 statement = fn InitUpdateDictionary
 fn AddTableToUpdate( statement, @"person" )
 fn AddColumnsToUpdate( statement, @"balance, middleName", @"125.50, NULL" )
-fn AddFiltersToQuery( statement, @"surName = ?", @"Okafor" )
+fn AddFiltersToQuery( statement, @"surName = ?", @"'Okafor'" )
 sql = fn GenerateUpdateSQL( statement )
+// a word without quotes is refused: no SQL, and the reason
+statement = fn InitInsertIntoDictionary
+fn AddTableToInsert( statement, @"person" )
+fn AddColumnsToInsert( statement, @"type, givenName", @"Personal, 'Elif'" )
+sql = fn GenerateInsertIntoSQL( statement )                                  // NULL
+reason = fn StatementListError( statement )                                  // text in a list must be in single quotes: ...
 
 ### 18
 // an image: PNG bytes in a BLOB; as text it travels as base64
@@ -174,7 +180,7 @@ png = fn SQLImagePNGData( fn ImageNamed( @"imagery_logo" ) )
 base64Text = fn SQLBase64Encode( png )                                      // iVBORw0KGgo...
 statement = fn InitInsertIntoDictionary
 fn AddTableToInsert( statement, @"note" )
-fn AddColumnsToInsert( statement, @"personID, written, body, picture", fn StringWithFormat( @"%ld, 2026-12-05 12:00:00, 'Her company logo, on file.', 'base64:%@'", personID, base64Text ) )
+fn AddColumnsToInsert( statement, @"personID, written, body, picture", fn StringWithFormat( @"%ld, '2026-12-05 12:00:00', 'Her company logo, on file.', 'base64:%@'", personID, base64Text ) )
 sql = fn GenerateInsertIntoSQL( statement )
 // read back: the BLOB is NSData, an image again with ImageWithData; SQLBase64Decode turns the text back into bytes
 image = fn ImageWithData( blob )
