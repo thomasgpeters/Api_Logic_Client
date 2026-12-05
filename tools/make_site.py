@@ -11,6 +11,7 @@ repository already holds, so the site and the apps never disagree:
     /help/sql-generator/      the example apps' user guides (User Guide.txt), as web pages - what their Help shows
     /help/logicbank/
     /samples/, /samples/<name>/   the sample applications: their READMEs, their downloads
+    /responsive-window/       the small examples for the FB list (SMALL_EXAMPLES): the README, the download
     /app-builder/             App Builder: Lite and Professional, registration on the Imagery License Server
     /app-builder/editions.html  the editions compared, feature by feature (EDITION_FEATURES), each with its status
     /downloads/*.zip          each module's example app (MIT), each sample; the SQL Generator's module alone with a one-file demo;
@@ -69,6 +70,10 @@ MODULES = [
      'blurb': 'Web applications written in FutureBasic, with widgets, events answered in the background (AJAX), a page lifecycle, '
               'and pages you can lay out in XIB files with the Layout Tool. Your business logic runs in FB, on the server, behind nginx.'},
 ]
+# small single-file examples for the FB list (author, 2026-12-05): (folder, page and zip name, title, blurb)
+SMALL_EXAMPLES = [('src/ResponsiveWindowExample', 'responsive-window', 'Responsive-Window-Example', 'Responsive Window',
+             'A window laid out in a XIB that follows its size: fields that scale, buttons that float right, '
+             'no frame arithmetic in the code. One .fb, one XIB, a README.')]
 SAMPLES = [('Telecom', 'A mobile carrier\'s travel plans, priced from its roaming agreements.'),
            ('Customs', 'Automated customs clearance, set in Bermuda: duty, risk lanes, release and the port gate.'),
            ('FlightPlanner', 'VFR flight planning: wind, weight and balance, runways, weather and a go / no-go decision.')]
@@ -160,11 +165,17 @@ def inline(text):
             continue
         s = esc(part)
         s = re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)', r'<a href="\2">\1</a>', s)
+        s = re.sub(r'\[([^\]]+)\]\((#[\w-]+)\)', r'<a href="\2">\1</a>', s)   # a link to a heading on the same page
         s = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'\1', s)
         s = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', s)
         s = re.sub(r'(?<![\w*])\*([^*\n]+)\*(?![\w*])', r'<em>\1</em>', s)
         out.append(s)
     return ''.join(out)
+
+
+def heading_id(text):
+    """a heading's anchor, as GitHub makes it: 'Set it up in Interface Builder' -> set-it-up-in-interface-builder"""
+    return re.sub(r'[^\w\- ]', '', text.replace('`', '').lower()).replace(' ', '-')
 
 
 def markdown_to_html(text):
@@ -183,7 +194,7 @@ def markdown_to_html(text):
         m = re.match(r'(#{1,6})\s+(.*)', line)
         if m:
             level = min(len(m.group(1)) + (0 if len(m.group(1)) > 1 else 0), 6)
-            out.append(f'<h{level}>{inline(m.group(2))}</h{level}>')
+            out.append(f'<h{level} id="{heading_id(m.group(2))}">{inline(m.group(2))}</h{level}>')
             i += 1
             continue
         if line.strip().startswith('|'):
@@ -457,6 +468,17 @@ def build(out):
         write(out, f'help/{m["slug"]}/index.html',
               page(m['name'] + ': User Guide', guide_to_html(guide, '') + f'\n<p><a class="button" href="../../downloads/{m["zip"]}">Download (zip)</a></p>', 2))
 
+    # the small examples: README, download
+    small_cards = []
+    for folder, slug, zip_top, title, blurb in SMALL_EXAMPLES:
+        zip_name = f'{zip_top}-{released(folder)}.zip'
+        zip_folder(os.path.join(ROOT, folder), os.path.join(out, 'downloads', zip_name), zip_top)
+        readme = open(os.path.join(ROOT, folder, 'README.md'), encoding='utf-8').read()
+        body = after_title(markdown_to_html(readme), f'<p><a class="button" href="../downloads/{zip_name}">Download the example (zip)</a></p>')
+        write(out, f'{slug}/index.html', page(title, body, 1, blurb))
+        small_cards.append(f'<div class="card"><span class="tag">example &middot; MIT</span><h3><a href="{slug}/index.html">{esc(title)}</a></h3>'
+                           f'<p>{esc(blurb)}</p><p><a href="downloads/{zip_name}">Download</a></p></div>')
+
     # the samples
     cards = []
     for name, blurb in SAMPLES:
@@ -580,6 +602,8 @@ found myself reaching for FutureBasic more often than not.</p>
 and the sample applications we built to prove them on real problems.</p>
 <h2>Free modules</h2>
 <div class="cards">{module_cards}</div>
+<h2>Small examples</h2>
+<div class="cards">{''.join(small_cards)}</div>
 <h2>App Builder for FutureBasic</h2>
 <div class="cards"><div class="card"><span class="tag">{"Lite free &middot; Professional licensed" if APP_BUILDER_RELEASED else "Coming Soon"}</span><h3><a href="app-builder/index.html">App Builder</a></h3>
 <p>Windows, forms, lists, data binding and business rules (LogicBank for FutureBasic), generated from your database.</p>

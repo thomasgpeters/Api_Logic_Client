@@ -41,7 +41,7 @@ shares the growth among flexible margins in proportion to their sizes, not half 
 together drift apart unless they share a group. Tabs go in the XIB the same way - Bernie's Tabless TabView example
 shows how.
 
-Download: [link]
+Download: https://thomasgpeters.github.io/imagery-fb-site/responsive-window/
 
 Free, MIT. Questions and better ways welcome.
 

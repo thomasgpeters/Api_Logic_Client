@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Responsive Window on the site: its page and its zip
+
+The author: "make a zip of the folder for the download link". `tools/make_site.py` now has small examples
+(`SMALL_EXAMPLES`): `/responsive-window/` shows the README with a download button, `/downloads/Responsive-Window-Example-<date>.zip`
+holds the folder (`Responsive-Window-Example/`: the .fb, the XIB, the README), and the home page has a *Small examples*
+card. Headings on the site now carry GitHub's anchors, so a README's contents links work. The post links to the page,
+which keeps its address when the zip's date changes.
+
 ## 2026-12-05 — Responsive Window: setting it up in Interface Builder; boxes that never resized
 
 The author: "tell the user how to set up the view so that it works as a responsive window design ... where in the
