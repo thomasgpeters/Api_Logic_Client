@@ -77,8 +77,9 @@ mode work without extra code).
   Copies are identical (`run_tests.sh`); `tools/web_toolkit_reference.py` tests web.js (`docs/features/WEB_TOOLKIT_FEATURE.md`).
 - `src/RecordFilesExample/` — Record Files for FutureBasic (working name, MIT): `Record File.incl` (fixed-size records in
   random-access files, FB's `open "R"`), `Record Index.incl` (B-tree index files; C between the markers "record index
-  core", tested by `tools/check_record_index.py`), Customer / Order / Item timed against SQLite. Formats and the App
-  Builder option: `docs/design/Record Files Design.md`; `tools/record_files_reference.py` reads both formats.
+  core", tested by `tools/check_record_index.py`), `Record Memo.incl` (long text beside a record file: 512-byte blocks
+  chained, a free list - no 255-character limit; an order's note), Customer / Order / Item timed against SQLite. Formats and the App
+  Builder option: `docs/design/Record Files Design.md`; `tools/record_files_reference.py` reads the three formats (`--test`: the memo file).
 - `src/CollectionViewExample/` — Collection View for FutureBasic (MIT, for the FB list): repeating views the Apple way -
   `Collection View.incl` (an NSCollectionView's data source, flow layout and selected ring in a small Objective-C class;
   `CVTilesMake` / `CVTilesSetItems` / `CVTilesSetActions` / `CVTilesSetColumns` in FB), `TileItem.xib` (one

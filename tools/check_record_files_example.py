@@ -27,11 +27,18 @@ int main( int argc, char **argv ) {
     t = SQLiteOrdersOfCustomers( 2000, customers, 2027 ); printf( "orders %f %ld\n", t, SQLiteLastRows() );
     t = SQLiteScanByName(); printf( "scan %f %ld\n", t, SQLiteLastRows() );
     t = SQLiteDeleteAndAdd( 1000, customers * 20, 2028 ); printf( "delete %f %ld\n", t, SQLiteLastRows() );
+    t = SQLiteReadNotes( 10000, customers * 5, 2029 ); printf( "notes %f %ld\n", t, SQLiteLastRows() );
+    t = SQLiteReviseNotes( 1000, customers * 5, 5, 2030 ); printf( "revise %f %ld\n", t, SQLiteLastRows() );
     SQLiteCloseDatabase();
     RBSeed( 7 ); long lo = 99, hi = 0;
     for ( int n = 0; n < 100000; n++ ) { long r = RBRandom( 50 ); if ( r < lo ) lo = r; if ( r > hi ) hi = r; }
     printf( "random %ld %ld\n", lo, hi );
     char name[64]; RBCustomerNameC( 31, name, sizeof name ); printf( "name %s\n", name );
+    char note[4096]; long lo2 = 99999, hi2 = 0, over = 0;
+    for ( long i = 1; i <= customers; i++ ) for ( long j = 1; j <= 5; j++ ) for ( long r = 0; r <= 1; r++ ) {
+        long n = RBOrderNoteC( i, j, r, note, sizeof note ); if ( n < lo2 ) lo2 = n; if ( n > hi2 ) hi2 = n; if ( n > 255 ) over++;
+        if ( (long)strlen( note ) != n ) { printf( "notelength wrong\n" ); return 1; } }
+    printf( "notelen %ld %ld %ld\n", lo2, hi2, over );
     return argc > 99;
 }
 '''
@@ -88,6 +95,14 @@ def main():
         check('order dates are real dates (yyyymmdd)', all(1 <= d // 100 % 100 <= 12 and 1 <= d % 100 <= 28 for d in dates))
         check('random numbers: 1 to n', out['random'] == ['1', '50'])
         check('a customer name: "Last, First n"', ' '.join(out['name']) == 'Hughes, Carla 31', ' '.join(out['name']))
+        lo, hi, over = (int(x) for x in out['notelen'])
+        check(f'order notes: {lo} to {hi} characters, {over} of 10,000 longer than a Str255 holds', lo > 100 and 1500 < hi < 4095 and over > 8000, str(out['notelen']))
+        notes = con.execute('select OrderId, CustomerId, Note from "Order"').fetchall()
+        bad = [o for o, c, n in notes if not n.startswith(f'Order {(o - 1) % 5 + 1} of customer {c}')]
+        check('every order has its own note (SQLite, from the same formula)', not bad and len(notes) == 5000, str(bad[:3]))
+        revised = sum(1 for *_, n in notes if ', revised. ' in n)
+        check(f'notes revised: {revised} orders (some drawn twice)', 900 < revised <= 1000 and out['revise'][1] == '1000', f'{revised} {out["revise"]}')
+        check('10,000 notes read: characters counted', int(out['notes'][1]) > 10000 * lo, out['notes'][1])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(f'check_record_files_example: {len(failed)} failed')

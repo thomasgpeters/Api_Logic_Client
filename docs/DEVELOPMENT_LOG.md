@@ -6,6 +6,24 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 - Record Files: long text in a memo file; a note on every order
+
+- Author: "255 characters ... is not good for large text like ... a curriculum based learning application, where the
+  paragraphs are big"; "build the memo file with a note on each order".
+- `src/RecordFilesExample/Record Memo.incl` (FB, toolbox only): 512-byte blocks in `open "R"`, a text in a chain of
+  them (8 bytes: next block, bytes used; 504 of UTF-8), a free list; `RecordMemoOpen / Close / Write / Read / Free /
+  Rebuild / Check / Bytes / BlocksFor`. CFStringRef in and out, no length limit. A file not closed cleanly opens
+  without its free list until `RecordMemoRebuild` is given the records' first blocks.
+- The example: `OrderRecord.noteMemo`, `Orders.memo`; `OrdersNoteBlocks`, `OrdersFindOrder`, `OrdersNote`,
+  `OrdersSetNote` (the new text, the record, then the old text freed); the check covers the memo file. Notes come
+  from a formula in the sample data's C core (`RBOrderNoteC`, 211 to 1,678 characters, 94 % longer than a Str255);
+  SQLite stores the same notes in a TEXT column. Two new steps: 7. the notes of 10,000 orders, 8. 1,000 notes
+  revised; 9. the check; then order 1's note shown whole.
+- Tests here: `tools/record_files_reference.py --test` (the memo file in Python: written, read, revised, freed,
+  reused, rebuilt after a stop, 3,000 random operations) and `tools/check_record_files_example.py` (the note formula
+  and SQLite's two new steps, compiled). Discovery: FB's `long` is 8 bytes (FBHelp `dim`), so the order record's
+  note column is at byte 56. Not built on a Mac yet.
+
 ## 2026-12-05 - Coding rule 29: NSString objects, never Pascal strings
 
 - Author: "we do not want to use Pascal strings because of the limit of 255 characters ... it has to have the

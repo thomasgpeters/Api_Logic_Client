@@ -676,11 +676,15 @@ Purpose: Laying out a web page in a XIB file.
 
 ### H-06 Record Files for FutureBasic
 Purpose: Record files with B-tree indexes, timed against SQLite.
-1. Build and run src/RecordFilesExample, choose 10,000 customers, Run. -> A table of seven steps with times for the record files and for SQLite.
-2. Read step 2 and step 7. -> Step 2: "0 indexes rebuilt". Step 7: "every index sound, one entry per record".
+1. Build and run src/RecordFilesExample, choose 10,000 customers, Run. -> A table of nine steps with times for the record files and for SQLite.
+2. Read step 2 and step 9. -> Step 2: "0 indexes rebuilt". Step 9: "every index sound, one entry per record; every note's blocks accounted for".
 3. Read step 6. -> Items removed and added; Items.records did not grow (the freed slots were reused).
-4. Run again, and Force Quit the app while it runs. Start it and Run once more. -> The run completes; step 7 is sound.
-5. Show the Files. -> The Finder shows the record files, the index files and Comparison.sqlite.
+4. Read step 7. -> The notes of 10,000 orders read; the record files' characters equal SQLite's; no "did not read back" warning below the table.
+5. Read step 8. -> About 1,000 notes revised; Orders.memo grew by little or nothing (a revised note's old blocks are used again).
+6. Read the end of the page. -> "Order 1's note: n characters, in m blocks of Orders.memo", then the whole note - longer than 255 characters.
+7. Run again, and Force Quit the app while it runs. Start it and Run once more. -> The run completes; step 9 is sound.
+8. Show the Files. -> The Finder shows the record files, Orders.memo, the index files and Comparison.sqlite.
+9. Optional, in Terminal: python3 tools/record_files_reference.py --memo "<the folder>/Orders.memo" "<the folder>/Orders.records". -> "sound", and the first order's note.
 
 ### H-07 The Orders example on a phone, in Safari
 Purpose: Web Toolkit pages fit an iPhone and an iPad, and the On the phone card works in a browser.
