@@ -6,6 +6,13 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Backlog: git for generated apps, GitHub or a generic server
+
+- Author: a local git server on the Mac ("not GitHub ... but it does have some user interface"); Git on / off and the
+  server's base URL in App Builder's Settings, a repository name per project, "each generated app has its own
+  repository", the same whether GitHub or a generic git server. Recorded in `BACKLOG.md` (it replaces the plainer
+  "Generate App commits to git" item) and decided in `Generator App Design.md` (Git). Not built.
+
 ## 2026-12-05 — Review: Imagery LogicBank Studio's ALS connection (C++)
 
 - Author: "review how my C++ code builds applications using Wt C++ and most importantly, the API Logic Server

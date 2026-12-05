@@ -75,6 +75,11 @@ Keychain only, never shown in full after entry.
 - Generating a project can optionally `git init` it and commit the generated
   files, so every regeneration is a reviewable diff.
 
+**Decided (author, 2026-12-05):** Git is a setting, on or off, and works the same with GitHub or a generic git
+server (the author runs one on the Mac). The server's base URL is in App Builder's Settings; each project names its
+own repository (`Project.json`), so each generated app has its own. Generate App commits (and pushes) what it wrote.
+Backlog: *Git for generated apps*.
+
 ## Open questions
 
 - Product name (and therefore the Application Support folder and bundle id).
