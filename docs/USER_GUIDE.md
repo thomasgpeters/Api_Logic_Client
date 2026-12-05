@@ -101,12 +101,18 @@ If a project with that name already exists, App Builder asks whether to **open i
 
 *Project → New Professional Project…* (⇧⌘N), or **New Professional Project…** on the New Lite
 Project page, starts from the model API Logic Server generated (its resources, attributes, keys and
-relationships) instead of a database. Point App Builder at the ALS project:
+relationships) instead of a database. Name the project, then point App Builder at the ALS project with one
+of the four tabs in the card:
 
-- **drop** its folder, or its `database/models.py`, on the drop zone;
-- click **Folder…** or **Model File…** to choose it; or
-- type or paste a path, or a **public GitHub repository's address**
-  (`https://github.com/owner/repo`, or `…/tree/<branch>/<subfolder>`), then click **Read**.
+| Tab | What you do |
+|---|---|
+| **Folder** | **Choose Folder…**, or drop the ALS project's folder on the drop zone (its `database/` or `ui/` folder works too) |
+| **Model File** | **Choose Model File…**, or drop `database/models.py` (or `ui/app/app_model.yaml`, `ui/admin/admin.yaml`) |
+| **GitHub** | type or paste a **public repository's address** (`https://github.com/owner/repo`, or `…/tree/<branch>/<subfolder>`), then **Read** (or Return) |
+| **Running Server** | **Connect to a Running Server…**: the server form (below) |
+
+The line under the tabs says what the chosen tab asks for. The page opens on Folder; on Folder and Model File the
+drop zone fills the tab (a download icon, *Drop folder or file*), and either tab takes a folder or a model file.
 
 The page shows what the model holds and where it came from, and fills in the Project Name. Enter
 the **API Server** the generated app will talk to (`http://localhost:5656` by default) and click
@@ -117,8 +123,8 @@ The summary also says whether the ALS project has **security** on (its `SECURITY
 `config/default.env` or `.env`): *Security on: the app will sign in…* or *Security off*. The generated app follows it
 (8.2).
 
-**A running server instead?** **From a Running Server…** on that page opens the server form (base
-URL, user name, password). *Model → Open API Logic Server Metadata…* (⌘J) reads a saved
+**A running server instead?** The **Running Server** tab's **Connect to a Running Server…** opens the server form
+(base URL, user name, password). *Model → Open API Logic Server Metadata…* (⌘J) reads a saved
 `/metadata?include=attributes` response. Neither gives the relationships.
 
 ## 5. Where your files live
