@@ -65,7 +65,7 @@ def flow(x, y, w, text, cls='out'):
 
 # --- SELECT ---------------------------------------------------------------------------------
 X1, X2, X3 = 30, 360, 720
-heading(X1, 40, 'SELECT: a query is a dictionary of arrays',
+heading(X1, 40, 'SELECT: a query is a dictionary of arrays of dictionaries',
         'fn InitQueryDictionary makes it; each Add... function adds one dictionary to an array')
 qy = 80
 qh, qrows = box(X1, qy, W_DICT, 'query', 'dict',

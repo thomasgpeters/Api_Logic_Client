@@ -51,7 +51,7 @@ MODULE_PAGES = {
         'lead': 'Use a SQL database from FutureBasic without writing the SQL yourself. Describe each statement with '
                 'dictionaries and arrays (its tables, columns, joins and filters) and the SQL Generator writes safe, '
                 'parameterized SQL for SQLite.',
-        'picture': ('src/SQLGeneratorExample/SQL Generator Diagram.png', 'The SQL Generator: a query is a dictionary of arrays'),
+        'picture': ('src/SQLGeneratorExample/SQL Generator Diagram.png', 'The SQL Generator: a query is a dictionary of arrays of dictionaries'),
         'shows': ['SELECT, INSERT (one row or many), UPDATE and DELETE, described as dictionaries',
                   'Joins and filters, with AND and OR',
                   'Every value bound to a placeholder, never pasted into the SQL',

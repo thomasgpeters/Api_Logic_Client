@@ -6,6 +6,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — The SQL Generator's diagram names all three layers
+
+The author asked whether a query is "a dictionary of arrays" or "an array of dictionaries". Checked in
+`DataObject_Super.incl`: `InitQueryDictionary` makes a dictionary whose keys hold arrays (selecttables, selectcols,
+associations, filter, metadata) and a results dictionary; each `Add...ToQuery` adds one dictionary to its array - a
+dictionary of arrays of dictionaries (the author: "there was a third layer"). The diagram's title now says so
+(`tools/make_sql_generator_svg.py`, the SVG in both places, the example's PNG, the site's alt text). Noted, not
+changed: `InitAssociationsDictionary` makes an array; renaming it touches every copy of the module.
+
 ## 2026-12-05 — Landing pages for the free modules
 
 The author: "make landing pages for the free modules too". `/sql-generator/`, `/logicbank/` and `/web-toolkit/` are
