@@ -6,6 +6,17 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 - Coding rule 29: NSString objects, never Pascal strings
+
+- Author: "we do not want to use Pascal strings because of the limit of 255 characters ... it has to have the
+  constructor for the NSString object". `docs/reference/FB Coding Rules.md` rule 29 and the CLAUDE.md summary: every
+  literal `@"..."`, `CFStringRef` variables, no `Str255` / `Str63` types, no `$` names.
+- `fblint` reports a string literal without `@`, a `Str` type outside `begin record ... end record`, and a `$` name.
+  Exempt where FB needs a Pascal string: `open "R"` (the file mode), a fixed-size record's fields (Record Files
+  example), `include` / `library` lines; or a line marked `// a Pascal string: <why>`.
+- The whole code base was already clean: the only three cases are in the Record Files example (`open "R"`, two
+  `Str63` record fields), which the exemptions cover. Lint: 0 problems in Api_Logic_Client and Test_Xib_View.
+
 ## 2026-12-05 - SQL Generator 1.1: text in a list must be quoted
 
 - Author: "the lists have to be quoted values". In a comma-separated string of values, and for values written in a

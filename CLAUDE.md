@@ -199,6 +199,9 @@ These apply to hand-written code **and to everything the generator emits**.
 - FB and its Cocoa toolbox first: Objective-C / C (`BeginCFunction`) only for what the toolbox lacks, the gap named in its comment (author, 2026-12-05).
 - Verify every toolbox name/signature in FutureBasic_Documentation's headers, and check the header's date: a `Tlbx` header
   dated 2026 may be newer than the author's FB (declare the calls ourselves, as the top of `Licence.incl` does).
+- Strings are NSString objects, never Pascal strings (255-character limit): `@"text"`, `@[ @"a", @"b" ]`,
+  `CFStringRef`; no `Str255` / `Str63` types, no `a$` / `left$`. Only where FB needs one (`open "R"`, a fixed-size
+  record's field, `include`). `fblint` reports each.
 - `View…` functions take a view tag, never a window tag — use `_windowContentViewTag`.
 - Cast CF types passed to `ObjectRef` parameters: `fn ObjectClassName( (ObjectRef)dta )`.
 - `alert` button titles are an array; don't quit a Cocoa app with `end`.

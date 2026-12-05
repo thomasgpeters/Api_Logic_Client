@@ -197,6 +197,16 @@ python3 tools/fblint.py ~/Library/Application\ Support/Api_Logic_Client/workspac
     a Help command arrives as another number. Give each Help item its number as its tag when it is made
     (`MenuItemSetTag( _mHelp, _iX, _iX )`), switch on `fn MenuItemTag( _mHelp, itemID )` in the handler, and find the
     item by `fn MenuIndexOfItemWithTag( _mHelp, _iX )` to change it later (LESSONS 12f).
+29. **Strings are NSString objects, never Pascal strings** (author, 2026-12-05: "we do not want to use Pascal strings
+    because of the limit of 255 characters"). Every string literal has the `@`: `@"Elif"`, not `"Elif"`; a list of
+    values is an array of them, `@[ @"Hello", @"there" ]`. Variables and parameters are `CFStringRef` (or
+    `CFMutableStringRef`), never `Str255` / `Str63` / `Str31` / `Str15`, and there are no `$` names (`a$`, `left$`,
+    `mid$`, `str$`): use the `String...` functions (`fn StringSubstringWithRange`, `fn StringWithFormat`,
+    `fn StringIntegerValue`, ...). An NSString has no length limit (a base64 image is thousands of characters).
+    Where FB itself needs a Pascal string: the mode of `open` (`open "R", ...`), a field of a fixed-size record
+    (`begin record` ... `end record`, written to a file as bytes; convert to and from CFStringRef at the record's
+    edge), and the file name of `include` / `library`. Anywhere else the line says why: `// a Pascal string: <why>`.
+    `fblint` reports a literal without `@`, a `Str` type outside a record, and a `$` name.
 
 ## Deprecated — don't write these
 
