@@ -474,6 +474,11 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
     tiles, the symbol and sign-in logo in the XIB), the running server form (its fields a white tile), the Welcome
     page's search field, List / Tiles switch and nothing-found line (in the card). `StudioRaisedCard`, which made a box
     in code, is gone.
+  - [ ] **Planning** - The New Professional Project tab group rebuilt in the nib (author, 2026-12-05: "build the tab
+    groups in the nib"): the segmented control over a tabless `NSTabView` in the white tile, one item per tab (Folder
+    or File: how-line, Choose…, the drop zone; Git: how-line, radios, address, Read; Running Server: how-line,
+    Connect…); `OpenALSShowTab` becomes one `TabViewSelectItemAtIndex`. Check first on the Mac that the drop zone
+    (`ViewSC`) inside a tab item still gets its drag events (LESSONS 6b).
   - [ ] **Planning** - Welcome tiles from `ProjectTileView.xib` (it exists, unused; switch it from constraints to
     autoresizing masks), only the grid placement in code.
   - [ ] **Planning** - The Rules page (`RulesView.xib`: card > sentence tile > table > detail tile; every control fixed).

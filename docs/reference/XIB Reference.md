@@ -158,6 +158,12 @@ per document, frames inside their superview, base64 key equivalents.)*
   (`flexibleMaxX`) so it keeps beside its field. Controls that must stay together share one container with equal
   margins (Cocoa shares growth among flexible margins in proportion to their sizes). `tools/check_xib_layout.py`
   checks the Studio's XIBs (author: "stuff like that matters when it comes to UX design").
+- **Tab groups are built in the nib** (author, 2026-12-05). A segmented control for the tabs, above the white tile,
+  and under it a tabless `NSTabView` (`type="noTabsNoBorder"`, `identifier="<tag>"`, width- and height-sizable) with
+  one `tabViewItem` per tab, each item's view holding that tab's controls. Code switches with
+  `TabViewSelectItemAtIndex( tabViewTag, index )` when the segment changes; nothing is hidden control by control.
+  FB's model: `FB Examples/Views and Controls/TabView/TablessTabView` (its hidden tab's table filled by tag at
+  launch). Controls in a hidden tab are reached with FB's functions, not with Cocoa's `viewWithTag:` in the window.
 
 [nibs]: https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/LoadingResources/CocoaNibs/CocoaNibs.html
 [ibbasics]: https://developer.apple.com/library/archive/documentation/DeveloperTools/Conceptual/IB_UserGuide/ApplicationBasics/ApplicationBasics.html

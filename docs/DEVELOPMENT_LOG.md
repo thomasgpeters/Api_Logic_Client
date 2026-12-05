@@ -6,6 +6,16 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Review: the tab group and the XIBs
+
+The author: "take a note and review the work you did with the tab group and xibs so that you can do better. Next time
+... build the tab groups in the nib." Reviewed in LESSONS 6b: `NSTabView` was ruled out on an untested assumption
+(that FB cannot reach a hidden tab's controls) - FB's own *Tabless TabView* example shows it can - so the tabs became
+controls hidden one by one in code, and the rounds that followed fixed symptoms of that structure. The rule for tab
+groups is now in `reference/XIB Reference.md` 6 (a segmented control over a tabless `NSTabView`, one item per tab, in
+the XIB); the New Professional Project page is to be rebuilt that way (backlog UI-2); the wrong reason is corrected in
+`features/ALS_PROJECT_FEATURE.md`.
+
 ## 2026-12-05 — Every page nested in its XIB: the review, and the first pages converted
 
 The author: "please review all the pages in the app, including the welcome page for this proper design trend", then
