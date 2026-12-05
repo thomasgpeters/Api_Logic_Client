@@ -88,6 +88,10 @@ mode work without extra code).
   answers its phone-service buttons (location, photo, scan, Face ID, share, haptic) through the bridge web.js calls;
   configured by `Shell.json`; made into an Xcode project as its README says (not compiled here). Design:
   `docs/design/iOS Design.md`. The developer's side stays FB: `WebNativeButton` in `Web Widgets.incl`.
+- `src/ResponsiveWindowExample/` — Responsive Window (MIT, for the FB list): a plain window laid out in a XIB that
+  follows its size - one `.fb` (single-file build), its `Window.xib` (Address and Contact Information groups, each a
+  read-only heading over its fields; Save pinned to the bottom right), a README with the hierarchy and the rules; the
+  post: `docs/FB List Post - Responsive Window.md`. `tools/check_xib_layout.py` checks its XIB.
 - `src/MacTests/` — single-file FB programs that answer a question on a Mac before a feature is built on it (`MapKit Points Test.fb`: how FB serves MapKit's point views); see `docs/TESTING.md`.
 - `src/Professional/` — the Professional edition, in this repository for now (author, 2026-11-25; a private
   repository when it is sold): `DataObject_JSONAPI.incl` (the SQL Generator's JSON:API side: the same

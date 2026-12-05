@@ -4,7 +4,9 @@ scale. Logo should float left. stuff like that matters when it comes to UX desig
 
 In every XIB under src/AppBuilder, each view's autoresizing mask is checked:
 - a push button (not a checkbox or radio) floats right: flexibleMinX, never widthSizable;
-- an editable text field or search field scales: widthSizable;
+- an editable text field or search field scales: widthSizable - or, a short field of a fixed size (a postcode),
+  slides right pinned to its row's right edge: flexibleMinX (author, 2026-12-05: "state and postal code can remain the
+  same width ... as if they're pinned to the right, and the city field scales");
 - the logo (an image view at the page's top left, under the root view) floats left: flexibleMaxX;
 - the page card (a box under the root view) uses the whole window: widthSizable and heightSizable (author, 2026-12-05:
   "we're not using the whole window for the white tile/card view"), and the page's buttons under it keep to the
@@ -49,8 +51,8 @@ def check(path):
                 problems.append(f'{name} ("{cell.get("title") if cell is not None else ""}"): a button floats right - flexibleMinX, not widthSizable')
         elif e.tag in ('textField', 'searchField'):
             cell = e.find('textFieldCell') if e.tag == 'textField' else e.find('searchFieldCell')
-            if cell is not None and cell.get('editable') == 'YES' and 'widthSizable' not in m:
-                problems.append(f'{name}: a field scales - widthSizable')
+            if cell is not None and cell.get('editable') == 'YES' and 'widthSizable' not in m and 'flexibleMinX' not in m:
+                problems.append(f'{name}: a field scales (widthSizable), or keeps its size pinned right (flexibleMinX)')
         elif e.tag == 'box' and parents.get(parents.get(e)) in roots:
             if not {'widthSizable', 'heightSizable'} <= m:
                 problems.append(f'{name}: the page card uses the whole window - widthSizable and heightSizable')

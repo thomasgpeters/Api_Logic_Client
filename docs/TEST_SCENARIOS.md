@@ -705,6 +705,18 @@ Before: Nothing else; the example uses made-up records.
 6. Make the window wider and narrower, then scroll. -> The tiles keep their columns, grow and shrink with the window, and scroll; nothing overlaps.
 7. Switch the Mac to dark mode. -> The tiles and their text follow.
 
+### H-10 Responsive Window: a XIB window that follows its size
+Purpose: The single-file example for the FB list: a window laid out in Window.xib - a white tile titled Customer holding an Address group and a Contact Information group (each a read-only heading over its fields), and a Save button - each view's mask doing the layout.
+Before: Nothing else.
+1. Open src/ResponsiveWindowExample/Responsive Window.fb in FutureBasic and run it (no project). -> The Build Log ends without errors or warnings; a window titled "Responsive Window": "Customer" (larger, bold) above a white tile; in it "Address" over Street; City, State (a popup), Postcode on one row; Country; then "Contact Information" over Phone and Email; Save at the bottom right, under the tile.
+2. Open the State popup. -> Two-letter codes (US states, DC, Canadian provinces and territories).
+3. Click "Address". -> Nothing happens: it is a read-only label.
+4. Click Save; then press Return. -> A dialog each time: "You clicked Save", "Button tag 20".
+5. Make the window wider, then narrower. -> The tile widens and narrows, keeping the same margin to the window's left and right edges; Street, City, Country, Phone and Email widen and narrow, their labels staying at the left; State and Postcode keep their size and stay at the right end of the City row; "Customer" stays at the top left; Save stays at the bottom right.
+6. Make the window taller, then shorter. -> The tile grows and shrinks, keeping the same space above (its title) and below (Save); the groups stay at its top; Save stays at the bottom right.
+7. Make the window as small as it goes. -> It stops at its minimum size (560 x 450) with nothing overlapping.
+8. Switch the Mac to dark mode. -> The tile turns dark grey; the text follows.
+
 ## I. Checks without a Mac
 
 ### I-01 The repository's tests

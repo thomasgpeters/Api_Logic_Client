@@ -6,6 +6,25 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-05 — Responsive Window: a XIB example for the FB list
+
+The author: "make a list post with a small example of a xib file that has hierarchy and best practices for
+responsive UI design, including items that are not inside the hierarchy like the buttons that are pinned to the
+bottom and floating to the right ... a lot of guys use hand coded UI in FutureBASIC and shy away from xib design";
+then "a single file and read me in a folder ... the FB code, the xib file and the read me"; "an address ... and some
+contact information like phone number or email ... a read only label that says address and another that says contact
+information ... a button ... a plain old FB window"; "the form fields should be responsive ... the button ... should
+float right to the bottom of this window"; then "State and postal code can remain the same width ... pinned to the
+right and the city field scales"; and "I was wrong about a plain old window. I'd like to have a white tile in the
+window and the title of the tile is above, outside of the tile, a little bit larger: Customer". `src/ResponsiveWindowExample/`: `Responsive Window.fb` (about 50 lines,
+built as a single file with `Window.xib` beside it, as FB's *Tabless TabView* example is), `Window.xib` ("Customer"
+above a white tile - a custom box in `controlBackgroundColor`, width- and height-sizable - holding two plain group
+views, Address and Contact Information, each a bold read-only heading over label / field rows; the fields scale,
+labels stay left; on the City row, State (a two-letter popup) and Postcode keep their size and slide right; Save
+outside the tile, pinned to the bottom right; minimum size 560 x 450), and a
+README (why a XIB, the hierarchy drawn, the masks as a table, the lessons, tabs in the XIB). Save shows "You clicked
+Save" and its tag. The post: `docs/FB List Post - Responsive Window.md`. To check on a Mac: H-10. `check_xib_layout.py` now lets a fixed-size field pinned right (flexibleMinX) pass as well as a scaling one.
+
 ## 2026-12-05 — Review: the tab group and the XIBs
 
 The author: "take a note and review the work you did with the tab group and xibs so that you can do better. Next time
