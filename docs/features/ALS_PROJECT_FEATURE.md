@@ -13,9 +13,8 @@ create project card"); the Project Name above the tabs and the summary and API S
 
 | Tab | |
 |---|---|
-| **Folder** | **Choose Folder…**, or drop the ALS project's folder (a clone of its repository); its `database/` or `ui/` folder works too |
-| **Model File** | **Choose Model File…**, or drop `database/models.py` (or `ui/app/app_model.yaml`, `ui/admin/admin.yaml`) |
-| **GitHub** | a public repository's address, then **Read** (or Return); a local path typed there works too |
+| **Folder or File** | **Choose…** (one panel takes either), or drop the ALS project's folder (a clone of its repository; its `database/` or `ui/` folder works too) or its model file (`database/models.py`, `ui/app/app_model.yaml`, `ui/admin/admin.yaml`) on the one drop area (author, 2026-12-05: "We only need one drop area for both folder and files") |
+| **Git** | a radio group, **GitHub** or **Another Git server** (author, 2026-12-05: "put the GitHub as Git, and allow generic git repositories as well. maybe use radio group"), the address, then **Read** (or Return); with GitHub a local path typed there works too |
 | **Running Server** | **Connect to a Running Server…**: the older route, the server's `/metadata` (no relationships) |
 
 The page shows what the model holds - *"17 resources, 56 relationships: Category, Customer, …"* -
@@ -33,13 +32,24 @@ GitHub addresses (a **public** repository; no sign-in, no GitHub API):
 
 The files are read over plain HTTPS from `raw.githubusercontent.com`.
 
+Another Git server (GitLab, Bitbucket, Azure DevOps, a company's own) - any address `git clone` takes:
+
+    https://gitlab.com/<owner>/<repo>.git
+    git@<server>:<owner>/<repo>.git
+
+`ALSProjectReadGit` runs `/usr/bin/git clone --depth 1` (Xcode's command line tools) into
+`~/Library/Application Support/App Builder for FutureBasic/Git Clones/<repo>/`, afresh each time, then reads it as a
+folder; `alsSource` keeps the address. git is told to ask nothing (`GIT_TERMINAL_PROMPT=0`, ssh in batch mode): a
+private repository needs the developer's own git set-up (an SSH key, a credential helper), and git's own message is
+shown when the clone fails. The clone runs while the page waits (a few seconds for a small repository).
+
 ## Where
 
 | | |
 |---|---|
-| `src/AppBuilder/ALSProjectView.xib` | the page: name, the tab's line, Choose Folder…, Choose Model File…, the drop label, the GitHub field and Read, Connect to a Running Server…, summary, API Server, Cancel, Create |
-| `src/AppBuilder/Open ALS Project.incl` | the page's actions; `ALSProjectSetUp` makes the tabs (a segmented control), the drop box and the drop zone and puts them in the card; `OpenALSShowTab` shows one tab's controls |
-| `src/AppBuilder/ALS Project.incl` | finding the model (folder, file, GitHub), keeping the copy, `ALSProjectStudioModel` |
+| `src/AppBuilder/ALSProjectView.xib` | the page: name, the tab's line, Choose…, the drop label, the Git tab's radios (GitHub, Another Git server), its field and Read, Connect to a Running Server…, summary, API Server, Cancel, Create |
+| `src/AppBuilder/Open ALS Project.incl` | the page's actions; `ALSProjectSetUp` makes the tabs (a segmented control), the white tab card, the drop well and the drop zone and puts them in the card; `ALSProjectDropWellCentre` keeps the icon on its label in the middle of the well; `OpenALSShowTab` shows one tab's controls |
+| `src/AppBuilder/ALS Project.incl` | finding the model (folder, file, GitHub, another Git server: `ALSProjectReadGit`), keeping the copy, `ALSProjectStudioModel` |
 | `src/AppBuilder/ALS Model.incl` | parsing it (`ALSModelFromModelsPy`, `ALSModelFromYAML`, `ALSModelFromText`); moved here from `src/Professional/` - the Studio reads it |
 | `src/AppBuilder/Project Actions.incl` | `LoadALSModel` (the project's copy -> the Studio model); `LoadModelFile` opens `.py` / `.yaml` with it |
 | `tools/als_project_reference.py` | the reference, function for function, and its test |

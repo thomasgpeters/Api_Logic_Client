@@ -52,7 +52,7 @@ mode work without extra code).
   - `Settings Window.incl` — App Builder > Settings… (⌘,): the Workspace (its folder: Choose…, Default, Show in Finder; `StudioWorkspaceURL`) and the Default project view (List or Tiles).
   - `ALS Model.incl` — an ALS project's model, parsed as text (never run): `database/models.py`, else `app_model.yaml` / `admin.yaml` (attributes, keys, relationships, display column).
   - `ALS Project.incl` — where that model is: an ALS project folder, a model file, or a public GitHub repository (raw.githubusercontent.com); the copy in `<project>/ALS Model/`; the ALS model -> the Studio's.
-  - `Open ALS Project.incl` — the API Logic Server Project view (`ALSProjectView.xib`): point at the ALS project (type, Folder…, Model File…, or drop on a subclassed view) → a project (the Professional catalyst).
+  - `Open ALS Project.incl` — the API Logic Server Project view (`ALSProjectView.xib`): point at the ALS project (tabs: Folder or File - Choose… or drop on a subclassed view; Git - GitHub or another Git server, cloned with git; Running Server) → a project (the Professional catalyst).
   - `Project Actions.incl` — Open Project, model loading, entity definitions, design load/save, generate commands.
 - `src/CleanApp/` — a project the FB editor created (author, 2026-11-24): the reference for project
   settings (`Settings2.plist`: SDK, architecture, minimum macOS) and the starting point of new example
