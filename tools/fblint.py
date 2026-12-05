@@ -235,6 +235,11 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
             blocks = []
         if re.match(r'\s*for\s+\w+\s+in\s+(\(\s*\w+\s*\)\s*)?(fn\b|@\[)', code_only):
             report(no, 'for ... in needs an array variable, not an expression - assign it first')
+        if re.match(r'\s*for\s+\w+\s+in\s+[A-Z][A-Z0-9_]+\s*$', code_only):
+            report(no, 'for ... in over a #define: FB wants an array variable ("Arithmetic variable expected") - assign it first')
+        for lm in re.finditer(r'@"((?:[^"\\]|\\.)*)"', line):
+            if any(0x80 <= ord(c) <= 0xFF for c in lm.group(1)):
+                report(no, 'a Latin-1 character (such as · or ©) in a string literal: FB warns "unsupported character(s)" - write it as \\u00nn')
         if fb_keywords:
             declared = [d for d in re.findall(r'\b(\w+)\s+as\s+\w', code_only) if d.lower() != 'dim']
             dm = re.match(r'\s*(?:[A-Z]\w*Ref|long|BOOL|double|NSInteger|NSUInteger|SInt64|SInt32|ptr|CGRect|CGFloat|CFRange)\s+(.*)$', code_only)
@@ -372,7 +377,8 @@ def keywords(headers):
     found = {l.split('//')[0].strip().lower() for l in text.split('\n')
              if re.fullmatch(r'[A-Za-z_]\w*', l.split('//')[0].strip())}
     # keywords the translator rejected as names that the list lacks (author's builds)
-    return found | {'width'}
+    # 'handle': FB's Handle type ("Unexpected token before name", Page Designer Canvas.incl, 2026-12-05)
+    return found | {'width', 'handle'}
 
 
 def active_lines(text):
