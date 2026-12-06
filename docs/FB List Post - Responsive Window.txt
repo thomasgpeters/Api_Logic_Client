@@ -34,6 +34,22 @@ What makes it work is two things you set once in the XIB:
    - the tile scales both ways; its title sits above it, outside it
    - the window's buttons float right and keep to the bottom, outside the tile
 
+In Interface Builder, the mask is the Autoresizing box in the Size inspector. The arrows inside the square are the
+width and height (on: the view stretches); the struts outside it are the margins (on: the margin stays fixed; off: it
+stretches, so the view floats). The settings in this window:
+
+  View                                   Arrows       Struts on          Behaviour
+  Content View, the white tile           both         all four           fills the window
+  Headings and the labels                none         left, top          stay at the top left
+  Address and Contact groups             horizontal   left, right, top   widen, stay at the top
+  Street, City, Country, Phone, Email    horizontal   left, right, top   widen with the window
+  State, its popup, Postcode, its field  none         right, top         keep their width, pinned right
+  Save                                   none         right, bottom      the bottom right corner
+
+Two more settings: the window's Resize box ticked (Attributes inspector) and a Minimum Content Size (Size
+inspector). And the nesting in the Document Outline matters as much as the masks: a view follows the view that holds
+it, not the window.
+
 The README goes through all of it: how the code and the XIB connect, the hierarchy (open Window.xib in Xcode and look
 at the Document Outline - every view is named), what each mask setting means, what Cocoa does when the window grows,
 step by step where each setting is in Interface Builder, and a few lessons that cost me time. One of them: Cocoa
