@@ -107,7 +107,7 @@ mode work without extra code).
   scripts, make, npm) into categories (Unit, UI, Lint, Database, Integration, End-to-end, Build, Other) and run from one
   screen: badges, a spinner, a progress bar, FIGlet banners (ALL PASSED / N FAILED). Its README says how;
   `ctest --test-dir testing-harness/build` tests it. This repository's own `testharness.json` makes it the App Builder
-  Testing Suite (19 cases, each `tools/run_tests.sh --only TEXT`).
+  Testing Suite (20 cases, each `tools/run_tests.sh --only TEXT`).
 - `src/MacTests/` — single-file FB programs that answer a question on a Mac before a feature is built on it (`MapKit Points Test.fb`: how FB serves MapKit's point views); see `docs/TESTING.md`.
 - `src/Professional/` — the Professional edition, in this repository for now (author, 2026-11-25; a private
   repository when it is sold): `DataObject_JSONAPI.incl` (the SQL Generator's JSON:API side: the same
@@ -163,7 +163,7 @@ mode work without extra code).
   `update.sh` (on the Mac, FB quit: the project files FB rewrites put back, other changes stashed, up to date with main),
   `make_dmg.sh` (on the Mac: the Lite DMG - the runtime and templates inside the app, signed (Developer ID or ad hoc), `dist/`; refuses the TEST licence key),
   `make_app_icon.py` (App Builder's icon, `src/AppBuilder/AppIcon.icns`, and the site's favicon, from the canonical logo's ib mark),
-  `make_site.py` (Imagery's FutureBasic site, fb.imagery-business-systems.com, built from the repository into `site/`), `licence_reference.py` (licences: issue, verify, the Mac test program), `logicbank_example_reference.py` (the LogicBank example's model, rules and story on the reference engine), `make_logicbank_svg.py` (its Help diagram),
+  `make_site.py` (Imagery's FutureBasic site, fb.imagery-business-systems.com, built from the repository into `site/`; the videos on its home page (`VIDEOS`) live only in the site's repository, kept through a rebuild; tested by `check_site.py`), `licence_reference.py` (licences: issue, verify, the Mac test program), `logicbank_example_reference.py` (the LogicBank example's model, rules and story on the reference engine), `make_logicbank_svg.py` (its Help diagram),
   `make_sql_generator_svg.py` (draws `docs/design/SQL Generator Object Model.svg`), `svg_to_png.js` (an SVG as a 2x PNG, light colours: the example's Help diagram),
   `als_contract.py` (test: the API Logic Server contract, against a running server),
   `jsonapi_reference.py` (the SQL Generator's JSON:API side; test: same rows as SQL, against a server),

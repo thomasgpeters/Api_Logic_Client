@@ -1,87 +1,17 @@
-Subject: Two small XIB window examples - a window that follows its size, and FB's output window
+Subject: Two small XIB examples: a window that resizes itself, and the output window trap
 
 Hi all,
 
-Most of us build windows by hand: a CGRectMake for every control, and the arithmetic again on resize - or a window
-that never resizes. I've been moving my own FB apps to XIB windows, and the difference is worth sharing, so here is
-the smallest example I could make.
+Two small examples, free (MIT), one .fb and its XIB each.
 
-Responsive Window: one .fb file (about 50 lines), one Window.xib, and a README, in one folder. Build the .fb as a
-single file; FB finds the XIB beside it.
+Responsive Window: resize it and the fields stretch, State and Postcode stay put, Save stays bottom right. No
+CGRectMake, no resize code - two settings in the XIB do it. The README shows which.
+https://thomasgpeters.github.io/imagery-fb-site/responsive-window/
 
-It is a window with a white tile titled Customer - an address and contact information - and a Save button. Run it and
-resize the window:
+Output Window: with more than one window open, ControlStringValue can quietly read the wrong window. The example
+shows it happening, and a four-function include that fixes it.
+https://thomasgpeters.github.io/imagery-fb-site/output-window/
 
-- the tile fills the window and keeps its margins
-- the fields widen and narrow with it
-- State (a two-letter popup) and Postcode keep their size at the right of the City row, while City scales
-- Save stays at the bottom right
+Better ways welcome.
 
-There is not a single CGRectMake in the code. nibwindow loads the window, and the code answers the click (the button
-just says "You clicked Save" and its tag). There is no resize handler at all: Cocoa does the layout.
-
-What makes it work is two things you set once in the XIB:
-
-1. Nesting. The white tile (a box) holds two plain group views, Address and Contact Information, each a heading over
-   its fields. Each field follows its group, each group follows the tile, the tile follows the window. Save is not in
-   the tile: it belongs to the window.
-
-2. The autoresizing mask on each view - the struts and springs in Xcode's Size inspector, with that inspector's
-   Layout set to Autoresizing Mask (otherwise the mask is ignored). The rules I use:
-   - form fields scale (width sizable); the label beside a field stays left
-   - a field of a fixed size (State, Postcode) slides right, pinned to its row's right edge, while City scales
-   - a group of fields scales with the width and keeps to the top
-   - the tile scales both ways; its title sits above it, outside it
-   - the window's buttons float right and keep to the bottom, outside the tile
-
-In Interface Builder, the mask is the Autoresizing box in the Size inspector. The arrows inside the square are the
-width and height (on: the view stretches); the struts outside it are the margins (on: the margin stays fixed; off: it
-stretches, so the view floats). The settings in this window:
-
-  View                                   Arrows       Struts on          Behaviour
-  Content View, the white tile           both         all four           fills the window
-  Headings and the labels                none         left, top          stay at the top left
-  Address and Contact groups             horizontal   left, right, top   widen, stay at the top
-  Street, City, Country, Phone, Email    horizontal   left, right, top   widen with the window
-  State, its popup, Postcode, its field  none         right, top         keep their width, pinned right
-  Save                                   none         right, bottom      the bottom right corner
-
-Two more settings: the window's Resize box ticked (Attributes inspector) and a Minimum Content Size (Size
-inspector). And the nesting in the Document Outline matters as much as the masks: a view follows the view that holds
-it, not the window.
-
-The README goes through all of it: how the code and the XIB connect, the hierarchy (open Window.xib in Xcode and look
-at the Document Outline - every view is named), what each mask setting means, what Cocoa does when the window grows,
-step by step where each setting is in Interface Builder, and a few lessons that cost me time. One of them: Cocoa
-shares the growth among flexible margins in proportion to their sizes, not half and half, so views meant to stay
-together drift apart unless they share a group. Tabs go in the XIB the same way - Bernie's Tabless TabView example
-shows how.
-
-Download: https://thomasgpeters.github.io/imagery-fb-site/responsive-window/
-
-A second small one, since XIB windows bring it up: Output Window. Once an app has more than one window, it meets FB's
-output window - the one window where ControlStringValue, ControlSetStringValue and the other tag functions look for a
-tag. The window and nibwindow statements make the window they open the output window, and it stays so. Code that
-runs later (a timer, a server's answer) runs with whatever window is current then. My generated apps tripped on it
-twice in one day: "Control 102 does not exist in window 90", from the Settings window.
-
-The example has three windows, each in its own XIB. The main window has a Name field, tag 10. The Inspector has a
-field with tag 10 too. Settings has no tag 10. Open the other two and read Name the plain way: you get the
-Inspector's text with no error at all, or FB's Invalid tag alert - whichever window is current. The same reads run
-again from a 2-second timer, as a server's answer would. A line in the main window shows the output window after
-every event.
-
-The fix is a habit, in a four-function include: name the window for the call, and put the one before back.
-
-  before = fn OutputWindowBegin( _mainWindow )
-  name = fn ControlStringValue( _nameField )
-  fn OutputWindowEnd( before )
-
-or in one call: name = fn OutputWindowStringValue( _mainWindow, _nameField ). It uses WindowSetOutput rather than the
-window output statement, which also shows or hides the window.
-
-Download: https://thomasgpeters.github.io/imagery-fb-site/output-window/
-
-Both free, MIT. Questions and better ways welcome.
-
-[your name]
+Thomas Peters

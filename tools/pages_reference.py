@@ -55,6 +55,8 @@ What this file is the reference for (the FB port lives in the Studio and the gen
     part_constants( model, page, index )     its lines in Model Tags.incl: [ (name, tag), ... ]
     canvas_place( page, index )              the designer's canvas (2026-12-05): where a part's card is (x, y, w, h)
     page_place( pages, index )               ...and a page's card on the canvas (its parts listed as rows)
+    free_place( pages, height, canvas_h )    where a new card goes: from the top left, down a column, then the next
+    place_unplaced( pages, canvas_h )        every page without x, y given its free place, in order (the number placed)
     part_row_hit( card, page, x, y )         the part's row under a point in a page's card (-1: none)
     opened_from( pages, title )              the links that open a page: [ (source page index, link index) ]
     next_page_offer( model, source, entity, title )   how a new page could be opened from source (first = proposed)
@@ -470,6 +472,7 @@ DISPLAY_NAMES = {'detail': 'Detail', 'list': 'List', 'tiles': 'Tiles', 'listDeta
 CARD_W, CARD_H, CANVAS_MARGIN, CARD_STEP_X, CARD_STEP_Y = 220, 72, 24, 260, 112
 PAGE_CARD_W, PAGE_CARD_HEAD, PAGE_CARD_ROW, PAGE_CARD_FOOT = 260, 46, 22, 16
 PAGE_STEP_X, PAGE_GAP_Y = 340, 56
+CANVAS_GRID = 20                     # the canvas's dots; a card's x and y lie on them
 
 
 def _number(value):
@@ -504,16 +507,66 @@ def page_card_height(page):
     return PAGE_CARD_HEAD + PAGE_CARD_ROW * len(page.get('parts') or []) + PAGE_CARD_FOOT
 
 
+def on_grid(value):
+    """The nearest grid line (a card dropped or placed lines up on the canvas's dots)."""
+    v = max(0, int(value + CANVAS_GRID / 2))
+    return v - v % CANVAS_GRID
+
+
+def _placed_rects(pages, but=None):
+    rects = []
+    for i, p in enumerate(pages['pages']):
+        x, y = _number(p.get('x')), _number(p.get('y'))
+        if i != but and x is not None and y is not None:
+            rects.append((x, y, PAGE_CARD_W, page_card_height(p)))
+    return rects
+
+
+def _overlaps(a, b, gap):
+    return (a[0] < b[0] + b[2] + gap and b[0] < a[0] + a[2] + gap and
+            a[1] < b[1] + b[3] + gap and b[1] < a[1] + a[3] + gap)
+
+
+def free_place(pages, height, canvas_h, but=None):
+    """Where a new card of this height goes (author, 2026-12-06: "start adding tiles to the top left and then down and
+    right"): the first column's first free place from the top, a card's gap clear of every card placed; when the column
+    is full (the card would pass the canvas's visible height), the next column to the right. On the grid."""
+    rects = _placed_rects(pages, but)
+    gap = CANVAS_GRID
+    column = 0
+    while True:
+        x = on_grid(CANVAS_MARGIN + column * PAGE_STEP_X)
+        y = on_grid(CANVAS_MARGIN)
+        while True:
+            card = (x, y, PAGE_CARD_W, height)
+            blocking = [r for r in rects if _overlaps(card, r, gap)]
+            if not blocking:
+                break
+            y = on_grid(max(r[1] + r[3] for r in blocking) + gap + CANVAS_GRID / 2)
+        if y + height <= canvas_h - CANVAS_MARGIN or y == on_grid(CANVAS_MARGIN) or column >= 50:
+            return (x, y)
+        column += 1
+
+
+def place_unplaced(pages, canvas_h):
+    """Every page with no place yet gets its free place, in order, so adding or removing a page moves no other card.
+    The number placed."""
+    placed = 0
+    for i, p in enumerate(pages['pages']):
+        if _number(p.get('x')) is None or _number(p.get('y')) is None:
+            p['x'], p['y'] = free_place(pages, page_card_height(p), canvas_h, but=i)
+            placed += 1
+    return placed
+
+
 def page_place(pages, index):
-    """A page's card on the canvas (author, 2026-12-06: "the items in the canvas are the pages"): its own x, y, else
-    three across, a row of cards below the tallest of the row above."""
+    """A page's card on the canvas (author, 2026-12-06: "the items in the canvas are the pages"): its own x, y; a page
+    not placed yet (place_unplaced places it before the canvas draws) at the first free place."""
     page = pages['pages'][index]
     h = page_card_height(page)
     x, y = _number(page.get('x')), _number(page.get('y'))
     if x is None or y is None:
-        tallest = max([page_card_height(p) for p in pages['pages']] or [PAGE_CARD_HEAD + PAGE_CARD_FOOT])
-        x = CANVAS_MARGIN + (index % 3) * PAGE_STEP_X
-        y = CANVAS_MARGIN + (index // 3) * (tallest + PAGE_GAP_Y)
+        x, y = free_place(pages, h, 10 ** 6, but=index)
     return (x, y, PAGE_CARD_W, h)
 
 
@@ -1065,9 +1118,26 @@ def run_tests():
     f, why = relate(model, cpage, 0, 2)
     check('relate: Customers and Order Details are not related directly', f is None and 'not related' in why, why)
     pp = {'pages': [cpage, {'title': 'B', 'parts': [{}, {}]}, {'title': 'C', 'parts': []}, {'title': 'D', 'parts': []}]}
-    check('page cards: three across, then a row below the tallest', page_place(pp, 0) == (24, 24, 260, 128)
-          and page_place(pp, 2) == (704, 24, 260, 62) and page_place(pp, 3) == (24, 208, 260, 62),
-          [page_place(pp, i) for i in range(4)])
+    # new cards: from the top left, down the column, then the next column (author, 2026-12-06)
+    pp = {'pages': [cpage, {'title': 'B', 'parts': [{}, {}]}, {'title': 'C', 'parts': []}, {'title': 'D', 'parts': []}]}
+    check('page cards: the first at the top left, on the grid', page_place(pp, 0) == (20, 20, 260, 128), page_place(pp, 0))
+    n = place_unplaced(pp, 500)
+    places = [(p['x'], p['y']) for p in pp['pages']]
+    check('page cards: down the column, each a gap below the last, then the next column', n == 4 and places ==
+          [(20, 20), (20, 180), (20, 320), (360, 20)], places)
+    check('page cards: every place on the grid', all(x % 20 == 0 and y % 20 == 0 for x, y in places), places)
+    check('page cards: placed ones stay where they are', place_unplaced(pp, 500) == 0
+          and [(p['x'], p['y']) for p in pp['pages']] == places)
+    pp['pages'][1].update(x=600, y=400)             # B dragged away: its place is free for the next page
+    pp['pages'].append({'title': 'E', 'parts': [{}]})
+    place_unplaced(pp, 500)
+    check('page cards: a new page takes the first free place in the column', (pp['pages'][4]['x'], pp['pages'][4]['y'])
+          == (20, 180), (pp['pages'][4]['x'], pp['pages'][4]['y']))
+    tall = {'pages': [{'title': 'T', 'parts': [{}] * 20}]}
+    place_unplaced(tall, 300)
+    check('page cards: a card taller than the canvas still starts at the top left', (tall['pages'][0]['x'],
+          tall['pages'][0]['y']) == (20, 20))
+    pp = {'pages': [dict(cpage, x=24, y=24), {'title': 'B', 'parts': [{}, {}]}]}
     card = page_place(pp, 0)
     check('a page card: the part under the pointer (rows of 22 under the head of 46)',
           part_row_hit(card, cpage, 40, 24 + 46 + 5) == 0 and part_row_hit(card, cpage, 40, 24 + 46 + 22 * 2 + 21) == 2

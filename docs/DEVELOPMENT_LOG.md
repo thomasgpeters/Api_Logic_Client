@@ -6,6 +6,33 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - The site: the video on the home page
+
+- Author: "make sure the build site script works and includes the video ... We need the video on the Welcome page of
+  the site". The author had pushed `videos/Paper_to_Digital_Animation.mp4` to imagery-fb-site by hand; the next
+  `make_site.py` build would have deleted it (and the new `.gitignore`): the build clears the folder but for `KEEP`.
+  `KEEP` now has `videos` and `.gitignore`; `VIDEOS` names each video, its title and a line, and the home page plays
+  it under the introduction, before the free modules (`<video controls>`, a link to the file where video does not
+  play). The videos stay in the site's repository only (18.7 MB); a video whose file is missing is left out.
+- `tools/check_site.py` (in `run_tests.sh` and `testharness.json`, now 20 cases): the site builds into an empty folder
+  and into a copy of its clone; a rebuild keeps `README.md`, `.nojekyll`, `.gitignore` and the video; the home page
+  plays it. Checked in Chromium too: 45 seconds, 1920 x 1080, no errors.
+- The rebuild also published the Output Window example (already in `SMALL_EXAMPLES`) and the updated test guide.
+
+## 2026-12-06 - Pages canvas: cards show, go top left, then down and right
+
+- Author: "it's not showing in the canvas when I used the Add Page button". The canvas never drew again after a change:
+  `PagesCanvasRefresh` looked the canvas up with `StudioFindView` (Cocoa's `viewWithTag:`), and the canvas, a `ViewSC`,
+  has its number as a XIB identifier, which only FB reads as a tag - nothing was found, so it returned before every
+  redraw, and the canvas's right-click menu was never attached. Now FB's `ViewWithTag`, and a flag set once
+  PagesView.xib is loaded (LESSONS 8d). Dragging a card works again for the same reason: the card moved in the state, the
+  canvas was never drawn again.
+- Author: "when adding a page, start adding tiles to the top left and then down and right. tiles should be draggable".
+  A page without a place (Add Page... from the button, the model's pages) gets the first free place in the left column,
+  from the top, a grid step clear of every card; when the column is full, the next column to the right
+  (`pages_reference.py`: `free_place`, `place_unplaced`, six new checks). A right-click or double-click place lands on
+  the grid.
+
 ## 2026-12-06 - The Testing Harness becomes a submodule
 
 - Author: "I want it as a sub module, and will add it to my other repositories. we need to validate that the other repos

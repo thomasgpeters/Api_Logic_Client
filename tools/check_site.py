@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Test: the FutureBasic site builds (tools/make_site.py), and a rebuild keeps what lives only in the site's repository.
+
+    python3 tools/check_site.py
+
+Builds the site twice into a temporary folder:
+  1. an empty folder: every page is written; no video is shown (none is there);
+  2. a folder that looks like the site's clone - its README.md, .nojekyll, .gitignore and videos/ - built again: those
+     are kept (author, 2026-12-06: the video pushed to the site, which a rebuild must not delete), the home page plays
+     each video VIDEOS names, near the top, before the free modules, with its title.
+Standard library only. Prints PASS / FAIL per check; exits 1 if any failed.
+"""
+import os
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import make_site  # noqa: E402
+
+failed = 0
+
+
+def check(what, ok, detail=''):
+    global failed
+    print(('PASS  ' if ok else 'FAIL  ') + what + ('' if ok or not detail else f'   [{detail}]'))
+    if not ok:
+        failed += 1
+
+
+def read(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    empty = os.path.join(tmp, 'empty')
+    make_site.build(empty)
+    home = read(os.path.join(empty, 'index.html'))
+    for page in ('index.html', 'styles.css', 'app-builder/index.html', 'sql-generator/index.html', 'logicbank/index.html',
+                 'responsive-window/index.html', 'samples/index.html'):
+        check(f'an empty folder: {page} written', os.path.isfile(os.path.join(empty, page)))
+    check('an empty folder: no video on the home page (none there)', '<video' not in home)
+
+    clone = os.path.join(tmp, 'imagery-fb-site')
+    os.makedirs(os.path.join(clone, 'videos'))
+    kept = {'README.md': '# the site\n', '.nojekyll': '', '.gitignore': '.DS_Store\n'}
+    for name, text in kept.items():
+        with open(os.path.join(clone, name), 'w') as f:
+            f.write(text)
+    name, title, line = make_site.VIDEOS[0]
+    with open(os.path.join(clone, 'videos', name), 'wb') as f:
+        f.write(b'\0' * 1024)
+    with open(os.path.join(clone, 'stale.html'), 'w') as f:
+        f.write('old')
+    make_site.build(clone)
+    for kept_name, text in kept.items():
+        path = os.path.join(clone, kept_name)
+        check(f'a rebuild keeps {kept_name}', os.path.isfile(path) and read(path) == text)
+    check('a rebuild keeps the video', os.path.getsize(os.path.join(clone, 'videos', name)) == 1024)
+    check('a rebuild removes what it no longer makes', not os.path.exists(os.path.join(clone, 'stale.html')))
+    home = read(os.path.join(clone, 'index.html'))
+    src = 'videos/' + name
+    check('the home page plays the video, with its controls', f'<video controls preload="metadata" playsinline src="{src}">' in home)
+    check('the home page: the video\'s title and line', f'<h2>{make_site.esc(title)}</h2>' in home and make_site.esc(line) in home)
+    check('the home page: the video before the free modules', 0 < home.index('<video') < home.index('<h2>Free modules</h2>'))
+    check('the home page: a link to the file where video does not play', f'<a href="{src}">' in home)
+
+print('check_site:', failed, 'failed')
+sys.exit(1 if failed else 0)

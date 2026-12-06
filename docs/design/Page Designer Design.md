@@ -192,8 +192,13 @@ which replace the palette, the parts table and the This Page / All Pages switch 
 - **Cards stay where they are put** (author, 2026-12-06: "move the tiles on the canvas, and arrange them, so they stay
   in place for the next time that canvas is open for that project"): a card follows the mouse (only the canvas draws
   while it moves; the list and the file wait for the mouse to go up), is dropped on the canvas's grid (very light dots, 20 points apart; author: "very lite dots in a grid"), and its `x`, `y`
-  are saved with its page in `Pages.json`. A page with no place yet gets its default place written the first time the
+  are saved with its page in `Pages.json`. A page with no place yet gets its place written the first time the
   canvas shows it, so adding or removing a page moves no other card. Past the visible edge the canvas scrolls.
+- **A new card goes top left, then down and right** (author, 2026-12-06: "when adding a page, start adding tiles to the
+  top left and then down and right"): the first free place in the left column, from the top, a grid step clear of
+  every card; when the column is full (the card would pass the visible canvas), the next column to the right. A page
+  added by a right-click or a double-click on the canvas goes where it was asked for, on the grid. Reference:
+  `free_place`, `place_unplaced`.
 - **A click on a page** (in the list or on the canvas) picks it and **shows only that page and its navigations** (the
   pages it opens and is opened from); **Show All** (the button, the line under the cards, the right-click menu) shows
   every page again.

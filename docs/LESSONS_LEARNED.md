@@ -137,6 +137,14 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    changed only through its fns, which post one notification that every view observes; views loaded once from a XIB,
    never remade with the same tags; FB and its toolbox, not a second language holding state. An observer reads its tags
    with its own window as FB's output window (entry 8a): the notification can come while a sheet is the output window.
+8d. **"It's not showing in the canvas when I used the Add Page button"** (2026-12-06, the Studio's Pages view, after
+   8c's fix). The page reached the list, the canvas never drew again: `PagesCanvasRefresh` began with
+   `StudioFindView( _pagesCanvas )`, Cocoa's `viewWithTag:`, and the canvas, a `ViewSC` in a XIB, has its number as an
+   `identifier`, not a `tag` - FB reads the identifier as its tag, Cocoa does not. So it found nothing and returned
+   before every redraw; the right-click menu was never attached either. The list, a table with a real `tag`, was found.
+   **Guard:** a view whose XIB element has `identifier="<n>"` and no `tag` is looked up with FB's `ViewWithTag` (in the
+   right output window), never with `StudioFindView`; check with
+   `grep -n 'identifier="[0-9]' src/AppBuilder/*.xib` against the tags passed to `StudioFindView`.
 9. **A crash a little while after a click** (2026-11-27 `AppPageChooseRow`; 2026-11-28 `WebTableRefresh`). Replacing
    an object in a dictionary - also behind a setter such as `WebSetRows` - frees the old one; a variable still
    pointing at it reads freed memory. **Guard:** read what you need first, or copy (`ArrayWithArray`,
