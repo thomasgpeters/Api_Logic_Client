@@ -72,6 +72,7 @@ sqlgen_same() {
     echo "SQL Generator: the copies are identical"
 }
 run "SQL Generator: one module, identical in the runtime, the example project and Test_Xib_View" sqlgen_same
+run "SQL Generator: lists and JSON in one call, IN ( ?, ?, ? ) (tools/sql_lists_reference.py)" python3 "$here/tools/sql_lists_reference.py" --test
 about_same() {
     for app in SQLGeneratorExample LogicBankExample WebToolkitExample RecordFilesExample CollectionViewExample; do
         for f in "About Imagery.incl" "About Imagery.txt" imagery_logo.png imagery_logo_white.png; do
@@ -129,6 +130,7 @@ run "licences: the Mac test program carries Licence.incl's verify part unchanged
 run "LogicBank example: the story's every value, worked out by the reference engine" python3 "$here/tools/logicbank_example_reference.py"
 run "record files: the B-tree index (C, compiled here) - random runs against a sorted list, the file read back by the reference" python3 "$here/tools/check_record_index.py"
 run "record files: the example's sample data and its SQLite comparison (compiled here)" python3 "$here/tools/check_record_files_example.py"
+run "record files: the memo file (long text) - written, read, revised, freed, rebuilt (tools/record_files_reference.py)" python3 "$here/tools/record_files_reference.py" --test
 run "pill buttons: one module, identical in the Studio and the runtime" cmp "$here/src/AppBuilder/Pill Buttons.incl" "$here/src/Runtime/Pill Buttons.incl"
 run "logic engine: scenarios (Python reference)" python3 "$here/tools/logic_reference.py" --test "$db"
 run "logic engine: every rule proven (each rule left out must fail a scenario)" python3 "$here/tools/logic_reference.py" --prove "$db"
@@ -178,6 +180,7 @@ for sample in Telecom Customs FlightPlanner; do
 done
 run "generated pages: App Pages.incl, as AppPagesSource writes it, lints with the runtime and templates" python3 "$here/tools/check_app_pages.py" "$docs"
 run "Studio XIBs: responsive window design - buttons float right, fields scale, the logo floats left" python3 "$here/tools/check_xib_layout.py"
+run "Responsive Window example: its XIB follows the same rules" python3 "$here/tools/check_xib_layout.py" "$here/src/ResponsiveWindowExample/Window.xib"
 run "model diagram: the ERD page draws the model and rules, opens / closes, drags, selects" python3 "$here/tools/check_erd_page.py" "$db"
 
 echo

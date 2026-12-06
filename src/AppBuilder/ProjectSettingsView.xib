@@ -12,7 +12,7 @@
             <rect key="frame" x="0.0" y="0.0" width="684" height="520" />
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
             <subviews>
-                <box boxType="custom" borderWidth="0.0" cornerRadius="12" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="ps-card" userLabel="Page card">
+                <box boxType="custom" borderWidth="0.0" cornerRadius="12" title="Box" titlePosition="noTitle" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ps-card" userLabel="Page card">
                     <rect key="frame" x="2" y="2" width="680" height="516" />
                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
                     <view key="contentView" id="ps-card-cv">
@@ -37,7 +37,7 @@
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
                                 </textFieldCell>
                             </textField>
-                            <box boxType="custom" borderWidth="0.0" cornerRadius="10" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="ps-about" userLabel="About tile">
+                            <box boxType="custom" borderWidth="0.0" cornerRadius="10" title="Box" titlePosition="noTitle" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ps-about" userLabel="About tile">
                                 <rect key="frame" x="24" y="298" width="630" height="128" />
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                                 <view key="contentView" id="ps-about-cv">
@@ -74,7 +74,7 @@
                                     </subviews>
                                 </view>
                             </box>
-                            <box boxType="custom" borderWidth="0.0" cornerRadius="10" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="ps-brand" userLabel="Branding tile">
+                            <box boxType="custom" borderWidth="0.0" cornerRadius="10" title="Box" titlePosition="noTitle" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ps-brand" userLabel="Branding tile">
                                 <rect key="frame" x="24" y="66" width="630" height="220" />
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                                 <view key="contentView" id="ps-brand-cv">

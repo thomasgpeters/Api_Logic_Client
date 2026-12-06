@@ -54,6 +54,10 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    beyond U+00FF compile as they are. **Guard:** write them `\u00B7`, `\u00A9`; `fblint` reports any in U+0080-U+00FF.
 6. **A header newer than the author's FB** (`Tlbx Security.incl`, 2026-11-26): "Missing or invalid source file".
    **Guard:** check a `Tlbx` header's date; declare the few calls ourselves.
+7. **clang "unused variable 'r'" in `Windows.incl`** (2026-12-05). The controls `BuildSubViews` made and placed from
+   the page's top moved into `ProjectDetailView.xib`; the `CGRect r` that held the page's bounds stayed declared. FB
+   passes the declaration to clang, which warns. **Guard:** `fblint` reports a local declared in a fn (without a
+   value) and never used again; when code moves into a XIB, check what it leaves behind.
 
 ## Run time
 
@@ -65,6 +69,35 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    white card > controls, a subclassed view as `ViewSC` with `identifier="<tag>"` (FB reads the identifier as its
    tag), views that stay together in one container - and set only colours in code (`StudioBoxAround`). Views made in
    code and placed by hand are the last resort.
+6b. **The tab group took eight rounds of screenshots** (2026-12-05, New Professional Project; the author: "take a
+   note and review the work you did with the tab group and xibs so that you can do better ... build the tab groups in
+   the nib"). What went wrong, in order: (1) I ruled out `NSTabView` on an assumption - that FB cannot reach controls
+   in a tab that is not showing - and never checked FB's own examples; FB's *Tabless TabView* example (`FB Examples/
+   Views and Controls/TabView/TablessTabView`) has a tabless `NSTabView` in its XIB (`type="noTabsNoBorder"`,
+   `identifier="100"` its tag), one `tabViewItem` per tab, and fills the table in the hidden tab by its tag at launch;
+   (2) so I built the tabs as a segmented control plus a list of controls hidden and shown one by one in code
+   (`OpenALSShowTab`), and the drop zone, the tabs and the cards as views made in code and placed by hand; (3) every
+   round fixed a symptom of that (views at the card's bottom, a transparent view over the tabs, an icon drifting from
+   its label, tabs half on grey and half on white) instead of the structure; (4) I chose sizes the author had not
+   asked for (the card kept its XIB height; the author: "we're not using the whole window"). **Guard - next time:**
+   - Look in FB's examples for the control first (`docs/reference/FB Documentation Map.md`), and test an assumption
+     against one before designing around it.
+   - Build a tab group in the nib: a segmented control (the tabs, above the white tile) over a tabless `NSTabView`
+     (`noTabsNoBorder`) whose items each hold that tab's controls in their own view, nested in the white tile;
+     switching is one `TabViewSelectItemAtIndex( tabViewTag, index )`, nothing hidden control by control. Controls
+     in a hidden tab are reached with FB's own functions; our `StudioFindView` (Cocoa's `viewWithTag:` in the window)
+     does not see them.
+   - Lay the whole page out in the XIB first - page card, tiles, tab view, controls, each with its mask (buttons
+     float right, fields scale, the logo floats left, the card uses the whole window) - and run
+     `tools/check_xib_layout.py`; code sets colours, fills lists and selects tabs.
+   - Ask for the author's layout rules before the first build, not after the screenshots.
+6c. **A box drawn in the XIB never followed the window** (2026-12-05, found writing the Interface Builder steps for
+   the Responsive Window example). The boxes our scripts added (the White Tile; the Studio's page cards and tiles in
+   ProjectSettingsView, ProjectDetailView, ProjectCreateView) had `translatesAutoresizingMaskIntoConstraints="NO"`
+   but not `fixedFrame="YES"`. In a XIB that uses Auto Layout, that pair is how Xcode writes *Layout: Autoresizing
+   Mask*; with only the first, the view has neither constraints nor a mask at run time, and keeps the size it was
+   drawn at - its subviews follow it, so nothing grows. **Guard:** every view with a mask carries both attributes
+   (copy what Xcode writes); `tools/check_xib_layout.py` reports one without `fixedFrame`.
 7. **The splitter moved the white cards, not the List and the Form** (2026-11-28). A part loaded with `nibview` is
    the nib's own `NSView`, whose tag FB keeps in its own records; Cocoa's `viewWithTag:` never finds it. **Guard:**
    find FB's views through FB (`fn WindowViewWithTag( window, tag )`) and hand them to the C; Cocoa's lookup only

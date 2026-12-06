@@ -72,7 +72,9 @@ Every XIB we write and read has this shape (our generated Form part, trimmed):
   `flexibleMinY` (bottom margin grows: the view stays near the **top**), `flexibleMaxY`
   (stays near the bottom). The masks we use: `features/RESPONSIVE_LAYOUT_FEATURE.md`.
 - `translatesAutoresizingMaskIntoConstraints="NO"` with `fixedFrame="YES"` is how Xcode writes a
-  view laid out by frame; we do not use Auto Layout constraints.
+  view laid out by frame; we do not use Auto Layout constraints. **Both** are needed in a XIB with
+  `useAutolayout="YES"`: without `fixedFrame` the mask is ignored and the view never resizes (Size
+  inspector: *Layout* is *Autoresizing Mask*; LESSONS 6c, `tools/check_xib_layout.py`).
 - A view-based **table** is a `scrollView` → `clipView` → `tableView` (with `tableColumns`,
   each holding a `prototypeCellViews` / `tableCellView` whose `identifier` matches the column),
   plus `scroller`s and a `tableHeaderView`. FB keys rows by **column identifier**.
@@ -154,10 +156,34 @@ per document, frames inside their superview, base64 key equivalents.)*
 - **Responsive window design** (author, 2026-12-05). A page is nested: page view > page card (a box) > white tiles
   (boxes) > controls, so Cocoa's autoresizing places everything as the window changes; code sets colours only and
   makes only what varies in number. In every mask: **buttons float right** (`flexibleMinX`, never `widthSizable`),
-  **fields scale** (`widthSizable`), **the logo floats left** (`flexibleMaxX`); a row's label stays left
+  **fields scale** (`widthSizable`), **the logo floats left** (`flexibleMaxX`); **the page card uses the whole window** (`widthSizable heightSizable`, the white tiles in it too, the page's buttons under it at the bottom: `flexibleMaxY`); a row's label stays left
   (`flexibleMaxX`) so it keeps beside its field. Controls that must stay together share one container with equal
   margins (Cocoa shares growth among flexible margins in proportion to their sizes). `tools/check_xib_layout.py`
   checks the Studio's XIBs (author: "stuff like that matters when it comes to UX design").
+- **Tab groups are built in the nib** (author, 2026-12-05). A segmented control for the tabs, above the white tile,
+  and under it a tabless `NSTabView` (`type="noTabsNoBorder"`, `identifier="<tag>"`, width- and height-sizable) with
+  one `tabViewItem` per tab, each item's view holding that tab's controls. Code switches with
+  `TabViewSelectItemAtIndex( tabViewTag, index )` when the segment changes; nothing is hidden control by control.
+  FB's model: `FB Examples/Views and Controls/TabView/TablessTabView` (its hidden tab's table filled by tag at
+  launch). Controls in a hidden tab are reached with FB's functions, not with Cocoa's `viewWithTag:` in the window.
+
+- **Dark mode: three surfaces** (author, 2026-11-30; revised 2026-12-06: "the grey is too warm, I need black there
+  when in dark mode, and the underlying grey tile is okay"). The Studio's pages use three colours, all dynamic (they
+  follow the Mac's appearance; `Branding.incl`):
+
+  | Surface | What it is | Light mode | Dark mode |
+  |---|---|---|---|
+  | window (`StudioWindowColor`) | behind everything | light grey | black |
+  | card (`StudioCardColor`) | the page's rounded box: the chrome | one step darker grey | one step lighter, a cool grey |
+  | content (`StudioTileColor`, `StudioContentNSColor`) | the tiles that hold fields, every table, the project tiles | white | black |
+
+  The rule, as Apple's own content views do it (a text view's ground, `textBackgroundColor`, is white in light mode
+  and black in dark): **content sits on the card, white in light mode and black in dark mode; the card is the one
+  grey**. Never a lighter grey for content in dark mode: greys stacked on greys read warm and muddy. Text is
+  `labelColor` / `secondaryLabelColor`; a well inside a tile (a drop zone) takes the window's colour and an outline,
+  since in dark mode it is as black as its tile. Code sets the colours (`StudioCards`, `StudioTableStyle`, and the
+  pages built in Objective-C call `StudioContentNSColor()`); XIBs use catalog colours only. Generated apps keep the
+  system's own catalog colours (`controlBackgroundColor`, `textBackgroundColor`).
 
 [nibs]: https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/LoadingResources/CocoaNibs/CocoaNibs.html
 [ibbasics]: https://developer.apple.com/library/archive/documentation/DeveloperTools/Conceptual/IB_UserGuide/ApplicationBasics/ApplicationBasics.html

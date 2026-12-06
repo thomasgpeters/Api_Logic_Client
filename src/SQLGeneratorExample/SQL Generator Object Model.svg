@@ -20,7 +20,7 @@ text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-se
 .code2{font-size:12.5px;font-family:Menlo,Monaco,monospace;fill:var(--val)}
 </style>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8a93a3"/></marker></defs>
-<text x="30" y="40" class="h">SELECT: a query is a dictionary of arrays</text>
+<text x="30" y="40" class="h">SELECT: a query is a dictionary of arrays of dictionaries</text>
 <text x="30" y="60" class="sub">fn InitQueryDictionary makes it; each Add... function adds one dictionary to an array</text>
 <g class="dict"><rect x="30" y="80" width="250" height="172" rx="8" class="body"/>
 <path d="M30 88 a8 8 0 0 1 8 -8 h234 a8 8 0 0 1 8 8 v22 h-250 z" class="band"/>

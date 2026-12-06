@@ -40,7 +40,7 @@ Purpose: Projects as tiles by default, three across.
 Before: S-02; two or three projects already made (any SQLite databases; the samples' databases will do: samples/Customs/customs.sqlite, samples/FlightPlanner/flightplanner.sqlite).
 1. Look at the Welcome page. -> The projects as tiles inside the rounded card, three across; each tile's icon, name, description, date and author inside it. Light mode: the window light grey, the card one step darker, the tiles white with black text.
 2. Look at one tile. -> An icon for the target (a desktop), the project's name large and bold beside it, a short description, a calendar with the created date, a person with your name.
-3. Switch the Mac to dark mode. -> The window black, the card one step lighter, the tiles lighter again, their text white (the date and author a little softer). The project icons in colour (a desktop blue, a server green, a phone orange), the calendar red, the person indigo.
+3. Switch the Mac to dark mode. -> The window black, the card one step lighter (a cool grey), the tiles black again, their text white (the date and author a little softer). The project icons in colour (a desktop blue, a server green, a phone orange), the calendar red, the person indigo.
 4. Click the List / Tiles switch beside the search field, choosing List. -> The list; choose Tiles again -> the tiles.
 5. Click a tile away from its name. -> The tile gets a ring (picked); the project does not open.
 6. Click a tile's name (pointing at it shows "Open <name>"). -> The project opens, as a double-click on the tile does.
@@ -275,7 +275,8 @@ Before: A project open (Northwind).
 5. Project Settings. -> A raised card with an About tile (the text, its count) and a Branding tile (the icon well, Tag-line, Copyright, Sign-in logo on the right for a Professional project, the symbol row at the bottom); Done at the bottom right. Resize: the tiles widen, the Sign-in logo stays at the tile's right, Done at the corner.
 6. Choose a symbol; type a tag-line over 80 characters; paste a picture into the icon well. -> The preview shows the symbol; the tag-line stops at 80 (a beep); the picture shows; Done saves (Project.json).
 7. New Project from a running server (the Running Server tab, then the form). -> Its fields sit on a white tile headed "API Logic Server".
-8. On every page above and on New Lite Project / New Professional Project, widen and narrow the window. -> Buttons stay at the right (New Professional Project…, Connect to a Running Server… included); text fields and the search field widen and narrow with the window; the logo stays at the top left.
+8. On every page above and on New Lite Project / New Professional Project, widen and narrow the window, make it taller and shorter. -> The grey card and its white tile fill the window, wide and tall (the drop area grows with it); buttons stay at the bottom right (New Professional Project…, Connect to a Running Server… included); text fields and the search field widen and narrow with the window; the logo stays at the top left.
+9. Switch the Mac to dark mode and visit every page above, the Licence page, the Rules page and the Pages page. -> The window black; each page's card one step lighter, a cool grey; on it, the tiles that hold fields (New Lite Project's Project Name and Database, the API Logic Server tile, Entity Details' popups, Project Settings' About and Branding), every table and the project tiles are black with white text - no lighter grey inside the card. Back to light mode: the tiles and tables white on the grey card.
 
 ## A. Studio for FB: first launch and licence
 
@@ -284,7 +285,7 @@ Purpose: The Studio builds and opens on its Welcome page.
 Before: The repository cloned on the Mac; FutureBasic 7 installed.
 1. Open src/AppBuilder/Studio for FB.fbeproj in FutureBasic and build it. -> The Build Log ends without errors and the app starts.
 2. Look at the Welcome page. -> At the top: the Imagery logo, "App Builder for FutureBasic", and the tag-line under it. There is no second heading above it.
-3. Look below the heading. -> A rounded white card on the grey window (in dark mode a step lighter than the window): "Recent Projects", the list in the same style as every other table in the Studio and the generated apps (plain rows, a super-light line between them, no stripes), then, outside the card and below it, Open Project... and Create Project at the right, with room around them. The column headings (Project, Model) are semibold, a little larger than the rows.
+3. Look below the heading. -> A rounded white card on the grey window (in dark mode a cool grey a step lighter than the window; the list on it black): "Recent Projects", the list in the same style as every other table in the Studio and the generated apps (plain rows, a super-light line between them, no stripes), then, outside the card and below it, Open Project... and Create Project at the right, with room around them. The column headings (Project, Model) are semibold, a little larger than the rows.
 4. Switch the Mac between light and dark. -> The logo, the card and the text follow; the card still stands out from the window.
 5. Resize the window, down to its smallest. -> The card and the list stretch; the buttons stay at the right.
 6. Look at the black footer under the card. -> The copyright is centred in it, left to right and top to bottom, clear of the window's bottom edge.
@@ -615,12 +616,20 @@ Before: SQL-Generator-Module-<date>.zip from the site (or the files from src/SQL
 1. Keep the five files together, open "SQL Generator - Smallest Program.fb" in FutureBasic, and run it. -> The NSLog window shows the INSERT it wrote, "3 rows added", the SELECT, its values, and two people: Ada Lovelace and Grace Hopper.
 
 ### H-02 SQL Generator: the example app
-Purpose: The ten examples.
-1. Build and run src/SQLGeneratorExample. -> A window lists the ten examples.
+Purpose: The eighteen examples.
+1. Build and run src/SQLGeneratorExample. -> A window lists the eighteen examples.
 2. Run All. -> Each example shows its FB code, the SQL it wrote, the values and the result.
 3. Look at example 9, "Change every balance, with no filter". -> Refused: an UPDATE without a filter is not written.
 4. Reset Database, then run example 10. -> Three people added in one INSERT; example 1 then lists them.
-5. Help menu, SQL Generator Example Help. -> The user guide opens.
+5. Reset Database, then run example 11 (Examples menu). -> Each part written as one list; the SQL ends with "IN ( ?, ? ) AND "p"."balance" > ?" and the values are Email, Phone, 100; four rows: Lena Fischer, Priya Raman, Maria Santos (Phone), Maria Santos (Email).
+6. Run example 12. -> The query from JSON: "NOT IN ( ?, ? ) OR "p"."balance" IS NULL", values Okafor and Fischer; Priya Raman, Maria Santos, Tom Becker, by balance, highest first.
+7. Run example 13. -> The values shown as 'Personal', 'Elif', 'Demir', 0 - the 0 a number; Elif Demir added; then 1 row changed: balance 64.5, middle name Su.
+8. Run example 14. -> The people as a list: "ID","Given Name","Surname","Balance", then a line per person, every value in double quotes.
+9. Run example 15. -> Seán O'Brien added from JSON; the filter shown as p.surName = 'O''Brien'; one row: Seán, O'Brien and the note with its quotes as written.
+10. Run example 16. -> The note goes in with today's date and time as 2026-12-05 19:30:00 (UTC, the time now); the notes from December 2026 on, newest first.
+11. Run example 17. -> 15, -3, 0.5 and 1000 shown as numbers; 04101, 2026-12-05, 14:30:00, 608-555-0199 and '15' as text; two NULLs; then Okafor's balance 125.5; then an INSERT refused: "Refused: text in a list must be in single quotes: Personal, 'Elif'. Nothing was written."
+12. Run example 18. -> The Imagery logo shown under the row ("<BLOB, n bytes>"), and "came back byte for byte".
+13. Help menu, SQL Generator Example Help. -> The user guide opens.
 
 ### H-03 LogicBank for FutureBasic: the story
 Purpose: The rules engine, step by step.
@@ -668,11 +677,15 @@ Purpose: Laying out a web page in a XIB file.
 
 ### H-06 Record Files for FutureBasic
 Purpose: Record files with B-tree indexes, timed against SQLite.
-1. Build and run src/RecordFilesExample, choose 10,000 customers, Run. -> A table of seven steps with times for the record files and for SQLite.
-2. Read step 2 and step 7. -> Step 2: "0 indexes rebuilt". Step 7: "every index sound, one entry per record".
+1. Build and run src/RecordFilesExample, choose 10,000 customers, Run. -> A table of nine steps with times for the record files and for SQLite.
+2. Read step 2 and step 9. -> Step 2: "0 indexes rebuilt". Step 9: "every index sound, one entry per record; every note's blocks accounted for".
 3. Read step 6. -> Items removed and added; Items.records did not grow (the freed slots were reused).
-4. Run again, and Force Quit the app while it runs. Start it and Run once more. -> The run completes; step 7 is sound.
-5. Show the Files. -> The Finder shows the record files, the index files and Comparison.sqlite.
+4. Read step 7. -> The notes of 10,000 orders read; the record files' characters equal SQLite's; no "did not read back" warning below the table.
+5. Read step 8. -> About 1,000 notes revised; Orders.memo grew by little or nothing (a revised note's old blocks are used again).
+6. Read the end of the page. -> "Order 1's note: n characters, in m blocks of Orders.memo", then the whole note - longer than 255 characters.
+7. Run again, and Force Quit the app while it runs. Start it and Run once more. -> The run completes; step 9 is sound.
+8. Show the Files. -> The Finder shows the record files, Orders.memo, the index files and Comparison.sqlite.
+9. Optional, in Terminal: python3 tools/record_files_reference.py --memo "<the folder>/Orders.memo" "<the folder>/Orders.records". -> "sound", and the first order's note.
 
 ### H-07 The Orders example on a phone, in Safari
 Purpose: Web Toolkit pages fit an iPhone and an iPad, and the On the phone card works in a browser.
@@ -704,6 +717,18 @@ Before: Nothing else; the example uses made-up records.
 5. Click 2, then 4, in the switch at the top right. -> Two, then four tiles across, filling the width.
 6. Make the window wider and narrower, then scroll. -> The tiles keep their columns, grow and shrink with the window, and scroll; nothing overlaps.
 7. Switch the Mac to dark mode. -> The tiles and their text follow.
+
+### H-10 Responsive Window: a XIB window that follows its size
+Purpose: The single-file example for the FB list: a window laid out in Window.xib - a white tile titled Customer holding an Address group and a Contact Information group (each a read-only heading over its fields), and a Save button - each view's mask doing the layout.
+Before: Nothing else.
+1. Open src/ResponsiveWindowExample/Responsive Window.fb in FutureBasic and run it (no project). -> The Build Log ends without errors or warnings; a window titled "Responsive Window": "Customer" (larger, bold) above a white tile; in it "Address" over Street; City, State (a popup), Postcode on one row; Country; then "Contact Information" over Phone and Email; Save at the bottom right, under the tile.
+2. Open the State popup. -> Two-letter codes (US states, DC, Canadian provinces and territories).
+3. Click "Address". -> Nothing happens: it is a read-only label.
+4. Click Save; then press Return. -> A dialog each time: "You clicked Save", "Button tag 20".
+5. Make the window wider, then narrower. -> The tile widens and narrows, keeping the same margin to the window's left and right edges; Street, City, Country, Phone and Email widen and narrow, their labels staying at the left; State and Postcode keep their size and stay at the right end of the City row; "Customer" stays at the top left; Save stays at the bottom right.
+6. Make the window taller, then shorter. -> The tile grows and shrinks, keeping the same space above (its title) and below (Save); the groups stay at its top; Save stays at the bottom right.
+7. Make the window as small as it goes. -> It stops at its minimum size (560 x 450) with nothing overlapping.
+8. Switch the Mac to dark mode. -> The tile turns dark grey; the text follows.
 
 ## I. Checks without a Mac
 

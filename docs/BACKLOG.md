@@ -337,6 +337,10 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
 
 ## Verify on a Mac - what was built before the Start here test cases
 
+- [ ] **Doing** - The SQL Generator's lists and JSON, IN with a list, values as strings, dates, base64 images, results as a list (2026-12-05): the example app builds; examples 11 to 14
+      as `TEST_SCENARIOS.md` H-02 says; Test_Xib_View and a generated app still build (the module changed in every copy).
+- [ ] Rename `InitAssociationsDictionary` (it makes an array) - every copy of the module at once.
+
 The Start here test cases (`TEST_SCENARIOS.md` area S) cover most of these; tick them from the test results.
 
 The Studio
@@ -474,6 +478,11 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
     tiles, the symbol and sign-in logo in the XIB), the running server form (its fields a white tile), the Welcome
     page's search field, List / Tiles switch and nothing-found line (in the card). `StudioRaisedCard`, which made a box
     in code, is gone.
+  - [ ] **Planning** - The New Professional Project tab group rebuilt in the nib (author, 2026-12-05: "build the tab
+    groups in the nib"): the segmented control over a tabless `NSTabView` in the white tile, one item per tab (Folder
+    or File: how-line, Choose…, the drop zone; Git: how-line, radios, address, Read; Running Server: how-line,
+    Connect…); `OpenALSShowTab` becomes one `TabViewSelectItemAtIndex`. Check first on the Mac that the drop zone
+    (`ViewSC`) inside a tab item still gets its drag events (LESSONS 6b).
   - [ ] **Planning** - Welcome tiles from `ProjectTileView.xib` (it exists, unused; switch it from constraints to
     autoresizing masks), only the grid placement in code.
   - [ ] **Planning** - The Rules page (`RulesView.xib`: card > sentence tile > table > detail tile; every control fixed).
@@ -718,6 +727,9 @@ announced on the FutureBasic list. Parts per sample: `README.md` (use case, user
 - [ ] **Planning** - A stop in the middle: Force Quit during a Run, open again - recovered, Check sound.
 - [ ] **Planning** - Record checksums, before it is offered in App Builder.
 - [ ] **Planning** - App Builder: "Record files with B-tree indexes" as a data choice beside SQLite.
+- [x] **Built (2026-12-05; to test on the Mac: TEST_SCENARIOS H-06)** - Long text in record files: a memo file (`Record Memo.incl`, blocks of 512 bytes chained, a free
+  list; the record keeps the first block's number), so paragraphs have no 255-character limit (author, 2026-12-05:
+  a curriculum app's paragraphs). Design: `design/Record Files Design.md`, "Long text: a memo file".
 
 ## The FutureBasic site (`features/SITE_FEATURE.md`)
 

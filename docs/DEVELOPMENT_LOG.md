@@ -6,6 +6,181 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Dark mode: content black on the grey card
+
+- Author, with a screenshot of New Lite Project in dark mode: "the grey is too warm, I need black there when in dark
+  mode, and the underlying grey tile is okay. look at design guidelines for all layouts".
+- The Studio's three surfaces (`Branding.incl`) are now window, card and content: in dark mode the window black, the
+  card one step lighter (a cool grey, unchanged), and the content - the tiles holding fields, every table, the
+  Welcome page's project tiles - black, as Apple's own content views are (`textBackgroundColor`); white in light
+  mode as before. One colour, `StudioContentNSColor()` in C, so `StudioTileColor`, `StudioTableStyle` and the tables
+  of the pages built in Objective-C (Page Designer, Rules) all use it.
+- The guideline: `docs/reference/XIB Reference.md`, section 6, "Dark mode: three surfaces". Test: S-33 step 9; S-01
+  and the Welcome scenario updated. Not built on a Mac yet.
+
+## 2026-12-05 - Record Files: long text in a memo file; a note on every order
+
+- Author: "255 characters ... is not good for large text like ... a curriculum based learning application, where the
+  paragraphs are big"; "build the memo file with a note on each order".
+- `src/RecordFilesExample/Record Memo.incl` (FB, toolbox only): 512-byte blocks in `open "R"`, a text in a chain of
+  them (8 bytes: next block, bytes used; 504 of UTF-8), a free list; `RecordMemoOpen / Close / Write / Read / Free /
+  Rebuild / Check / Bytes / BlocksFor`. CFStringRef in and out, no length limit. A file not closed cleanly opens
+  without its free list until `RecordMemoRebuild` is given the records' first blocks.
+- The example: `OrderRecord.noteMemo`, `Orders.memo`; `OrdersNoteBlocks`, `OrdersFindOrder`, `OrdersNote`,
+  `OrdersSetNote` (the new text, the record, then the old text freed); the check covers the memo file. Notes come
+  from a formula in the sample data's C core (`RBOrderNoteC`, 211 to 1,678 characters, 94 % longer than a Str255);
+  SQLite stores the same notes in a TEXT column. Two new steps: 7. the notes of 10,000 orders, 8. 1,000 notes
+  revised; 9. the check; then order 1's note shown whole.
+- Tests here: `tools/record_files_reference.py --test` (the memo file in Python: written, read, revised, freed,
+  reused, rebuilt after a stop, 3,000 random operations) and `tools/check_record_files_example.py` (the note formula
+  and SQLite's two new steps, compiled). Discovery: FB's `long` is 8 bytes (FBHelp `dim`), so the order record's
+  note column is at byte 56. Not built on a Mac yet.
+
+## 2026-12-05 - Coding rule 29: NSString objects, never Pascal strings
+
+- Author: "we do not want to use Pascal strings because of the limit of 255 characters ... it has to have the
+  constructor for the NSString object". `docs/reference/FB Coding Rules.md` rule 29 and the CLAUDE.md summary: every
+  literal `@"..."`, `CFStringRef` variables, no `Str255` / `Str63` types, no `$` names.
+- `fblint` reports a string literal without `@`, a `Str` type outside `begin record ... end record`, and a `$` name.
+  Exempt where FB needs a Pascal string: `open "R"` (the file mode), a fixed-size record's fields (Record Files
+  example), `include` / `library` lines; or a line marked `// a Pascal string: <why>`.
+- The whole code base was already clean: the only three cases are in the Record Files example (`open "R"`, two
+  `Str63` record fields), which the exemptions cover. Lint: 0 problems in Api_Logic_Client and Test_Xib_View.
+
+## 2026-12-05 - SQL Generator 1.1: text in a list must be quoted
+
+- Author: "the lists have to be quoted values". In a comma-separated string of values, and for values written in a
+  filter or column list, text is in single quotes and numbers and NULL are bare, as in SQL. A word without quotes is
+  refused, not guessed at: the statement is marked, its `Generate...SQL` returns NULL, and the new
+  `StatementListError( statement )` says why (`SQLListWord`, `SQLListRefuse` in `DataObject_Super.incl`; the checks in
+  `DataObject.incl`). Arrays are unchanged: each string is its own value.
+- The reference (`tools/sql_lists_reference.py`) refuses the same lists; tests for a bare word in a values string,
+  a filter and an IN list. The demo's strings are quoted; example 17 now also shows a refused INSERT. The post, the
+  README, the user guide and the landing page say so.
+
+## 2026-12-05 - SQL Generator 1.1: the version number, a cleanup, the list post
+
+- The module has a version: 1.1, in `DataObject.glbl`'s header, the example's README and Info.plist (1.1, build 2),
+  and on its landing page (the tag and a "New in 1.1" section, `MODULE_PAGES['sql-generator']['version']` in
+  `tools/make_site.py`). Raise all four together.
+- Cleanup of the new module code: a leftover `end fn = valueList = ( digits > 0 )` (lint does not catch it) fixed,
+  declarations merged, a quoted value copied a run at a time (a base64 image is long), the header's examples tidied.
+- `docs/FB List Post - SQL Generator 1.1.txt`: the short post for the list.
+
+## 2026-12-05 — The SQL Generator takes lists and JSON; IN takes a list
+
+The author: "a comma separated list of table names in one method that method will enumerate and add the table names
+to the dictionary", the same for columns ("let me know if this is possible because of the type field"), associations,
+filters and order; "a JSON as an input"; plural names, not overloads ("add column to query ... add columns to query");
+and "Maybe it won't work IN". All in the module, so App Builder's runtime, the free module, the Web Toolkit example and
+Test_Xib_View get it at once.
+
+- New at the end of `DataObject_Super.incl`: `AddTablesToQuery`, `AddColumnsToQuery`, `AddAssociationsToQuery`,
+  `AddFiltersToQuery( statement, list, values )`, `AddOrdersToQuery`, `AddColumnsToInsert`, `AddColumnsToUpdate`,
+  `QueryFromJSON`, `QueryFromDictionary`; each tokenizes its text and calls the one-at-a-time builder per item, so the
+  dictionaries and the SQL are unchanged. The reference is `tools/sql_lists_reference.py` (13 + 2 tests, on SQLite).
+- The type field: nothing reads it when the SQL is written or bound (SQLite binds by the value's class), so the lists
+  take it from the value (`SQLValueType`). Every value - `?`, `'text'`, numbers, NULL - is bound, never pasted.
+- IN: `IN ( ? )` took a single value. A filter whose value is an array now writes one `?` per value (`FilterInSQL`),
+  and `QueryParameterValues` gives each (an empty array, one NULL). `tools/jsonapi_reference.py` follows.
+- `QueryNull` moved to `DataObject_Super.incl` (the lists use it before `DataObject.incl`).
+- Then (the author): values "can be added as a comma-separated list", "all strings", with dates and timestamps "in the
+  correct format", base64 for images, and "a place where we can check for quotes". Values: an array or one string;
+  strict numbers (04101, 2026-12-05 and 608-555-0199 stay text); dates as SQLite's text, an NSDate in UTC
+  (`SQLDateText`); `'base64:...'` / data URIs to BLOBs (`SQLBase64Encode`, `SQLBase64Decode`, `SQLImagePNGData`);
+  quotes need no escaping in bound values (tested with an injection attempt), `SQLQuoteText` for text in a list. The
+  module's comments carry examples of each (numbers, dates, times, timestamps, NULL, text, images).
+- And the results "as a comma separated list", the column names first, every value quoted: `ResultsToCSV( query,
+  rows )` (the author's name for it, first "get results as list"), on `RowsToCSV` and `QueryColumnNames`; example 14.
+- Then (the author): the demo must exercise every new method, annotated, the caller kept apart from the module.
+  Examples 15 to 18 (quotes from JSON, dates and times, what a string becomes, an image in a BLOB), a `note` table,
+  `// Module:` lines on every example and a map at the top of `CRM Examples.incl`; the README's table.
+- The example app: examples 11 (example 2 as lists), 12 (a query from JSON), 13 (INSERT and UPDATE with lists); the
+  user guide, README, feature doc, H-02 in TEST_SCENARIOS. fblint caught `text` (an FB keyword) and `for ... in fn`
+  (FB needs an array variable): fixed before hand-over.
+
+## 2026-12-05 — The SQL Generator's diagram names all three layers
+
+The author asked whether a query is "a dictionary of arrays" or "an array of dictionaries". Checked in
+`DataObject_Super.incl`: `InitQueryDictionary` makes a dictionary whose keys hold arrays (selecttables, selectcols,
+associations, filter, metadata) and a results dictionary; each `Add...ToQuery` adds one dictionary to its array - a
+dictionary of arrays of dictionaries (the author: "there was a third layer"). The diagram's title now says so
+(`tools/make_sql_generator_svg.py`, the SVG in both places, the example's PNG, the site's alt text). Noted, not
+changed: `InitAssociationsDictionary` makes an array; renaming it touches every copy of the module.
+
+## 2026-12-05 — Landing pages for the free modules
+
+The author: "make landing pages for the free modules too". `/sql-generator/`, `/logicbank/` and `/web-toolkit/` are
+now landing pages like the examples' (`landing()`): a lead, the download buttons with Read the README and Read the
+user guide, a picture (the SQL Generator's object model, LogicBank's rules diagram, the Orders example in a browser),
+What it does, The downloads. Each README moved to `readme.html` beside it, with the downloads and Back to the summary.
+The text is in `MODULE_PAGES` in `tools/make_site.py`. Checked in headless Chromium, desktop and phone.
+
+## 2026-12-05 — Northwind: a landing page like the Responsive Window's
+
+The author: "make a landing page for the Northwind example too". `/examples/northwind/` now has the same layout as
+`/responsive-window/` (`landing()` in `tools/make_site.py`, used by both): the tag, the title, a lead, the download and
+About App Builder buttons, a screenshot of the app (`docs/brief/mac-app.png`), What it shows, In the DMG, Open it, How
+it was made, the download again. Each example's text and picture are in `EXAMPLE_PAGES`. Checked in headless Chromium.
+
+## 2026-12-05 — Responsive Window: a branded landing page for the post's link
+
+The author: "a download page with summary information, very high-level, and a button to download this demo ... so
+when people click on a link in one of my posts they get my branding." `/responsive-window/` is now a summary (the
+lead, what it shows, what is in the download, how to run it, the download button twice, Imagery's header and footer);
+the README moved to `/responsive-window/readme.html`. `SMALL_EXAMPLES` holds the summary's text; a `Screenshot.png`
+in the example's folder is shown on the page when there is one. Checked in headless Chromium: light, dark, phone.
+
+## 2026-12-05 — Responsive Window on the site: its page and its zip
+
+The author: "make a zip of the folder for the download link". `tools/make_site.py` now has small examples
+(`SMALL_EXAMPLES`): `/responsive-window/` shows the README with a download button, `/downloads/Responsive-Window-Example-<date>.zip`
+holds the folder (`Responsive-Window-Example/`: the .fb, the XIB, the README), and the home page has a *Small examples*
+card. Headings on the site now carry GitHub's anchors, so a README's contents links work. The post links to the page,
+which keeps its address when the zip's date changes.
+
+## 2026-12-05 — Responsive Window: setting it up in Interface Builder; boxes that never resized
+
+The author: "tell the user how to set up the view so that it works as a responsive window design ... where in the
+properties are the settings under interface builder" (the author takes the screenshots). The example's README has a
+new section, *Set it up in Interface Builder*: the inspectors (Identity, Attributes, Size, File), Layout set to
+Autoresizing Mask, the Autoresizing box, Embed In > Custom View / Box, the tile's box attributes, names, tags, a
+heading label, popup items, the Return key, the window's minimum size, resizing on the canvas - with seven marked
+screenshots. Writing it found a real fault: the boxes our scripts added had `translatesAutoresizingMaskIntoConstraints="NO"`
+without `fixedFrame="YES"`, so their masks were ignored and they kept their drawn size - the White Tile, and the
+Studio's page cards and tiles in ProjectSettingsView, ProjectDetailView and ProjectCreateView (likely part of "not
+using the whole window"). Fixed in all four XIBs; `tools/check_xib_layout.py` now reports it (LESSONS 6c, XIB
+Reference section 3). Not yet seen on a Mac.
+
+## 2026-12-05 — Responsive Window: a XIB example for the FB list
+
+The author: "make a list post with a small example of a xib file that has hierarchy and best practices for
+responsive UI design, including items that are not inside the hierarchy like the buttons that are pinned to the
+bottom and floating to the right ... a lot of guys use hand coded UI in FutureBASIC and shy away from xib design";
+then "a single file and read me in a folder ... the FB code, the xib file and the read me"; "an address ... and some
+contact information like phone number or email ... a read only label that says address and another that says contact
+information ... a button ... a plain old FB window"; "the form fields should be responsive ... the button ... should
+float right to the bottom of this window"; then "State and postal code can remain the same width ... pinned to the
+right and the city field scales"; and "I was wrong about a plain old window. I'd like to have a white tile in the
+window and the title of the tile is above, outside of the tile, a little bit larger: Customer". `src/ResponsiveWindowExample/`: `Responsive Window.fb` (about 50 lines,
+built as a single file with `Window.xib` beside it, as FB's *Tabless TabView* example is), `Window.xib` ("Customer"
+above a white tile - a custom box in `controlBackgroundColor`, width- and height-sizable - holding two plain group
+views, Address and Contact Information, each a bold read-only heading over label / field rows; the fields scale,
+labels stay left; on the City row, State (a two-letter popup) and Postcode keep their size and slide right; Save
+outside the tile, pinned to the bottom right; minimum size 560 x 450), and a
+README (why a XIB, the hierarchy drawn, the masks as a table, the lessons, tabs in the XIB). Save shows "You clicked
+Save" and its tag. The post: `docs/FB List Post - Responsive Window.md`. To check on a Mac: H-10. `check_xib_layout.py` now lets a fixed-size field pinned right (flexibleMinX) pass as well as a scaling one.
+
+## 2026-12-05 — Review: the tab group and the XIBs
+
+The author: "take a note and review the work you did with the tab group and xibs so that you can do better. Next time
+... build the tab groups in the nib." Reviewed in LESSONS 6b: `NSTabView` was ruled out on an untested assumption
+(that FB cannot reach a hidden tab's controls) - FB's own *Tabless TabView* example shows it can - so the tabs became
+controls hidden one by one in code, and the rounds that followed fixed symptoms of that structure. The rule for tab
+groups is now in `reference/XIB Reference.md` 6 (a segmented control over a tabless `NSTabView`, one item per tab, in
+the XIB); the New Professional Project page is to be rebuilt that way (backlog UI-2); the wrong reason is corrected in
+`features/ALS_PROJECT_FEATURE.md`.
+
 ## 2026-12-05 — Every page nested in its XIB: the review, and the first pages converted
 
 The author: "please review all the pages in the app, including the welcome page for this proper design trend", then
@@ -43,6 +218,18 @@ when it comes to UX design." Now a rule with a check (`tools/check_xib_layout.py
 `reference/XIB Reference.md` 6). It found: the running server form's fields and its tile at fixed widths (now they
 scale; the Project Name label stays left), the Welcome search field fixed (it scales, the switch beside the heading),
 Connect to a Running Server and New Professional Project… on the left (both now float right).
+
+The author's build had one warning, clang's "unused variable 'r'" in `BuildSubViews` (`Windows.incl`): the bounds it
+held were for the controls now in the XIB. Removed; `fblint` now reports a local that is declared and never used
+(LESSONS, the build).
+
+Then, with screenshots of both create pages: "we're not using the whole window for the white tile/card view. Same on
+both views." The page cards had been kept at their XIB height at the top of the page (a choice made here on
+2026-12-05, now reversed): both cards and their white tiles now stretch with the window's height; on the Professional
+page the drop area grows with the tile (the summary under it, the API Server row at the card's bottom), on the Lite
+page the tables found; Cancel, Create and New Professional Project… stay at the page's bottom right.
+`check_xib_layout.py` now also checks that a page card is width- and height-sizable and that the page's buttons keep
+to the bottom.
 
 ## 2026-12-05 — New Professional Project: the form's spacing
 

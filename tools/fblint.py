@@ -86,6 +86,9 @@ STYLE_COND = re.compile(r'\b(?:if|elseif|while|until|select)\s+\((?=[^ ])')
 STYLE_FN_SPACE = re.compile(r'\bfn\s+\w+\s+\(')
 
 
+PASCAL_LITERAL = re.compile(r'(@?)"(?:[^"\\\n]|\\.)*"')   # a string literal; group 1 is @ for an NSString
+
+
 def mask_strings(line):
     """the line with every string literal's contents blanked (same length), so a rule never looks inside one"""
     return re.sub(r'"(?:[^"\\]|\\.)*"', lambda m: '"' + ' ' * (len(m.group(0)) - 2) + '"', line)
@@ -148,6 +151,39 @@ def style_problems(path, text):
 FN_DEF = re.compile(r'^\s*(?:(void)\s+|(\w+)\s+)?local\s+fn\s+(\w+)(\s*\(.*?\))?(.*)$')
 
 
+def unused_locals(path, text):
+    """A local declared in a fn and never used again: clang warns "unused variable" when FB compiles it (author's
+    build, 2026-12-05: Windows.incl's BuildSubViews kept a CGRect after the code that used it moved into a XIB)."""
+    problems = []
+    decl = re.compile(r'\s*(?:[A-Z]\w*Ref|long|BOOL|double|NSInteger|NSUInteger|SInt64|SInt32|ptr|CGRect|CGFloat|CGPoint|CGSize|CFRange|NSRect)\s+(.*)$')
+    lines = text.replace('\r', '\n').split('\n')
+    body = None
+    for no, line in enumerate(lines, 1):
+        code = mask_strings(line).split('//')[0]
+        if re.match(r'\s*(?:void\s+)?local\s+fn\b', code):
+            body = []
+            continue
+        if body is None:
+            continue
+        if re.match(r'\s*end\s+fn\b', code):
+            for dno, names, _ in body:
+                for name in names:
+                    used = any(re.search(r'\b' + re.escape(name) + r'\b', c) for n2, _, c in body if n2 != dno)
+                    if not used:
+                        problems.append(f'{path}:{dno}: local "{name}" is never used - clang warns "unused variable"; remove it')
+            body = None
+            continue
+        names = []
+        dm = decl.match(code)
+        if dm:
+            for part in split_args(dm.group(1)):
+                pm = re.match(r'\s*(\w+)\s*(=.*)?$', part)
+                if pm and not pm.group(2):
+                    names.append(pm.group(1))
+        body.append((no, names, code))
+    return problems
+
+
 def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=frozenset(), arity=None, object_params=None, global_names=None, object_globals=None):
     raw = open(path, 'rb').read()
     try:
@@ -170,6 +206,7 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
     def kept_by_file(name):
         return any(name.lower() == k or (k.endswith('*') and name.lower().startswith(k[:-1])) for k in kept_elsewhere)
     blocks = []               # open block statements: (kind, line)
+    in_record = False         # inside begin record ... end record (a Str field is allowed there)
     for no, line in code_lines(text):
         # FB's globals hold plain pointers and do not retain: an object made for the moment (fn MutableArrayNew,
         # a parsed file, a formatted string) is freed under the global when the event ends, and a later read
@@ -203,6 +240,26 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
         # single-file .fb programs whose output is their log (tests, the smallest example) are exempt
         if re.search(r'\bNSLog\s*\(', code_only) and not re.search(r'\bisLoggingOn\b', code_only) and not path.endswith('.fb'):
             report(no, 'NSLog is not gated - write: if ( isLoggingOn ) then NSLog( ... )  (isLoggingOn is NO by default, in the app\'s globals)')
+        # strings are NSString objects, never Pascal strings (author, 2026-12-05: "we do not want to use Pascal strings
+        # because of the limit of 255 characters"): @"text", not "text"; no Str255 / Str63 / ... types; no a$ or left$.
+        # Where FB itself needs one: open's mode ("R"), a field of a fixed-size record (begin record ... end record),
+        # include / library lines; anywhere else the line says why with "// a Pascal string: <why>".
+        if re.match(r'(?i)^\s*begin\s+record\b', line): in_record = True
+        elif re.match(r'(?i)^\s*end\s+record\b', line): in_record = False
+        if not re.match(r'(?i)^\s*(#?include|library|compile|toolbox|#if|#else|#endif)\b', line) and 'a Pascal string:' not in line:
+            masked = mask_strings(line)
+            code_part = line[:masked.index('//')] if '//' in masked else line
+            for lm in PASCAL_LITERAL.finditer(code_part):
+                if lm.group(1): continue
+                if re.match(r'(?i)^\s*open\s*$', code_part[:lm.start()]): continue      # open "R", ...: the file mode
+                report(no, f'Pascal string {lm.group(0)[:24]} - use an NSString: @{lm.group(0)[:24]} (no 255-character limit)')
+            rest = PASCAL_LITERAL.sub('""', code_part)
+            tm = re.search(r'(?i)\b(str255|str63|str31|str15|pstr\w*)\b|\bas\s+str\b', rest)
+            if tm and not in_record:
+                report(no, f'Pascal string type {tm.group(0)} - use CFStringRef (an NSString); a Str type only in a fixed-size record')
+            dm = re.search(r'\b[A-Za-z_]\w*\$', rest)
+            if dm:
+                report(no, f'{dm.group(0)} is a Pascal string function or variable - use CFStringRef and the String... functions (fn StringSubstringWithRange, fn StringWithFormat, ...)')
         # block balance: if/end if, select/end select, for/next, while/wend, do/until
         st = code_only.strip()
         for stmt in [p.strip() for p in st.split(' : ')] if st else []:
@@ -650,6 +707,7 @@ def main(argv):
             if p.endswith(('.fb', '.bas')): problems += opt_in_problems([p], opt)
     for p in files:
         problems += style_problems(p, open(p, 'rb').read().decode('utf-8', 'replace').replace('\r\n', '\n').replace('\r', '\n'))
+        problems += unused_locals(p, open(p, 'rb').read().decode('utf-8', 'replace'))
     for line in problems: print(line)
     print(f'fblint: {len(files)} files, {len(problems)} problems')
     return 1 if problems else 0

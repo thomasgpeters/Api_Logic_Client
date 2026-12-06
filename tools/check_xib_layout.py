@@ -4,8 +4,16 @@ scale. Logo should float left. stuff like that matters when it comes to UX desig
 
 In every XIB under src/AppBuilder, each view's autoresizing mask is checked:
 - a push button (not a checkbox or radio) floats right: flexibleMinX, never widthSizable;
-- an editable text field or search field scales: widthSizable;
-- the logo (an image view at the page's top left, under the root view) floats left: flexibleMaxX.
+- an editable text field or search field scales: widthSizable - or, a short field of a fixed size (a postcode),
+  slides right pinned to its row's right edge: flexibleMinX (author, 2026-12-05: "state and postal code can remain the
+  same width ... as if they're pinned to the right, and the city field scales");
+- the logo (an image view at the page's top left, under the root view) floats left: flexibleMaxX;
+- the page card (a box under the root view) uses the whole window: widthSizable and heightSizable (author, 2026-12-05:
+  "we're not using the whole window for the white tile/card view"), and the page's buttons under it keep to the
+  bottom: flexibleMaxY;
+- a view with a mask, in a XIB that uses Auto Layout, is marked fixedFrame="YES" next to
+  translatesAutoresizingMaskIntoConstraints="NO": that pair is how Xcode writes "Layout: Autoresizing Mask"; without
+  fixedFrame the view has no constraints and no mask at run time, and never moves (author, 2026-12-05).
 Run: python3 tools/check_xib_layout.py [files...]; exit 1 on a problem.
 """
 import sys, glob, os
@@ -30,22 +38,30 @@ def check(path):
     tree = ET.parse(path)
     parents = {c: p for p in tree.iter() for c in p}
     roots = [v for v in tree.getroot().find('objects') if v.tag in ('customView', 'view')]
+    autolayout = tree.getroot().get('useAutolayout') == 'YES'
     for e in tree.iter():
         name = f"{os.path.basename(path)}: {e.tag} {e.get('id')}"
         m = mask(e)
         if e.find('autoresizingMask') is None:
             continue
+        if autolayout and e.get('translatesAutoresizingMaskIntoConstraints') == 'NO' and e.get('fixedFrame') != 'YES':
+            problems.append(f'{name}: its mask is ignored - fixedFrame="YES" (Size inspector, Layout: Autoresizing Mask)')
         if e.tag == 'button':
             cell = e.find('buttonCell')
             kind = cell.get('type') if cell is not None else ''
             if kind in ('check', 'radio') or e.get('id') in LEFT_BUTTONS:
                 continue
+            if parents.get(parents.get(e)) in roots and 'flexibleMaxY' not in m:
+                problems.append(f'{name}: a page button keeps to the bottom, under the card - flexibleMaxY')
             if 'flexibleMinX' not in m or 'widthSizable' in m:
                 problems.append(f'{name} ("{cell.get("title") if cell is not None else ""}"): a button floats right - flexibleMinX, not widthSizable')
         elif e.tag in ('textField', 'searchField'):
             cell = e.find('textFieldCell') if e.tag == 'textField' else e.find('searchFieldCell')
-            if cell is not None and cell.get('editable') == 'YES' and 'widthSizable' not in m:
-                problems.append(f'{name}: a field scales - widthSizable')
+            if cell is not None and cell.get('editable') == 'YES' and 'widthSizable' not in m and 'flexibleMinX' not in m:
+                problems.append(f'{name}: a field scales (widthSizable), or keeps its size pinned right (flexibleMinX)')
+        elif e.tag == 'box' and parents.get(parents.get(e)) in roots:
+            if not {'widthSizable', 'heightSizable'} <= m:
+                problems.append(f'{name}: the page card uses the whole window - widthSizable and heightSizable')
         elif e.tag == 'imageView':
             p = parents.get(parents.get(e))
             if p in roots and 'flexibleMaxX' not in m:

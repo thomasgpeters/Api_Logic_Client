@@ -11,6 +11,7 @@ repository already holds, so the site and the apps never disagree:
     /help/sql-generator/      the example apps' user guides (User Guide.txt), as web pages - what their Help shows
     /help/logicbank/
     /samples/, /samples/<name>/   the sample applications: their READMEs, their downloads
+    /responsive-window/       the small examples for the FB list (SMALL_EXAMPLES): a summary with the download; readme.html
     /app-builder/             App Builder: Lite and Professional, registration on the Imagery License Server
     /app-builder/editions.html  the editions compared, feature by feature (EDITION_FEATURES), each with its status
     /downloads/*.zip          each module's example app (MIT), each sample; the SQL Generator's module alone with a one-file demo;
@@ -43,6 +44,68 @@ SITE_URL = 'https://thomasgpeters.github.io/imagery-fb-site/'   # fb.imagery-bus
 APP_BUILDER_RELEASED = False
 YEAR = '2026'
 
+# each module's landing page (author, 2026-12-05: "make landing pages for the free modules too"): a lead, a picture,
+# what it does, what each download holds; the README moves to readme.html
+MODULE_PAGES = {
+    'sql-generator': {
+        # the module's version (author, 2026-12-05: "put a version number ... increment the version number"): also in
+        # DataObject.glbl's header, the example's README and Info.plist; raise all four together
+        'version': '1.1',
+        'new': ['Lists in one call: AddTablesToQuery, AddColumnsToQuery, AddFiltersToQuery, AddOrdersToQuery, '
+                'AddAssociationsToQuery, AddColumnsToInsert, AddColumnsToUpdate',
+                'A whole query from JSON or a dictionary: QueryFromJSON, QueryFromDictionary',
+                'Values as one string, the SQL way ("\'Personal\', \'O\'\'Brien\', 0, NULL"): text in quotes, numbers and NULL bare',
+                'IN and NOT IN write one placeholder per value',
+                'Dates (NSDate) stored as SQLite text; images as BLOBs, with base64 in and out',
+                'Quotes from outside data handled: SQLQuoteText for text written into a list',
+                'Results as CSV: ResultsToCSV, column names first, every value quoted',
+                'Eighteen examples in the app, each naming the module functions it calls'],
+        'lead': 'Use a SQL database from FutureBasic without writing the SQL yourself. Describe each statement with '
+                'dictionaries and arrays (its tables, columns, joins and filters) and the SQL Generator writes safe, '
+                'parameterized SQL for SQLite.',
+        'picture': ('src/SQLGeneratorExample/SQL Generator Diagram.png', 'The SQL Generator: a query is a dictionary of arrays of dictionaries'),
+        'shows': ['SELECT, INSERT (one row or many), UPDATE and DELETE, described as dictionaries',
+                  'Joins and filters, with AND and OR',
+                  'Every value bound to a placeholder, never pasted into the SQL',
+                  'Table and column names quoted for you',
+                  'An UPDATE or DELETE with no filter is refused: it never changes a whole table',
+                  'Rows come back as an array of dictionaries'],
+        'downloads': [('The module and a one-file demo', 'the module\'s four files and a demo of about 40 lines: run it and '
+                       'watch the SQL it wrote and the rows it read back'),
+                      ('The example app', 'a complete project: eighteen examples on a CRM database, each showing the FB, the SQL '
+                       'it produced, its values and the result; a Help window with the user guide')],
+    },
+    'logicbank': {
+        'lead': 'Business rules for your FutureBasic app, declared once and enforced on every save. Say what must be true '
+                '(an order\'s total is the sum of its items; a balance never goes over the credit limit) and the engine '
+                'keeps it true, whatever changes and in whatever order.',
+        'picture': ('src/LogicBankExample/LogicBank Diagram.png', 'LogicBank for FutureBasic: the example\'s rules'),
+        'shows': ['Sums and counts kept up to date on the parent, as children are added, changed or deleted',
+                  'Formulas, and values copied from a parent',
+                  'Constraints: a save that breaks one is refused and rolled back, with a message you can show',
+                  'Parent checks and delete actions (prevent, or delete the children)',
+                  'Rules written as FB functions; the engine is FB too',
+                  'Works with data in memory or in SQLite (with the SQL Generator)'],
+        'downloads': [('The example app', 'the module and an example on Customer, Order and Item with no database: the rules '
+                       'in plain words, and a story of thirteen saves run a step at a time; a Help window with the user guide')],
+    },
+    'web-toolkit': {
+        'lead': 'Web applications written in FutureBasic. You write FB, the widgets of a page and the functions their events '
+                'call, and the toolkit serves the page to any browser. Clicks reach your FB code in the background; the page '
+                'never reloads.',
+        'picture': ('docs/brief/orders-web.png', 'The Orders example in a browser'),
+        'shows': ['Pages built from widgets in FB: fields, buttons, tables, tabs, messages',
+                  'Events answered in the background (AJAX): only what changed comes back',
+                  'A page lifecycle, sessions, and light and dark themes',
+                  'Pages laid out in XIB files, with the Layout Tool',
+                  'Your business logic in FB on the server: LogicBank\'s rules, the SQL Generator\'s queries',
+                  'Behind nginx (FastCGI); a preview, version 0.9'],
+        'downloads': [('The module', 'the toolkit\'s files, its web.js and web.css, the app template, the Layout Tool and the '
+                       'user guide'),
+                      ('The Orders example', 'customers, orders and items on a web page, every save through LogicBank\'s '
+                       'rules, kept in SQLite; how to run it with nginx')],
+    },
+}
 MODULES = [
     {'slug': 'sql-generator', 'name': 'SQL Generator', 'folder': 'src/SQLGeneratorExample', 'zip': 'SQL-Generator-Example-App',
      # the gentle start (author, 2026-11-27): the module's four files and the one-file demo, nothing more
@@ -68,6 +131,28 @@ MODULES = [
      'example': 'src/WebToolkitExample', 'example_zip': 'Web-Toolkit-Orders-Example-App',
      'blurb': 'Web applications written in FutureBasic, with widgets, events answered in the background (AJAX), a page lifecycle, '
               'and pages you can lay out in XIB files with the Layout Tool. Your business logic runs in FB, on the server, behind nginx.'},
+]
+# small single-file examples for the FB list (author, 2026-12-05): a landing page each - a few lines, what is in the
+# download, the button (the author: "when people click on a link in one of my posts they get my branding") - and the
+# README on its own page. A picture named Screenshot.png in the folder is shown on the landing page (and ships in the zip).
+SMALL_EXAMPLES = [
+    {'folder': 'src/ResponsiveWindowExample', 'slug': 'responsive-window', 'zip': 'Responsive-Window-Example',
+     'title': 'Responsive Window',
+     'blurb': 'A window laid out in a XIB that follows its size: fields that scale, buttons that float right, '
+              'no frame arithmetic in the code. One .fb, one XIB, a README.',
+     'lead': 'A FutureBasic window laid out in a XIB that keeps its layout as you resize it. There is no frame arithmetic '
+             'in the code, not one CGRectMake: Cocoa does the layout, from what the XIB says.',
+     'shows': ['A white tile that fills the window and keeps its margins',
+               'Fields that widen and narrow with the window',
+               'Fixed-size fields (State, Postcode) pinned to the right while City scales',
+               'A Save button that floats right and keeps to the bottom',
+               'Light and dark mode with no code',
+               'Every view named, so the hierarchy reads in Xcode\'s Document Outline'],
+     'contents': [('Responsive Window.fb', 'the program, about 50 lines: it loads the window and answers the button'),
+                  ('Window.xib', 'the window: every view nested, each with its autoresizing mask'),
+                  ('README.md', 'how it works, the rules, and where each setting is in Interface Builder')],
+     'how': 'Unzip, open Responsive Window.fb in FutureBasic and run it: a single-file build, no project. '
+            'FB finds Window.xib beside it. Then resize the window.'},
 ]
 SAMPLES = [('Telecom', 'A mobile carrier\'s travel plans, priced from its roaming agreements.'),
            ('Customs', 'Automated customs clearance, set in Bermuda: duty, risk lanes, release and the port gate.'),
@@ -160,11 +245,17 @@ def inline(text):
             continue
         s = esc(part)
         s = re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)', r'<a href="\2">\1</a>', s)
+        s = re.sub(r'\[([^\]]+)\]\((#[\w-]+)\)', r'<a href="\2">\1</a>', s)   # a link to a heading on the same page
         s = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'\1', s)
         s = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', s)
         s = re.sub(r'(?<![\w*])\*([^*\n]+)\*(?![\w*])', r'<em>\1</em>', s)
         out.append(s)
     return ''.join(out)
+
+
+def heading_id(text):
+    """a heading's anchor, as GitHub makes it: 'Set it up in Interface Builder' -> set-it-up-in-interface-builder"""
+    return re.sub(r'[^\w\- ]', '', text.replace('`', '').lower()).replace(' ', '-')
 
 
 def markdown_to_html(text):
@@ -183,7 +274,7 @@ def markdown_to_html(text):
         m = re.match(r'(#{1,6})\s+(.*)', line)
         if m:
             level = min(len(m.group(1)) + (0 if len(m.group(1)) > 1 else 0), 6)
-            out.append(f'<h{level}>{inline(m.group(2))}</h{level}>')
+            out.append(f'<h{level} id="{heading_id(m.group(2))}">{inline(m.group(2))}</h{level}>')
             i += 1
             continue
         if line.strip().startswith('|'):
@@ -312,6 +403,20 @@ The Imagery name and logos are not licensed for reuse. FutureBasic is the work o
 """
 
 
+def landing(tag, title, lead, buttons, picture, sections, closing):
+    """a landing page's body (author, 2026-12-05: "summary information, very high-level, and a button to download
+    ... so when people click on a link in one of my posts they get my branding"): the tag, the title, a lead, the
+    buttons, a picture, short sections (heading, HTML), the download again, a closing line. page() adds the branding."""
+    return (f'<span class="tag">{tag}</span>\n<h1>{esc(title)}</h1>\n<p class="lead">{esc(lead)}</p>\n<p>{buttons}</p>\n'
+            + (f'<p><img class="figure" src="{picture[0]}" alt="{html.escape(picture[1])}"></p>\n' if picture else '')
+            + ''.join(f'<h2>{esc(h)}</h2>\n{body}\n' for h, body in sections)
+            + f'<p>{buttons.split("</a>")[0]}</a></p>\n<p>{closing}</p>')
+
+
+def bullets(items):
+    return '<ul>' + ''.join(f'<li>{item}</li>' for item in items) + '</ul>'
+
+
 def write(out, rel, text):
     path = os.path.join(out, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -383,6 +488,20 @@ KEEP = {'.git', '.nojekyll', 'README.md', 'CNAME', 'briefs'}
 # apps App Builder made, shared with their source (tools/make_example_dmg.sh): the name the DMG carries, and a line
 EXAMPLES = [('Northwind', 'The classic Northwind database as a native Mac app: customers, orders, products, suppliers and '
              'employees, with their lists, forms and business rules. Free and open source (MIT).')]
+# each example's landing page: its picture (a screenshot of the app, from the repository) and what it shows
+EXAMPLE_PAGES = {
+    'Northwind': {
+        'picture': 'docs/brief/mac-app.png',
+        'lead': 'The classic Northwind database as a native Mac app, written in FutureBasic: customers, orders, products, '
+                'suppliers and employees. The app, its full source and its database in one DMG. Free and open source (MIT).',
+        'shows': ['A list and a form for every table, laid out in XIB files',
+                  'A navigation bar of the business objects, and a toolbar: Search, New, Save, Delete, Refresh',
+                  'Related records picked from a list (an order\'s customer, a product\'s supplier), their details a click away',
+                  'Lists as a grid or as tiles; the record navigator: "Customer 6 of 91"',
+                  'SQLite through the SQL Generator, business rules through LogicBank for FutureBasic',
+                  'Light and dark mode with no code'],
+    },
+}
 
 
 def example_dmgs(out):
@@ -400,6 +519,7 @@ def example_dmgs(out):
 
 
 def build(out):
+    out = os.path.abspath(out)      # a relative out (../imagery-fb-site/) must still match the DMG it already holds
     examples_found = example_dmgs(out)
     aside = os.path.join(os.path.dirname(os.path.abspath(out)), '.examples-aside')
     for name, path in list(examples_found.items()):
@@ -442,11 +562,29 @@ def build(out):
                        f'<a class="button secondary" href="../downloads/{m["zip"]}">Download the example app (zip)</a>'
                        f'<a class="button secondary" href="../help/{m["slug"]}/index.html">Read the user guide</a></p>'
                        f'<p>New to it? Start with the small download: the module\'s four files and a demo of about 40 lines. '
-                       f'The example app shows ten examples, each with the FB, the SQL it wrote and the result.</p>')
+                       f'The example app shows eighteen examples, each with the FB, the SQL it wrote and the result.</p>')
         else:
             buttons = (f'<p><a class="button" href="../downloads/{m["zip"]}">Download the example (zip)</a>'
                        f'<a class="button secondary" href="../help/{m["slug"]}/index.html">Read the user guide</a></p>')
-        body = after_title(markdown_to_html(readme), buttons)
+        readme_buttons = buttons.replace('</p><p>', '</p>\n<p>').split('</p>')[0] + \
+            f'<a class="button secondary" href="index.html">Back to the summary</a></p>'
+        write(out, f'{m["slug"]}/readme.html', page(m['name'] + ': README', after_title(markdown_to_html(readme), readme_buttons), 1, m['blurb']))
+        info = MODULE_PAGES[m['slug']]
+        picture = None
+        if os.path.exists(os.path.join(ROOT, info['picture'][0])):
+            os.makedirs(os.path.join(out, m['slug']), exist_ok=True)
+            shutil.copy(os.path.join(ROOT, info['picture'][0]), os.path.join(out, m['slug'], 'Picture.png'))
+            picture = ('Picture.png', info['picture'][1])
+        first = buttons.split('</p>')[0][len('<p>'):]
+        landing_buttons = first.replace('<a class="button secondary" href="../help/',
+                                        '<a class="button secondary" href="readme.html">Read the README</a><a class="button secondary" href="../help/', 1)
+        version = f' &middot; version {info["version"]}' if info.get('version') else ''
+        new = [(f'New in {info["version"]}', bullets(esc(t) for t in info['new']))] if info.get('new') else []
+        body = landing('free module &middot; MIT' + version, m['name'], info['lead'], landing_buttons, picture,
+                       [('What it does', bullets(esc(t) for t in info['shows']))] + new + [
+                        ('The downloads', bullets(f'<strong>{esc(t)}</strong>: {esc(d)}' for t, d in info['downloads']))],
+                       'Free, MIT: use it in free or commercial apps, change it, share it. Made by Imagery Business Systems, LLC, '
+                       'along with the <a href="../index.html">other FutureBasic tools</a> on this site.')
         write(out, f'{m["slug"]}/index.html', page(m['name'], body, 1, m['blurb']))
         help_dir = os.path.join(out, 'help', m['slug'])
         os.makedirs(help_dir, exist_ok=True)
@@ -456,6 +594,36 @@ def build(out):
         guide = open(os.path.join(folder, 'User Guide.txt'), encoding='utf-8').read()
         write(out, f'help/{m["slug"]}/index.html',
               page(m['name'] + ': User Guide', guide_to_html(guide, '') + f'\n<p><a class="button" href="../../downloads/{m["zip"]}">Download (zip)</a></p>', 2))
+
+    # the small examples: a landing page (summary, download) and the README on its own page
+    small_cards = []
+    for x in SMALL_EXAMPLES:
+        folder = os.path.join(ROOT, x['folder'])
+        zip_name = f'{x["zip"]}-{released(x["folder"])}.zip'
+        zip_folder(folder, os.path.join(out, 'downloads', zip_name), x['zip'])
+        size = f'{os.path.getsize(os.path.join(out, "downloads", zip_name)) / 1024:.0f} KB'
+        picture = ''
+        if os.path.exists(os.path.join(folder, 'Screenshot.png')):
+            os.makedirs(os.path.join(out, x['slug']), exist_ok=True)
+            shutil.copy(os.path.join(folder, 'Screenshot.png'), os.path.join(out, x['slug'], 'Screenshot.png'))
+            picture = 'Screenshot.png'
+        body = landing('free example &middot; MIT', x['title'], x['lead'],
+                       f'<a class="button" href="../downloads/{zip_name}">Download the example (zip, {size})</a>'
+                       f'<a class="button secondary" href="readme.html">Read the README</a>',
+                       ('Screenshot.png', x['title']) if picture else None,
+                       [('What it shows', bullets(esc(t) for t in x['shows'])),
+                        ('In the download', '<table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>'
+                         + ''.join(f'<tr><td><code>{esc(f)}</code></td><td>{esc(d)}</td></tr>' for f, d in x['contents'])
+                         + '</tbody></table>'),
+                        ('Run it', f'<p>{esc(x["how"])}</p>')],
+                       'Free, MIT. Made by Imagery Business Systems, LLC, along with the <a href="../index.html">other FutureBasic tools</a> on this site.')
+        write(out, f'{x["slug"]}/index.html', page(x['title'], body, 1, x['blurb']))
+        readme = open(os.path.join(folder, 'README.md'), encoding='utf-8').read()
+        write(out, f'{x["slug"]}/readme.html', page(x['title'] + ': README', after_title(markdown_to_html(readme),
+              f'<p><a class="button" href="../downloads/{zip_name}">Download the example (zip, {size})</a>'
+              f'<a class="button secondary" href="index.html">Back to the summary</a></p>'), 1, x['blurb']))
+        small_cards.append(f'<div class="card"><span class="tag">example &middot; MIT</span><h3><a href="{x["slug"]}/index.html">{esc(x["title"])}</a></h3>'
+                           f'<p>{esc(x["blurb"])}</p><p><a href="downloads/{zip_name}">Download</a> &middot; <a href="{x["slug"]}/readme.html">README</a></p></div>')
 
     # the samples
     cards = []
@@ -485,22 +653,34 @@ def build(out):
         dmg = os.path.basename(path)
         shutil.copy(path, os.path.join(out, 'downloads', dmg))
         size = f'{os.path.getsize(path) / 1048576:.0f} MB'
-        write(out, f'examples/{name.lower()}/index.html', page(name + ' example app', f"""<h1>{esc(name)}</h1>
-<p class="lead">{esc(blurb)}</p>
-<p><a class="button" href="../../downloads/{dmg}">Download (DMG, {size})</a></p>
-<h2>What's in the DMG</h2>
-<ul><li><strong>{esc(name)}.app</strong>: the app, built and ready to open. Drag it to Applications.</li>
-<li><strong>{esc(name)} Source</strong>: the FutureBasic project App Builder generated. Open it in FutureBasic (7.1 or later) and build it yourself.</li>
-<li>The Northwind database, inside the app and beside the source. The first time the app runs it copies the data to
-~/Library/Application Support/{esc(name)}/, and your changes stay there.</li>
-<li>LICENSE (MIT), NOTICE (where the data comes from), and a Read Me.</li></ul>
-<p>macOS may say the first time that it cannot check the app: open System Settings, Privacy &amp; Security, and click Open Anyway.</p>
-<p>No part of FutureBasic is in the DMG. To build the source you need FutureBasic on your Mac.</p>
-<h2>How it was made</h2>
-<p>App Builder for FutureBasic read the database (its tables, keys and relationships) and wrote every window, list, form and
-binding, with the business rules in LogicBank for FutureBasic and the queries through the SQL Generator. Both modules are free
-on this site.</p>
-<p><a href="../index.html">All examples</a> &middot; <a href="../../app-builder/index.html">App Builder</a></p>""", 2, blurb))
+        info = EXAMPLE_PAGES.get(name, {})
+        picture = None
+        if info.get('picture') and os.path.exists(os.path.join(ROOT, info['picture'])):
+            os.makedirs(os.path.join(out, 'examples', name.lower()), exist_ok=True)
+            shutil.copy(os.path.join(ROOT, info['picture']), os.path.join(out, 'examples', name.lower(), 'Screenshot.png'))
+            picture = ('Screenshot.png', f'{name}, the app')
+        in_dmg = bullets([
+            f'<strong>{esc(name)}.app</strong>: the app, built and ready to open. Drag it to Applications.',
+            f'<strong>{esc(name)} Source</strong>: the FutureBasic project App Builder generated. Open it in FutureBasic (7.1 or later) and build it yourself.',
+            f'The {esc(name)} database (SQLite), inside the app and beside the source. The first time the app runs it copies the data '
+            f'to ~/Library/Application Support/{esc(name)}/, and your changes stay there.',
+            'LICENSE (MIT), NOTICE (where the data comes from), and a Read Me.'])
+        body = landing('free app with source &middot; MIT', name, info.get('lead', blurb),
+                       f'<a class="button" href="../../downloads/{dmg}">Download (DMG, {size})</a>'
+                       f'<a class="button secondary" href="../../app-builder/index.html">About App Builder</a>',
+                       picture,
+                       ([('What it shows', bullets(esc(t) for t in info['shows']))] if info.get('shows') else [])
+                       + [('In the DMG', in_dmg),
+                          ('Open it', '<p>Open the DMG and drag the app to Applications. macOS may say the first time that it cannot '
+                                      'check the app: open System Settings, Privacy &amp; Security, and click Open Anyway. No part of '
+                                      'FutureBasic is in the DMG; to build the source you need FutureBasic on your Mac.</p>'),
+                          ('How it was made', '<p>App Builder for FutureBasic read the database (its tables, keys and relationships) '
+                                              'and wrote every window, list, form and binding, with the business rules in '
+                                              '<a href="../../logicbank/index.html">LogicBank for FutureBasic</a> and the queries through the '
+                                              '<a href="../../sql-generator/index.html">SQL Generator</a>. Both modules are free on this site.</p>')],
+                       'Free, MIT. Made by Imagery Business Systems, LLC. <a href="../index.html">All examples</a> &middot; '
+                       '<a href="../../index.html">other FutureBasic tools</a> on this site.')
+        write(out, f'examples/{name.lower()}/index.html', page(name + ' example app', body, 2, blurb))
         example_cards.append(f'<div class="card"><span class="tag">free &middot; MIT</span><h3><a href="examples/{name.lower()}/index.html">{esc(name)}</a></h3>'
                              f'<p>{esc(blurb)}</p><p><a href="downloads/{dmg}">Download (DMG)</a></p></div>')
     if example_cards:
@@ -580,6 +760,8 @@ found myself reaching for FutureBasic more often than not.</p>
 and the sample applications we built to prove them on real problems.</p>
 <h2>Free modules</h2>
 <div class="cards">{module_cards}</div>
+<h2>Small examples</h2>
+<div class="cards">{''.join(small_cards)}</div>
 <h2>App Builder for FutureBasic</h2>
 <div class="cards"><div class="card"><span class="tag">{"Lite free &middot; Professional licensed" if APP_BUILDER_RELEASED else "Coming Soon"}</span><h3><a href="app-builder/index.html">App Builder</a></h3>
 <p>Windows, forms, lists, data binding and business rules (LogicBank for FutureBasic), generated from your database.</p>

@@ -59,7 +59,7 @@ mode work without extra code).
   projects (its Hello button and menu were removed at the author's request, 2026-11-25). Keep the
   Studio's, the template's and Test_Xib_View's settings in step with it.
 - `src/SQLGeneratorExample/` — the SQL Generator shared on its own (MIT): the module, a SQLite runner,
-  ten examples on a CRM database, a Help window and About box; README, LICENSE, a draft post for the FB
+  eighteen examples on a CRM database (lists, JSON, quotes, dates, an image and CSV among them, each annotated with the module functions it calls), a Help window and About box; README, LICENSE, a draft post for the FB
   list (`docs/features/SQL_GENERATOR_FEATURE.md`). Its module files stay identical to `src/Runtime`'s
   and Test_Xib_View's (`run_tests.sh` checks).
 - `src/LogicBankExample/` — LogicBank for FutureBasic shared on its own (MIT): the module (Logic *.incl, Data Model.incl,
@@ -77,8 +77,9 @@ mode work without extra code).
   Copies are identical (`run_tests.sh`); `tools/web_toolkit_reference.py` tests web.js (`docs/features/WEB_TOOLKIT_FEATURE.md`).
 - `src/RecordFilesExample/` — Record Files for FutureBasic (working name, MIT): `Record File.incl` (fixed-size records in
   random-access files, FB's `open "R"`), `Record Index.incl` (B-tree index files; C between the markers "record index
-  core", tested by `tools/check_record_index.py`), Customer / Order / Item timed against SQLite. Formats and the App
-  Builder option: `docs/design/Record Files Design.md`; `tools/record_files_reference.py` reads both formats.
+  core", tested by `tools/check_record_index.py`), `Record Memo.incl` (long text beside a record file: 512-byte blocks
+  chained, a free list - no 255-character limit; an order's note), Customer / Order / Item timed against SQLite. Formats and the App
+  Builder option: `docs/design/Record Files Design.md`; `tools/record_files_reference.py` reads the three formats (`--test`: the memo file).
 - `src/CollectionViewExample/` — Collection View for FutureBasic (MIT, for the FB list): repeating views the Apple way -
   `Collection View.incl` (an NSCollectionView's data source, flow layout and selected ring in a small Objective-C class;
   `CVTilesMake` / `CVTilesSetItems` / `CVTilesSetActions` / `CVTilesSetColumns` in FB), `TileItem.xib` (one
@@ -88,6 +89,10 @@ mode work without extra code).
   answers its phone-service buttons (location, photo, scan, Face ID, share, haptic) through the bridge web.js calls;
   configured by `Shell.json`; made into an Xcode project as its README says (not compiled here). Design:
   `docs/design/iOS Design.md`. The developer's side stays FB: `WebNativeButton` in `Web Widgets.incl`.
+- `src/ResponsiveWindowExample/` — Responsive Window (MIT, for the FB list): a plain window laid out in a XIB that
+  follows its size - one `.fb` (single-file build), its `Window.xib` (Address and Contact Information groups, each a
+  read-only heading over its fields; Save pinned to the bottom right), a README with the hierarchy and the rules; the
+  post: `docs/FB List Post - Responsive Window.txt`. `tools/check_xib_layout.py` checks its XIB.
 - `src/MacTests/` — single-file FB programs that answer a question on a Mac before a feature is built on it (`MapKit Points Test.fb`: how FB serves MapKit's point views); see `docs/TESTING.md`.
 - `src/Professional/` — the Professional edition, in this repository for now (author, 2026-11-25; a private
   repository when it is sold): `DataObject_JSONAPI.incl` (the SQL Generator's JSON:API side: the same
@@ -195,6 +200,9 @@ These apply to hand-written code **and to everything the generator emits**.
 - FB and its Cocoa toolbox first: Objective-C / C (`BeginCFunction`) only for what the toolbox lacks, the gap named in its comment (author, 2026-12-05).
 - Verify every toolbox name/signature in FutureBasic_Documentation's headers, and check the header's date: a `Tlbx` header
   dated 2026 may be newer than the author's FB (declare the calls ourselves, as the top of `Licence.incl` does).
+- Strings are NSString objects, never Pascal strings (255-character limit): `@"text"`, `@[ @"a", @"b" ]`,
+  `CFStringRef`; no `Str255` / `Str63` types, no `a$` / `left$`. Only where FB needs one (`open "R"`, a fixed-size
+  record's field, `include`). `fblint` reports each.
 - `View…` functions take a view tag, never a window tag — use `_windowContentViewTag`.
 - Cast CF types passed to `ObjectRef` parameters: `fn ObjectClassName( (ObjectRef)dta )`.
 - `alert` button titles are an array; don't quit a Cocoa app with `end`.

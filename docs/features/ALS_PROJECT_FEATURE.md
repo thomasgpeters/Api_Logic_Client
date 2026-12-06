@@ -65,10 +65,10 @@ shown when the clone fails. The clone runs while the page waits (a few seconds f
 - **A copy in the project**: `<project>/ALS Model/models.py` (or `app_model.yaml` / `admin.yaml`), and
   `admin.yaml` beside it. The project's `source` is the copy, so it opens again without the original
   or the network. `Project.json` keeps `alsSource` (where it came from) and `edition: professional`.
-- **Tabs as a segmented control, not an NSTabView**: an NSTabView takes the other tabs' views out of the window, and
-  FB finds controls by tag in the window, so every control stays in the card and `OpenALSShowTab` hides the others
-  (the Welcome page's List / Tiles switch is the same control). The drop box is made in code too, with a tag, so it
-  hides with its tab (a box in a XIB has no tag FB can find).
+- **Tabs as a segmented control over controls hidden in code** (`OpenALSShowTab`), all nested in the XIB's white card.
+  The reason given then - that FB cannot reach controls in an `NSTabView` tab that is not showing - was an assumption,
+  and wrong: FB's *Tabless TabView* example fills a hidden tab's table by its tag. The tab group is to be rebuilt in
+  the nib as a tabless `NSTabView` under the segmented control (backlog UI-2; LESSONS 6b).
 - **The drop zone is a subclassed view made in code** (author: FB's translator writes the subclass;
   only its own classes exist): `subclass view` laid over the XIB's box, `ViewRegisterForDraggedFileTypes`,
   the drop as `_viewPerformDragOperation` with `DialogEventArray` (FB Examples, DragDrop View).
