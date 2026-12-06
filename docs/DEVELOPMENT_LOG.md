@@ -6,6 +6,23 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - New project from a running server: the model first, then the project
+
+- Author: "no project created after clicking Create, and Project window opens with no Objects listed ... re-open ...
+  settings are still there", then "seems like we need to fetch the model from the running server before trying to
+  create the project". The old route (`API Interface.incl`, the first code in the repository) never read the form:
+  it fetched from a hard-coded host with a hard-coded login, on a private queue (its answer off the main thread),
+  while Create opened the project at once from an empty dictionary.
+- Rewritten: Create reads the form, signs in with the typed name and password (`/api/auth/login`, then
+  `/api/authentication-User/login`), fetches `/metadata?include=attributes` with the token (Basic with the typed
+  name when there is no token; none on a server with security off), and only when the model has arrived keeps it as
+  `<project>/ALS Model/metadata.json` and opens it (`LoadMetadataModel`: settings, design, Recent Projects). Edition
+  Professional, `alsSource` the server, `alsSecurity` on when a token came back. Errors in an alert, no project
+  made. The password lives only while the requests run. The form is cleared each time it opens; Create needs a name
+  and an address only. The `host`, `gAuthData`, `gAuthDictionary` and `isSecurityOn` globals are gone.
+- Still true: `/metadata` carries no keys or relationships; Folder, File or Git give the fuller model. Not built on a
+  Mac yet.
+
 ## 2026-12-06 - Generated apps: "Control 102 does not exist in window 90" on Settings
 
 - Author's screenshot (Northwind, Lite): opening Settings... gave "Invalid tag. Control 102 does not exist in window

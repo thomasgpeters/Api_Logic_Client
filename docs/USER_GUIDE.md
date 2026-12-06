@@ -123,7 +123,10 @@ The summary also says whether the ALS project has **security** on (its `SECURITY
 (8.2).
 
 **A running server instead?** The **Running Server** tab's **Connect to a Running Server…** opens the server form
-(base URL, user name, password). *Model → Open API Logic Server Metadata…* (⌘J) reads a saved
+(base URL, user name, password). **Create** signs in with that name and password, reads the server's model, and only
+then makes the project (a copy of the model is kept in the project's `ALS Model` folder, so it opens again without the
+server); if the server cannot be reached or refuses the sign-in, it says so and makes nothing. The password is not
+saved. A server with security off needs only its address. *Model → Open API Logic Server Metadata…* (⌘J) reads a saved
 `/metadata?include=attributes` response. Neither gives the relationships.
 
 ## 5. Where your files live
