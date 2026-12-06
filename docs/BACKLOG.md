@@ -26,10 +26,10 @@ Each item's detail is further down in this file (or the document named). IDs sta
 | 5 | P2 | ~~Professional keeps Lite~~ (built with P3+P4) | Only Professional features added, under a valid licence |
 | 6 | P5 | ~~Server URL in the app's Settings~~ (built, Mac test S-30) | The ALS base URL, changeable without regenerating |
 | 7 | P6 | ~~Security and sign-in~~ (built, Mac test S-32) | Detect ALS security; login, token on every call, 401 signs in again; branded window, password in the Keychain |
-| 8 | PD-1 | Page designer, phase 4 | The generated app shows the pages: parts stacked, linked, Open Order / Go to |
-| 9 | PD-2 | Canvas follow-ups | Parts' order follows the cards; page links drawn on All Pages; stale part XIBs removed |
+| 8 | PD-1 | Page designer, phase 4 | The generated app shows the pages: parts stacked, linked, Open Order / Go to; its navigation bar lists only the pages (the whole model inside) |
+| 9 | PD-2 | Canvas follow-ups | Parts' order follows the cards; page links drawn on All Pages; stale part XIBs removed; the pages reordered by dragging them in the list (dropped with the Objective-C, 2026-12-06) |
 | 10 | PD-3 | Filtering on pages | Fixed filters on parts and links; the user's filter at run time |
-| 11 | T-03 | Objective-C to FB toolbox | Port the Studio's `BeginCFunction` blocks (Pages view first) |
+| 11 | T-03 | Objective-C to FB toolbox | Port the Studio's `BeginCFunction` blocks (the Pages view done, 2026-12-06; the others next) |
 | 12 | G-1 | Git for generated apps | Git on / off, server URL in Settings, a repository per app (GitHub or Git Server) |
 | 13 | D-1 | User guide as a book | Markdown -> PDF, one book for Lite, one for Professional |
 | 14 | PDF-1 | PDF Designer with the Page Designer | ECM headless, the FB client, Save as PDF Template |
@@ -310,12 +310,14 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       built 2026-12-05). Redone to the author's nine points (2026-12-06, S-26): the Pages list on the left, the pages
       as cards on the canvas, Add Page... / Add Next Page... / Page Settings... (Opened from) on its right-click menu, a
       link between pages drawn from a card's circle. Next: phase 4, `App Pages.incl` from `Pages.json` (parts stacked,
-      linking, the focus, Go to) - a start page's driver with the search, the filter and the navigator, an opened page
+      linking, the focus, Go to; the navigation bar lists the pages only, never the entities, while the app keeps the
+      whole model - author, 2026-12-06) - a start page's driver with the search, the filter and the navigator, an opened page
       reached by the transition from the page that opens it (point 7); Show Page Flow Diagram in the Studio, Save as
       PDF Template; a part's stale XIBs removed when its page is renamed.
 - [ ] **Planning** - **Port the Studio's Objective-C to FB's toolbox** (author, 2026-12-05: FutureBasic and its Cocoa
-      toolbox before any Objective-C or C): `BeginCFunction` blocks in `Page Designer.incl` (the Pages view and the Add
-      Entity to Page sheet), `Rules Page.incl`, `Rules Model.incl`, `Licence Window.incl`, `Generate Progress.incl`,
+      toolbox before any Objective-C or C): `BeginCFunction` blocks in ~~`Page Designer.incl` (the Pages view and the Add
+      Entity to Page sheet)~~ (done 2026-12-06: PagesView.xib, PageEditor.xib, `Page Designer State.incl`, `Page
+      Editor.incl`, FB only; S-26), `Rules Page.incl`, `Rules Model.incl`, `Licence Window.incl`, `Generate Progress.incl`,
       `Branding.incl`. For each: what the toolbox covers (headers checked), ported; what it does not, kept with the gap
       named. The Pages work area's canvas is written in FB from the start (`design/Page Designer Design.md`).
 - [ ] **Planning** - **Filtering on pages** (author, 2026-12-05: "we could filter as well and we'll work on filtering at a

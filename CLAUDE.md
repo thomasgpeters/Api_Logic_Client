@@ -38,8 +38,10 @@ mode work without extra code).
   - `Generate Progress.incl` — Generate App's progress sheet (the steps ticked, a bar, Done when finished).
   - `Project Workspace.incl` — workspace folders (`<project>/`, `<project>/FBapp/`) and `Project.json` (project settings).
   - `Pages Model.incl` — the page designer's model (Professional): `Pages.json`, the parts, the associations proposed on a drop and between pages, the check; the FB port of `tools/pages_reference.py`.
-  - `Page Designer Canvas.incl` — the Pages view's work area (Professional): the pages as cards (a row per part; start page or opened from), connectors for the links between pages, cards moved, a link drawn from a card's circle, the right-click menu (Add Page..., Add Next Page..., Page Settings...); FB's toolbox only (a subclassed view), before `Page Designer.incl`, which it calls through `PagesDesigner...` C functions.
-  - `Page Designer.incl` — the Pages view (Professional, Project > Customize > Pages): the Pages list beside the canvas, picked together; the Add Entity to Page sheet (Add Page..., Add Next Page..., Add Entity to Page..., a double-click on a part: entity, Detail / List / Tiles / List with detail, navigator, follows, attributes, Opened from) and Page Settings; Cocoa, the model work called back in FB.
+  - `Page Designer State.incl` — the Pages view's one state (Professional): the pages, the page and part picked, the page focused, the line at the foot; every change through its fns, which save, check and post `PAGES_DID_CHANGE` - the list, the buttons and the canvas observe it.
+  - `Page Designer Canvas.incl` — the Pages view's canvas (the `ViewSC` in `PagesView.xib`): the pages as white cards (the title at the top right, the entities in bold; start page or opened from), connectors for the navigations, only the page focused and its navigations when one is; draws the state and observes it.
+  - `Page Editor.incl` — the Page editor, `PageEditor.xib`, a sheet: Add Page…, Add Entity…, Change Entity…, Page Details… (title, primary entity, opened from, shown as, navigation, follows, tags, attributes as checkboxes made in code); OK changes the state.
+  - `Page Designer.incl` — the Pages view (Professional, Project > Customize > Pages; `PagesView.xib`): the Pages list (not editable; a click focuses the page, a double-click opens Page Details…, right-click: Page Details…, Delete Page…), the buttons (Add Page…, Add Entity…, Show All), the canvas's mouse and right-click menu, the commands; FB and its Cocoa toolbox only (author, 2026-12-06).
   - `New Project.incl` — the New Project view (`NewProjectView.xib`): name + SQLite database → a project (the lite edition's catalyst); the ALS form is one button away.
   - `Project Settings.incl` — the Project Settings view (`ProjectSettingsView.xib`): the About text (≤ 250 chars, the app's `Credits.rtf`) and branding (logo, tag-line, copyright for the app shell).
   - `Rules Bridge.incl` — Import / Export Rules (declare_logic.py; still "coming") and `Studio Rules.incl` on Generate App, from `Rules.json` (rules that no longer fit the model written switched off).
@@ -241,6 +243,8 @@ These apply to hand-written code **and to everything the generator emits**.
   user's FB install. Generated projects contain only our own code.
 
 ## Workflow
+- **Show the work as a checklist** (author, 2026-12-06: "nice checklist, can you use that from now on?"): any piece of work
+  with more than one step gets the session's task checklist, one item per step, marked in progress and done as it goes.
 - **Nothing can be compiled here.** The author builds in FutureBasic on a Mac
   and pastes the Build Log or run-time alerts; treat those as the test results.
   Before handing over FB changes, run `tools/run_tests.sh` (lint, logic scenarios, every rule

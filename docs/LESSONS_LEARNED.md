@@ -130,6 +130,13 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    module's Kept fn (`LicenceKept`, `DataKept`) before `dispatchmain`, and read only those globals inside it (as
    `RulesAIHandler` does). Fixed in `API Interface.incl` and in the runtime's `App Data Professional.incl`, which
    had the same hand-off.
+8c. **"No pages are being added to the canvas"** (2026-12-06, the Studio's Pages view). The page showed in the Pages
+   list, never on the canvas: the list was Objective-C with its own copy of the pages, the canvas FB, reading them
+   back through C calls and redrawn only when the Objective-C remembered to call it; and the canvas was rebuilt with
+   the same tags each time the view opened. **Guard:** one state, kept in one place (`Page Designer State.incl`),
+   changed only through its fns, which post one notification that every view observes; views loaded once from a XIB,
+   never remade with the same tags; FB and its toolbox, not a second language holding state. An observer reads its tags
+   with its own window as FB's output window (entry 8a): the notification can come while a sheet is the output window.
 9. **A crash a little while after a click** (2026-11-27 `AppPageChooseRow`; 2026-11-28 `WebTableRefresh`). Replacing
    an object in a dictionary - also behind a setter such as `WebSetRows` - frees the old one; a variable still
    pointing at it reads freed memory. **Guard:** read what you need first, or copy (`ArrayWithArray`,
