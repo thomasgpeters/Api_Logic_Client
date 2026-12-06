@@ -64,6 +64,12 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    its line breaks as `\n`. Nothing here measured line length. **Guard:** `fblint` reports any line over 2000
    characters, in our sources and in the generated `App Pages.incl` (`check_app_pages.py` lints it); the generator
    appends one generated line per statement.
+9. **"Bad factor in expression ... 'gAppPartShown'" in the generated `App Associations.incl`** (2026-12-06). The
+   association code moved out of `App Pages.incl` into its own file, built before it; one of the globals it uses,
+   `gAppPartShown`, stayed declared in `App Pages.incl`'s globals - after its first use. `fblint` lints each file on its
+   own, so it saw nothing. **Guard:** a generated file declares every global it uses, or uses only those of a file
+   built before it; `check_app_pages.py` fails when `App Associations.incl` uses a global `App Pages.incl` declares.
+   When code moves to a new file, move its globals with it.
 
 ## Run time
 
