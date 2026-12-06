@@ -257,6 +257,11 @@ def dotted(node):
     return parts
 
 
+def truthy(node):
+    """A keyword's value that is a literal True (insert_parent=True); anything else not given is False."""
+    return isinstance(node, ast.Constant) and bool(node.value)
+
+
 def class_attr(node):
     """models.Customer.Balance / Customer.Balance -> ('Customer', 'Balance')"""
     parts = [p for p in dotted(node) if p != 'models']
@@ -292,6 +297,7 @@ def import_rules(source, model):
             continue
         kind, kw = func.attr, {k.arg: k.value for k in call.keywords}
         src = ast.get_source_segment(source, call)
+        before = len(rules)
         try:
             if kind in ('sum', 'count'):
                 parent, attr = class_attr(kw['derive'])
@@ -299,9 +305,18 @@ def import_rules(source, model):
                     child, child_attr = class_attr(kw['as_sum_of'])
                 else:
                     child, child_attr = class_name(kw['as_count_of']), None
+                if truthy(kw.get('insert_parent')):     # LogicBank 1.34.05/07: inserts a missing parent; ours does not
+                    raise Untranslatable('insert_parent=True: LogicBank for FutureBasic does not insert a missing parent')
                 lists = model.lists_to(parent, child)
                 role_name = kw.get('child_role_name')
                 list_name = role_name.value if isinstance(role_name, ast.Constant) and role_name.value else None
+                if list_name is not None and list_name not in [x['name'] for x in lists]:
+                    # LogicBank 1.34.10: the parent's list name, or the child's relationship name (as Rule.copy takes)
+                    role = next((r for r in model.roles_to(child, parent) if r['name'] == list_name), None)
+                    paired = [x for x in lists if role and x.get('fks') == role.get('fks')]
+                    if len(paired) != 1:
+                        raise Untranslatable(f'child_role_name {list_name!r}: neither a list of {parent} nor a relationship of {child}')
+                    list_name = paired[0]['name']
                 if list_name is None:
                     if len(lists) != 1:
                         raise Untranslatable(f'{parent} has {len(lists)} child lists of {child}: name one (child_role_name)')
@@ -332,6 +347,8 @@ def import_rules(source, model):
                 entity = class_name(kw['validate'])
                 msg = kw.get('error_msg')
                 message = msg.value if isinstance(msg, ast.Constant) else f'{entity} constraint failed'
+                if 'when_condition' in kw:              # LogicBank 1.34.09: checked only on the change that makes it True
+                    raise Untranslatable('a transition constraint (when_condition=): LogicBank for FutureBasic checks every change')
                 rule = new('constraint', entity, message=message, source=src)
                 body = lambda_body(kw.get('as_condition'))
                 if body is None:
@@ -351,6 +368,9 @@ def import_rules(source, model):
             else:
                 new('unknown', '?', source=src, enabled=False, note=f'Rule.{kind} is not supported')
         except Untranslatable as e:
+            if len(rules) == before:                    # refused before it was recorded: record it, never the rule before
+                entity, attr = class_attr(kw['derive']) if 'derive' in kw else (class_name(kw.get('validate') or kw.get('on_class')), None)
+                new(kind, entity, attr=attr, source=src)
             rules[-1]['enabled'] = False
             rules[-1]['note'] = f'Not translated: {e}. Rewrite it in FB, then switch it on.'
             if 'source' not in rules[-1]:
@@ -746,6 +766,21 @@ def self_test(db):
     ev = [r for r in rules if r['kind'] == 'commitEvent'][0]
     ok('event switched off with its Python kept', not ev['enabled'] and 'congratulate_sales_rep' in ev['source'], ev)
     ok('check: no problems in the enabled rules', check(rules, model) == [], check(rules, model))
+
+    # LogicBank 1.34.05 - 1.34.10: what the importer now refuses or accepts (switched off, the Python kept, a note)
+    newer = '''
+def declare_logic():
+    Rule.sum(derive=models.Customer.Balance, as_sum_of=models.Order.AmountTotal, child_role_name="Customer")
+    Rule.count(derive=models.Customer.UnpaidOrderCount, as_count_of=models.Order, insert_parent=True)
+    Rule.constraint(validate=models.Order, when_condition=lambda row: row.ShippedDate is not None,
+                    as_condition=lambda row: row.Freight is not None, error_msg="Freight before shipping", name="freight_check")
+    Rule.sum(derive=models.Customer.Balance, as_sum_of=models.Order.AmountTotal, child_role_name="NoSuchList")
+'''
+    nr = import_rules(newer, model)
+    ok('1.34.10: child_role_name may be the child\'s relationship name', nr[0]['enabled'] and nr[0]['list'] == 'OrderList', nr[0])
+    ok('1.34.05: insert_parent=True switched off, with the reason', not nr[1]['enabled'] and 'insert_parent' in nr[1]['note'], nr[1])
+    ok('1.34.09: a transition constraint switched off, with the reason', not nr[2]['enabled'] and 'when_condition' in nr[2]['note'], nr[2])
+    ok('1.34.10: an unknown child_role_name switched off', not nr[3]['enabled'] and 'NoSuchList' in nr[3]['note'], nr[3])
 
     bad = [dict(f, id='bad', attr='NoSuch'), dict(f, id='cyc1', attr='Discount', expression='fn NumberWithDouble( fn LogicDouble( logicRow, @"Amount" ) )'),
            dict(f, id='cyc2', expression='fn NumberWithDouble( fn LogicDouble( logicRow, @"Discount" ) )')]

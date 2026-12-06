@@ -616,6 +616,16 @@ events, upsert) - 70 scenarios and 20 rules proven in the Python reference; the 
 - [ ] **Planning** - LB-42: detect dependency cycles through aggregates at activation.
 - [ ] **Planning** - LB-40: round sums to the column's scale (decide).
 - [ ] **Planning** - Scenarios per rule and operation; keep `--prove` at 0 unproven.
+- [x] **Complete** - LogicBank 1.34.05 - 1.34.10 (2026-12-06, `design/Logic Engine Design.md` 4c): the Python
+      importer switches off what our engine does not do (insert_parent, transition constraints), takes
+      `child_role_name` in either form, and no longer switches off the rule before a refused one.
+- [ ] **Planning** - Transition constraints (LogicBank 1.34.09): a constraint with a `when` checked only on the change
+      that makes it true (a document's checks on completion); events with a `when`. Port to the FB importer too.
+- [ ] **Planning** - Rule names (1.34.06): an optional name on constraints and events, shown in the logic log and in a
+      constraint's failure; duplicate names on one entity refused at activation; `Rules.json` carries it.
+- [ ] **Planning** - insert_parent (1.34.05, 1.34.07): a sum / count that inserts its missing parent (a daily summary
+      row), reusing one inserted earlier in the same transaction; parents found by the relationship's columns.
+- [ ] **Planning** - Allocate (1.34.10 adds two-row allocations): a payment allocated across open installments.
 - [ ] **Planning** - Computed columns (`Customer.Balance`) need the rules: a plain app (empty `Rules.incl`) does not
       maintain them - App Builder could offer the sample's rules, or warn.
 
