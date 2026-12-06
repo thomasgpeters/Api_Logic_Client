@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Generated apps: "Control 102 does not exist in window 90" on Settings
+
+- Author's screenshot (Northwind, Lite): opening Settings... gave "Invalid tag. Control 102 does not exist in window
+  90 (ControlStringValue)". The `window` statement made Settings FB's output window, and the Category form (102: a
+  field) was read by tag there. Fixed in the runtime: the Settings window and the Sign In window hand output back to
+  the app's window once built, and set it to themselves only while reading their own controls
+  (`AppSettingsOutputBegin` / `End`, `AppSignInOutputMain`; `fn AppOutputWindow`, `AppSetOutputWindow`,
+  Application.incl).
+- Found on the way: `App Settings Server.incl` (Professional) had one `end fn` too many. `fblint` now reports an
+  `end fn` with no fn open (it finds that one in the old file and nothing else in 190 files). LESSONS 8a.
+- Generate App again (or Generate > Update Runtime and Templates) to give an app the new runtime. Not built on a
+  Mac yet.
+
 ## 2026-12-06 - LogicBank 1.34.10: what changed upstream, and the importer
 
 - Author: "python version of LogicBank is up to v1.34.10". Read its release notes, examples and tests (not its

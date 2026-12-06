@@ -174,9 +174,9 @@
                                             </popUpButtonCell>
                                         </popUpButton>
                                         <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lbl-022">
-                                            <rect key="frame" x="408" y="39" width="64" height="16" />
+                                            <rect key="frame" x="400" y="39" width="74" height="16" />
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" />
-                                            <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Postcode:" id="lbc-023">
+                                            <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Postcode:" id="lbc-023">
                                                 <font key="font" metaFont="system" />
                                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />

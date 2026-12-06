@@ -161,10 +161,12 @@ python3 tools/fblint.py ~/Library/Application\ Support/Api_Logic_Client/workspac
   2026-11-24: `index 0 beyond bounds for empty array` in `DataExecute`). Cast to `long` first.
   `fblint` reports the uncast form.
 - **Use the CF type names** (`CFStringRef`, `CFDictionaryRef`, `CFMutableArrayRef`, `CFURLRef`,
-  `CFDataRef`, `CFNumberRef`, …). The newer headers in FutureBasic_Documentation call them
-  deprecated in favour of `StringRef`, `DictionaryRef`, …, but the author's FutureBasic 7.0.38
-  does not know the newer names ("Unknown variable type … URLRef", 2026-11-24); the CF names
-  work in both. `fblint` reports the newer names. Prefer the Cocoa wrapper *functions* still: `DictionaryObjectForKey`, `MutableArrayAddObject`, … over `CFDictionaryGetValue`,
+  `CFDataRef`, `CFNumberRef`, …). FutureBasic 7.1.6 calls them deprecated in favour of `StringRef`,
+  `DictionaryRef`, … (a warning in the editor: "'CFStringRef' deprecated, use 'StringRef'"), but
+  FutureBasic 7.0.38 does not know the newer names ("Unknown variable type … URLRef", 2026-11-24);
+  the CF names build in both. **Decision (author, 2026-12-06): keep the CF names** - the free
+  modules are built by FB list members who may be on an older FB; the warnings are harmless.
+  `fblint` reports the newer names. Prefer the Cocoa wrapper *functions* still: `DictionaryObjectForKey`, `MutableArrayAddObject`, … over `CFDictionaryGetValue`,
   `CFArrayAppendValue`, …; `CFRelease` only what a `CF…Create` call returned.
 - **`ObjectRef` parameters need a cast** (`fn ObjectIsEqual( (ObjectRef)a, (ObjectRef)b )`): a CF
   value passed uncast makes clang warn. fblint reads the parameter types from the headers and

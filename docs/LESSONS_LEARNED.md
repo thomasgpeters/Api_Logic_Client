@@ -106,6 +106,12 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
 8. **"View does not exist ... tag 40100"** (2026-11-27). FB's tag functions look only in the current output window,
    which is not always the app's window when an event arrives. **Guard:** set the output window first
    (`WindowSetOutput`), or find the view across windows.
+8a. **"Control 102 does not exist in window 90" on opening Settings** (2026-12-06, a generated app). The `window`
+   statement makes the new window FB's output window, and it stays so: the app's Category form, read by tag a moment
+   later, was looked for in the Settings window. **Guard:** a window opened over the app's window hands output back
+   as soon as it is built (`fn AppOutputWindow` before, `AppSetOutputWindow` after), and reaches its own controls
+   between `AppSettingsOutputBegin` / `End` (App Settings Database / Server.incl, App Sign In.incl). The same code
+   had one `end fn` too many (App Settings Server.incl) - `fblint` now reports an `end fn` with no fn open.
 9. **A crash a little while after a click** (2026-11-27 `AppPageChooseRow`; 2026-11-28 `WebTableRefresh`). Replacing
    an object in a dictionary - also behind a setter such as `WebSetRows` - frees the old one; a variable still
    pointing at it reads freed memory. **Guard:** read what you need first, or copy (`ArrayWithArray`,
