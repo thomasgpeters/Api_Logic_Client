@@ -54,7 +54,12 @@ What this file is the reference for (the FB port lives in the Studio and the gen
     part_nibs( page, index )                 its XIBs: { "form": "Order Entry - Orders Form", "list": ... } (phase 3)
     part_constants( model, page, index )     its lines in Model Tags.incl: [ (name, tag), ... ]
     canvas_place( page, index )              the designer's canvas (2026-12-05): where a part's card is (x, y, w, h)
-    page_place( pages, index )               ...and a page's card on the All Pages canvas
+    page_place( pages, index )               ...and a page's card on the canvas (its parts listed as rows)
+    part_row_hit( card, page, x, y )         the part's row under a point in a page's card (-1: none)
+    opened_from( pages, title )              the links that open a page: [ (source page index, link index) ]
+    next_page_offer( model, source, entity, title )   how a new page could be opened from source (first = proposed)
+    set_opened_from( pages, title, source, link )     the page opened from source along link (None: a start page)
+    page_role( pages, index )                'start' (search, filter, navigation) or 'opened' (from another page)
     smart_anchors( a, b )                    where a connector meets two cards: the closest of 8 x 8 anchors (VCP's)
     canvas_hit( rects, x, y )                the card under a point (the last drawn is on top)
     relate( model, page, source, target )    a connector drawn from one part to another: the follows it gets
@@ -463,7 +468,8 @@ DISPLAY_NAMES = {'detail': 'Detail', 'list': 'List', 'tiles': 'Tiles', 'listDeta
 
 
 CARD_W, CARD_H, CANVAS_MARGIN, CARD_STEP_X, CARD_STEP_Y = 220, 72, 24, 260, 112
-PAGE_CARD_W, PAGE_CARD_HEAD, PAGE_CARD_ROW = 240, 44, 18
+PAGE_CARD_W, PAGE_CARD_HEAD, PAGE_CARD_ROW, PAGE_CARD_FOOT = 260, 46, 22, 16
+PAGE_STEP_X, PAGE_GAP_Y = 340, 56
 
 
 def _number(value):
@@ -493,16 +499,79 @@ def canvas_place(page, index):
     return (x, y, CARD_W, CARD_H)
 
 
+def page_card_height(page):
+    """A page's card: its title and how it is opened (the head), a row per part, room for its circle (the foot)."""
+    return PAGE_CARD_HEAD + PAGE_CARD_ROW * len(page.get('parts') or []) + PAGE_CARD_FOOT
+
+
 def page_place(pages, index):
-    """A page's card on the All Pages canvas: its own x, y, else three across."""
+    """A page's card on the canvas (author, 2026-12-06: "the items in the canvas are the pages"): its own x, y, else
+    three across, a row of cards below the tallest of the row above."""
     page = pages['pages'][index]
-    h = PAGE_CARD_HEAD + PAGE_CARD_ROW * len(page.get('parts') or [])
+    h = page_card_height(page)
     x, y = _number(page.get('x')), _number(page.get('y'))
     if x is None or y is None:
-        tallest = max([PAGE_CARD_HEAD + PAGE_CARD_ROW * len(p.get('parts') or []) for p in pages['pages']] or [PAGE_CARD_HEAD])
-        x = CANVAS_MARGIN + (index % 3) * (PAGE_CARD_W + 60)
-        y = CANVAS_MARGIN + (index // 3) * (tallest + 48)
+        tallest = max([page_card_height(p) for p in pages['pages']] or [PAGE_CARD_HEAD + PAGE_CARD_FOOT])
+        x = CANVAS_MARGIN + (index % 3) * PAGE_STEP_X
+        y = CANVAS_MARGIN + (index // 3) * (tallest + PAGE_GAP_Y)
     return (x, y, PAGE_CARD_W, h)
+
+
+def part_row_rect(card, k):
+    """Part k's row in a page's card."""
+    x, y, w, _ = card
+    return (x + 8, y + PAGE_CARD_HEAD + PAGE_CARD_ROW * k, w - 16, PAGE_CARD_ROW)
+
+
+def part_row_hit(card, page, x, y):
+    """The part whose row is under the point in the page's card; -1: none (the head, the foot, outside)."""
+    for k in range(len(page.get('parts') or [])):
+        rx, ry, rw, rh = part_row_rect(card, k)
+        if rx <= x <= rx + rw and ry <= y < ry + rh:
+            return k
+    return -1
+
+
+def page_handle(card):
+    """The small circle at the foot of a page's card that a link to the next page is drawn from: (x, y, w, h)."""
+    x, y, w, h = card
+    return (x + w / 2 - 6, y + h - 6, 12, 12)
+
+
+def opened_from(pages, title):
+    """The links that open the page titled title: [ (source page index, link index) ], in page order."""
+    found = []
+    for i, page in enumerate(pages.get('pages', [])):
+        for j, link in enumerate(page.get('links') or []):
+            if link.get('page') == title and page.get('title') != title:
+                found.append((i, j))
+    return found
+
+
+def page_role(pages, index):
+    """'start': no page opens it - its driver gets the search, the filter and the navigator in the generated app;
+    'opened': another page opens it (a page transition), its driver showing the record(s) passed (author, 2026-12-06)."""
+    return 'opened' if opened_from(pages, pages['pages'][index]['title']) else 'start'
+
+
+def next_page_offer(model, source, entity, title):
+    """How a new page titled title, entity its primary entity, could be opened from the page source: the model's
+    relationships from source's parts to entity, the proposed one first (page_associations)."""
+    return page_associations(model, source, {'title': title, 'parts': [{'entity': entity}]})
+
+
+def set_opened_from(pages, title, source, link):
+    """The page titled title is opened from the page titled source along link (an association from next_page_offer
+    or page_associations); source None: a start page. The designer keeps one way into a page: other links to it go."""
+    for page in pages.get('pages', []):
+        page['links'] = [l for l in (page.get('links') or []) if l.get('page') != title]
+    if source is None or link is None:
+        return
+    for page in pages['pages']:
+        if page['title'] == source:
+            chosen = dict(link)
+            chosen['page'] = title
+            page['links'].append(chosen)
 
 
 def _anchors(r):
@@ -996,9 +1065,39 @@ def run_tests():
     f, why = relate(model, cpage, 0, 2)
     check('relate: Customers and Order Details are not related directly', f is None and 'not related' in why, why)
     pp = {'pages': [cpage, {'title': 'B', 'parts': [{}, {}]}, {'title': 'C', 'parts': []}, {'title': 'D', 'parts': []}]}
-    check('page cards: three across, then a row below the tallest', page_place(pp, 0) == (24, 24, 240, 98)
-          and page_place(pp, 2) == (624, 24, 240, 44) and page_place(pp, 3) == (24, 170, 240, 44),
+    check('page cards: three across, then a row below the tallest', page_place(pp, 0) == (24, 24, 260, 128)
+          and page_place(pp, 2) == (704, 24, 260, 62) and page_place(pp, 3) == (24, 208, 260, 62),
           [page_place(pp, i) for i in range(4)])
+    card = page_place(pp, 0)
+    check('a page card: the part under the pointer (rows of 22 under the head of 46)',
+          part_row_hit(card, cpage, 40, 24 + 46 + 5) == 0 and part_row_hit(card, cpage, 40, 24 + 46 + 22 * 2 + 21) == 2
+          and part_row_hit(card, cpage, 40, 30) == -1 and part_row_hit(card, cpage, 40, 24 + 46 + 22 * 3 + 2) == -1)
+    check('a page card: its circle at the middle of its foot', page_handle(card) == (148.0, 146, 12, 12), page_handle(card))
+
+    # the flow (author, 2026-12-06): pages added on the canvas, each opened from the one before along the model
+    flow = {'pages': []}
+    flow['pages'].append({'title': 'Customers', 'parts': [{'entity': 'Customers', 'display': 'detail', 'follows': None}], 'links': []})
+    offer = next_page_offer(model, flow['pages'][0], 'Orders', 'Orders')
+    check('next page: Customers -> Orders proposed along the model (the customer\'s orders, 1 : n)',
+          offer and offer[0]['how'] == 'children' and offer[0]['fromPart'] == 0 and offer[0]['page'] == 'Orders'
+          and offer[0]['cardinality'] == 'oneToMany', offer[:1])
+    flow['pages'].append({'title': 'Orders', 'parts': [{'entity': 'Orders', 'display': 'detail', 'follows': None}], 'links': []})
+    set_opened_from(flow, 'Orders', 'Customers', offer[0])
+    check('the first page is the start page; the next is opened from it',
+          page_role(flow, 0) == 'start' and page_role(flow, 1) == 'opened' and opened_from(flow, 'Orders') == [(0, 0)])
+    offer = next_page_offer(model, flow['pages'][1], 'Order Details', 'Lines')
+    check('next page: Orders -> Order Details proposed (the order\'s lines)', offer and offer[0]['how'] == 'children', offer[:1])
+    flow['pages'].append({'title': 'Lines', 'parts': [{'entity': 'Order Details', 'display': 'list', 'follows': None}], 'links': []})
+    set_opened_from(flow, 'Lines', 'Orders', offer[0])
+    check('the flow passes the check', check_pages(model, flow) == [], check_pages(model, flow))
+    set_opened_from(flow, 'Lines', 'Customers', next_page_offer(model, flow['pages'][0], 'Order Details', 'Lines')[0]
+                    if next_page_offer(model, flow['pages'][0], 'Order Details', 'Lines') else None)
+    check('opened from another page: one way in, the old link gone', len(opened_from(flow, 'Lines')) <= 1
+          and not flow['pages'][1]['links'], flow['pages'][1]['links'])
+    set_opened_from(flow, 'Lines', None, None)
+    check('opened from none: a start page again', page_role(flow, 2) == 'start' and opened_from(flow, 'Lines') == [])
+    check('Categories and Customers: no way from one to the other', next_page_offer(model, {'title': 'Categories',
+          'parts': [{'entity': 'Categories'}]}, 'Customers', 'Customers') == [])
 
     print(f'pages_reference: {failed} failed')
     return failed
