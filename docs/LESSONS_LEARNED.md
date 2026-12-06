@@ -112,6 +112,11 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    as soon as it is built (`fn AppOutputWindow` before, `AppSetOutputWindow` after), and reaches its own controls
    between `AppSettingsOutputBegin` / `End` (App Settings Database / Server.incl, App Sign In.incl). The same code
    had one `end fn` too many (App Settings Server.incl) - `fblint` now reports an `end fn` with no fn open.
+   **Again the same day, "window 91"** (the Sign In window, a Professional app): the hand-back at open was not enough -
+   a server's answer arrived while Sign In was FB's output window and the page read its field. **Guard, at the source:**
+   every answer of the data layer reaches the pages with the app's window as the output window (`AppDataAnswer` in
+   App Data Lite / Professional.incl, `gAppDataOutputWindow` set by App Shell.incl), the window before put back after.
+   Any code that runs later (a network answer, a timer) and reads controls by tag sets the output window first.
 8b. **A crash in `ObjectIsKindOfClass` right after a server answered** (2026-12-06, the Studio's running-server
    Create: `ServerLoginNext`, EXC_BREAKPOINT, pointer authentication trap). The URL session's handler parsed the JSON
    on the network's thread and handed it to the main thread in `dispatchmain`; nothing kept it, so it was freed

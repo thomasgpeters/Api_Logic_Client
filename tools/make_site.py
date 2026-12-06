@@ -153,6 +153,23 @@ SMALL_EXAMPLES = [
                   ('README.md', 'how it works, the rules, and where each setting is in Interface Builder')],
      'how': 'Unzip, open Responsive Window.fb in FutureBasic and run it: a single-file build, no project. '
             'FB finds Window.xib beside it. Then resize the window.'},
+    {'folder': 'src/OutputWindowExample', 'slug': 'output-window', 'zip': 'Output-Window-Example',
+     'title': 'Output Window',
+     'blurb': "Which window FB's tag functions look in, shown with three XIB windows - and a four-function include "
+              'that names the window, so a read never lands in the wrong one.',
+     'lead': "FB's tag functions look for a tag in one window: the output window. Open a second window and a read "
+             'by tag can find the wrong field, or none. Three small windows show it, and an include fixes it.',
+     'shows': ["A read that gets another window's field with the same tag - with no error",
+               'A read that stops with "Control 10 does not exist in window 3"',
+               "The same reads from a timer, as a server's answer would run",
+               'The output window shown after every event',
+               'The fix: name the window for the call, then put the one before back'],
+     'contents': [('Output Window.fb', 'the page: three windows, six buttons, the reads'),
+                  ('Output Window.incl', 'the fix: OutputWindowBegin / End, OutputWindowStringValue, OutputWindowSetStringValue'),
+                  ('Main.xib, Inspector.xib, Settings.xib', 'the three windows'),
+                  ('README.md', 'what the output window is, the steps to try, and the habit')],
+     'how': 'Unzip, open Output Window.fb in FutureBasic and run it: a single-file build, no project. '
+            'FB finds the include and the XIBs beside it. Then follow the steps in the README.'},
 ]
 SAMPLES = [('Telecom', 'A mobile carrier\'s travel plans, priced from its roaming agreements.'),
            ('Customs', 'Automated customs clearance, set in Bermuda: duty, risk lanes, release and the port gate.'),

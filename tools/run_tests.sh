@@ -181,6 +181,7 @@ done
 run "generated pages: App Pages.incl, as AppPagesSource writes it, lints with the runtime and templates" python3 "$here/tools/check_app_pages.py" "$docs"
 run "Studio XIBs: responsive window design - buttons float right, fields scale, the logo floats left" python3 "$here/tools/check_xib_layout.py"
 run "Responsive Window example: its XIB follows the same rules" python3 "$here/tools/check_xib_layout.py" "$here/src/ResponsiveWindowExample/Window.xib"
+run "Output Window example: its three XIBs follow the same rules" python3 "$here/tools/check_xib_layout.py" "$here/src/OutputWindowExample/Main.xib" "$here/src/OutputWindowExample/Inspector.xib" "$here/src/OutputWindowExample/Settings.xib"
 run "model diagram: the ERD page draws the model and rules, opens / closes, drags, selects" python3 "$here/tools/check_erd_page.py" "$db"
 
 echo

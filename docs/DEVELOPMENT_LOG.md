@@ -6,6 +6,23 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Output Window example: which window FB's tag functions look in
+
+- Author: "make a small demo on how the window selection works with two or three xibs", "one page, plus the include,
+  plus the xibs and a readme". `src/OutputWindowExample/`: `Output Window.fb` (the page), `Output Window.incl`
+  (`OutputWindowBegin` / `End`, `OutputWindowStringValue`, `OutputWindowSetStringValue`), `Main.xib`, `Inspector.xib`
+  (a field with tag 10 too: the naive read gets its text, no error), `Settings.xib` (no tag 10: FB's Invalid tag
+  alert), a README with the steps and how the generated apps apply the same rule. Reads now and from a 2-second
+  timer (a server's answer). XIBs checked by `check_xib_layout.py` in run_tests.sh. Not built on a Mac yet.
+
+## 2026-12-06 - Generated apps: "Control 102 does not exist in window 91" with Sign In open
+
+- Author's screenshot (MyNW, Professional): the Sign In window (91) was FB's output window when a server answer
+  reached the Category page, which reads its fields by tag. Fixed where every answer passes: `AppDataAnswer` (App
+  Data Lite.incl and Professional.incl) makes the app's window the output window while the page handles the answer
+  and puts the one before back; App Shell.incl names that window (`gAppDataOutputWindow`). LESSONS 8a. Generate App
+  again. Not built on a Mac yet.
+
 ## 2026-12-06 - Running-server Create: the relationships from the server's admin.yaml
 
 - Author: "we're not getting the relationships using the /metadata URL", then the admin.yaml their server serves at
