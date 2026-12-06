@@ -1,7 +1,7 @@
 #!/bin/sh
 # Every check that runs without a Mac, in one go - see docs/TESTING.md.
 #
-#     tools/run_tests.sh [path to FutureBasic_Documentation]
+#     tools/run_tests.sh [--only TEXT] [path to FutureBasic_Documentation]
 #
 # Default: the FutureBasic_Documentation clone beside this repository. It provides the
 # toolbox headers (for fblint) and the Northwind database (for the logic scenarios); the
@@ -13,8 +13,10 @@ usage() {
 tools/run_tests.sh - every App Builder for FutureBasic check that runs without a Mac
 
 Usage:
-    tools/run_tests.sh [path to FutureBasic_Documentation]
+    tools/run_tests.sh [--only TEXT] [path to FutureBasic_Documentation]
     tools/run_tests.sh --help
+
+    --only TEXT   only the checks whose title contains TEXT (testharness.json runs each group this way)
 
 Runs, in order:
     1. fblint on src/ (and on Test_Xib_View when it is cloned beside this repository)
@@ -37,6 +39,8 @@ HELP
 case "${1:-}" in
     -h|--help|help) usage; exit 0 ;;
 esac
+only=""
+if [ "${1:-}" = "--only" ]; then only=${2:-}; shift 2 || shift $#; fi
 
 here=$(cd "$(dirname "$0")/.." && pwd)
 docs=${1:-"$here/../FutureBasic_Documentation"}
@@ -45,7 +49,10 @@ headers="$docs/Toolboxes/Headers"
 db="$docs/nw/database/db.sqlite"
 status=0
 
+ran=0
 run() {
+    case "$1" in *"$only"*) ;; *) return 0 ;; esac
+    ran=$((ran + 1))
     echo
     echo "== $1"
     shift
@@ -185,5 +192,6 @@ run "Output Window example: its three XIBs follow the same rules" python3 "$here
 run "model diagram: the ERD page draws the model and rules, opens / closes, drags, selects" python3 "$here/tools/check_erd_page.py" "$db"
 
 echo
-if [ $status -eq 0 ]; then echo "run_tests: all passed"; else echo "run_tests: FAILURES above"; fi
+if [ $ran -eq 0 ]; then echo "run_tests: no check's title contains '$only'"; status=1; fi
+if [ $status -eq 0 ]; then echo "run_tests: all passed ($ran)"; else echo "run_tests: FAILURES above"; fi
 exit $status

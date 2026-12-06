@@ -189,6 +189,11 @@ which replace the palette, the parts table and the This Page / All Pages switch 
 - **The canvas is white** (black in dark mode, `StudioContentNSColor`); **a card** is white with a thin border and
   round corners, the page's name at its **top right**, how it is opened at the left, **the entities in bold** (author,
   2026-12-06). Navigations are solid accent connectors; the one being drawn is dashed.
+- **Cards stay where they are put** (author, 2026-12-06: "move the tiles on the canvas, and arrange them, so they stay
+  in place for the next time that canvas is open for that project"): a card follows the mouse (only the canvas draws
+  while it moves; the list and the file wait for the mouse to go up), is dropped on the canvas's grid (very light dots, 20 points apart; author: "very lite dots in a grid"), and its `x`, `y`
+  are saved with its page in `Pages.json`. A page with no place yet gets its default place written the first time the
+  canvas shows it, so adding or removing a page moves no other card. Past the visible edge the canvas scrolls.
 - **A click on a page** (in the list or on the canvas) picks it and **shows only that page and its navigations** (the
   pages it opens and is opened from); **Show All** (the button, the line under the cards, the right-click menu) shows
   every page again.

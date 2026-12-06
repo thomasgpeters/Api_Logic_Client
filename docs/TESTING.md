@@ -16,6 +16,10 @@ tools/run_tests.sh
 (or `tools/run_tests.sh <path to FutureBasic_Documentation>` when it is somewhere else;
 `--help` explains the options. Every tool in `tools/` takes `--help`.)
 
+`tools/run_tests.sh --only TEXT` runs only the checks whose title contains TEXT. The Imagery Testing Harness
+(`testing-harness/`) uses it: this repository's `testharness.json` makes it the **App Builder Testing Suite**, 19 cases
+in categories (Lint, Unit, UI, Database, Integration, End-to-end), each run from one screen with its PASS / FAIL as it goes.
+
 | Check | What it proves | Passing |
 |---|---|---|
 | `fblint` on `src/` (and Test_Xib_View beside this repo) | every FB file follows `reference/FB Coding Rules.md`: typed fns, comments, CR endings, toolbox names and argument counts, keywords as names, `for … in`, block balance, build order | `0 problems` |
