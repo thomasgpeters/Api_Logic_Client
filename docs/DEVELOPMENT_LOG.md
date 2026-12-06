@@ -6,6 +6,16 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - A Professional app of designed pages carries only their XIBs
+
+- Author: "In Professional generated apps, there is no need to generate unused XIBs, only need the ones that are built
+  in Page Designer pages." `XibDesignedPagesUsed` (XIB Generator.incl: a page's driver has its XIBs - the same test
+  that makes App Pages.incl's pages the designed ones) decides; then the entities' `<Entity>Form.xib` / `List.xib` are
+  not written, are removed from FBapp/ when an earlier Generate App left them, and are not listed in data.fbproj. Their
+  tag constants stay in Model Tags.incl: a binding's `...At` functions count a control's tag from the entity's.
+- Author: a Professional app should be repointed at another API Logic Server of the same model - it is: the app's
+  Settings... (Command-,), `App Settings Server.incl` (2026-12-05); S-34 step 9 now checks it with a designed app.
+
 ## 2026-12-06 - A designed page's following part stays empty: logging to find out why
 
 - Author's Professional app (page Invoice: Order as a Detail with navigation, OrderDetail as a List following it,

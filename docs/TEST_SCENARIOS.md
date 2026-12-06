@@ -282,14 +282,15 @@ Before: A project open (Northwind).
 ### S-34 A Professional app shows the pages designed
 Purpose: The generated app's navigation bar lists only the pages designed (author, 2026-12-06: "they only need to see the Pages in the left hand navigation, not like the lite edition"); each page stacks its parts, those that follow the driver filled from its record (PD-1, phase 4).
 Before: S-31's Professional project (Northwind on API Logic Server); in its Pages view one page, Order Entry: Order (Detail, with navigation), then Add Entity... Order Detail (List, follows Order: the order's lines) and Add Entity... Customer (Detail, follows Order: the order's customer).
-1. Generate Professional App; build and run the app. -> The Build Log has no errors. The navigation bar has one item, Order Entry (no Category, Customer, ... items); the app's model is whole (Model.json lists every entity).
+1. Generate Professional App; build and run the app. -> The Build Log has no errors. The navigation bar has one item, Order Entry (no Category, Customer, ... items); the app's model is whole (Model.json lists every entity). FBapp/'s project lists only the parts' XIBs ("Order Entry - Order Form.xib", ...): no <Entity>Form.xib or <Entity>List.xib, and none left in FBapp/ from an earlier Generate App.
 2. Look at the page. -> Three cards, top to bottom: the Order's Details, the Order Detail List filling the space between, the Customer's Details at the bottom. The footer: "Order Entry 1 of 830" (the orders the server has).
 3. Click Next in the footer. -> The next order in its card; the List shows that order's lines only; the Customer card shows that order's customer.
 4. Click a line in the Order Detail List. -> The line is chosen; nothing else changes (no part follows the lines).
 5. Resize the window: taller, shorter, wider. -> The cards span the width; the Order card stays at the top, the Customer card at the bottom, the List takes the height gained or lost.
 6. Change the order's Freight, Save. -> "Saved."; the order keeps its lines and customer. Search (the toolbar) for an order: the navigator moves over the orders found; the parts follow each.
 7. Add a page Customers (Customer, List with detail) in the Pages view; Generate App, build, run. -> Two items, Order Entry and Customers, in the Pages list's order; Customers shows its List above its Form with the divider and the Grid / Tiles switch, as a Lite page does.
-8. Delete Pages.json in the project (or open a Professional project with no pages) and Generate App. -> A page per entity again, as in a Lite app.
+8. Delete Pages.json in the project (or open a Professional project with no pages) and Generate App. -> A page per entity again, as in a Lite app (the entities' XIBs written and listed again).
+9. In the app, App menu > Settings... (Command-,). -> The API Logic Server's address; type another server of the same model, Use: the page asks it for its records. Default: back to the server the app was generated for.
 
 ## A. Studio for FB: first launch and licence
 
