@@ -117,6 +117,12 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    every answer of the data layer reaches the pages with the app's window as the output window (`AppDataAnswer` in
    App Data Lite / Professional.incl, `gAppDataOutputWindow` set by App Shell.incl), the window before put back after.
    Any code that runs later (a network answer, a timer) and reads controls by tag sets the output window first.
+   **And a third time, still "window 91":** not an answer at all - typing in Sign In's User field. App Toolbar.incl
+   watches `NSControlTextDidChangeNotification` from every window, and its handler asks the pages whether the Form has
+   a change (`AppPageFormRecord`: every field read by tag) while Sign In is the output window. **Guard:** look for
+   every path into tag reads, not only the one in the report - notifications (`object:nil`), `on dialog` for other
+   windows' events, timers, answers. The generated `AppPageFormRecord` and `AppPagesDoDialog` now run between
+   `AppOutputBegin` / `AppOutputEnd` (App Data Lite / Professional.incl), as `AppDataAnswer` does.
 8b. **A crash in `ObjectIsKindOfClass` right after a server answered** (2026-12-06, the Studio's running-server
    Create: `ServerLoginNext`, EXC_BREAKPOINT, pointer authentication trap). The URL session's handler parsed the JSON
    on the network's thread and handed it to the main thread in `dispatchmain`; nothing kept it, so it was freed
