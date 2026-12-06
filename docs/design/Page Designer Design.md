@@ -72,7 +72,7 @@ One sheet, **Add Entity to Page**, does every addition:
 │ Entity       [ Orders               ▾ ]        (the primary entity first)│
 │ Shown as     [ Detail ▾ ]  Detail · List · Tiles · List with detail      │
 │ [x] Navigation: first, previous, next, last    (Detail only)            │
-│ Follows      [ Customers to Orders (1 : n) ▾ ]  (not on the first part)  │
+│ Association  [ Customers to Orders (1 : n) ▾ ]  (not on the first part)  │
 │ Attributes   [x] OrderID   (key: always on the page, read-only)          │
 │              [x] CustomerID                                              │
 │              [ ] ShipVia          ...            [All] [None]            │
@@ -134,7 +134,7 @@ which replace the palette, the parts table and the This Page / All Pages switch 
 │ Order            │ │ ┃ Start page: search, filter,  ┃ ─ ─ ─ ─ ─ ─ ─ ─ ─ ▶ │ Opened from Customer Orders│ │
 │                  │ │ ┃ • Customers · Detail with    ┃                     │ • Orders · Detail · drives │ │
 │                  │ │ ┃   navigation · drives the page┃                     │ • Order Details · List ·   │ │
-│                  │ │ ┃ • Orders · List · follows    ┃                     │   follows Orders  1 : n    │ │
+│                  │ │ ┃ • Orders · List · associated ┃                     │   association: Orders 1 : n│ │
 │                  │ │ ┃   Customers  1 : n           ┃                     └────────────○──────────────┘ │
 │                  │ │ ┗━━━━━━━━━━━━━━○━━━━━━━━━━━━━━━┛                                                  │
 └──────────────────┘ └──────────────────────────────────────────────────────────────────────────────┘

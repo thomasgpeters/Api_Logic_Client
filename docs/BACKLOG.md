@@ -301,6 +301,8 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
 
 ## Waiting on the author
 
+- [ ] RB-1 (Rules section): brainstorm importing an ALS project's rules - the questions are listed there.
+
 - [ ] **Doing** - **The page designer** (author, 2026-11-27; Professional; `design/Page Designer Design.md`): phase 1
       (`tools/pages_reference.py`) and 2a (`Pages Model.incl`) done; 2b, the Pages view, built (2026-11-28), not yet on a
       Mac (S-26). Phase 3, the XIBs and tags per part and the bindings' `...At` functions, built (2026-12-05, branch
@@ -614,6 +616,23 @@ events, upsert) - 70 scenarios and 20 rules proven in the Python reference; the 
 - [ ] **Doing** - The rules bridge in FB: `Rules.json` check and `Studio Rules.incl` (2026-11-29, with the Rules page;
       S-24).
 - [ ] **Planning** - `declare_logic.py` import / export in FB (a small parser for LogicBank's `Rule.*(...)` calls).
+- [ ] **Brainstorm** - RB-1: the rules of an API Logic Server project, imported when the Studio points at it (author,
+      2026-12-06: "when an AppBuilder user points to an ApiLogicServer to generate an app, we should also be able to
+      import the business rules at the same time. Although, that relates to having rules in lite edition."). Today a
+      Lite app's rules are the Rules page's (`Rules.json` -> `Studio Rules.incl`) and the developer's `Rules.incl`; a
+      Professional app has none (the server runs `declare_logic.py`); Import Rules... is a stub (`Rules Bridge.incl`),
+      the working reference `tools/rules_bridge.py import`. The ALS project is already copied into `<project>/ALS
+      Model/`, so `logic/declare_logic.py` is at hand. To decide together:
+      - Who owns a rule once imported: the ALS project (read-only in the Studio, re-imported on Refresh Model) or the
+        Studio (`Rules.json`, exported back)? Both edited is two sources of truth.
+      - Professional: imported rules only shown and checked (the server enforces them), or also run in the app as a
+        preview before the save goes out (the backlog's "client previews the rules locally")?
+      - Lite from an ALS project: the same rules run in the app on SQLite - one model, two editions, the rules the same.
+      - Rules that cannot be translated (a Python function, a library call): kept switched off with why, or left out?
+      - Rules written in the Studio for a Professional project: exported into `declare_logic.py` (and who deploys it)?
+      - Automatic on Open ALS Project / Refresh Model, or a command (Import Rules...) the user runs?
+      - Imagery LogicBank Studio is the system of record for rules in the C++ suite: does App Builder read its
+        Rules.json / sign-offs instead of the ALS file?
 - [ ] **Planning** - Derived attributes stored or in memory (`design/Derived Attributes Design.md`): the two open
       questions first.
 - [ ] **Planning** - Recompute command: rebuild stored sums / counts from the data.

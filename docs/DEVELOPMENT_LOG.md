@@ -6,6 +6,31 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - A Professional app of designed pages carries only their XIBs
+
+- Author: "In Professional generated apps, there is no need to generate unused XIBs, only need the ones that are built
+  in Page Designer pages." `XibDesignedPagesUsed` (XIB Generator.incl: a page's driver has its XIBs - the same test
+  that makes App Pages.incl's pages the designed ones) decides; then the entities' `<Entity>Form.xib` / `List.xib` are
+  not written, are removed from FBapp/ when an earlier Generate App left them, and are not listed in data.fbproj. Their
+  tag constants stay in Model Tags.incl: a binding's `...At` functions count a control's tag from the entity's.
+- Author: a Professional app should be repointed at another API Logic Server of the same model - it is: the app's
+  Settings... (Command-,), `App Settings Server.incl` (2026-12-05); S-34 step 9 now checks it with a designed app.
+
+## 2026-12-06 - A designed page's following part stays empty: logging to find out why
+
+- Author's Professional app (page Invoice: Order as a Detail with navigation, OrderDetail as a List following it,
+  "Order to OrderDetail (OrderId) (1 : n), from part 1"): the Order shows, the Order Detail List stays empty, and the
+  Order's Customer and Employee Dropdowns are empty too. Pages.json holds the link; the generator, Page Links.incl and
+  the generated code read correctly here, so the fault cannot be seen without the app's own account.
+- Words (author: "Label should read as Association, and generated code should be Association too ... an important
+  distinction between relationships that come from the model, and apps that are generated with ... associations"):
+  the Page Editor's Follows is now **Association**, a card's row says "association with Order  1 : n", and the
+  generated App Pages.incl says AppPageAssociations, AppPartsAssociated, AppPageAssociatesEntity (each entry's
+  earlier part under "from"). Pages.json keeps its key "follows" (projects saved already, pages_reference.py).
+- Logging (gated on isLoggingOn): App Data Professional logs each request sent, each response (status, total) and each
+  answer handed to the pages (records or message); the generated AppPartsFollow logs a following part's pick (its entity,
+  how, keys, how many records of how many, and the record it follows).
+
 ## 2026-12-06 - FB's 2000-character line limit (Generate App's source)
 
 - Author's build: "Translation aborted - line length limit exceeded. File: App Generator.incl Line: 578. Maximum

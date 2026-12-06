@@ -11,7 +11,7 @@ building for two entities (Customer, Order): each MutableStringAppendString, Str
 and the loop over the model's entities. It writes the result into a temporary project with the
 real runtime (src/Runtime) - once as a Lite app, once as a Professional one -, the app templates (src/Templates/App) and bindings written as Binding Generator.incl writes them (with a page part's call),
 then runs fblint on it - a page per entity (Lite and Professional) and the pages designed (Professional: a driver and
-the parts that follow it, the navigation bar listing only the pages) - so a generated call to a function that does not exist, a keyword used
+the parts associated with it, the navigation bar listing only the pages) - so a generated call to a function that does not exist, a keyword used
 as a name or an unbalanced block fails here instead of in the author's build.
 """
 import re,os,shutil,sys,subprocess,tempfile
@@ -43,13 +43,13 @@ def finish(spec):
     spec['views']=views(spec['cards']); spec['gaps']=str(len(spec['cards'])-1)
     spec['driverForm']=spec['parts'][0]['form']; spec['driverTable']=spec['parts'][0]['table']
     return spec
-def part(entity,form,table,n): return {'entity':entity,'form':form,'table':table,'number':str(n),'follower':'1' if n>0 else ''}
+def part(entity,form,table,n): return {'entity':entity,'form':form,'table':table,'number':str(n),'associated':'1' if n>0 else ''}
 # as App Generator.incl's AppEntitySpecs makes them: one page per entity, its List above its Form
 def entity_specs():
     out=[]
     for i,r in enumerate(res):
         n,p=r['name'],pre(r['name'])
-        out.append(finish({'title':n+'s','icon':'person.2','entity':n,'search':SEARCH,'followers':'','tiles':tiles(i),'tilesList':f'_{p}List',
+        out.append(finish({'title':n+'s','icon':'person.2','entity':n,'search':SEARCH,'associations':'','tiles':tiles(i),'tilesList':f'_{p}List',
             'splitList':f'_{p}List','splitForm':f'_{p}View','parts':[part(n,f'_{p}View',f'_{p}ListTable',0)],
             'cards':[card('list',p,r['listNib'],n+'s List',LIST_MASK),card('form',p,r['formNib'],n+'s Details',BOTTOM_MASK)]}))
     return out
@@ -57,14 +57,14 @@ def entity_specs():
 # (List with detail, the parent), every Order (List, not linked) - and "Customers" (one List with detail)
 def designed_specs():
     entry=finish({'title':'Order Entry','icon':'doc.text','entity':'Order','search':SEARCH,'tiles':'','tilesList':'','splitList':'','splitForm':'',
-        'followers':'@{ @"part":@"1", @"entity":@"Customer", @"follows":@"0", @"how":@"parent", @"fks":@[ @"CustomerId" ], @"parentKeys":@[ @"Id" ], @"form":@"1", @"list":@"1" }, '
-                    '@{ @"part":@"2", @"entity":@"Order", @"follows":@"0", @"how":@"all", @"fks":@[], @"parentKeys":@[], @"form":@"", @"list":@"1" }',
+        'associations':'@{ @"part":@"1", @"entity":@"Customer", @"from":@"0", @"how":@"parent", @"fks":@[ @"CustomerId" ], @"parentKeys":@[ @"Id" ], @"form":@"1", @"list":@"1" }, '
+                    '@{ @"part":@"2", @"entity":@"Order", @"from":@"0", @"how":@"all", @"fks":@[], @"parentKeys":@[], @"form":@"", @"list":@"1" }',
         'parts':[part('Order','_orderEntryOrderView','',0),part('Customer','_orderEntryCustomerView','_orderEntryCustomerListTable',1),part('Order','','_orderEntryOrder2ListTable',2)],
         'cards':[card('form','orderEntryOrder','Order Entry - Order Form','Orders Details',TOP_MASK),
                  card('list','orderEntryCustomer','Order Entry - Customer List','Customers List',LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin'),
                  card('form','orderEntryCustomer','Order Entry - Customer Form','Customers Details','NSViewWidthSizable + NSViewMinYMargin + NSViewMaxYMargin'),
                  card('list','orderEntryOrder2','Order Entry - Order 2 List','Orders List',LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin')]})
-    cust=finish({'title':'Customers','icon':'person.2','entity':'Customer','search':SEARCH,'followers':'','tiles':tiles(1),'tilesList':'_customersCustomerList',
+    cust=finish({'title':'Customers','icon':'person.2','entity':'Customer','search':SEARCH,'associations':'','tiles':tiles(1),'tilesList':'_customersCustomerList',
         'splitList':'_customersCustomerList','splitForm':'_customersCustomerView','parts':[part('Customer','_customersCustomerView','_customersCustomerListTable',0)],
         'cards':[card('list','customersCustomer','Customers - Customer List','Customers List',LIST_MASK),card('form','customersCustomer','Customers - Customer Form','Customers Details',BOTTOM_MASK)]})
     return [entry,cust]
@@ -277,8 +277,8 @@ for edition,mode,specs in RUNS:
         ok=navs==['Order Entry','Customers']
         print(('PASS' if ok else 'FAIL')+'  the navigation bar lists only the pages: '+', '.join(navs))
         if not ok: failed+=1
-        ok='if ( pageIndex == 0 ) then followers = @[ @{ @"part":@"1"' in pages and 'fn CustomerRecordToFormAt( aRecord, _orderEntryCustomerView )' in pages
-        print(('PASS' if ok else 'FAIL')+'  the parts that follow the driver are filled from it')
+        ok='if ( pageIndex == 0 ) then associations = @[ @{ @"part":@"1"' in pages and 'fn CustomerRecordToFormAt( aRecord, _orderEntryCustomerView )' in pages
+        print(('PASS' if ok else 'FAIL')+'  the parts associated with the driver are filled from it')
         if not ok: failed+=1
     for f in files:
         shutil.copy(R+'Runtime/'+f,E)
