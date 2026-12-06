@@ -22,9 +22,12 @@ if len(sys.argv)>1 and sys.argv[1] in ('-h','--help'):
 DOCS=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'..','FutureBasic_Documentation')
 if not os.path.isdir(DOCS): DOCS=os.path.join(ROOT,'..','futurebasic_documentation')
 gen=open(os.path.join(ROOT,'src','AppBuilder','App Generator.incl'),newline='').read().replace('\r','\n')
-src=gen[gen.index('local fn AppPagesSource('):]
-src=src[:src.index('\nend fn = s\n')+len('\nend fn = s')]
-body=src[src.index('long               index')+len('long               index'):src.rindex('end fn = s')]
+def source_body(name):
+    src=gen[gen.index('local fn '+name+'('):]
+    src=src[:src.index('\nend fn = s\n')+len('\nend fn = s')]
+    return src[src.index('long               index')+len('long               index'):src.rindex('end fn = s')]
+body=source_body('AppPagesSource')
+assoc_body=source_body('AppAssociationsSource')     # App Associations.incl: written beside App Pages.incl
 if '@"Page Links.incl"' not in gen: print('FAIL  Page Links.incl is not in the runtime the generator copies'); sys.exit(1)
 D=tempfile.mkdtemp()
 os.makedirs(D+'/genapp')
@@ -106,6 +109,7 @@ def split_args(t):
         i+=1
     a.append(c); return a
 lines=body.strip('\n').split('\n')
+assoc_lines=assoc_body.strip('\n').split('\n')
 def stmt(l,env,out):
     if l.startswith('MutableStringAppendString( s, fn StringWithFormat('):
         inner=l[len('MutableStringAppendString( s, fn StringWithFormat('):l.rindex(') )')]
@@ -161,9 +165,9 @@ def run(lines,env,out):
             run(yes if cond(m.group(1),env) else no,env,out)
             i=j+1; continue
         stmt(l,env,out); i+=1
-def generate(specs):
+def generate(specs,which=None):
     out=[]
-    run(lines,{'index':0,'specs':specs},out)
+    run(which or lines,{'index':0,'specs':specs},out)
     return ''.join(out)
 G=D+'/genapp'
 tags=''
@@ -270,14 +274,21 @@ for edition,mode,specs in RUNS:
     E=D+'/'+edition+'-'+mode
     shutil.copytree(G,E)
     pages=generate(specs)
+    associations=generate(specs,assoc_lines)
     open(E+'/App Pages.incl','w',newline='').write(pages.replace('\n','\r'))
+    open(E+'/App Associations.incl','w',newline='').write(associations.replace('\n','\r'))
+    # after a sign-in, everything the page asked for before it (refused: "Sign in first") is asked for again
+    login=pages[pages.index('case _appDataLogin'):pages.index('end select',pages.index('case _appDataLogin'))]
+    ok=all(c in login for c in ('fn AppPageRequestLookups( gShellCurrentPage )','fn AppDataList( fn AppPageEntity )','fn AppPartsRequest( gShellCurrentPage, fn AppPageEntity )'))
+    print(('PASS' if ok else 'FAIL')+'  '+edition+' ('+mode+'): after signing in, the lookups, the records and the associated parts are asked for again')
+    if not ok: failed+=1
     if mode=='pages':
         # the navigation lists only the pages designed, not the entities
         navs=re.findall(r'fn ShellAddNavItem\( @"([^"]*)"',pages)
         ok=navs==['Order Entry','Customers']
         print(('PASS' if ok else 'FAIL')+'  the navigation bar lists only the pages: '+', '.join(navs))
         if not ok: failed+=1
-        ok='if ( pageIndex == 0 ) then associations = @[ @{ @"part":@"1"' in pages and 'fn CustomerRecordToFormAt( aRecord, _orderEntryCustomerView )' in pages
+        ok='if ( pageIndex == 0 ) then associations = @[ @{ @"part":@"1"' in associations and 'fn CustomerRecordToFormAt( aRecord, _orderEntryCustomerView )' in associations
         print(('PASS' if ok else 'FAIL')+'  the parts associated with the driver are filled from it')
         if not ok: failed+=1
     for f in files:

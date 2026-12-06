@@ -6,6 +6,20 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Fixed: after a sign-in the page asks for everything again; App Associations.incl
+
+- The author's log (MyNW, ALS with security on) showed it: the page asked for the Customer and Employee lookups, the
+  Orders and the OrderDetails before the app had a token - all refused, "Sign in first"; the app signed in, then asked
+  again only for the Orders. The association ran for every order with 0 OrderDetails to pick from, and the Dropdowns
+  had no rows. After a sign-in AppDataDone now asks for the page's lookups, its records and its associated parts'
+  records. This was in every generated app with a server that has security on (the lookups too), not only in
+  designed pages. `check_app_pages.py` checks it in the three runs.
+- The associations' generated code is a file of its own, `App Associations.incl` (author: "there is no
+  _Association.incl file in the project"), included before `App Pages.incl`: AppPageAssociations, AppPartShowRecords,
+  AppPartShowRecord, AppPartOfTable, AppPartsAssociated, AppPageAssociatesEntity, AppPartsRequest (now given the
+  driver's entity), AppPartTableClicked, and the globals gAppPageRecords and gAppPartShown.
+- LESSONS_LEARNED: an associated part empty - ask for the log first.
+
 ## 2026-12-06 - A Professional app of designed pages carries only their XIBs
 
 - Author: "In Professional generated apps, there is no need to generate unused XIBs, only need the ones that are built

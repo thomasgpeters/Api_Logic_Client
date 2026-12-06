@@ -212,6 +212,14 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    `fn MenuItemTag( _mHelp, itemID )`; a later change to a Help item finds it by its tag (`StudioHelpItem`). Never
    rely on an item's place in a menu macOS also fills (Help; the application menu).
 
+**An associated part empty, its Dropdowns empty, the driver full** (2026-12-06, MyNW on an ALS with security on). The
+page asked for its lookups, its records and its associated part's records before the app had a token: all four were
+refused ("Sign in first"). After the sign-in AppDataDone asked again only for the driver's records. Nothing showed an
+error, and the code read correctly. The app's own log (isLoggingOn: each request, response and answer) found it in one
+run. **Guard:** after a sign-in the page asks for everything again (`AppPageRequestLookups`, `AppDataList`,
+`AppPartsRequest`); `check_app_pages.py` checks it in every edition. When a run disagrees with the code, ask for the
+log before reading the code again.
+
 ## Checking what can be checked here
 
 13. **GNUstep cannot check modern Objective-C**: its runtime has no `@[...]`, `@{...}` or `dict[key]`, so compiling
