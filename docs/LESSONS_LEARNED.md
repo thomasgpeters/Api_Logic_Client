@@ -112,6 +112,13 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    as soon as it is built (`fn AppOutputWindow` before, `AppSetOutputWindow` after), and reaches its own controls
    between `AppSettingsOutputBegin` / `End` (App Settings Database / Server.incl, App Sign In.incl). The same code
    had one `end fn` too many (App Settings Server.incl) - `fblint` now reports an `end fn` with no fn open.
+8b. **A crash in `ObjectIsKindOfClass` right after a server answered** (2026-12-06, the Studio's running-server
+   Create: `ServerLoginNext`, EXC_BREAKPOINT, pointer authentication trap). The URL session's handler parsed the JSON
+   on the network's thread and handed it to the main thread in `dispatchmain`; nothing kept it, so it was freed
+   before the main thread read it. **Guard:** in a handler, keep what the main thread will read in globals with the
+   module's Kept fn (`LicenceKept`, `DataKept`) before `dispatchmain`, and read only those globals inside it (as
+   `RulesAIHandler` does). Fixed in `API Interface.incl` and in the runtime's `App Data Professional.incl`, which
+   had the same hand-off.
 9. **A crash a little while after a click** (2026-11-27 `AppPageChooseRow`; 2026-11-28 `WebTableRefresh`). Replacing
    an object in a dictionary - also behind a setter such as `WebSetRows` - frees the old one; a variable still
    pointing at it reads freed memory. **Guard:** read what you need first, or copy (`ArrayWithArray`,

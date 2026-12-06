@@ -6,6 +6,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Running-server Create: a crash when the sign-in answered
+
+- Author's crash report: `objc_opt_isKindOfClass` in `ServerLoginNext`. The handler parsed the answer on the URL
+  session's thread and passed it into `dispatchmain` unkept; it was freed before the main thread read it. Now the
+  handler keeps the status, the data and the error's text in globals (`LicenceKept`) and the main thread parses
+  them; `ServerFailed` shows its alert before letting the kept text go. The runtime's `App Data Professional.incl`
+  had the same hand-off (every Professional app's list, save and sign-in): its handler now keeps the answer too
+  (`DataKept`). LESSONS 8b. Generate App again to give a Professional app the fix. Not built on a Mac yet.
+
 ## 2026-12-06 - New project from a running server: the model first, then the project
 
 - Author: "no project created after clicking Create, and Project window opens with no Objects listed ... re-open ...
