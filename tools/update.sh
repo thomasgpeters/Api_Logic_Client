@@ -13,7 +13,8 @@
 #   2. puts back every project's data.fbproj and Window.plist as the repository has them (FB's rewrites are dropped)
 #   3. sets any other local change aside with git stash, and says so (nothing is lost: git stash list)
 #   4. fetches and fast-forwards to origin/main
-#   5. says what to open
+#   5. brings the submodules (testing-harness: the Imagery Testing Harness) to the commits main names
+#   6. says what to open
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -42,7 +43,19 @@ if ! git merge --ff-only -q origin/main; then
 fi
 echo "update: up to date with main ($(git log -1 --format='%h %s' | cut -c1-80))"
 
-# 5. the Studio's project lists its files (an empty list builds only the main program, with no error)
+# 5. submodules. testing-harness was a plain folder before it became one: the merge removes its files but leaves what
+# git ignores (its build folder), and git will not put a submodule into a folder that is not empty - so a folder
+# there without a .git of its own is moved aside, not deleted.
+if [ -d testing-harness ] && [ ! -e testing-harness/.git ]; then
+    aside="${TMPDIR:-/tmp}/testing-harness.before-submodule.$(date '+%Y%m%d%H%M%S')"
+    mv testing-harness "$aside"
+    echo "update: the old testing-harness folder (its build output) is moved to $aside"
+fi
+git submodule sync -q --recursive
+git submodule update -q --init --recursive
+echo "update: submodules at the commits main names ($(git submodule status | awk '{print substr($1,1,7), $2}' | tr '\n' ' '))"
+
+# 6. the Studio's project lists its files (an empty list builds only the main program, with no error)
 count=$(grep -a -c "include\|resources" "src/AppBuilder/Studio for FB.fbeproj/data.fbproj" || true)
 echo "update: the Studio's project lists $count files and resources"
 if [ "${count:-0}" -lt 40 ]; then
@@ -62,7 +75,7 @@ if [ -n "$missing" ]; then
 fi
 echo "update: every one of the Studio's source files is in its project"
 
-# 6. what to open
+# 7. what to open
 echo
 echo "Now open FutureBasic by double-clicking src/AppBuilder/Studio for FB.fbeproj in Finder (not from FB's recent list),"
 echo "check its project window lists the files, and build. A build that compiles only _1_Studio_for_FB.m built nothing."

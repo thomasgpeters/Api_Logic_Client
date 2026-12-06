@@ -6,6 +6,21 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - The Testing Harness becomes a submodule
+
+- Author: "I want it as a sub module, and will add it to my other repositories. we need to validate that the other repos
+  can accept that." `testing-harness/` is now a submodule of thomasgpeters/Imagery-Test-Harness (public), pinned to its
+  `main` (734bddf, the same files as the folder had), `.gitmodules` following `main`.
+- `tools/update.sh` brings submodules to the commits main names. The first update after the merge moves the old folder
+  (only its ignored build output is left) aside to the temporary folder, since git will not put a submodule into a folder
+  that is not empty. The harness case in `testharness.json` runs `git submodule update --init testing-harness` first.
+- In the harness (its branch `claude/submodule-ready`, c18dc1e): a folder with a `.git` of its own (a submodule or a nested
+  repository) is another application, so the importers skip it - otherwise the harness's own tests, and its sample that
+  fails on purpose, would be imported into an application's suite. Not needed here (`"only": true`), needed for the
+  applications whose tests are found, not declared.
+- Learned: `git subtree split` needs the path in the working tree; the folder's history went to the new repository with
+  `git commit-tree` on the folder's trees, authors and dates kept.
+
 ## 2026-12-06 - Imagery Testing Harness: one testing suite per application
 
 - Author: "the cursor app should be a compiled C++ app using the ncurses library ... The name of the testing suite is

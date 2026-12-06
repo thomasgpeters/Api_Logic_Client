@@ -1,0 +1,4 @@
+[submodule "testing-harness"]
+	path = testing-harness
+	url = https://github.com/thomasgpeters/Imagery-Test-Harness.git
+	branch = main

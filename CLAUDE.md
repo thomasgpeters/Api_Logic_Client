@@ -99,8 +99,10 @@ mode work without extra code).
   XIBs (`Main.xib`, `Inspector.xib` with its own tag 10, `Settings.xib` with none): a naive read gets the wrong text or
   "Control 10 does not exist in window 3"; `Output Window.incl` names the window (`OutputWindowBegin` / `End`,
   `OutputWindowStringValue`). One page (`Output Window.fb`, single-file build), the include, the XIBs, a README.
-- `testing-harness/` — Imagery Testing Harness (MIT; C++17 and ncurses, its own CMake project; here until the author makes it
-  a repository of its own): each application is a testing suite (App Builder, Studio, Service Center, ...), loaded one at a
+- `testing-harness/` — Imagery Testing Harness, a git submodule of **thomasgpeters/Imagery-Test-Harness** (public, MIT;
+  C++17 and ncurses, its own CMake project; pinned to a commit on its `main`, author 2026-12-06: "I want it as a sub
+  module"; `tools/update.sh` and `git submodule update --init` fetch it; change it in its own repository, then move the
+  pointer here): each application is a testing suite (App Builder, Studio, Service Center, ...), loaded one at a
   time or many at once from a folder; its test cases imported (testharness.json, Python unittest / pytest, ctest, test
   scripts, make, npm) into categories (Unit, UI, Lint, Database, Integration, End-to-end, Build, Other) and run from one
   screen: badges, a spinner, a progress bar, FIGlet banners (ALL PASSED / N FAILED). Its README says how;
