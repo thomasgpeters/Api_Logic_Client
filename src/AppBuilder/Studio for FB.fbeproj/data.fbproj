@@ -19,6 +19,8 @@ resources "ProjectCreateView.xib"
 resources "ProjectDetailView.xib"
 resources "AttributeDetailView.xib"
 resources "Toolbar.xib"
+resources "PagesView.xib"
+resources "PageEditor.xib"
 // "Globals" 1
 include "My Globals.glbl"
 // "Look" 1
@@ -46,7 +48,9 @@ include "App Generator.incl"
 // "Projects" 1
 include "Project Workspace.incl"
 include "Pages Model.incl"
+include "Page Designer State.incl"
 include "Page Designer Canvas.incl"
+include "Page Editor.incl"
 include "Page Designer.incl"
 include "Rules Model.incl"
 include "Rules Page.incl"

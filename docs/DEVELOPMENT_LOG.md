@@ -6,6 +6,25 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - The Pages view in FutureBasic, laid out in XIBs
+
+- Author: "go ahead with the port": the Pages view's Objective-C is gone. The view is `PagesView.xib` (the Pages list,
+  Add Page…, Add Entity…, Show All, the canvas, the line at the foot); the Page editor is `PageEditor.xib`, a sheet.
+- One state (`Page Designer State.incl`): the pages, the page and part picked, the page focused, the status line. Every
+  change goes through its fns, which save `Pages.json`, check, and post `PAGES_DID_CHANGE`; the list, the buttons and the
+  canvas observe it and redraw. Before, the Objective-C view kept its own copy of the pages and views were remade with
+  the same tags: the cause of "no pages are being added to the canvas" (LESSONS 8c).
+- The list is not editable: a click focuses the page (only it and its navigations show on the canvas; Show All brings
+  the rest back), a double-click opens Page Details…, a right-click offers Page Details… and Delete Page….
+- The canvas is white; a card is white with a thin border and round corners, the title at the top right, the entities in
+  bold. Its right-click menu: Add Entity…, Add Navigation to New Page…, Change Entity…, Remove Entity, Page Details…,
+  Remove Page…, Show All Pages, Start from the Model's Pages.
+- The entity list on the left is hidden while the Pages view shows: the canvas has the room.
+- Every tag is a named constant in `My Globals.glbl` (`_pagesTable = 7702`, `_pageEditorWindow = 3`, `_peOKButton = 7841`, ...).
+- Dropped with the Objective-C: reordering pages by dragging in the list (BACKLOG PD-2).
+- Not built on a Mac yet. To watch: the scroll views 7700, 7709 and 7843 are reached by their identifier (as the ViewSC
+  is); an alert "... does not exist" names the one FB does not find.
+
 ## 2026-12-06 - The Pages view: the pages on a canvas (the author's nine points)
 
 - Author: "the page designer is not right. let's get it right": the list on the left is the pages; the rest of the

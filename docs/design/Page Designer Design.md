@@ -159,8 +159,49 @@ which replace the palette, the parts table and the This Page / All Pages switch 
   `x`, `y`. Reference: `page_card_height`, `page_place`, `part_row_rect`, `part_row_hit`, `page_handle`,
   `opened_from`, `page_role`, `next_page_offer`, `set_opened_from` in `tools/pages_reference.py`, with tests (the
   Customers -> Orders -> Lines flow).
-- Built (2026-12-06, not yet on a Mac): `Page Designer.incl` (the list, the sheet with Opened from, the commands; still
-  Objective-C, to be ported) and `Page Designer Canvas.incl` (the canvas, in FB with FB's toolbox).
+- Built (2026-12-06, not yet on a Mac), then **redone in FutureBasic with XIBs** the same day, after the first Mac
+  test showed a page in the list and no card on the canvas (author: "no pages are being added to the canvas";
+  "why Objective-C? can't do it with FB and cocoa toolboxes?"; "We need a xib for the Page editor"). See below.
+
+### The Pages view in FutureBasic (2026-12-06)
+
+```
+┌ Pages ───────────────────────────────────────────────── [ Add Page… ] [ Add Entity… ] [ Show All ] ┐
+│ ┌ Pages ───────┐ ┌ the canvas: white ────────────────────────────────────────────────────────────┐ │
+│ │ Customers    │ │  ┌───────────────────── Customers ┐            ┌──────────────────── Orders ┐  │ │
+│ │ Orders     ◀ │ │  │ Start page: search, filter, …  │  ────────▶ │ Opened from Customers      │  │ │
+│ │ Lines        │ │  │ • Customers · Detail with …    │   1 : n    │ • Orders · Detail · drives │  │ │
+│ └──────────────┘ │  └───────────────○────────────────┘            └─────────────○──────────────┘  │ │
+│ Saved in Pages.json. Nothing to correct.                                                           │ │
+└────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **One state, one event.** `Page Designer State.incl` holds the pages (`Pages.json`, mutable), the page and part
+  picked, the page focused and the line at the foot. Every change goes through its fns, which save, assign tags,
+  check, and post `PAGES_DID_CHANGE`. The Pages list (with the buttons and the line) and the canvas each observe it and
+  show the state again; neither keeps pages of its own, so they cannot disagree (author: "tie the Page list, buttons
+  and canvas together with dynamic events"). The empty canvas of the first build came from two copies of the state,
+  one in Objective-C and one read by FB.
+- **PagesView.xib** (loaded once, `Windows.incl`): the card, the title, the buttons at the top right (Add Page…, Add
+  Entity…, Show All), the Pages list (one column, *not editable*: author, "turn off editable list items"), the canvas
+  (a `ViewSC`, identifier 7701, in a scroll view), the line at the foot. While it shows, the entity list hides and the
+  canvas takes its place (author: "the canvas needs to be bigger").
+- **The canvas is white** (black in dark mode, `StudioContentNSColor`); **a card** is white with a thin border and
+  round corners, the page's name at its **top right**, how it is opened at the left, **the entities in bold** (author,
+  2026-12-06). Navigations are solid accent connectors; the one being drawn is dashed.
+- **A click on a page** (in the list or on the canvas) picks it and **shows only that page and its navigations** (the
+  pages it opens and is opened from); **Show All** (the button, the line under the cards, the right-click menu) shows
+  every page again.
+- **Double-click** a page in the list, or a card's head: **Page Details…**. **Right-click** in the list: Page Details…,
+  Delete Page…. On the canvas: Add Page…, **Add Navigation to New Page…**, Add Entity…, Change Entity…, Remove Entity,
+  Page Details…, Remove Page…, Show All Pages, Start from the Model's Pages.
+- **PageEditor.xib**, the Page editor, a sheet (`Page Editor.incl`), for four uses: Add Page… (title, primary entity,
+  opened from, shown as and navigation, tags, attributes), Add Entity… and Change Entity… (entity, shown as, follows,
+  tags, attributes), Page Details… (title, opened from, what the page holds). The rows that do not apply are hidden
+  and the others move up. The attributes are checkboxes made in code inside the list (7850 on).
+- Dropped with the Objective-C: reordering the pages by dragging them in the list (the order of the app's navigation
+  bar); a backlog item if it is wanted again.
+- **The generated app's navigation bar lists only the pages** (author, 2026-12-06), phase 4; see above.
 
 ## The work area as a canvas (author, 2026-12-05, after VCP's Stack Builder)
 
