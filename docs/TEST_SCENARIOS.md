@@ -363,8 +363,13 @@ Before: A Professional licence; an ALS project folder, a public GitHub address o
 ### B-06 The running server form
 Purpose: The form's layout.
 1. On the New Professional Project page, the Running Server tab, Connect to a Running Server... -> At the top: the logo, the product's name, "A project from a running API Logic Server". Below: a rounded card with the form.
-2. Look at the buttons. -> Cancel, then Create, at the right; Create is dimmed until the form is filled in.
+2. Look at the fields and buttons. -> Project Name empty, Base URL http://localhost:5656, user name and password empty; Cancel, then Create, at the right; Create is dimmed until the project has a name.
 3. Cancel. -> Back to where you were.
+4. Before: an API Logic Server running, security on. Open the form again, type a new project name, the server's address (a trailing / is fine), its user name and password, and Create. -> Create dims while the Studio signs in and reads the model; the project opens with the server's entities in the list, the first one selected. In its folder: ALS Model/metadata.json. Recent Projects lists it; open it again from there with the server stopped: the same entities.
+5. Open the form again. -> Empty again (nothing from step 4 carried over).
+6. A wrong password and Create. -> "The server refused the user name and password."; no project is made; Create is on again.
+7. A server that is not running (or a wrong port) and Create. -> "Could not reach <address>." with the network's reason; no project is made.
+8. A server with security off: the name and address only, Create. -> The project opens as in step 4.
 
 ### B-07 Delete a project
 Purpose: A project goes to the Trash, and can come back.
