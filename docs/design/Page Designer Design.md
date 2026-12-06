@@ -32,6 +32,8 @@ toolbar on the part with the focus; the same entity twice on a page later; the W
 
 ## The designer (Studio for FB)
 
+*The first design (2026-11-27); the Studio now follows "The canvas of pages" (2026-12-06), below.*
+
 A new view, **Pages**, beside Entity Definitions (toolbar and Project menu):
 
 ```
@@ -99,7 +101,64 @@ In `Pages.json` a part gains `"attributes"` (the checked names, in the model's o
 `"navigator"` (true or false; Detail only); `"display"` gains `"tiles"`. The check reports an attribute the entity
 does not have and a key left out.
 
+## The canvas of pages (author, 2026-12-06)
+
+The author, on the first build of the canvas: "the page designer is not right. let's get it right." Nine points,
+which replace the palette, the parts table and the This Page / All Pages switch described below:
+
+1. In the Pages view, the list on the left is **the pages**.
+2. The rest of the work area is **the canvas**, and the cards on it are the pages. The page picked in the list is
+   picked (outlined) on the canvas, and the other way round: they are the same pages in `Pages.json`.
+3. **Right-click** (control-click) on the canvas gives a menu with **Add Page...**.
+4. Adding a page adds it to the canvas and to the list.
+5. A page needs a **primary entity**: the sheet comes up and the developer chooses it.
+6. In the same sheet: how it shows (Detail / List / Tiles / List with detail), its attributes, and **Opened from**
+   (the link from another page).
+7. In the generated app, a **start page** (opened from no other page) gives its driver the search, the filter and the
+   navigator; a page **opened from** another is reached by the page transition from that page, its driver on the
+   record it was opened for. (Phase 4; the rule is `page_role` in `tools/pages_reference.py`.)
+8. The next entity added to a page asks how it is related, defaulted to the model's relationship (the part's
+   Follows); the next pages of the flow are linked through the model's relationships too (Add Next Page...).
+9. **The canvas is where pages are built**: every page and relationship setting is reached from it.
+
+```
+┌ Pages ───────────┐ ┌──────────────────────────────────────────────────────────────────────────────┐
+│ Customer Orders ◀│ │ ┏━ Customer Orders ━━━━━━━━━━━━┓  Open Order  1 : n  ┌─ Order ───────────────────┐ │
+│ Order            │ │ ┃ Start page: search, filter,  ┃ ─ ─ ─ ─ ─ ─ ─ ─ ─ ▶ │ Opened from Customer Orders│ │
+│                  │ │ ┃ • Customers · Detail with    ┃                     │ • Orders · Detail · drives │ │
+│                  │ │ ┃   navigation · drives the page┃                     │ • Order Details · List ·   │ │
+│                  │ │ ┃ • Orders · List · follows    ┃                     │   follows Orders  1 : n    │ │
+│                  │ │ ┃   Customers  1 : n           ┃                     └────────────○──────────────┘ │
+│                  │ │ ┗━━━━━━━━━━━━━━○━━━━━━━━━━━━━━━┛                                                  │
+└──────────────────┘ └──────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **A page's card:** its title; how it is opened (*Start page: search, filter, navigation*, or *Opened from ...*); a
+  row per part - its entity, how it shows, *drives the page* (the first part, the primary entity) or what it follows
+  and the cardinality. The part picked is filled with the accent colour.
+- **Connectors** are the links between pages: from the page that opens to the page opened, the association's name and
+  cardinality on the badge, the shortest of VCP's anchors (`smart_anchors`).
+- **Right-click** (the page and part under the mouse picked first): *Add Page...* (on an empty place: the card lands
+  there), *Add Next Page...* (a page opened from this one: the model's relationships from its parts offered),
+  *Add Entity to Page...*, *Change Part...*, *Remove Part* (not the primary entity: remove the page), *Page
+  Settings...* (title, Opened from), *Remove Page*, *Start from the Model's Pages*.
+- **Double-click** a part's row: Change Part...; a card's title: Page Settings...; an empty place: Add Page....
+- **Drag** a card to move it (its `x`, `y` saved on the page); **drag from the circle** at a card's foot onto another
+  page to open that page from this one: Page Settings comes up with the relationships the model has between the two
+  (`page_associations`); none: the Pages view says so and nothing changes.
+- **One way into a page:** a page is opened from at most one page (`set_opened_from` removes the other links to it),
+  so the generated app knows the record a page shows. A page opened from none is a start page.
+- In `Pages.json` nothing new: the links are the source page's `links` (`page` the page opened), the places a page's
+  `x`, `y`. Reference: `page_card_height`, `page_place`, `part_row_rect`, `part_row_hit`, `page_handle`,
+  `opened_from`, `page_role`, `next_page_offer`, `set_opened_from` in `tools/pages_reference.py`, with tests (the
+  Customers -> Orders -> Lines flow).
+- Built (2026-12-06, not yet on a Mac): `Page Designer.incl` (the list, the sheet with Opened from, the commands; still
+  Objective-C, to be ported) and `Page Designer Canvas.incl` (the canvas, in FB with FB's toolbox).
+
 ## The work area as a canvas (author, 2026-12-05, after VCP's Stack Builder)
+
+*Superseded in the Studio by "The canvas of pages" above (2026-12-06): no palette, no This Page / All Pages; a
+page's parts are rows on its card. Kept for VCP's rules, which the canvas still follows.*
 
 "This work area should contain a very similar look to Visual Control Plane's designer ... a drag and drop environment
 with tiles or cards that can be moved around in the workspace; the connections between each card ... represent the
@@ -355,7 +414,10 @@ components such as the individual layouts in multi-entity pages designed by the 
    model, a connector drawn from a card's circle to relate two parts, drop, double-click and right-click; the
    geometry from `tools/pages_reference.py` (`canvas_place`, `page_place`, `smart_anchors`, `canvas_hit`, `relate`).
    Not yet: a link between pages drawn on All Pages (still the sheet of 2c), the parts' order following the cards. The
-   associations, the links between pages and the diagram are in phase 1's reference already.
+   associations, the links between pages and the diagram are in phase 1's reference already. **The canvas of pages, built (2026-12-06, not yet on a
+   Mac):** the author's nine points - the Pages list on the left, the pages as cards on the canvas, Add Page... /
+   Add Next Page... / Page Settings... (Opened from) from its right-click menu, a link between pages drawn from a
+   card's circle; This Page / All Pages and the palette removed.
 3. Parts with a tag base (XIB and binding generators); today's pages regenerated the same way, so nothing changes
    for a project without `Pages.json`. **Built (2026-12-05, not yet on a Mac):** `Page Parts.incl` names each part
    (`PagePartName`: "OrderEntryOrders", the entity's second part on a page "...2"; `PagePartNib`: "Order Entry -
@@ -369,6 +431,8 @@ components such as the individual layouts in multi-entity pages designed by the 
    on a page (phase 4), and a part's XIBs left behind when a page is renamed or a part removed (delete them by hand
    for now).
 4. The generated app: pages of parts, linking, the focus; the links between pages (Go to, the crumb trail, Back).
+   A start page's driver gets the search, the filter and the navigator; an opened page is reached by the page
+   transition from the page that opens it (point 7 of "The canvas of pages").
 5. The invoice example on Northwind (Order Entry) as a test scenario; then the samples (Customs: an entry with its
    lines and its fees).
 

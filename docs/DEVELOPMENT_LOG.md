@@ -6,6 +6,33 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - The Pages view: the pages on a canvas (the author's nine points)
+
+- Author: "the page designer is not right. let's get it right": the list on the left is the pages; the rest of the
+  work area is a canvas whose cards are the pages, picked together with the list (the same pages in Pages.json);
+  right-click for Add Page; a page's primary entity chosen in a sheet with its view, attributes and link; a start page's
+  driver gets search, filter and navigation, other pages the transition from the page before; the next entity's
+  relation defaulted to the model's; "Canvas is the primary Page building mechanism". `design/Page Designer Design.md`
+  -> The canvas of pages.
+- Reference first (`tools/pages_reference.py`): page cards with a row per part (`page_card_height`, `page_place`,
+  `part_row_rect`, `part_row_hit`, `page_handle`), how a page is reached (`opened_from`, `page_role`: start or
+  opened), the next page's offer (`next_page_offer`) and one way into a page (`set_opened_from`); tests on the
+  Customers -> Orders -> Lines flow.
+- Pages Model.incl: `PagesNextPageOffer`, `PagesOpenedFrom`, `PagesIsStartPage`, `PagesSetOpenedFrom` (the same).
+- Page Designer.incl (rewritten): the Pages list (rename, drag to reorder) beside the canvas, the status under it; no
+  palette, parts table or popups. The sheet gains **Opened from** (the page it is opened from, or none: a start page)
+  and Page Settings (title, Opened from); Add Next Page... starts from a page; Remove Part keeps the primary entity.
+  The canvas's calls: `PagesDesignerPick`, `...AddPageAt`, `...LinkPages`, `...Command` (eight commands).
+- Page Designer Canvas.incl (rewritten, FB toolbox): one level - each page a card (title; Start page or Opened from;
+  a row per part: entity, how it shows, drives the page or follows what, the cardinality); connectors for the links
+  between pages; drag to move (x, y saved), drag from the circle to open one page from another (Page Settings with the
+  model's relationships; none: said, nothing changed); double-clicks; the right-click menu (Menus.incl
+  `_mPagesContext`: Add Page..., Add Next Page..., Add Entity to Page..., Change Part..., Remove Part, Page
+  Settings..., Remove Page, Start from the Model's Pages). This Page / All Pages, the entity drop and
+  `_pagesCanvasLevel` removed (EventHandlers.incl, My Globals.glbl).
+- Not built yet: point 7 in the generated app (phase 4). Not yet on a Mac: S-26 rewritten for it.
+- Checked: pages_reference `--test`, fblint, run_tests.
+
 ## 2026-12-06 - Studio menus: Project > Create and Project > Customize
 
 - Author: "We need to create sub-menus: ... New Lite Project ... and ... New Professional Project ... (gated with pro

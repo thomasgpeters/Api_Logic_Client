@@ -188,23 +188,23 @@ Purpose: Nothing Professional shows without a licence (A-02, A-03 in detail).
 3. Enter a test Professional licence (python3 tools/licence_reference.py --issue professional tester@example.com "Test User"). -> Professional; Project > Customize > Pages and the API Logic Server items appear.
 
 ### S-26 The Pages view (Professional)
-Purpose: Pages composed from entities.
-Before: S-25 step 3; the Telecom project open.
-1. Project menu, Customize, Pages (Command-3). -> A card: the pages, the entity palette, the page's parts; the crumb trail ends in Pages.
-2. Drag Account from the palette onto the parts. -> A sheet asks Detail / List / List with detail; choose List with detail. -> The part is listed.
-3. Drag Plan onto the parts. -> The sheet proposes the link from Account (its plans); accept. -> The second part follows the first.
-4. Rename the page, add a second page, drag it above the first. -> Each change sticks; <project>/Pages.json holds them.
-5. Generate App (Command-G). -> No alert about the pages. FBapp/ holds "<page> - Account List.xib", "<page> - Account Form.xib" and "<page> - Plan ..." for each part; Model Tags.incl has a block per part (_<page>AccountView = 10000 or the part's tags); the project builds in FutureBasic (the app still shows a page per entity).
-6. Give two pages titles that differ only in punctuation ("Plans" and "Plans!") with the same entity, then Generate App. -> An alert: the pages are left out, naming the two parts; the app is generated.
-7. New Page... -> A sheet: Page title, Entity, Shown as, Navigation, Attributes, and the button Add Entity to Page. Choose Account, Detail; uncheck two attributes (the key's box is checked and cannot be unchecked). Add Entity to Page. -> A page titled Account, its one part "Account - Detail, with navigation, n attributes". Cancel instead: no page is made.
-8. Add Entity... (the button over the parts). Choose Plan. -> Follows offers the relationship from Account, chosen; choose Tiles; Add Entity to Page. -> The part follows Account. Right-click the parts and the pages: Add Entity... is on both menus.
-9. Double-click the Plan part. -> The same sheet, its entity fixed, its choices shown; change it to List and Save. -> The part says List. Pages.json: "attributes" on the Account part (the checked names), "navigator": true, the Plan part's display "list".
-10. Generate App. -> The Account part's Form XIB has the unchecked attributes hidden, every field still at its tag.
-11. The work area (This Page). -> A grey canvas with a faint grid; each part a card (entity, how it shows, what it follows, its attributes), a coloured bar at its left; a dashed connector with an arrow from Account to Plan, its badge the association's name and "1 : n". Switch the Mac to dark mode: the canvas and cards follow.
-12. Drag the Plan card to the right and down. -> The connector follows, meeting the cards at their nearest edges; Pages.json gains "x" and "y" on the part; close and reopen the Pages view: the card is where you left it.
-13. Drag from the small circle under the Account card onto the Plan card. -> Plan follows Account (the model's relationship). Drag from Plan's circle onto Account. -> A red line under the canvas: Account comes before Plan on the page. Add an entity not related to either and draw a connector to it. -> "... are not related in the model."
-14. Drag an entity from Entities onto an empty place. -> The Add Entity sheet; Add Entity to Page puts the card where it was dropped. Double-click an empty place: the sheet again. Right-click a card: Add Entity..., Change Part..., Remove Part, New Page..., Open Page, Remove Page (those that apply enabled).
-15. All Pages. -> Each page a card listing its parts; a link between pages drawn as a connector. Drag a page card: it stays. Double-click a page card: This Page shows that page.
+Purpose: Pages built on a canvas: the pages listed on the left, the same pages as cards on the canvas.
+Before: S-25 step 3; the Telecom project open, with no Pages.json in it (delete the file if an earlier run made one).
+1. Project menu, Customize, Pages (Command-3). -> A card: the Pages list on the left, a grey canvas with a faint grid beside it ("No pages yet: right-click here ..."); the crumb trail ends in Pages. No entity palette, no This Page / All Pages switch.
+2. Right-click an empty place on the canvas. -> Add Page..., Add Next Page..., Add Entity to Page..., Change Part..., Remove Part, Page Settings..., Remove Page, Start from the Model's Pages; only Add Page... and Start from the Model's Pages enabled.
+3. Add Page.... -> A sheet: Page title, Entity (the primary entity), Shown as, Navigation, Attributes, Opened from (its last choice "None: a start page ..."). Choose Account, Detail; uncheck two attributes (the key's box is checked and cannot be unchecked); Add Entity to Page. -> A card where you clicked, titled Account, "Start page: search, filter, navigation", one row "Account · Detail with navigation · drives the page"; the same page in the Pages list, picked in both. Cancel instead: no page is made.
+4. Right-click the Account card, Add Entity to Page.... Choose Plan. -> Follows offers the relationship from Account, chosen; choose Tiles; Add Entity to Page. -> A second row on the card: "Plan · Tiles · follows Account  1 : n".
+5. Double-click the Plan row. -> The same sheet, its entity fixed, its choices shown; change it to List and Save. -> The row says List. Double-click the card's title. -> Page Settings: the title and Opened from; rename it Accounts and Save. -> The card and the Pages list both say Accounts.
+6. Right-click the Accounts card, Add Next Page.... -> The sheet for a new page, Opened from set to Accounts, the entities related to Accounts' parts offered. Choose one (Plan), Detail; Add Entity to Page. -> A second card, "Opened from Accounts"; a dashed connector with an arrow from Accounts to it, its badge the association's name and its cardinality.
+7. Click each card, then each name in the Pages list. -> The card picked has the accent outline and its name is picked in the list, and the other way round; a click on a part's row fills that row.
+8. Drag the second card to the right and down. -> The connector follows, meeting the cards at their nearest edges; Pages.json gains "x" and "y" on the page; close and reopen the Pages view: the card is where you left it.
+9. Add a third page from Add Page... (a start page) with an entity not related to Account. Drag from the small circle at the foot of the Accounts card onto it. -> "... cannot open ...: their entities are not related in the model." Nothing drawn. Drag from Accounts' circle onto the second card. -> Page Settings, Opened from Accounts, its relationships offered; Save. -> Still one connector into the second card (a page is opened from one page only).
+10. Page Settings on the second card, Opened from "None: a start page"; Save. -> The connector is gone; the card says "Start page: search, filter, navigation".
+11. Right-click the Plan row on Accounts. -> Remove Part enabled; on the Account row (the primary entity) it is not. Remove Part. -> The row is gone. Right-click a card, Remove Page. -> The card and its name in the list are gone, with the links to it.
+12. Switch the Mac to dark mode. -> The canvas, the cards and the connectors follow.
+13. Right-click an empty place, Start from the Model's Pages. -> A page per entity (List with detail), three cards across.
+14. Generate App (Command-G). -> No alert about the pages. FBapp/ holds "<page> - <Entity> Form.xib" and "... List.xib" for each part; Model Tags.incl has a block per part; the project builds in FutureBasic (the app still shows a page per entity). The unchecked attributes of step 3 are hidden in the Account part's Form XIB, every field still at its tag.
+15. Give two pages titles that differ only in punctuation ("Plans" and "Plans!") with the same entity, then Generate App. -> An alert: the pages are left out, naming the two parts; the app is generated.
 
 ### S-27 Right-click menus
 Purpose: The context menus and a Project menu that follows the page.

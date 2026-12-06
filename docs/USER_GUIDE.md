@@ -835,14 +835,17 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
 - **Pages of several parts** (Professional, Project → Customize → Pages): *Generate App* already writes each part's screens,
   `<Page> - <Entity> Form.xib` and `... List.xib`, with their tags in `Model Tags.incl` (`_orderEntryOrdersView`);
   the generated app does not show the pages yet. Pages with a problem in the designer are left out, and you are told.
-  In the Pages view, **New Page...** asks first for the page's title and its primary entity; **Add Entity...** (the
-  button over the parts, the right-click menu, or a double-click in the palette) adds the next one. The sheet sets how
-  the entity shows (Detail, List, Tiles, List with detail), whether a Detail has the record navigator, the part it
-  follows (the model's relationship proposed) and which attributes it shows; the key is always shown. Double-click a
-  part to change it. The parts are cards on a canvas: drag them where you like (the place is kept), and the dashed
-  connectors - the relationships in the model, named, with their cardinality - follow. To relate two parts, drag from
-  the small circle under one card onto a card below it. **All Pages** shows every page as a card and the links between
-  them; double-click one to open it. Right-click a card for its commands.
+  The Pages view lists the pages on the left; the rest is a canvas where each page is a card, the same pages: pick
+  one in either and it is picked in both. Right-click the canvas: **Add Page...** puts a page where you clicked and
+  asks first for its primary entity, how it shows (Detail, List, Tiles, List with detail), whether a Detail has the
+  record navigator, which attributes it shows (the key is always shown), and **Opened from**: the page it is opened
+  from, or none for a start page (in the generated app, a start page gets the search, the filter and the navigator).
+  On a card, **Add Entity to Page...** adds the next part, the part it follows proposed from the model's
+  relationships; **Add Next Page...** makes a page opened from this one; **Page Settings...** changes the title and
+  Opened from. Double-click a part's row to change it, a card's title for its settings. Drag a card where you like
+  (the place is kept); drag from the small circle at the foot of a card onto another page to open that page from it -
+  only along a relationship in the model. Dashed connectors show which page opens which, with the relationship's name
+  and cardinality.
 - **More Form controls**: toggle switch, combo box, calendar and colour pickers, formatted date and
   time displays (`BACKLOG.md` → Modern look).
 - **Renaming** the project file and the repository to the product's name.

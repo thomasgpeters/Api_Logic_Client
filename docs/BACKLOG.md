@@ -307,10 +307,12 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       `claude/page-designer`, S-26 steps 5-6). The Add Entity to Page sheet (the primary entity on New Page, attributes,
       Detail / List / Tiles / List with detail, navigator, the part it follows) built (2026-12-05, S-26 steps 7-10).
       The work area as a canvas of cards and connectors, as VCP's Stack Builder, in FB (`Page Designer Canvas.incl`,
-      built 2026-12-05, S-26 steps 11-15). Next: the parts' order following the cards; a link between pages drawn on All
-      Pages; phase 4, `App Pages.incl` from `Pages.json` (parts stacked,
-      linking, the focus, Go to); a page dragged onto another, Show Page Flow Diagram in the Studio, Save as PDF Template;
-      a part's stale XIBs removed when its page is renamed.
+      built 2026-12-05). Redone to the author's nine points (2026-12-06, S-26): the Pages list on the left, the pages
+      as cards on the canvas, Add Page... / Add Next Page... / Page Settings... (Opened from) on its right-click menu, a
+      link between pages drawn from a card's circle. Next: phase 4, `App Pages.incl` from `Pages.json` (parts stacked,
+      linking, the focus, Go to) - a start page's driver with the search, the filter and the navigator, an opened page
+      reached by the transition from the page that opens it (point 7); Show Page Flow Diagram in the Studio, Save as
+      PDF Template; a part's stale XIBs removed when its page is renamed.
 - [ ] **Planning** - **Port the Studio's Objective-C to FB's toolbox** (author, 2026-12-05: FutureBasic and its Cocoa
       toolbox before any Objective-C or C): `BeginCFunction` blocks in `Page Designer.incl` (the Pages view and the Add
       Entity to Page sheet), `Rules Page.incl`, `Rules Model.incl`, `Licence Window.incl`, `Generate Progress.incl`,
