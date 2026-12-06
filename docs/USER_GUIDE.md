@@ -846,7 +846,8 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   relationships. Right-click a card for **Add Navigation to New Page...** (a page opened from this one), Change
   Entity..., Remove Entity, **Page Details...** (title, Opened from, what the page holds) and Remove Page...;
   right-click a page in the list for Page Details... and Delete Page.... Double-click a page in the list or a card's
-  head for its details, an entity's row to change it. Drag a card where you like (the place is kept); drag from the
+  head for its details, an entity's row to change it. The canvas has a grid of very light dots. Drag a card where you like: it lines up on the dots when you let go, and every card stays where you put it -
+  the places are saved in the project, so the canvas opens the same way next time. Drag from the
   small circle at the foot of a card onto another page to open that page from it - only along a relationship in the
   model. Connectors show which page opens which, with the relationship's name and cardinality. In the generated
   Professional app (coming), the navigation bar lists these pages only, not every entity.

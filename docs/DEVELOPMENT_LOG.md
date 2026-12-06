@@ -6,6 +6,18 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Cards stay where they are put
+
+- Author: "I need to be able to move the tiles on the canvas, and arrange them, so they stay in place for the next time
+  that canvas is open for that project."
+- A dragged card follows the mouse with only the canvas drawing again (before, every mouse move posted the whole state
+  and refilled the Pages list); past the visible edge the canvas scrolls (`ViewAutoscroll`). Dropped, it lines up on the
+  canvas's grid: very light dots 20 points apart (author: "you can add very lite dots in a grid on the canvas") and its place is saved with the page in `Pages.json`.
+- Every page gets a place: one without `x`, `y` (a new project's, the model's pages) has its default place written the
+  first time the canvas shows it, so adding or deleting a page no longer shifts the cards placed by their order.
+- Logging on, the canvas logs each card taken and dropped: if a drag still does nothing on the Mac, the log says
+  whether the mouse reached the canvas.
+
 ## 2026-12-06 - The Pages view in FutureBasic, laid out in XIBs
 
 - Author: "go ahead with the port": the Pages view's Objective-C is gone. The view is `PagesView.xib` (the Pages list,
