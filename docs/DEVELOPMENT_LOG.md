@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - FB's 2000-character line limit (Generate App's source)
+
+- Author's build: "Translation aborted - line length limit exceeded. File: App Generator.incl Line: 578. Maximum
+  supported line length: 2000 characters." The previous commit appended the generated AppPartsFollow ... AppPageAskLookups
+  block in one 4163-character line. Split into 72 appends, one generated line each (the longest 328); the generated
+  `App Pages.incl` is unchanged.
+- `tools/fblint.py` reports any line over 2000 characters (`FB_MAX_LINE`); LESSONS_LEARNED, The build, entry 8.
+
 ## 2026-12-06 - The Professional app shows the pages designed (PD-1 started)
 
 - Author, on a generated Professional app with one page (Order and its Order Details): "it has all entities from the

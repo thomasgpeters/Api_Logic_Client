@@ -58,6 +58,12 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    the page's top moved into `ProjectDetailView.xib`; the `CGRect r` that held the page's bounds stayed declared. FB
    passes the declaration to clang, which warns. **Guard:** `fblint` reports a local declared in a fn (without a
    value) and never used again; when code moves into a XIB, check what it leaves behind.
+8. **"Translation aborted - line length limit exceeded" in `App Generator.incl` line 578** (2026-12-06). FB's
+   translator stops at a source line over 2000 characters. The generator appended a whole generated block (five
+   functions, 4163 characters) in one `MutableStringAppendString( s, @"..." )`, written from a multi-line string with
+   its line breaks as `\n`. Nothing here measured line length. **Guard:** `fblint` reports any line over 2000
+   characters, in our sources and in the generated `App Pages.incl` (`check_app_pages.py` lints it); the generator
+   appends one generated line per statement.
 
 ## Run time
 
