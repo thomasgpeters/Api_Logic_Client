@@ -48,6 +48,8 @@ What this file is the reference for (the FB port lives in the Studio and the gen
     check_pages( model, pages )              what is wrong with a Pages.json ([] when nothing)
     resolve_link( db, link, record )         the other page's driver records, for the current record of fromPart
     resolve_page( db, model, page, driver )  each part's records for a driver record, as the generated app shows them
+    page_link_records( records, current, how, fks, parentKeys )   the same, picked from the entity's records in memory,
+                                             as the generated app does (src/Runtime/Page Links.incl, PageLinkRecords)
     page_flow_svg( pages )                   the page flow diagram: pages, their parts, the associations between them
     assign_tags( pages ) / part_tags( part ) each part's tags (below)
     part_name( page, index )                 a part's name in code: "OrderEntryOrders" (its Model Tags constants)
@@ -429,6 +431,33 @@ def resolve_page(db, model, page, driver):
         out.append({'entity': entity, 'display': part['display'], 'records': records})
         current.append(records[0] if records else None)
     return out
+
+
+def _same_text(a, b):
+    """two key values are the same: both there (not None) and the same as text (a number read as text matches)"""
+    if a is None or b is None:
+        return False
+    def text(v):
+        return str(int(v)) if isinstance(v, float) and v == int(v) else str(v)
+    return text(a) == text(b)
+
+
+def page_link_records(records, current, how, fks, parentKeys):
+    """The records a following part shows for current (the followed part's record), picked from every record of its
+    entity: the generated app's way (App Data lists the entity; Page Links.incl picks). children: their fks hold
+    current's parentKeys; parent: their parentKeys hold current's fks; same: current. No current record, a link through a
+    join table (not yet in the app) or keys that do not pair up: none. all (a part not linked): every record."""
+    if how == 'all':
+        return list(records)
+    if not current:
+        return []
+    if how == 'same':
+        return [current]
+    if how not in ('children', 'parent') or not fks or len(fks) != len(parentKeys or []):
+        return []
+    if how == 'children':
+        return [r for r in records if all(_same_text(r.get(f), current.get(k)) for f, k in zip(fks, parentKeys))]
+    return [r for r in records if all(_same_text(r.get(k), current.get(f)) for f, k in zip(fks, parentKeys))]
 
 
 def _through(db, entity, t, record):
@@ -858,6 +887,27 @@ def run_tests():
     shown = resolve_page(db, model, page, order)
     check('10249: a line whose product is missing shows no product (not an error)', shown[3]['records'] == []
           and len(shown[2]['records']) == 2)
+
+    # the generated app picks the same records in memory, from every record of each part's entity (Page Links.incl)
+    for number in (10248, 10249):
+        order = _rows(db, f'SELECT * FROM "Orders" WHERE "OrderID" = {number}', ())[0]
+        shown = resolve_page(db, model, page, order)
+        current, same = [order], True
+        for i, part in enumerate(page['parts'][1:], 1):
+            f = part['follows'] or {'part': 0, 'how': 'all', 'fks': [], 'parentKeys': []}   # not linked: every record
+            if f['how'] == 'through':
+                continue
+            picked = page_link_records(_rows(db, f'SELECT * FROM {q(part["entity"])}', ()), current[f['part']],
+                                       f['how'], f['fks'], f['parentKeys'])
+            same = same and picked == shown[i]['records']
+            current.append(picked[0] if picked else None)
+        check(f'{number}: the parts picked in memory are the ones the database gives', same)
+    check('page_link_records: no current record, no records', page_link_records([{'a': 1}], None, 'children', ['a'], ['a']) == [])
+    check('page_link_records: a key as a number matches the same key as text',
+          page_link_records([{'OrderID': '10248'}, {'OrderID': 10249}], {'OrderID': 10248}, 'children', ['OrderID'], ['OrderID'])
+          == [{'OrderID': '10248'}])
+    check('page_link_records: a through link picks nothing (not yet in the app)',
+          page_link_records([{'a': 1}], {'a': 1}, 'through', ['a'], ['a']) == [])
 
     # other pages
     page2 = {'title': 'Customer Orders', 'icon': None, 'parts': []}

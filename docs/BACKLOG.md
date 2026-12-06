@@ -26,7 +26,7 @@ Each item's detail is further down in this file (or the document named). IDs sta
 | 5 | P2 | ~~Professional keeps Lite~~ (built with P3+P4) | Only Professional features added, under a valid licence |
 | 6 | P5 | ~~Server URL in the app's Settings~~ (built, Mac test S-30) | The ALS base URL, changeable without regenerating |
 | 7 | P6 | ~~Security and sign-in~~ (built, Mac test S-32) | Detect ALS security; login, token on every call, 401 signs in again; branded window, password in the Keychain |
-| 8 | PD-1 | Page designer, phase 4 | The generated app shows the pages: parts stacked, linked, Open Order / Go to; its navigation bar lists only the pages (the whole model inside) |
+| 8 | PD-1 | Page designer, phase 4 | Started 2026-12-06: the navigation bar lists only the pages, parts stacked, the followers filled (S-34). Next: Go to / Back between pages, through links, Save on the part with the focus |
 | 9 | PD-2 | Canvas follow-ups | Parts' order follows the cards; page links drawn on All Pages; stale part XIBs removed; the pages reordered by dragging them in the list (dropped with the Objective-C, 2026-12-06) |
 | 10 | PD-3 | Filtering on pages | Fixed filters on parts and links; the user's filter at run time |
 | 11 | T-03 | Objective-C to FB toolbox | Port the Studio's `BeginCFunction` blocks (the Pages view done, 2026-12-06; the others next) |

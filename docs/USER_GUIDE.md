@@ -282,7 +282,7 @@ Then open **`FBapp/<name>.fbeproj`** in FutureBasic and build it. The project is
 | Runtime | the data runtime, the SQL Generator, LogicBank for FutureBasic, the app shell, records as tiles | yes, copied fresh |
 | Model · Bindings · Resources | `Model Tags.incl`, `<Entity> Binding.incl`, `Model.json`, the XIBs, `Credits.rtf` | yes |
 | Rules | `Studio Rules.incl` (generated) and **`Rules.incl` (yours)** | `Rules.incl`: never |
-| Pages | `App Pages.incl`: a page per entity (its List and Form) and its navigation button | yes |
+| Pages | `App Pages.incl`: a page per entity (its List and Form), or in a Professional app the pages you designed, and each page's navigation button | yes |
 | Controller · View | **`EventHandlers.incl`, `Theme.incl`, `Menus.incl`, `Windows.incl` (yours)** | never |
 | Main | `<name>.main`: settings, handlers, start-up | yes |
 
@@ -833,8 +833,15 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
 - **Apps from API Logic Server projects** (Professional): App Builder opens, designs and generates
   screens for them; the data side that talks to the server, and sign-in, come next.
 - **Pages of several parts** (Professional, Project → Customize → Pages): *Generate App* already writes each part's screens,
-  `<Page> - <Entity> Form.xib` and `... List.xib`, with their tags in `Model Tags.incl` (`_orderEntryOrdersView`);
-  the generated app does not show the pages yet. Pages with a problem in the designer are left out, and you are told.
+  `<Page> - <Entity> Form.xib` and `... List.xib`, with their tags in `Model Tags.incl` (`_orderEntryOrdersView`).
+  **The generated app shows only your pages** in its navigation bar, in the Pages list's order: the entities you put on
+  no page have no item of their own, though the app still has the whole model. Each page stacks its parts in cards, top
+  to bottom (a Detail its own height, the Lists sharing the rest); its first entity drives the page (the navigator, the
+  search, New, Save and Delete), and the parts that follow it show its children, its parent or the same record, filled
+  again as you move from record to record; a row chosen in a following part's List fills the parts that follow that
+  one. Not yet: links between pages (Go to, Back), a link through a join table, Save on a part other than the first.
+  A Professional project with no pages yet gets a page per entity, as a Lite app does. Pages with a problem in the
+  designer are left out, and you are told.
   The Pages view lists the pages on the left; the rest is a white canvas where each page is a card, the same pages
   (the entity list steps aside while it shows). Click a page, in the list or on the canvas: it is picked in both and
   the canvas shows only that page and the pages it navigates with; **Show All** brings every page back.
