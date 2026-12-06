@@ -6,6 +6,21 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Studio menus: Project > Create and Project > Customize
+
+- Author: "We need to create sub-menus: ... New Lite Project ... and ... New Professional Project ... (gated with pro
+  license)", "a sub-menu for Customize > Pages and Customize > Business Rules"; "two places where Generate is used is
+  not good. Use Create rather than Generate".
+- Menus.incl: the Project menu's items Create and Customize carry submenus `_mCreate` (104: New Lite Project... ⌘N,
+  New Professional Project... ⇧⌘N) and `_mCustomize` (105: Pages ⌘3, Business Rules ⌘4), as FB's Submenu example
+  builds them (a number of 101 or more, items from 0, `MenuSetSubmenu`, CocoaUI/Menu.incl). The shortcuts are kept.
+  New Professional Project... stays hidden without a Professional licence (Licence Window.incl) and asks
+  `LicenceGate` when chosen; Pages stays hidden for a Lite project. EventHandlers.incl: `case _mCreate` /
+  `case _mCustomize`.
+- The author offered menus in a XIB; kept in code for now, since the items are hidden, retitled and ticked as the
+  licence and the open project change (StudioUpdateCommands), all by number.
+- Docs: USER_GUIDE (menu table, paths), TEST_SCENARIOS (S-25, S-26, the edition scenario, Rules), features, CLAUDE.md.
+
 ## 2026-12-06 - Generated apps: the Form read in the app's window, whichever window has the typing
 
 - Author, again with Sign In open: "Control 102 does not exist in window 91 (ControlStringValue)". The cause this time

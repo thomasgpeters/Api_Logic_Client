@@ -78,7 +78,7 @@ page beside it changes as you work; until then, the Welcome page uses the whole 
 ## 4. Creating a project
 
 A project is **Lite** or **Professional**, chosen when you create it, and App Builder follows it from then on:
-*Project → New Lite Project…* (⌘N) makes a Lite project from a SQLite database; *Project → New Professional
+*Project → Create → New Lite Project…* (⌘N) makes a Lite project from a SQLite database; *Project → Create → New Professional
 Project…* (⇧⌘N, shown with a Professional licence) makes a client for an API Logic Server project. With a Lite
 project open you see Lite's menus and pages; with a Professional one, Professional's are added (Pages, Import /
 Export Rules), and *Generate* names the edition it makes: **Generate Lite App** or **Generate Professional App**.
@@ -99,7 +99,7 @@ If a project with that name already exists, App Builder asks whether to **open i
 
 ### From an API Logic Server project (Professional)
 
-*Project → New Professional Project…* (⇧⌘N), or **New Professional Project…** on the New Lite
+*Project → Create → New Professional Project…* (⇧⌘N), or **New Professional Project…** on the New Lite
 Project page, starts from the model API Logic Server generated (its resources, attributes, keys and
 relationships) instead of a database. Name the project, then point App Builder at the ALS project with one
 of the three tabs in the card:
@@ -583,7 +583,7 @@ rule as it fires, indented by how far the save has chained.
 Write a rule the way you would say it, in your model's own names, and App Builder's AI translates it into
 LogicBank for FutureBasic rules. You read them and approve them; nothing the AI proposes is used until you do.
 
-1. **Project > Rules** (⌘4) with a project open.
+1. **Project > Customize > Business Rules** (⌘4) with a project open.
 2. The first time, **AI Key…**: paste your Anthropic API key (console.anthropic.com, API Keys). It is kept in
    your Keychain and shown again only by its last four characters. Leave the field empty to remove it.
 3. Type a sentence, for example *A Customer's Balance is the sum of its Orders' AmountTotal where ShippedDate is
@@ -768,13 +768,13 @@ names it), and the Control popup needs an attribute selected in the table.
 
 | Menu | Command | Key | Needs |
 |---|---|---|---|
-| Project | New Lite Project… | ⌘N | |
-| | New Professional Project… (shown with Professional) | ⇧⌘N | Professional |
+| Project | Create → New Lite Project… | ⌘N | |
+| | Create → New Professional Project… (shown with Professional) | ⇧⌘N | Professional |
 | | Open Project… | ⌘O | |
 | | Recent Projects | ⌘1 | |
 | | Entity Definitions | ⌘2 | a project |
-| | Pages (shown with Professional, hidden while a Lite project is open) | ⌘3 | a Professional project |
-| | Rules | ⌘4 | a project; an Anthropic API key to translate |
+| | Customize → Pages (shown with Professional, hidden while a Lite project is open) | ⌘3 | a Professional project |
+| | Customize → Business Rules | ⌘4 | a project; an Anthropic API key to translate |
 | | Clear Recent Projects | | |
 | | Close Project | ⇧⌘W | a project |
 | | Project Settings… | ⌘; | a project |
@@ -832,7 +832,7 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
 - **Suggest Rules and Suggest Controls**: the AI proposing rules and Form controls for a model.
 - **Apps from API Logic Server projects** (Professional): App Builder opens, designs and generates
   screens for them; the data side that talks to the server, and sign-in, come next.
-- **Pages of several parts** (Professional, Project → Pages): *Generate App* already writes each part's screens,
+- **Pages of several parts** (Professional, Project → Customize → Pages): *Generate App* already writes each part's screens,
   `<Page> - <Entity> Form.xib` and `... List.xib`, with their tags in `Model Tags.incl` (`_orderEntryOrdersView`);
   the generated app does not show the pages yet. Pages with a problem in the designer are left out, and you are told.
   In the Pages view, **New Page...** asks first for the page's title and its primary entity; **Add Entity...** (the

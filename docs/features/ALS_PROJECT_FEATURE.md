@@ -6,7 +6,7 @@ ALS generated there. The model file sits in the same place for any database: `da
 
 ## What the developer sees
 
-*Project > New Professional Project…* (⇧⌘N), or **New Professional Project…** on the New Lite
+*Project > Create > New Professional Project…* (⇧⌘N), or **New Professional Project…** on the New Lite
 Project page, opens the **API Logic Server Project** page. Its card has a tab for each way of pointing at the ALS
 project (author, 2026-12-05: "too confusing, can you create tabs for each of the ways ... put the tab group into the
 create project card"); the Project Name above the tabs and the summary and API Server below them belong to every tab:

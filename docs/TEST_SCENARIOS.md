@@ -177,7 +177,7 @@ Purpose: The ERD in the browser, with the rules.
 ### S-24 The Rules page (needs an Anthropic API key)
 Purpose: A sentence becomes a rule (E-02 to E-05 in detail).
 Before: The Telecom project; an API key from console.anthropic.com (each translation costs a few cents).
-1. Project menu, Rules (Command-4); AI Key..., paste the key. -> The status shows the key's last four characters.
+1. Project menu, Customize, Business Rules (Command-4); AI Key..., paste the key. -> The status shows the key's last four characters.
 2. Type: A TravelPlan's Price is the sum of its TravelPlanCountry Amount. Translate. -> Within two minutes, a sheet with a sum rule on TravelPlan.Price; Approve: it is in the list.
 3. Generate App. -> FBapp/Studio Rules.incl has the rule; the app builds.
 
@@ -185,12 +185,12 @@ Before: The Telecom project; an API key from console.anthropic.com (each transla
 Purpose: Nothing Professional shows without a licence (A-02, A-03 in detail).
 1. With no licence: open the Project, Model and Generate menus. -> No API Logic Server, Pages or Import / Export Rules items.
 2. Help, Upgrade to Professional... -> The Licence page: the Lite edition, what Professional adds, Enter Licence...
-3. Enter a test Professional licence (python3 tools/licence_reference.py --issue professional tester@example.com "Test User"). -> Professional; Project > Pages and the API Logic Server items appear.
+3. Enter a test Professional licence (python3 tools/licence_reference.py --issue professional tester@example.com "Test User"). -> Professional; Project > Customize > Pages and the API Logic Server items appear.
 
 ### S-26 The Pages view (Professional)
 Purpose: Pages composed from entities.
 Before: S-25 step 3; the Telecom project open.
-1. Project menu, Pages (Command-3). -> A card: the pages, the entity palette, the page's parts; the crumb trail ends in Pages.
+1. Project menu, Customize, Pages (Command-3). -> A card: the pages, the entity palette, the page's parts; the crumb trail ends in Pages.
 2. Drag Account from the palette onto the parts. -> A sheet asks Detail / List / List with detail; choose List with detail. -> The part is listed.
 3. Drag Plan onto the parts. -> The sheet proposes the link from Account (its plans); accept. -> The second part follows the first.
 4. Rename the page, add a second page, drag it above the first. -> Each change sticks; <project>/Pages.json holds them.
@@ -219,7 +219,7 @@ Purpose: The Web Toolkit's Orders example (H-04, H-07, H-08 in detail).
 ### S-29 Lite and Professional projects
 Purpose: The open project's edition decides the menus, the views and what Generate makes (author, 2026-12-05: a seamless transition).
 Before: S-25 step 3 (a test Professional licence); a Lite project (from a SQLite database) and a Professional one (from an API Logic Server project).
-1. Open the Project menu. -> New Lite Project... (Command-N) and New Professional Project... (Shift-Command-N).
+1. Open the Project menu. -> Two submenus: Create (New Lite Project... Command-N, New Professional Project... Shift-Command-N) and Customize (Pages Command-3, Business Rules Command-4); no Generate item in it (Generate is its own menu).
 2. New Lite Project... -> The page is headed New Lite Project; its button New Professional Project... opens the New Professional Project page.
 3. Open the Lite project; open the Project, Model and Generate menus. -> No Pages, no Import / Export Rules; Generate's first item is Generate Lite App.
 4. Open the Professional project. -> Pages and Import / Export Rules are back; the item is Generate Professional App (S-31 generates it).
@@ -353,7 +353,7 @@ Before: Three or more projects (for example from the samples' databases).
 ### B-05 A project from an API Logic Server project (Professional)
 Purpose: The model read from an ALS project, never run.
 Before: A Professional licence; an ALS project folder, a public GitHub address of one, and (for step 5) an ALS project on another Git server (GitLab, Bitbucket) with Xcode's command line tools installed.
-1. Project menu, New Professional Project... -> The New Professional Project page opens, in the Welcome page's style: the logo heading, then a card headed New Professional Project (smaller than the product's name above it) with Project Name, three tabs under it on the grey (Folder or File, Git, Running Server; Folder or File chosen, standing out from the others), and a white card a little below the tabs; the white card is in from the page card's sides as far as the Welcome page's project tiles are. Inside the white card: only that tab's controls - a line saying what it asks for with Choose... at its right, a short light grey drop area, a download icon just above "Drop folder or file" in its middle, and room for the summary under it. Below the white card: API Server; Cancel and Create at the right, below the page's card. The gap above the white card and the gap below it are the same; the Project Name and API Server rows (label and field) start and end where the drop area does.
+1. Project menu, Create, New Professional Project... -> The New Professional Project page opens, in the Welcome page's style: the logo heading, then a card headed New Professional Project (smaller than the product's name above it) with Project Name, three tabs under it on the grey (Folder or File, Git, Running Server; Folder or File chosen, standing out from the others), and a white card a little below the tabs; the white card is in from the page card's sides as far as the Welcome page's project tiles are. Inside the white card: only that tab's controls - a line saying what it asks for with Choose... at its right, a short light grey drop area, a download icon just above "Drop folder or file" in its middle, and room for the summary under it. Below the white card: API Server; Cancel and Create at the right, below the page's card. The gap above the white card and the gap below it are the same; the Project Name and API Server rows (label and field) start and end where the drop area does.
 2. Click each tab. -> Only that tab's controls show. Git: two radio buttons, GitHub (chosen) and Another Git server, an address field and Read. Running Server: only Connect to a Running Server.... Folder or File again: as at first. The line under the tabs changes with each. Make the window wider and taller: the tabs stay centred, the white card, its drop area and the two rows grow in width together; the form keeps its height at the top of the page, and the icon stays just above its label in the middle.
 3. Folder or File: drop the ALS project's folder on the drop area. Then drop its database/models.py instead, then use Choose... for each. -> Each time the page shows what the model holds and where it came from, and fills in the Project Name. The Choose... panel takes a folder or a model file.
 4. Git, GitHub: type a public repository's address and Read (or Return). -> The same, from the repository.
@@ -436,7 +436,7 @@ Purpose: The entity-relationship diagram and its tools.
 ### E-02 The Rules page and the API key
 Purpose: The Rules page opens, and the key is kept in the Keychain.
 Before: A project made from samples/Telecom/telecom.sqlite; an Anthropic API key (console.anthropic.com).
-1. Project menu, Rules (Command-4). -> The Rules page: a sentence field, Translate, an empty list of rules; the crumb trail ends in Rules; the menu item is ticked.
+1. Project menu, Customize, Business Rules (Command-4). -> The Rules page: a sentence field, Translate, an empty list of rules; the crumb trail ends in Rules; the menu item is ticked.
 2. AI Key..., paste the key, OK. -> The status says the key ending in its last four characters is used. Keychain Access shows an item "App Builder for FutureBasic AI".
 3. Type "Trav" in the sentence field. -> The model's names starting with it are offered (TravelPlan, TravelPlanCountry, ...).
 

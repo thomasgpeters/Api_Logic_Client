@@ -7,7 +7,7 @@ structure". 2026-11-29: "I need to be able to try building rules with natural la
 
 ## What it does
 
-**Project > Rules** (⌘4), in every edition, with the developer's own Anthropic API key:
+**Project > Customize > Business Rules** (⌘4), in every edition, with the developer's own Anthropic API key:
 
 1. The developer writes a rule as a sentence in the model's names; the model's names are offered as they type.
 2. **Translate** sends the prompt, the model as text, the rules already approved and the sentence to Claude
