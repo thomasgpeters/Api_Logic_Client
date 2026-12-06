@@ -99,8 +99,11 @@ The same rule is built into the runtime, in both editions:
 
 - **Lite and Professional:** every answer of the data layer (lists, saves, deletes, sign-in) reaches the pages through
   `AppDataAnswer` (`App Data Lite.incl`, `App Data Professional.incl`). It makes the app's window the output window
-  while the page handles the answer, then puts the one before back. `App Shell.incl` names that window
-  (`gAppDataOutputWindow`) when it builds it.
+  while the page handles the answer, then puts the one before back (`AppOutputBegin` / `AppOutputEnd`, the same pair
+  as this example's include). `App Shell.incl` names that window (`gAppDataOutputWindow`) when it builds it.
+- **The pages' own reads:** the generated pages read the Form to know whether it has a change - on every event, and on
+  every edit in any window (typing in Sign In too, through a text-change notification). `AppPageFormRecord` and
+  `AppPagesDoDialog` name the app's window the same way.
 - **The Settings window** (Lite: the database's folder; Professional: the server's address) and the **Sign In
   window** (Professional) hand output back to the app's window as soon as they are built, and set it to themselves
   only while they read their own fields (`AppSettingsOutputBegin` / `End`, `AppSignInOutputMain`).

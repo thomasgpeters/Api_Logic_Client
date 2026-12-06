@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Generated apps: the Form read in the app's window, whichever window has the typing
+
+- Author, again with Sign In open: "Control 102 does not exist in window 91 (ControlStringValue)". The cause this time
+  was not a server's answer: App Toolbar.incl's edit watcher hears `NSControlTextDidChangeNotification` from every
+  window, so typing a user name in Sign In ran `AppPageUpdateToolbar` -> `AppPageHasChange` -> `AppPageFormRecord`,
+  which reads the Form's fields by tag, in the output window (Sign In's).
+- Runtime: `AppOutputBegin` / `AppOutputEnd` in App Data Lite.incl and App Data Professional.incl (the app's window,
+  `gAppDataOutputWindow`, as the output window; the one before put back unless it closed). `AppDataAnswer` uses them.
+- Generator (App Generator.incl): `AppPageFormRecord` and `AppPagesDoDialog` run between them, so every path into the
+  pages' tag reads (answers, dialog events from any window, edits anywhere) names the app's window.
+- LESSONS 8a: the third occurrence and the guard (look for every path into tag reads, notifications included).
+- Checked: `tools/check_app_pages.py` (generated App Pages.incl lints with the runtime, both editions), run_tests.
+
 ## 2026-12-06 - Output Window example: which window FB's tag functions look in
 
 - Author: "make a small demo on how the window selection works with two or three xibs", "one page, plus the include,
