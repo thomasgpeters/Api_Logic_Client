@@ -241,6 +241,8 @@ These apply to hand-written code **and to everything the generator emits**.
   user's FB install. Generated projects contain only our own code.
 
 ## Workflow
+- **Show the work as a checklist** (author, 2026-12-06: "nice checklist, can you use that from now on?"): any piece of work
+  with more than one step gets the session's task checklist, one item per step, marked in progress and done as it goes.
 - **Nothing can be compiled here.** The author builds in FutureBasic on a Mac
   and pastes the Build Log or run-time alerts; treat those as the test results.
   Before handing over FB changes, run `tools/run_tests.sh` (lint, logic scenarios, every rule
