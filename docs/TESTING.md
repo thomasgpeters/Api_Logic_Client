@@ -17,7 +17,7 @@ tools/run_tests.sh
 `--help` explains the options. Every tool in `tools/` takes `--help`.)
 
 `tools/run_tests.sh --only TEXT` runs only the checks whose title contains TEXT. The Imagery Testing Harness
-(`testing-harness/`) uses it: this repository's `testharness.json` makes it the **App Builder Testing Suite**, 19 cases
+(`testing-harness/`, a git submodule of thomasgpeters/Imagery-Test-Harness: `git submodule update --init` fetches it) uses it: this repository's `testharness.json` makes it the **App Builder Testing Suite**, 19 cases
 in categories (Lint, Unit, UI, Database, Integration, End-to-end), each run from one screen with its PASS / FAIL as it goes.
 
 | Check | What it proves | Passing |

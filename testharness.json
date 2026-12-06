@@ -206,7 +206,7 @@
       "command": [
         "sh",
         "-c",
-        "cmake -S testing-harness -B testing-harness/build >/dev/null && cmake --build testing-harness/build -j && ctest --test-dir testing-harness/build --output-on-failure"
+        "git submodule update --init testing-harness && cmake -S testing-harness -B testing-harness/build >/dev/null && cmake --build testing-harness/build -j && ctest --test-dir testing-harness/build --output-on-failure"
       ],
       "category": "Unit",
       "timeout": 900
