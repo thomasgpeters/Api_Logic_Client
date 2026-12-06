@@ -282,6 +282,14 @@ for edition,mode,specs in RUNS:
     ok=all(c in login for c in ('fn AppPageRequestLookups( gShellCurrentPage )','fn AppDataList( fn AppPageEntity )','fn AppPartsRequest( gShellCurrentPage, fn AppPageEntity )'))
     print(('PASS' if ok else 'FAIL')+'  '+edition+' ('+mode+'): after signing in, the lookups, the records and the associated parts are asked for again')
     if not ok: failed+=1
+    # FB needs definition before use: App Associations.incl comes before App Pages.incl in the build, so it uses no
+    # global App Pages.incl declares (gAppPartShown, 2026-12-06: "Bad factor in expression")
+    def declared(src):
+        return set(re.findall(r'^\s*\w+\s+(g[A-Z]\w*)',src[src.index('begin globals'):src.index('end globals')],re.M)) if 'begin globals' in src else set()
+    late=sorted(g for g in declared(pages)-declared(associations) if re.search(r'\b'+g+r'\b',associations))
+    ok=not late
+    print(('PASS' if ok else 'FAIL')+'  '+edition+' ('+mode+'): App Associations.incl uses no global declared after it, in App Pages.incl'+('' if ok else ': '+', '.join(late)))
+    if not ok: failed+=1
     if mode=='pages':
         # the navigation lists only the pages designed, not the entities
         navs=re.findall(r'fn ShellAddNavItem\( @"([^"]*)"',pages)

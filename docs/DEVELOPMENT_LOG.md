@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Fixed: gAppPartShown declared after App Associations.incl used it
+
+- MyNW's build: "Bad factor in expression" five times in `App Associations.incl` - `gAppPartShown` was still declared
+  in `App Pages.incl`'s globals, built after it. Its declaration moved to `App Associations.incl`'s globals, with
+  `gAppPageRecords`.
+- `check_app_pages.py`: a new check, failing when `App Associations.incl` uses a global `App Pages.incl` declares
+  (it fails on the previous generator). LESSONS_LEARNED, the build entry 9.
+
 ## 2026-12-06 - Fixed: after a sign-in the page asks for everything again; App Associations.incl
 
 - The author's log (MyNW, ALS with security on) showed it: the page asked for the Customer and Employee lookups, the
