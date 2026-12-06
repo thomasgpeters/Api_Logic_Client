@@ -355,6 +355,8 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
                            f'(FB 7.1.4+: add "as Type" or make it void)')
         if current and re.match(r'\s*end\s+fn\b', line):
             current = None
+        elif re.match(r'\s*end\s+fn\b', line):
+            report(no, '"end fn" with no fn open - one end fn too many (FB stops the build here)')
 
         # an unsigned count minus 1 wraps around when the count is 0: the loop runs ~forever
         if re.search(r'\bto\s+fn\s+(ArrayCount|DictionaryCount|StringLength|DataLength|SetCount)\s*\(', strip_strings_and_comments(line)):
