@@ -15,7 +15,7 @@ So the pages, bindings and examples do not know which edition they run on.
 
 ## The generated app's data layer (built 2026-12-05: P2, P3, P4)
 
-A Professional app is generated from a Professional project (Project > New Professional Project...) with a
+A Professional app is generated from a Professional project (Project > Create > New Professional Project...) with a
 Professional licence. It has every Lite screen - the shell, pages, Forms, Lists, tiles, search, lookups, auto-complete,
 the record popover, Settings - because those talk only to the app data interface (`AppDataList`, `AppDataSave`,
 `AppDataRemove`, `AppDataLookup`, `AppDataLogin`, answers in `AppDataDone`). Only what is behind it changes:
