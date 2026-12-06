@@ -279,7 +279,10 @@ def read_model_yaml(text):
           primary_key:   - id                       (none)                   4  -> keys
           tab_groups:                               tab_groups:              4  -> relationships
           favorite: name                            user_key: CompanyName    4  -> display
-      list items "- name: x" at 4, their other keys at 6, "fks:" at 6 with "- fk" lines at 6.
+    A section's list items may sit at 4 or deeper (ALS writes 4; a hand-edited admin.yaml, such as
+    the Northwind sample's, 6): the first "- " line of a section sets where its items are, their
+    other keys are 2 further in, and a relationship's "fks:" items at that key's indent or deeper.
+    Anything else - a long info_list text over several lines - is passed over.
     -> {entity: {attributes: [{name, ...}], relationships: [{name, direction, resource, fks}],
         keys: [...], display: column, type: name}}"""
     def unquote(t):
@@ -287,6 +290,7 @@ def read_model_yaml(text):
         return t[1:-1] if len(t) >= 2 and t[0] == t[-1] and t[0] in '\'"' else t
     sections = {'columns': 'attributes', 'attributes': 'attributes', 'tab_groups': 'relationships', 'primary_key': 'keys'}
     model, ent, section, item, in_fks, inside = {}, None, None, None, False, False
+    item_ind = -1                                  # where this section's items are (-1: not seen yet)
     for raw in text.splitlines():
         body = raw.strip()
         if not body or body.startswith('#'): continue
@@ -305,23 +309,23 @@ def read_model_yaml(text):
             if v:
                 if k in ('user_key', 'favorite'): ent['display'] = unquote(v)
                 elif k == 'type': ent['type'] = unquote(v)
-            item = None; in_fks = False; continue
-        if section is None: continue
+            item = None; in_fks = False; item_ind = -1; continue
+        if section is None or ind < 4: continue
         if section == 'keys':
-            if ind == 4 and is_item: ent['keys'].append(unquote(text_))
+            if is_item: ent['keys'].append(unquote(text_))
             continue
-        if ind == 4 and is_item:
-            item = {}; ent[section].append(item); in_fks = False
-        if item is None: continue
-        if ind == 6 and is_item and in_fks:
+        if is_item and item is not None and in_fks and ind > item_ind:
             item['fks'].append(unquote(text_)); continue
-        if (ind == 4 and is_item) or (ind == 6 and not is_item):
-            k, _, v = text_.partition(':'); k, v = k.strip(), v.strip()
-            if k == 'fks' and not v:
-                item['fks'] = []; in_fks = True
-            else:
-                in_fks = False
-                item[k] = True if v == 'true' else False if v == 'false' else unquote(v)
+        if is_item and (item_ind == -1 or ind == item_ind):
+            item_ind = ind; item = {}; ent[section].append(item); in_fks = False
+        elif item is None or is_item or ind != item_ind + 2:
+            continue                               # deeper text (a value over several lines)
+        k, _, v = text_.partition(':'); k, v = k.strip(), v.strip()
+        if k == 'fks' and not v:
+            item['fks'] = []; in_fks = True
+        else:
+            in_fks = False
+            item[k] = True if v == 'true' else False if v == 'false' else unquote(v)
     return model
 
 
