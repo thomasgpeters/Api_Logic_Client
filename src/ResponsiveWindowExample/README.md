@@ -16,17 +16,18 @@ Contents:
 
 1. [The files](#the-files)
 2. [Run it](#run-it)
-3. [Why a XIB](#why-a-xib)
-4. [How it works](#how-it-works) - the code, the XIB, how FB connects them
-5. [The hierarchy](#the-hierarchy) - and where to see it in Xcode
-6. [The autoresizing mask](#the-autoresizing-mask) - what each setting means
-7. [The rules](#the-rules) - the mask for each kind of view
-8. [What Cocoa does when the window grows](#what-cocoa-does-when-the-window-grows) - worked through with numbers
-9. [Set it up in Interface Builder](#set-it-up-in-interface-builder) - where each setting is, step by step
-10. [Lessons that cost us time](#lessons-that-cost-us-time)
-11. [If it does not resize](#if-it-does-not-resize)
-12. [Tags](#tags)
-13. [Licence](#licence)
+3. [The settings at a glance](#the-settings-at-a-glance) - what to set in the XIB for a responsive window
+4. [Why a XIB](#why-a-xib)
+5. [How it works](#how-it-works) - the code, the XIB, how FB connects them
+6. [The hierarchy](#the-hierarchy) - and where to see it in Xcode
+7. [The autoresizing mask](#the-autoresizing-mask) - what each setting means
+8. [The rules](#the-rules) - the mask for each kind of view
+9. [What Cocoa does when the window grows](#what-cocoa-does-when-the-window-grows) - worked through with numbers
+10. [Set it up in Interface Builder](#set-it-up-in-interface-builder) - where each setting is, step by step
+11. [Lessons that cost us time](#lessons-that-cost-us-time)
+12. [If it does not resize](#if-it-does-not-resize)
+13. [Tags](#tags)
+14. [Licence](#licence)
 
 ## The files
 
@@ -47,6 +48,62 @@ Contents:
    example is about the layout, not about a working form.
 5. Switch macOS between light and dark mode (System Settings > Appearance). The tile, the labels and the fields follow,
    with no code.
+
+## The settings at a glance
+
+The responsive behaviour comes from Cocoa's **autoresizing mask**: no Auto Layout constraints, no code. Each view gets
+its mask in Xcode's **Size inspector** (the ruler icon; View > Inspectors > Size), in the **Autoresizing** box, with
+**Layout** set to **Autoresizing Mask**.
+
+**Reading the Autoresizing box.** The inner square is the view inside the view that holds it.
+
+- The two **arrows inside the square** are its width and height: on (solid red), the view stretches that way.
+- The four **struts outside the square** are its margins to its container: on (solid red), that margin stays fixed;
+  off, the margin stretches, so the view floats.
+
+| In the XIB file | In Interface Builder |
+|---|---|
+| `widthSizable` | horizontal arrow on |
+| `heightSizable` | vertical arrow on |
+| `flexibleMinX` | left strut off - the view floats right |
+| `flexibleMaxX` | right strut off - the view stays left |
+| `flexibleMinY` | bottom strut off - the view stays at the top |
+| `flexibleMaxY` | top strut off - the view stays at the bottom |
+
+**Every view in this window:**
+
+| View | Arrows | Struts on | Mask in the XIB | Behaviour |
+|---|---|---|---|---|
+| Content View | both | all four | `widthSizable heightSizable` | fills the window |
+| White Tile (box) and its view | both | all four | `widthSizable heightSizable` | grows wide and tall |
+| "Customer", "Address", "Contact Information" | none | left, top | `flexibleMaxX flexibleMinY` | stay at the top left |
+| Address Group, Contact Information Group | horizontal | left, right, top | `widthSizable flexibleMinY` | widen, stay at the top |
+| Street:, City:, Country:, Phone:, Email: | none | left, top | `flexibleMaxX flexibleMinY` | stay beside their fields |
+| Street, City, Country, Phone, Email fields | horizontal | left, right, top | `widthSizable flexibleMinY` | widen with the window |
+| State:, State popup, Postcode:, Postcode field | none | right, top | `flexibleMinX flexibleMinY` | keep their width, pinned right |
+| Save | none | right, bottom | `flexibleMinX flexibleMaxY` | the bottom right corner |
+
+The City row is the trick worth copying: City stretches, while State and Postcode keep their width and ride the right
+edge, so all the extra width goes to City.
+
+**Three more settings:**
+
+1. **Nesting**, in the Document Outline (the column left of the canvas). A view resizes against the view that holds
+   it, not against the window: each control inside its group, each group inside the tile's view, the tile inside the
+   Content View. A control left loose in the Content View follows the window's edges, not its group's.
+2. **The window.** Attributes inspector: **Resize** ticked. Size inspector: **Minimum Content Size** (560 x 450 here),
+   so the layout is never squeezed until fields overlap.
+3. **The margins you draw are the margins you keep.** The mask grows and shrinks margins from the frames in the XIB,
+   so draw the window at about the size it opens at, with margins you would accept at the minimum.
+
+**Two rules that save time:**
+
+- **A button never gets the horizontal arrow.** It floats (left strut off) and keeps its size.
+- **Views that must stay together share one container.** With several flexible margins, Cocoa splits the change in
+  proportion to their sizes, so loose neighbours drift apart. A group keeps them together.
+
+The sections below explain each setting, work through a resize with numbers, and show where each setting is in
+Interface Builder, step by step.
 
 ## Why a XIB
 
