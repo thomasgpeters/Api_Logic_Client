@@ -204,7 +204,7 @@ Before: S-25 step 3; the Telecom project open, with no Pages.json in it (delete 
 12. Right-click the Plan row on Accounts. -> Remove Entity enabled; on the Account row (the primary entity) it is not. Remove Entity. -> The row is gone. Right-click a card, Remove Page.... -> Asked first; Remove. -> The card and its name in the list are gone, with the connectors to it.
 13. Switch the Mac to dark mode. -> The canvas and the cards turn black, their text and borders follow.
 14. Right-click an empty place, Start from the Model's Pages. -> Asked first (pages exist); Replace. -> A page per entity (List with detail), three cards across, in the list too.
-15. Generate App (Command-G). -> No alert about the pages. FBapp/ holds "<page> - <Entity> Form.xib" and "... List.xib" for each part; Model Tags.incl has a block per part; the project builds in FutureBasic (the app still shows a page per entity). The unchecked attributes of step 3 are hidden in the Account part's Form XIB, every field still at its tag.
+15. Generate App (Command-G). -> No alert about the pages. FBapp/ holds "<page> - <Entity> Form.xib" and "... List.xib" for each part; Model Tags.incl has a block per part; the project builds in FutureBasic (the app shows the pages designed: S-34). The unchecked attributes of step 3 are hidden in the Account part's Form XIB, every field still at its tag.
 16. Give two pages titles that differ only in punctuation ("Plans" and "Plans!") with the same entity, then Generate App. -> An alert: the pages are left out, naming the two parts; the app is generated.
 
 ### S-27 Right-click menus
@@ -278,6 +278,18 @@ Before: A project open (Northwind).
 7. New Project from a running server (the Running Server tab, then the form). -> Its fields sit on a white tile headed "API Logic Server".
 8. On every page above and on New Lite Project / New Professional Project, widen and narrow the window, make it taller and shorter. -> The grey card and its white tile fill the window, wide and tall (the drop area grows with it); buttons stay at the bottom right (New Professional Project…, Connect to a Running Server… included); text fields and the search field widen and narrow with the window; the logo stays at the top left.
 9. Switch the Mac to dark mode and visit every page above, the Licence page, the Rules page and the Pages page. -> The window black; each page's card one step lighter, a cool grey; on it, the tiles that hold fields (New Lite Project's Project Name and Database, the API Logic Server tile, Entity Details' popups, Project Settings' About and Branding), every table and the project tiles are black with white text - no lighter grey inside the card. Back to light mode: the tiles and tables white on the grey card.
+
+### S-34 A Professional app shows the pages designed
+Purpose: The generated app's navigation bar lists only the pages designed (author, 2026-12-06: "they only need to see the Pages in the left hand navigation, not like the lite edition"); each page stacks its parts, those that follow the driver filled from its record (PD-1, phase 4).
+Before: S-31's Professional project (Northwind on API Logic Server); in its Pages view one page, Order Entry: Order (Detail, with navigation), then Add Entity... Order Detail (List, follows Order: the order's lines) and Add Entity... Customer (Detail, follows Order: the order's customer).
+1. Generate Professional App; build and run the app. -> The Build Log has no errors. The navigation bar has one item, Order Entry (no Category, Customer, ... items); the app's model is whole (Model.json lists every entity).
+2. Look at the page. -> Three cards, top to bottom: the Order's Details, the Order Detail List filling the space between, the Customer's Details at the bottom. The footer: "Order Entry 1 of 830" (the orders the server has).
+3. Click Next in the footer. -> The next order in its card; the List shows that order's lines only; the Customer card shows that order's customer.
+4. Click a line in the Order Detail List. -> The line is chosen; nothing else changes (no part follows the lines).
+5. Resize the window: taller, shorter, wider. -> The cards span the width; the Order card stays at the top, the Customer card at the bottom, the List takes the height gained or lost.
+6. Change the order's Freight, Save. -> "Saved."; the order keeps its lines and customer. Search (the toolbar) for an order: the navigator moves over the orders found; the parts follow each.
+7. Add a page Customers (Customer, List with detail) in the Pages view; Generate App, build, run. -> Two items, Order Entry and Customers, in the Pages list's order; Customers shows its List above its Form with the divider and the Grid / Tiles switch, as a Lite page does.
+8. Delete Pages.json in the project (or open a Professional project with no pages) and Generate App. -> A page per entity again, as in a Lite app.
 
 ## A. Studio for FB: first launch and licence
 

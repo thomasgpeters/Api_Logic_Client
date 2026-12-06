@@ -6,6 +6,30 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - The Professional app shows the pages designed (PD-1 started)
+
+- Author, on a generated Professional app with one page (Order and its Order Details): "it has all entities from the
+  model. We want the user to model custom apps. They only need to see the Pages in the left hand navigation, not like
+  the lite edition ... this should allow the designer to dictate which [pages], and which relationships are visible and
+  usable." Generate App wrote each part's XIBs, but `App Pages.incl` was still a page per entity.
+- `AppPageSpecs` (`App Generator.incl`): the app's pages as specs - the pages designed (Professional, Pages.json passing
+  the check) or one per entity (Lite, or no pages yet); `AppPagesSource` now loops over the specs. The navigation bar
+  lists only the pages; each page stacks its parts in cards (a Detail its own height, the Lists sharing the rest, the
+  autoresizing worked out per card); the driver keeps everything an entity's page had (navigator, search, New / Save /
+  Delete, lookups, tiles and the divider when it is one List with detail); the parts that follow it are filled from its
+  record, down the chain, and from a row chosen in their Lists. The entity pages come out as before (the layout's
+  arithmetic is the same).
+- `src/Runtime/Page Links.incl` (new, MIT, in every generated app): `PageLinkRecords( records, current, how, fks,
+  parentKeys )` - children, parent, same, all; values compared as text (a key read as a number matches it read as
+  text). Its reference `page_link_records` in `tools/pages_reference.py`: the parts picked in memory are the ones the
+  database gives, for orders 10248 and 10249.
+- `tools/check_app_pages.py`: its replay of the generator now runs `for` and `if` over the specs; it lints three apps
+  (Lite and Professional with a page per entity, Professional with two designed pages) and checks that the navigation
+  bar lists only the pages. AppDataDone now matches an answer to the page on screen by its driver's entity (two pages
+  may share a driver).
+- Not yet on a Mac (S-34). Next: Go to / Back between pages, links through a join table, Save on the part with the
+  focus.
+
 ## 2026-12-06 - The site: the video on the home page
 
 - Author: "make sure the build site script works and includes the video ... We need the video on the Welcome page of

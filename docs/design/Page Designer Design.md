@@ -489,6 +489,18 @@ components such as the individual layouts in multi-entity pages designed by the 
    on a page (phase 4), and a part's XIBs left behind when a page is renamed or a part removed (delete them by hand
    for now).
 4. The generated app: pages of parts, linking, the focus; the links between pages (Go to, the crumb trail, Back).
+   **Started (2026-12-06, not yet on a Mac):** for a Professional project whose pages pass the check, `App Pages.incl`
+   is generated from the pages (`AppPageSpecs` in `App Generator.incl`): the navigation bar lists only the pages, in
+   the Pages list's order (every page for now: an opened page has no Go to yet to reach it); each page's parts in
+   cards, top to bottom, a Detail its own height and the Lists sharing the rest; the first part drives the page (the
+   navigator, the search, New / Save / Delete, as an entity's page); every part that follows another is filled from
+   that part's record - its entity listed through App Data once per page shown, its records picked in memory by
+   `PageLinkRecords` (`src/Runtime/Page Links.incl`: children, parent, same; a part not linked shows every record), then
+   the parts that follow it, down the chain; a row chosen in a following part's List fills the parts that follow it. A
+   page that is one List with detail keeps the divider and the tiles. Reference: `page_link_records` in
+   `tools/pages_reference.py` (the same records as the database gives, for orders 10248 and 10249); the generated file
+   linted for both kinds of page by `tools/check_app_pages.py`. Not yet: Go to / Back, a link through a join table, the
+   toolbar on the part with the focus (Save saves the driver), a following part's own navigator.
    A start page's driver gets the search, the filter and the navigator; an opened page is reached by the page
    transition from the page that opens it (point 7 of "The canvas of pages").
 5. The invoice example on Northwind (Order Entry) as a test scenario; then the samples (Customs: an entry with its
