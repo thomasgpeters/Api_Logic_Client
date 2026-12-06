@@ -6,6 +6,18 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Dark mode: content black on the grey card
+
+- Author, with a screenshot of New Lite Project in dark mode: "the grey is too warm, I need black there when in dark
+  mode, and the underlying grey tile is okay. look at design guidelines for all layouts".
+- The Studio's three surfaces (`Branding.incl`) are now window, card and content: in dark mode the window black, the
+  card one step lighter (a cool grey, unchanged), and the content - the tiles holding fields, every table, the
+  Welcome page's project tiles - black, as Apple's own content views are (`textBackgroundColor`); white in light
+  mode as before. One colour, `StudioContentNSColor()` in C, so `StudioTileColor`, `StudioTableStyle` and the tables
+  of the pages built in Objective-C (Page Designer, Rules) all use it.
+- The guideline: `docs/reference/XIB Reference.md`, section 6, "Dark mode: three surfaces". Test: S-33 step 9; S-01
+  and the Welcome scenario updated. Not built on a Mac yet.
+
 ## 2026-12-05 - Record Files: long text in a memo file; a note on every order
 
 - Author: "255 characters ... is not good for large text like ... a curriculum based learning application, where the

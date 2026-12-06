@@ -40,7 +40,7 @@ Purpose: Projects as tiles by default, three across.
 Before: S-02; two or three projects already made (any SQLite databases; the samples' databases will do: samples/Customs/customs.sqlite, samples/FlightPlanner/flightplanner.sqlite).
 1. Look at the Welcome page. -> The projects as tiles inside the rounded card, three across; each tile's icon, name, description, date and author inside it. Light mode: the window light grey, the card one step darker, the tiles white with black text.
 2. Look at one tile. -> An icon for the target (a desktop), the project's name large and bold beside it, a short description, a calendar with the created date, a person with your name.
-3. Switch the Mac to dark mode. -> The window black, the card one step lighter, the tiles lighter again, their text white (the date and author a little softer). The project icons in colour (a desktop blue, a server green, a phone orange), the calendar red, the person indigo.
+3. Switch the Mac to dark mode. -> The window black, the card one step lighter (a cool grey), the tiles black again, their text white (the date and author a little softer). The project icons in colour (a desktop blue, a server green, a phone orange), the calendar red, the person indigo.
 4. Click the List / Tiles switch beside the search field, choosing List. -> The list; choose Tiles again -> the tiles.
 5. Click a tile away from its name. -> The tile gets a ring (picked); the project does not open.
 6. Click a tile's name (pointing at it shows "Open <name>"). -> The project opens, as a double-click on the tile does.
@@ -276,6 +276,7 @@ Before: A project open (Northwind).
 6. Choose a symbol; type a tag-line over 80 characters; paste a picture into the icon well. -> The preview shows the symbol; the tag-line stops at 80 (a beep); the picture shows; Done saves (Project.json).
 7. New Project from a running server (the Running Server tab, then the form). -> Its fields sit on a white tile headed "API Logic Server".
 8. On every page above and on New Lite Project / New Professional Project, widen and narrow the window, make it taller and shorter. -> The grey card and its white tile fill the window, wide and tall (the drop area grows with it); buttons stay at the bottom right (New Professional Project…, Connect to a Running Server… included); text fields and the search field widen and narrow with the window; the logo stays at the top left.
+9. Switch the Mac to dark mode and visit every page above, the Licence page, the Rules page and the Pages page. -> The window black; each page's card one step lighter, a cool grey; on it, the tiles that hold fields (New Lite Project's Project Name and Database, the API Logic Server tile, Entity Details' popups, Project Settings' About and Branding), every table and the project tiles are black with white text - no lighter grey inside the card. Back to light mode: the tiles and tables white on the grey card.
 
 ## A. Studio for FB: first launch and licence
 
@@ -284,7 +285,7 @@ Purpose: The Studio builds and opens on its Welcome page.
 Before: The repository cloned on the Mac; FutureBasic 7 installed.
 1. Open src/AppBuilder/Studio for FB.fbeproj in FutureBasic and build it. -> The Build Log ends without errors and the app starts.
 2. Look at the Welcome page. -> At the top: the Imagery logo, "App Builder for FutureBasic", and the tag-line under it. There is no second heading above it.
-3. Look below the heading. -> A rounded white card on the grey window (in dark mode a step lighter than the window): "Recent Projects", the list in the same style as every other table in the Studio and the generated apps (plain rows, a super-light line between them, no stripes), then, outside the card and below it, Open Project... and Create Project at the right, with room around them. The column headings (Project, Model) are semibold, a little larger than the rows.
+3. Look below the heading. -> A rounded white card on the grey window (in dark mode a cool grey a step lighter than the window; the list on it black): "Recent Projects", the list in the same style as every other table in the Studio and the generated apps (plain rows, a super-light line between them, no stripes), then, outside the card and below it, Open Project... and Create Project at the right, with room around them. The column headings (Project, Model) are semibold, a little larger than the rows.
 4. Switch the Mac between light and dark. -> The logo, the card and the text follow; the card still stands out from the window.
 5. Resize the window, down to its smallest. -> The card and the list stretch; the buttons stay at the right.
 6. Look at the black footer under the card. -> The copyright is centred in it, left to right and top to bottom, clear of the window's bottom edge.

@@ -167,6 +167,24 @@ per document, frames inside their superview, base64 key equivalents.)*
   FB's model: `FB Examples/Views and Controls/TabView/TablessTabView` (its hidden tab's table filled by tag at
   launch). Controls in a hidden tab are reached with FB's functions, not with Cocoa's `viewWithTag:` in the window.
 
+- **Dark mode: three surfaces** (author, 2026-11-30; revised 2026-12-06: "the grey is too warm, I need black there
+  when in dark mode, and the underlying grey tile is okay"). The Studio's pages use three colours, all dynamic (they
+  follow the Mac's appearance; `Branding.incl`):
+
+  | Surface | What it is | Light mode | Dark mode |
+  |---|---|---|---|
+  | window (`StudioWindowColor`) | behind everything | light grey | black |
+  | card (`StudioCardColor`) | the page's rounded box: the chrome | one step darker grey | one step lighter, a cool grey |
+  | content (`StudioTileColor`, `StudioContentNSColor`) | the tiles that hold fields, every table, the project tiles | white | black |
+
+  The rule, as Apple's own content views do it (a text view's ground, `textBackgroundColor`, is white in light mode
+  and black in dark): **content sits on the card, white in light mode and black in dark mode; the card is the one
+  grey**. Never a lighter grey for content in dark mode: greys stacked on greys read warm and muddy. Text is
+  `labelColor` / `secondaryLabelColor`; a well inside a tile (a drop zone) takes the window's colour and an outline,
+  since in dark mode it is as black as its tile. Code sets the colours (`StudioCards`, `StudioTableStyle`, and the
+  pages built in Objective-C call `StudioContentNSColor()`); XIBs use catalog colours only. Generated apps keep the
+  system's own catalog colours (`controlBackgroundColor`, `textBackgroundColor`).
+
 [nibs]: https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/LoadingResources/CocoaNibs/CocoaNibs.html
 [ibbasics]: https://developer.apple.com/library/archive/documentation/DeveloperTools/Conceptual/IB_UserGuide/ApplicationBasics/ApplicationBasics.html
 [ibrn]: https://developer.apple.com/library/archive/releasenotes/DeveloperTools/RN-InterfaceBuilder/index.html
