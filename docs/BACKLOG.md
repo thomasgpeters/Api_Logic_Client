@@ -301,11 +301,12 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
 
 ## Waiting on the author
 
-- [ ] **Doing** - PD-2: a designed page's associated part stays empty (author's MyNW, page Invoice: Order Detail List
+- [ ] **Built, to verify on the Mac** - PD-4: a designed page's associated part stays empty (cause: the requests before the sign-in
+      were refused and only the driver's asked for again; fixed, and `App Associations.incl` made) (author's MyNW, page Invoice: Order Detail List
       under the Order; the Order's lookup Dropdowns empty too). Pages.json holds the association; logging added
       (6b3577c) - waiting on the author's log. With the fix: the generated association code in its own file,
       `App Associations.incl` (author: "there is no _Association.incl file in the project").
-- [ ] **Planning** - PD-3: add, change and delete records in an associated part (author, 2026-12-06: "We'll need to be
+- [ ] **Planning** - PD-5: add, change and delete records in an associated part (author, 2026-12-06: "We'll need to be
       able to add OrderDetail records"): New / Delete on the part's card, its Form or an editable row; a new record
       gets its foreign key from the record it is associated with (OrderDetail.OrderId = the Order's Id); Save sends it
       through App Data (the server's rules answer: the order's AmountTotal); the part refills after.
