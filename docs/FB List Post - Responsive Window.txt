@@ -1,4 +1,4 @@
-Subject: A window laid out in a XIB that follows its size - a small example
+Subject: Two small XIB window examples - a window that follows its size, and FB's output window
 
 Hi all,
 
@@ -59,6 +59,29 @@ shows how.
 
 Download: https://thomasgpeters.github.io/imagery-fb-site/responsive-window/
 
-Free, MIT. Questions and better ways welcome.
+A second small one, since XIB windows bring it up: Output Window. Once an app has more than one window, it meets FB's
+output window - the one window where ControlStringValue, ControlSetStringValue and the other tag functions look for a
+tag. The window and nibwindow statements make the window they open the output window, and it stays so. Code that
+runs later (a timer, a server's answer) runs with whatever window is current then. My generated apps tripped on it
+twice in one day: "Control 102 does not exist in window 90", from the Settings window.
+
+The example has three windows, each in its own XIB. The main window has a Name field, tag 10. The Inspector has a
+field with tag 10 too. Settings has no tag 10. Open the other two and read Name the plain way: you get the
+Inspector's text with no error at all, or FB's Invalid tag alert - whichever window is current. The same reads run
+again from a 2-second timer, as a server's answer would. A line in the main window shows the output window after
+every event.
+
+The fix is a habit, in a four-function include: name the window for the call, and put the one before back.
+
+  before = fn OutputWindowBegin( _mainWindow )
+  name = fn ControlStringValue( _nameField )
+  fn OutputWindowEnd( before )
+
+or in one call: name = fn OutputWindowStringValue( _mainWindow, _nameField ). It uses WindowSetOutput rather than the
+window output statement, which also shows or hides the window.
+
+Download: https://thomasgpeters.github.io/imagery-fb-site/output-window/
+
+Both free, MIT. Questions and better ways welcome.
 
 [your name]

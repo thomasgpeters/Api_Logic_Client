@@ -93,6 +93,10 @@ mode work without extra code).
   follows its size - one `.fb` (single-file build), its `Window.xib` (Address and Contact Information groups, each a
   read-only heading over its fields; Save pinned to the bottom right), a README with the hierarchy and the rules; the
   post: `docs/FB List Post - Responsive Window.txt`. `tools/check_xib_layout.py` checks its XIB.
+- `src/OutputWindowExample/` — Output Window (MIT): which window FB's tag functions look in, with three windows in three
+  XIBs (`Main.xib`, `Inspector.xib` with its own tag 10, `Settings.xib` with none): a naive read gets the wrong text or
+  "Control 10 does not exist in window 3"; `Output Window.incl` names the window (`OutputWindowBegin` / `End`,
+  `OutputWindowStringValue`). One page (`Output Window.fb`, single-file build), the include, the XIBs, a README.
 - `src/MacTests/` — single-file FB programs that answer a question on a Mac before a feature is built on it (`MapKit Points Test.fb`: how FB serves MapKit's point views); see `docs/TESTING.md`.
 - `src/Professional/` — the Professional edition, in this repository for now (author, 2026-11-25; a private
   repository when it is sold): `DataObject_JSONAPI.incl` (the SQL Generator's JSON:API side: the same
