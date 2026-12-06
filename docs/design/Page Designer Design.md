@@ -95,7 +95,14 @@ One sheet, **Add Entity to Page**, does every addition:
   the checked ones get controls in the part's XIB and columns in its List; an unchecked one keeps its tag's place.
 - **Double-click a part** to open the same sheet on it (its entity fixed) and change any of it.
 - The generated app (Professional, with pages) lists **the pages** in its navigation bar, not the entities as the Lite
-  edition does (phase 4).
+  edition does (phase 4). The app still carries the **whole model** (every entity in `Model.json`, every binding, the
+  data layer), because a page's parts, its links and the rules reach entities that are not on any page; but the
+  user sees and opens **only the pages**: an entity with no page has no navigation-bar item and no screen of its own
+  (author, 2026-12-06: "although Professional generated apps have the entire model, the users only see the pages in
+  their left hand navigation, not like the lite edition"). The pages' order in the bar is the Pages list's; a page
+  opened from another (not a start page) is in the bar too only when the designer marks it so (phase 4 decides the
+  default: start pages only). A Professional project with no pages yet keeps the Lite navigation (one item per
+  entity), so a new project still runs before it is designed.
 
 In `Pages.json` a part gains `"attributes"` (the checked names, in the model's order; absent: all, as before) and
 `"navigator"` (true or false; Detail only); `"display"` gains `"tiles"`. The check reports an attribute the entity
