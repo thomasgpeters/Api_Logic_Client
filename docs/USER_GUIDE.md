@@ -838,7 +838,8 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   The Pages view lists the pages on the left; the rest is a white canvas where each page is a card, the same pages
   (the entity list steps aside while it shows). Click a page, in the list or on the canvas: it is picked in both and
   the canvas shows only that page and the pages it navigates with; **Show All** brings every page back.
-  **Add Page...** (the button, or a right-click on the canvas, which puts the card where you clicked) asks for the
+  **Add Page...** (the button puts the card at the first free place: from the top left, down the first column, then
+  the next column; a right-click on the canvas puts it where you clicked) asks for the
   page's title, its primary entity, how it shows (Detail, List, Tiles, List with detail), whether a Detail has the
   record navigator, which attributes it shows (the key is always shown), and **Opened from**: the page it is opened
   from, or none for a start page (in the generated app, a start page gets the search, the filter and the navigator).
