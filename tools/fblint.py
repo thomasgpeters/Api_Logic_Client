@@ -184,6 +184,9 @@ def unused_locals(path, text):
     return problems
 
 
+FB_MAX_LINE = 2000
+
+
 def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=frozenset(), arity=None, object_params=None, global_names=None, object_globals=None):
     raw = open(path, 'rb').read()
     try:
@@ -196,6 +199,11 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
     if '\n' in text.replace('\r\n', ''):
         report(1, 'LF line endings - FB sources use CR')
     text = text.replace('\r\n', '\n').replace('\r', '\n')
+    # FB's translator stops at a line over 2000 characters ("Translation aborted - line length limit exceeded",
+    # 2026-12-06: a generated block appended in one MutableStringAppendString); split it, one appended line each
+    for no, line in enumerate(text.split('\n'), 1):
+        if len(line) > FB_MAX_LINE:
+            report(no, f'line of {len(line)} characters - FB stops at {FB_MAX_LINE} ("line length limit exceeded")')
 
     current = None            # (name, returns_type, def_line)
     unkept = None             # (line, global): an object global just set from a fn, not yet seen kept
