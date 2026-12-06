@@ -114,6 +114,17 @@
       "timeout": 600
     },
     {
+      "name": "Site: builds, keeps the video, plays it on the home page",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "site: builds"
+      ],
+      "category": "Integration",
+      "timeout": 300
+    },
+    {
       "name": "Model diagram page in headless Chromium",
       "command": [
         "sh",

@@ -18,6 +18,8 @@ repository already holds, so the site and the apps never disagree:
                               named for what they are and dated: <what>-<purpose>-<YYYY-MM-DD>.zip, the date of the last
                               commit that changed its folder (released())
     /downloads/Test-Scenario-Guide.pdf   the test scenario guide (docs/TEST_SCENARIOS.pdf)
+    /videos/*.mp4             the videos (VIDEOS), played on the home page: they live only in the site's repository
+                              (too big for this one), so a build keeps the folder and shows each video it finds there
     /examples/, /downloads/<Name>-Example-<date>.dmg   apps App Builder made, free and open source: the app, its source
                               and its database in one DMG (tools/make_example_dmg.sh, on the Mac, into dist/); the newest
                               in dist/, else the one the site already has (a build here, without the DMG, keeps it)
@@ -243,6 +245,8 @@ img.figure { max-width:100%; border:1px solid var(--line); border-radius:10px; b
 .editions td:nth-child(2), .editions td:nth-child(3), .editions th:nth-child(2), .editions th:nth-child(3) { text-align:center; width:110px; }
 .editions td.group { background:var(--card); font-weight:700; } .yes { color:var(--accent); font-weight:700; } .no { color:var(--soft); }
 .status { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:999px; border:1px solid var(--line); color:var(--soft); white-space:nowrap; }
+.video { margin:28px 0 8px; } .video video { width:100%; max-width:860px; border:1px solid var(--line); border-radius:14px; background:#000; display:block; }
+.video p { color:var(--soft); font-size:15px; margin-top:8px; }
 .status.available { color:#1a7f37; border-color:#1a7f37; } .status.testing { color:var(--accent); border-color:var(--accent); }
 footer { border-top:1px solid var(--line); padding-top:16px; padding-bottom:32px; color:var(--soft); font-size:14px; }
 """
@@ -500,7 +504,14 @@ def licence_server():
 
 # kept when the site is built into a clone of the repository that serves it (GitHub Pages)
 # briefs/: documents stored on the site with no link to them (the off-list brief for Brian and Bernie, 2026-11-29)
-KEEP = {'.git', '.nojekyll', 'README.md', 'CNAME', 'briefs'}
+KEEP = {'.git', '.nojekyll', '.gitignore', 'README.md', 'CNAME', 'briefs', 'videos'}
+
+# the videos on the home page (author, 2026-12-06: "We need the video on the Welcome page of the site"), in order: the
+# file in the site's videos/ folder (put there and pushed by the author; never in this repository), its title, a line
+# under it. A video whose file is not there is left out, so a build into an empty folder still works.
+VIDEOS = [
+    ('Paper_to_Digital_Animation.mp4', 'From paper to digital', 'A short animation: a paper process becoming a digital one.'),
+]
 
 # apps App Builder made, shared with their source (tools/make_example_dmg.sh): the name the DMG carries, and a line
 EXAMPLES = [('Northwind', 'The classic Northwind database as a native Mac app: customers, orders, products, suppliers and '
@@ -766,6 +777,10 @@ designed, not yet built. A Lite project moves to Professional with its rules unc
 <p><a href="index.html">Back to App Builder</a></p>""", 1, 'App Builder for FutureBasic: the Lite and Professional editions compared, feature by feature.'))
 
     # the home page
+    videos = ''.join(f'<section class="video"><h2>{esc(title)}</h2>'
+                     f'<video controls preload="metadata" playsinline src="videos/{urllib.parse.quote(name)}">'
+                     f'<a href="videos/{urllib.parse.quote(name)}">{esc(title)} (MP4)</a></video><p>{esc(line)}</p></section>\n'
+                     for name, title, line in VIDEOS if os.path.isfile(os.path.join(out, 'videos', name)))
     module_cards = ''.join(f'<div class="card"><span class="tag">free &middot; MIT</span><h3><a href="{m["slug"]}/index.html">{esc(m["name"])}</a></h3>'
                            f'<p>{esc(m["blurb"])}</p><p><a href="downloads/{m.get("small_zip", m["zip"])}">Download</a> &middot; <a href="help/{m["slug"]}/index.html">User guide</a></p></div>'
                            for m in modules)
@@ -775,7 +790,7 @@ in several fields: transportation fleet management, education, and service cente
 found myself reaching for FutureBasic more often than not.</p>
 <p>These are the tools that came out of it: three free modules for your own FB apps, each with a sample app that shows it at work,
 and the sample applications we built to prove them on real problems.</p>
-<h2>Free modules</h2>
+{videos}<h2>Free modules</h2>
 <div class="cards">{module_cards}</div>
 <h2>Small examples</h2>
 <div class="cards">{''.join(small_cards)}</div>
