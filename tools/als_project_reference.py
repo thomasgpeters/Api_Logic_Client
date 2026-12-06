@@ -10,6 +10,8 @@ Checks, on each ALS project folder (made with `ApiLogicServer create`):
     with the parent's keys, and a lookup on every single-column key to a parent (Employee has two,
     to Department; Order -> Location is composite and has none); display columns that exist
   - GitHub addresses parse into repository, branch and path (no network)
+  - a running server: /metadata + /ui/admin/admin.yaml -> relationships, inferred keys, lookups
+    (tools/fixtures/northwind_admin.yaml: the Northwind sample's admin.yaml, as ALS serves it)
   - security: SECURITY_ENABLED from config/config.py, config/default.env and .env (ten cases, no project needed)
 With --github, also reads public repositories over raw.githubusercontent.com, as the Studio does
 (main, else master; database/models.py, else ui/app/app_model.yaml, else ui/admin/admin.yaml).
@@ -239,6 +241,80 @@ def studio_model(als, display_model=None):                # ALSProjectStudioMode
     return {'resources': resources}
 
 
+def inferred_keys(als):                                   # ALSProjectInferKeys
+    """Keys for the entities that have none (admin.yaml and /metadata name none): a column named id,
+    else the columns a to-one relationship elsewhere names in its fks (Order -> Location: Country,
+    City -> country, city), else <Entity>Id / <entity>_id. Names compared without case."""
+    for name, e in als.items():
+        if e.get('keys'):
+            continue
+        names = [a['name'] for a in e.get('attributes') or []]
+        by_lower = {n.lower(): n for n in names}
+        keys = []
+        if 'id' in by_lower:
+            keys = [by_lower['id']]
+        else:
+            for other in als.values():
+                for r in other.get('relationships') or []:
+                    fks = r.get('fks') or []
+                    if not keys and r.get('direction') == 'toone' and r.get('resource') == name and fks and all(f.lower() in by_lower for f in fks):
+                        keys = [by_lower[f.lower()] for f in fks]
+            if not keys:
+                for n in (name + 'id', name + '_id'):
+                    if not keys and n.lower() in by_lower:
+                        keys = [by_lower[n.lower()]]
+        e['keys'] = keys
+    return als
+
+
+def server_model(metadata, admin_text):                   # ALSProjectServerModel
+    """A running server's model: every attribute and its type from /metadata?include=attributes,
+    the relationships, required flags and display columns from its /ui/admin/admin.yaml, the keys
+    inferred (neither names them)."""
+    admin = read_model_yaml(admin_text) if admin_text else {}
+    als = {}
+    for name, res in (metadata.get('resources') or {}).items():
+        adm = admin.get(name) or {}
+        required = {a.get('name') for a in adm.get('attributes') or [] if a.get('required') is True}
+        attrs = [{'name': a['name'], 'type': a.get('type') or 'VARCHAR', 'required': a['name'] in required} for a in res.get('attributes') or []]
+        entity = {'attributes': attrs, 'relationships': [r for r in adm.get('relationships') or [] if r.get('resource') in metadata['resources']], 'keys': []}
+        if adm.get('display'):
+            entity['display'] = adm['display']
+        als[name] = entity
+    return inferred_keys(als)
+
+
+def server_model_test(check):
+    """The Northwind sample's admin.yaml (tools/fixtures, as a running ALS serves it) with a /metadata
+    made from its own attributes: relationships, keys and lookups as the Studio needs them."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    text = read_file(os.path.join(here, 'fixtures', 'northwind_admin.yaml'))
+    admin = read_model_yaml(text)
+    types = {'Id': 'INTEGER'}
+    metadata = {'resources': {n: {'attributes': [{'name': a['name'], 'type': types.get(a['name'], a.get('type') if a.get('type') in ('DECIMAL', 'DATE') else 'VARCHAR')}
+                                                  for a in e['attributes']]} for n, e in admin.items()}}
+    als = server_model(metadata, text)
+    m = studio_model(als, admin)['resources']
+    check('running server: every resource from /metadata', set(m) == set(metadata['resources']), sorted(m))
+    check('running server: the relationships come from admin.yaml (Customer -> OrderList)',
+          any(r['name'] == 'OrderList' and r['resource'] == 'Order' and r['fks'] == ['CustomerId'] for r in m['Customer']['relationships']))
+    check('running server: a column named Id is the key, an INTEGER one the server assigns',
+          m['Customer']['keys'] == ['Id'] and m['Order']['keyKind'] == 'identity')
+    check('running server: Department keeps Id, not its DepartmentId (a self-relationship)', m['Department']['keys'] == ['Id'], m['Department']['keys'])
+    check('running server: Location has no Id - its key is what Order names it by (country, city)', m['Location']['keys'] == ['country', 'city'], m['Location']['keys'])
+    look = {a['name']: a.get('lookup') for a in m['Order']['attributes']}
+    check('running server: Order.CustomerId is a lookup on Customer, shown by CompanyName (user_key)',
+          look.get('CustomerId') == {'entity': 'Customer', 'key': 'Id', 'display': 'CompanyName'}, look.get('CustomerId'))
+    check('running server: Order -> Location is composite: no lookup', look.get('Country') is None and look.get('City') is None)
+    emp = {a['name']: a.get('lookup') for a in m['Employee']['attributes']}
+    check('running server: Employee has two lookups to Department',
+          (emp.get('WorksForDepartmentId') or {}).get('entity') == 'Department' and (emp.get('OnLoanDepartmentId') or {}).get('entity') == 'Department')
+    check('running server: required comes from admin.yaml (OrderDetail.ProductId)',
+          next(a for a in m['OrderDetail']['attributes'] if a['name'] == 'ProductId')['notnull'] is True)
+    check('running server: without admin.yaml, the attributes and keys still come',
+          studio_model(server_model(metadata, None))['resources']['Customer']['keys'] == ['Id'])
+
+
 # --- the test --------------------------------------------------------------------------------
 SECURITY_FILES = ['config/config.py', 'config/default.env', '.env']    # read in this order: the later one wins
 
@@ -299,6 +375,17 @@ def main():
              'https://github.com/o/r/blob/main/database/models.py': ['o/r', 'main', 'database/models.py'],
              'https://raw.githubusercontent.com/o/r/main/ui/admin/admin.yaml': ['o/r', 'main', 'ui/admin/admin.yaml'],
              '/Users/me/nw': None, 'github.com/onlyowner': None}
+    server_model_test(check)
+    yaml_text = read_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'northwind_admin.yaml'))
+    try:
+        import yaml
+        from jsonapi_reference import expected_model
+        check('admin.yaml (the Northwind sample, items at 4 and at 6, long info texts): the line reader reads it as PyYAML does',
+              read_model_yaml(yaml_text) == expected_model(yaml.safe_load(yaml_text)))
+        legacy = 'entities:\n  Student:\n    columns:\n    - name: id\n      type: INTEGER\n    - name: name\n    primary_key:\n    - id\n    tab_groups:\n    - direction: tomany\n      fks:\n      - student_id\n      name: GradeList\n      resource: Grade\n    favorite: name\n'
+        check('app_model.yaml (items at 4, fks at 6): the same reader', read_model_yaml(legacy) == expected_model(yaml.safe_load(legacy)), read_model_yaml(legacy))
+    except ImportError:
+        pass
     check('GitHub addresses: repository, branch and path (or not an address)',
           all(github_parts(a) == want for a, want in cases.items()),
           {a: github_parts(a) for a in cases})

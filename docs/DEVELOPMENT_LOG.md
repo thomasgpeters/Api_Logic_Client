@@ -6,6 +6,21 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Running-server Create: the relationships from the server's admin.yaml
+
+- Author: "we're not getting the relationships using the /metadata URL", then the admin.yaml their server serves at
+  `/ui/admin/admin.yaml` (ALS's Northwind sample, kept as `tools/fixtures/northwind_admin.yaml`). Create now fetches
+  it after `/metadata` and keeps both in `<project>/ALS Model/`; `LoadMetadataModel` reads that pair through
+  `ALSProjectServerModel` (ALS Project.incl): attributes and types from `/metadata`, relationships, required flags and
+  display columns from admin.yaml, keys inferred (neither names them: a column named id, else the columns a to-one
+  relationship names, else `<Entity>Id`). No admin.yaml from the server: the project as before.
+- Found on the way: the YAML line reader (ALS Model.incl and its reference `read_model_yaml`) assumed a section's
+  items at indent 4 and `fks` items at 6. That file has them at 6 and 10, and long `info_list` texts: it read no
+  attribute or relationship at all. Now the first item of a section sets the indent; deeper text is passed over.
+- Tests (`tools/als_project_reference.py --test`, in run_tests.sh): the reader against PyYAML on the fixture and on the
+  older layout; the server model's relationships, keys (Department keeps Id, not its own DepartmentId; Location's
+  key is country, city), lookups (Order.CustomerId shown by CompanyName). Not built on a Mac yet.
+
 ## 2026-12-06 - Running-server Create: a crash when the sign-in answered
 
 - Author's crash report: `objc_opt_isKindOfClass` in `ServerLoginNext`. The handler parsed the answer on the URL
