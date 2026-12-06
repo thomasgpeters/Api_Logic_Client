@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Generated apps: "Control 102 does not exist in window 91" with Sign In open
+
+- Author's screenshot (MyNW, Professional): the Sign In window (91) was FB's output window when a server answer
+  reached the Category page, which reads its fields by tag. Fixed where every answer passes: `AppDataAnswer` (App
+  Data Lite.incl and Professional.incl) makes the app's window the output window while the page handles the answer
+  and puts the one before back; App Shell.incl names that window (`gAppDataOutputWindow`). LESSONS 8a. Generate App
+  again. Not built on a Mac yet.
+
 ## 2026-12-06 - Running-server Create: the relationships from the server's admin.yaml
 
 - Author: "we're not getting the relationships using the /metadata URL", then the admin.yaml their server serves at
