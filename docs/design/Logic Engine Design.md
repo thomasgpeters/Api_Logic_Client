@@ -208,7 +208,8 @@ substantially from the software (consulting and hosting included). Its `setup.py
 | 2025-02-17 | release 1.30.00 | BSD |
 | 2026-04-29 | `96a8485` (version 1.31.01), last BSD commit | BSD |
 | **2026-05-29** | **`a475a9c` "minor logging, license" (Val Huber)** | **Apache 2.0 + Commons Clause** — replaced the BSD text |
-| 2026-07-22, 2026-08-23 | releases 1.32.00, 1.33.00; current version 1.34.04 | Apache 2.0 + Commons Clause |
+| 2026-07-22, 2026-08-23 | releases 1.32.00, 1.33.00; 1.34.04 (2026-11-03) | Apache 2.0 + Commons Clause |
+| 2026-11-19 to 2026-12-01 | 1.34.05 - 1.34.10 (`d04ddc7`); current version **1.34.10**, checked 2026-12-06 | Apache 2.0 + Commons Clause (`LICENSE` unchanged since `a475a9c`) |
 
 `setup.py` (last changed 2022) and `pyproject.toml` (BSD classifier since 2025-08-17) were
 not updated with the license: stale metadata. **The current license is Apache 2.0 + Commons
@@ -243,6 +244,20 @@ checked and found sound. Where each stands in the FB engine (2026-11-24):
 | LB-40 rounding drift | open: sums are doubles; decide on rounding to the column's scale |
 | LB-42 cycles through an aggregate not detected | open: today stopped at run time by the depth limit; detect at activation |
 | LB-27/30 parent_check ignores settings; PREVENT is dead code | step 3 must implement parent check and delete prevent/nullify/cascade properly |
+
+## 4c. LogicBank 1.34.05 - 1.34.10 (checked 2026-12-06)
+
+Read from the release notes (the version notes in `rule_bank_setup.py`), the examples' docstrings and tests - not
+the engine's code. What each release changes, and where we stand:
+
+| Release | What it does | LogicBank for FutureBasic |
+|---|---|---|
+| 1.34.05 | `insert_parent`: a parent inserted earlier in the same transaction is reused (was: UNIQUE failed); a missing parent is created on re-parenting without a parent check | no `insert_parent` yet (backlog); the importer switches such a sum / count off with the reason |
+| 1.34.06 | rule names: `name=` on constraints and events, defaulted from the function; derivations named by their column; duplicates on one table refused; the name in the logic log and the failure | not yet (backlog); our constraints carry a message, the Rules page an id |
+| 1.34.07 | `insert_parent` when the relationship joins on a unique natural key, not the parent's primary key | as 1.34.05 |
+| 1.34.08 | a child formula's `row.<role>.<attr>` matched on the exact role name (a prefix matched before: AttributeError) | not affected: dependencies are explicit (`dependsOn`), checked at activation |
+| 1.34.09 | transition constraints: `when_condition` checks a constraint only on the change that makes it true (or a new row), after the row's other constraints; `when_condition` on events; events no longer skipped after a rollback | not yet (backlog); the importer switches such a constraint off - imported as a plain constraint it would refuse every later change of a completed document |
+| 1.34.10 | Allocate with a two-row allocation; `Allocate` takes `name=`, skips a provider being deleted; `child_role_name` may be the parent's list or the child's relationship; an unknown name fails activation (was: the aggregate silently never adjusted) | Allocate not yet (backlog); the importer takes both forms of `child_role_name`; our activation already refuses an unknown list (LB-32/33) |
 
 ## 4b. Proving each rule is tested
 

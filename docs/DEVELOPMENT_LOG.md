@@ -6,6 +6,18 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - LogicBank 1.34.10: what changed upstream, and the importer
+
+- Author: "python version of LogicBank is up to v1.34.10". Read its release notes, examples and tests (not its
+  engine code: clean-room). Licence unchanged (Apache 2.0 + Commons Clause). Six releases since 1.34.04:
+  `insert_parent` fixes, rule names, an exact role match, transition constraints, two-row Allocate, both forms of
+  `child_role_name` (`design/Logic Engine Design.md` 4c).
+- `tools/rules_bridge.py` (the reference for importing an ALS project's `declare_logic.py`): a constraint with
+  `when_condition` and a sum / count with `insert_parent=True` are switched off with the reason (imported as plain
+  rules they would behave differently); `child_role_name` may name the child's relationship. Found on the way: a
+  rule refused before it was recorded switched off the rule before it - now it is recorded itself. Four new checks.
+- Backlog: transition constraints, rule names, insert_parent, Allocate.
+
 ## 2026-12-06 - Dark mode: content black on the grey card
 
 - Author, with a screenshot of New Lite Project in dark mode: "the grey is too warm, I need black there when in dark
