@@ -6,6 +6,29 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-06 - Imagery Testing Harness: one testing suite per application
+
+- Author: "the cursor app should be a compiled C++ app using the ncurses library ... The name of the testing suite is
+  called Imagery Testing Suite or Imagery Testing Harness and the testing suites are the different applications": the
+  test console (fa22d61) is now the **Imagery Testing Harness** (`testing-harness/`, program `testharness`, data in
+  `~/ImageryTesting`). Each application is a testing suite with a short name (the list, the banner: "Studio") and a full
+  one ("Imagery LogicBank Studio Testing Suite"), from its `testharness.json` (`suite`, `short`) or its folder's name.
+  Unit, UI, Lint, ... are now the suite's categories. The tests themselves can be Python or anything else.
+- Loading suites (author: "a way to load new test suites one test suite at a time or maybe the bigger picture all the test
+  suites"): Add Suite (`p`: a folder, then its names), Load Suites (`L`: a folder of applications scanned, a list to tick,
+  each with its case count; loaded ones marked), Reload (`i`) and Reload all (`I`), Rename (`r`). A suite loaded again
+  keeps its names, categories and results (found by its folder). Command line: `scan`, `import-all`, `reimport`.
+- FIGlet banners (author: "use figlet banners. It makes it look nice"): `src/figlet.cpp` reads FIGlet fonts and lays text
+  out with the font's fitting and smushing rules, as figlet 2.2.5 does - 40 strings in five fonts gave figlet's own output
+  exactly. Five of FIGlet's fonts (BSD) are built into the program (`cmake/embed_fonts.cmake`); an installed figlet's
+  fonts can be chosen too. The banner shows the suite's short name; colorful draws it as a rainbow.
+- Feedback while tests run (author: "positive feedback, interactive feedback for tests as they are being performed maybe
+  an ASCII spinning cursor"): a spinner on the running case (line, bounce, dots or pulse), its name marked, a progress bar
+  with the count, percentage and time, each result announced on green or red as it comes, and at the end ALL PASSED /
+  N FAILED in the banner for five seconds (`testharness run` prints it too).
+- This repository's `testharness.json` makes it the App Builder Testing Suite: 19 cases, each `tools/run_tests.sh --only
+  TEXT` (the new option), in six categories, plus the harness's own tests.
+
 ## 2026-12-06 - Cards stay where they are put
 
 - Author: "I need to be able to move the tiles on the canvas, and arrange them, so they stay in place for the next time

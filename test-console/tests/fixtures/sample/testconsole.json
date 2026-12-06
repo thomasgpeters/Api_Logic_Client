@@ -1,9 +1,0 @@
-{
-  "cases": [
-    {"name": "declared: echo", "command": "python3 -c \"print('declared ok')\""},
-    {"name": "declared: lint the sample", "command": ["python3", "-c", "print('lint ok')"], "category": "lint"},
-    {"name": "declared: slow", "command": ["python3", "-c", "import time; time.sleep(5)"], "timeout": 1},
-    {"name": "declared: in a folder", "command": ["python3", "-c", "import os; print(os.path.basename(os.getcwd()))"], "cwd": "checks"},
-    {"name": "no command"}
-  ]
-}

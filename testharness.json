@@ -1,0 +1,215 @@
+{
+  "suite": "App Builder for FutureBasic",
+  "short": "App Builder",
+  "only": true,
+  "cases": [
+    {
+      "name": "fblint: the FB sources",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "fblint:"
+      ],
+      "category": "Lint",
+      "timeout": 900
+    },
+    {
+      "name": "Shared modules: every copy identical",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "identical"
+      ],
+      "category": "Lint",
+      "timeout": 300
+    },
+    {
+      "name": "Generated pages lint with the runtime",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "generated pages"
+      ],
+      "category": "Lint",
+      "timeout": 600
+    },
+    {
+      "name": "SQL Generator",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "SQL Generator"
+      ],
+      "category": "Database",
+      "timeout": 600
+    },
+    {
+      "name": "Record files",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "record files"
+      ],
+      "category": "Database",
+      "timeout": 900
+    },
+    {
+      "name": "Web: the FastCGI core",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "FastCGI"
+      ],
+      "category": "Integration",
+      "timeout": 600
+    },
+    {
+      "name": "Web: the Orders example on SQLite",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "Orders example on SQLite"
+      ],
+      "category": "Database",
+      "timeout": 600
+    },
+    {
+      "name": "Web: web.js in headless Chromium",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "web.js against"
+      ],
+      "category": "End-to-end",
+      "timeout": 900
+    },
+    {
+      "name": "Web: the layout rules and the layout tool",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "web: the layout"
+      ],
+      "category": "UI",
+      "timeout": 900
+    },
+    {
+      "name": "XIB layout: Studio and example windows",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "XIB"
+      ],
+      "category": "UI",
+      "timeout": 600
+    },
+    {
+      "name": "Model diagram page in headless Chromium",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "model diagram"
+      ],
+      "category": "End-to-end",
+      "timeout": 900
+    },
+    {
+      "name": "Licences: sign and verify",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "licences:"
+      ],
+      "category": "Unit",
+      "timeout": 600
+    },
+    {
+      "name": "LogicBank example: the story",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "LogicBank example"
+      ],
+      "category": "Unit",
+      "timeout": 600
+    },
+    {
+      "name": "Logic engine: scenarios, rules proven, the FB test project",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "logic engine:"
+      ],
+      "category": "Unit",
+      "timeout": 1800
+    },
+    {
+      "name": "Rules: the bridge and rules as sentences",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "rules "
+      ],
+      "category": "Unit",
+      "timeout": 900
+    },
+    {
+      "name": "Samples: scenarios and rules proven",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "sample:"
+      ],
+      "category": "Database",
+      "timeout": 1800
+    },
+    {
+      "name": "Professional: page designer, ALS contract and models",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "Professional:"
+      ],
+      "category": "Integration",
+      "timeout": 900
+    },
+    {
+      "name": "ALS project: folders, files, the Studio model",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "ALS project"
+      ],
+      "category": "Integration",
+      "timeout": 600
+    },
+    {
+      "name": "Testing Harness: its own tests (builds it first)",
+      "command": [
+        "sh",
+        "-c",
+        "cmake -S testing-harness -B testing-harness/build >/dev/null && cmake --build testing-harness/build -j && ctest --test-dir testing-harness/build --output-on-failure"
+      ],
+      "category": "Unit",
+      "timeout": 900
+    }
+  ]
+}

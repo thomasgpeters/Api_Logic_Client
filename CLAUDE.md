@@ -99,10 +99,13 @@ mode work without extra code).
   XIBs (`Main.xib`, `Inspector.xib` with its own tag 10, `Settings.xib` with none): a naive read gets the wrong text or
   "Control 10 does not exist in window 3"; `Output Window.incl` names the window (`OutputWindowBegin` / `End`,
   `OutputWindowStringValue`). One page (`Output Window.fb`, single-file build), the include, the XIBs, a README.
-- `test-console/` — Imagery Test Console (MIT; C++17 and ncurses, its own CMake project; here until the author makes it a
-  repository of its own): imports any project's test cases (testconsole.json, Python unittest / pytest, ctest, test
-  scripts, make, npm) into test suites (Unit, UI, Lint, Database, Integration, End-to-end, Build, Other) and runs them
-  from one screen, PASS / FAIL as they run; its README says how. `ctest --test-dir test-console/build` tests it.
+- `testing-harness/` — Imagery Testing Harness (MIT; C++17 and ncurses, its own CMake project; here until the author makes it
+  a repository of its own): each application is a testing suite (App Builder, Studio, Service Center, ...), loaded one at a
+  time or many at once from a folder; its test cases imported (testharness.json, Python unittest / pytest, ctest, test
+  scripts, make, npm) into categories (Unit, UI, Lint, Database, Integration, End-to-end, Build, Other) and run from one
+  screen: badges, a spinner, a progress bar, FIGlet banners (ALL PASSED / N FAILED). Its README says how;
+  `ctest --test-dir testing-harness/build` tests it. This repository's own `testharness.json` makes it the App Builder
+  Testing Suite (19 cases, each `tools/run_tests.sh --only TEXT`).
 - `src/MacTests/` — single-file FB programs that answer a question on a Mac before a feature is built on it (`MapKit Points Test.fb`: how FB serves MapKit's point views); see `docs/TESTING.md`.
 - `src/Professional/` — the Professional edition, in this repository for now (author, 2026-11-25; a private
   repository when it is sold): `DataObject_JSONAPI.incl` (the SQL Generator's JSON:API side: the same
