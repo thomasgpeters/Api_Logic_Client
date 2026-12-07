@@ -6,6 +6,10 @@ Imagery License Server do. Design: docs/design/Licensing Design.md.
     python3 tools/licence_reference.py --issue lite jane@example.com "Jane Outerbridge" [--expires 2027-11-30]
     python3 tools/licence_reference.py --issue professional ...    a licence signed with the TEST key (for a Mac test)
     python3 tools/licence_reference.py --public-key              the TEST public key as App Builder embeds it
+    python3 tools/licence_reference.py --new-key PATH            make the PRODUCTION key pair (on the Mac, outside the
+                                                                 repository): the private key into PATH, the public key printed
+    python3 tools/licence_reference.py --set-public-key BASE64   put that public key in Licence.incl (in place of the TEST key)
+    python3 tools/licence_reference.py --issue ... --key PATH    a real licence, signed with the production private key
     python3 tools/licence_reference.py --mac-test                write src/MacTests/Licence Verify Test.fb
     python3 tools/licence_reference.py --mac-test-check          is that program up to date with Licence.incl?
 
@@ -23,6 +27,7 @@ them proves nothing. Before release, the License Server makes the production key
 import base64
 import json
 import os
+import re
 import sys
 from datetime import date
 
@@ -165,7 +170,9 @@ def mac_test_source(private, public):
              '// Tlbx Security.incl)',
              security_declarations(),
              '',
-             incl[start:end].replace('\n', '\r'),
+             # its cases are signed with the TEST key: the verify part with the TEST key, whatever Licence.incl carries
+             re.sub(r'(// [^\n]*\n)?#define LICENCE_PUBLIC_KEY  @"[^"]*"', TEST_KEY_LINE.replace('\\', '\\\\') + '\n#define LICENCE_PUBLIC_KEY  @"'
+                    + public_key_base64(test_keys()[1]) + '"', incl[start:end], count=1).replace('\n', '\r'),
              '',
              '',
              'begin globals',
@@ -199,8 +206,49 @@ def mac_test_source(private, public):
     return '\r'.join(lines)
 
 
+def load_private(path):
+    with open(os.path.expanduser(path), 'rb') as f:
+        return serialization.load_pem_private_key(f.read(), password=None)
+
+
+TEST_KEY_LINE = '// THE TEST KEY (tools/licence_test_keys): replaced by the License Server\'s production public key before release'
+
+
+def set_public_key(base64_key):
+    """Licence.incl: the production public key in place of the TEST key (CR line endings kept); what make_dmg.sh checks"""
+    raw = base64.b64decode(base64_key, validate=True)
+    if len(raw) != 65 or raw[0] != 4:
+        raise SystemExit('not a P-256 public key (65 bytes, 04 || X || Y, base64)')
+    ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), raw)        # a point on the curve, or it raises
+    text = open(LICENCE_INCL, newline='').read()
+    old = re.search(r'(// THE TEST KEY[^\r]*\r)?#define LICENCE_PUBLIC_KEY  @"[^"]*"', text)
+    new = ('// the production public key (the Imagery License Server\'s; its private half never in this repository)\r'
+           f'#define LICENCE_PUBLIC_KEY  @"{base64_key}"')
+    with open(LICENCE_INCL, 'w', newline='') as f:
+        f.write(text[:old.start()] + new + text[old.end():])
+
+
 def main(argv):
     private, public = test_keys()
+    if '--key' in argv:
+        private = load_private(argv[argv.index('--key') + 1])
+        public = private.public_key()
+    if '--new-key' in argv:
+        path = os.path.abspath(os.path.expanduser(argv[argv.index('--new-key') + 1]))
+        if path.startswith(os.path.abspath(os.path.join(HERE, '..')) + os.sep):
+            raise SystemExit('the production private key never goes inside the repository: give a path outside it')
+        if os.path.exists(path):
+            raise SystemExit(f'{path} exists already: it is the key every licence is signed with, never replaced by accident')
+        key = ec.generate_private_key(ec.SECP256R1())
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, 'wb') as f:
+            f.write(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+        print(public_key_base64(key.public_key()))
+        return 0
+    if '--set-public-key' in argv:
+        set_public_key(argv[argv.index('--set-public-key') + 1])
+        print('Licence.incl now carries the production public key')
+        return 0
     if '--public-key' in argv:
         print(public_key_base64(public))
         return 0
@@ -208,7 +256,8 @@ def main(argv):
         i = argv.index('--issue')
         edition, account, name = argv[i + 1], argv[i + 2], argv[i + 3]
         expires = argv[argv.index('--expires') + 1] if '--expires' in argv else None
-        print(issue(private, 'L-TEST-' + edition.upper(), edition, account, name, date.today().isoformat(), expires))
+        lic = ('L-' + date.today().strftime('%Y%m%d') + '-' + edition.upper()) if '--key' in argv else 'L-TEST-' + edition.upper()
+        print(issue(private, lic, edition, account, name, date.today().isoformat(), expires))
         return 0
     if '--mac-test-check' in argv:
         current = open(MAC_TEST, newline='').read()

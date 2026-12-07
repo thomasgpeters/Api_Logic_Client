@@ -16,6 +16,7 @@
 #   3. makes dist/App-Builder-for-FutureBasic-Lite-<date>.dmg: the app, a link to Applications, the Read Me
 #   4. with SIGN_ID and NOTARY_PROFILE (a notarytool keychain profile) also notarizes and staples it, so it opens
 #      with no question at all
+#   5. when the site's clone (../imagery-fb-site) is beside this repository, rebuilds it with the Lite button on this DMG
 # It refuses to make a release while the Studio carries the TEST licence key (src/AppBuilder/Licence.incl): that key's
 # private half is in this repository, so anyone could sign a licence the app would accept - a back door.
 set -euo pipefail
@@ -99,6 +100,15 @@ if [ -n "${SIGN_ID:-}" ] && [ -n "${NOTARY_PROFILE:-}" ]; then
     codesign --force --sign "$SIGN_ID" --timestamp "$dmg"
     xcrun notarytool submit "$dmg" --keychain-profile "$NOTARY_PROFILE" --wait
     xcrun stapler staple "$dmg"
+fi
+
+# the site: the Lite button downloads this DMG (tools/make_site.py takes the newest release DMG in dist/; never a -TEST one)
+site="$(cd "$root/.." && pwd)/imagery-fb-site"
+if [ "$test_build" = no ] && [ -f "$dmg" ] && [ -d "$site/.git" ] && command -v python3 >/dev/null; then
+    echo "make_dmg: the site, its Lite button downloading the DMG ($site)"
+    python3 "$root/tools/make_site.py" "$site" >/dev/null
+    echo "  to publish it:  cd \"$site\" && git add -A && git commit -m \"App Builder for FutureBasic Lite, $day\" && git push"
+    echo "  then merge on GitHub; the page: https://thomasgpeters.github.io/imagery-fb-site/app-builder/lite.html"
 fi
 
 echo "make_dmg: done"

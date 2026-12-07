@@ -6,6 +6,23 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-07 - The Lite release: the download button and the production key
+
+- Author: "can we enable the lite edition download button on the site?", then "let's generate the DMG and release it".
+  Lite is free and needs no licence, so its button is the DMG itself: `make_site.py` takes the newest
+  `App-Builder-for-FutureBasic-Lite-<date>.dmg` (dist/, else the site's own), never a `-TEST` one; none gives *Coming
+  Soon*. Professional stays *Coming Soon* (payments). `make_dmg.sh` rebuilds the site's clone, as `make_example_dmg.sh`
+  does. `check_site.py`: five checks.
+- The DMG waits on the production key: the repository is public, the TEST private key in it (a release with the TEST
+  public key would accept anyone's Professional licence). `licence_reference.py`: `--new-key PATH` makes the production
+  pair on the Mac (refused inside the repository, never overwritten, 0600), `--set-public-key` puts the public half in
+  `Licence.incl`, `--issue ... --key PATH` signs a real licence (the author's own Professional one). The Mac test keeps
+  the TEST key whatever `Licence.incl` carries. Tried here on a copy: a key made, set, a licence verified with it and
+  refused with the TEST key; `Licence.incl` put back.
+- A Lite user has no licence and no registration (author: "distribute the lite edition directly without registering"):
+  *Upgrade to Professional…* opens the site's Professional page, *Get the Free Lite Edition* its Lite page
+  (`LICENCE_SITE`, `LicenceOpenSite` in `Licence.incl`) - the License Server's pages are not built. Unbuilt on the Mac.
+
 ## 2026-12-07 - The Professional edition's landing page; the LinkedIn post
 
 - MyNW on the Mac (author, 2026-12-07: "that fixed it"): the Invoice page shows an order's lines, following the record

@@ -534,13 +534,18 @@ EXAMPLE_PAGES = {
 }
 
 
+LITE_DMG = 'App Builder Lite'   # example_dmgs' key for App Builder's own Lite DMG
+
+
 def example_dmgs(out):
     """{name: path} for each example's newest DMG: dist/ first, else the site's own downloads/ (moved aside, as the build
     clears the folder)"""
     found = {}
-    for name, _ in EXAMPLES:
+    # App Builder's Lite DMG (tools/make_dmg.sh) too, under LITE_DMG: never a -TEST one (it carries the TEST licence key)
+    for name, pattern in [(n, re.escape(n) + r'-Example-\d{4}-\d{2}-\d{2}\.dmg') for n, _ in EXAMPLES] + \
+            [(LITE_DMG, r'App-Builder-for-FutureBasic-Lite-\d{4}-\d{2}-\d{2}\.dmg')]:
         for folder in (os.path.join(ROOT, 'dist'), os.path.join(out, 'downloads')):
-            dmgs = sorted(f for f in os.listdir(folder) if re.fullmatch(re.escape(name) + r'-Example-\d{4}-\d{2}-\d{2}\.dmg', f)) \
+            dmgs = sorted(f for f in os.listdir(folder) if re.fullmatch(pattern, f)) \
                 if os.path.isdir(folder) else []
             if dmgs:
                 found[name] = os.path.join(folder, dmgs[-1])
@@ -717,17 +722,26 @@ def build(out):
         write(out, 'examples/index.html', page('Example apps', '<h1>Example apps</h1>\n<p class="lead">Apps App Builder for FutureBasic made, '
               'free and open source: each DMG holds the app, its FutureBasic source and its database.</p>\n'
               f'<div class="cards">{"".join(c.replace("examples/", "") for c in example_cards).replace("downloads/", "../downloads/")}</div>', 1))
-    if os.path.isdir(aside):
-        shutil.rmtree(aside)
 
     # App Builder
     register = licence_server()
+    lite_path = examples_found.get(LITE_DMG)
+    if lite_path is not None:
+        # Lite is free and needs no licence (author, 2026-11-28): its button is the DMG itself, as soon as a release DMG
+        # (made by tools/make_dmg.sh, which refuses the TEST key) is in dist/ or already on the site (author, 2026-12-07:
+        # "can we enable the lite edition download button on the site?"); Professional waits for payments
+        lite_dmg = os.path.basename(lite_path)
+        shutil.copy(lite_path, os.path.join(out, 'downloads', lite_dmg))
+        lite_button = (f'<a class="button" href="../downloads/{lite_dmg}">Download Lite (free, DMG, '
+                       f'{os.path.getsize(lite_path) / 1048576:.0f} MB)</a>')
+    else:
+        lite_button = '<span class="button disabled" aria-disabled="true">Lite: Coming Soon</span>'
     if APP_BUILDER_RELEASED:
         get_it = (f'<p><a class="button" href="{register}">Download Lite (free)</a>'
                   f'<a class="button secondary" href="{register}">Professional</a>')
     else:
         # not shipping: the same buttons, disabled, saying so (author, 2026-11-28)
-        get_it = ('<p><span class="button disabled" aria-disabled="true">Lite: Coming Soon</span>'
+        get_it = (f'<p>{lite_button}'
                   '<span class="button disabled" aria-disabled="true">Professional: Coming Soon</span>')
     write(out, 'app-builder/index.html', page('App Builder for FutureBasic', f"""<h1>App Builder for FutureBasic</h1>
 <p class="lead">A Mac app that builds a complete FutureBasic application from your database: the windows and forms, the lists,
@@ -831,6 +845,9 @@ being built &middot; <span class="status">Planned</span> designed, not yet built
 <p>You'll need FutureBasic, free from Brilor Software: <a href="https://www.brilorsoftware.com/fb/pages/downloads.html">FutureBasic downloads</a>.</p>
 <p><a href="index.html">Back to App Builder</a></p>""", 1, 'App Builder for FutureBasic, Professional Edition: native Mac business apps from your database, with pages designed from your model and API Logic Server.'))
 
+    if os.path.isdir(aside):        # the DMGs moved aside are copied back by now (the examples, App Builder Lite)
+        shutil.rmtree(aside)
+
     # the home page
     videos = ''.join(f'<section class="video"><h2>{esc(title)}</h2>'
                      f'<video controls preload="metadata" playsinline src="videos/{urllib.parse.quote(name)}">'
@@ -850,9 +867,9 @@ and the sample applications we built to prove them on real problems.</p>
 <h2>Small examples</h2>
 <div class="cards">{''.join(small_cards)}</div>
 <h2>App Builder for FutureBasic</h2>
-<div class="cards"><div class="card"><span class="tag">{"Lite free &middot; Professional licensed" if APP_BUILDER_RELEASED else "Coming Soon"}</span><h3><a href="app-builder/index.html">App Builder</a></h3>
+<div class="cards"><div class="card"><span class="tag">{"Lite free &middot; Professional licensed" if APP_BUILDER_RELEASED else "Lite free &middot; Professional coming soon" if lite_path else "Coming Soon"}</span><h3><a href="app-builder/index.html">App Builder</a></h3>
 <p>Windows, forms, lists, data binding and business rules (LogicBank for FutureBasic), generated from your database.</p>
-<p>{f'<a href="{register}">Download Lite (free)</a> &middot; ' if APP_BUILDER_RELEASED else ''}<a href="app-builder/index.html">Lite and Professional</a></p></div>
+<p>{f'<a href="{register}">Download Lite (free)</a> &middot; ' if APP_BUILDER_RELEASED else f'<a href="downloads/{lite_dmg}">Download Lite (free)</a> &middot; ' if lite_path else ''}<a href="app-builder/index.html">Lite and Professional</a></p></div>
 {''.join(example_cards)}<div class="card"><span class="tag">samples</span><h3><a href="samples/index.html">Sample applications</a></h3>
 <p>{", ".join(esc(n) for n, _ in SAMPLES)}: real problems, each with its database, rules and tests.</p></div>
 <div class="card"><span class="tag">PDF</span><h3><a href="downloads/Test-Scenario-Guide.pdf">Test scenario guide</a></h3>
