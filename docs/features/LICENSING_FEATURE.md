@@ -55,6 +55,11 @@ Status: built here (2026-11-26); not yet built on a Mac. The License Server's si
 
 ## The keys
 
+**The production key (2026-12-07).** `Licence.incl` carries the production public key; its private half was made on the
+author's Mac (`tools/licence_reference.py --new-key`, outside the repository) and signs every real licence (`--issue ... --key`)
+until the License Server holds it. A licence signed with the TEST key is refused by the Studio; the Mac test
+(`src/MacTests/Licence Verify Test.fb`) keeps the TEST key for its cases.
+
 `tools/licence_test_keys/TEST-ONLY-private.pem` is a TEST key, public in this repository. A licence signed with it
 proves nothing. `LICENCE_PUBLIC_KEY` holds its public half until the License Server makes the production key pair; its
 private key never leaves the server.

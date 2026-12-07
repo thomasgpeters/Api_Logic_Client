@@ -171,7 +171,7 @@ def mac_test_source(private, public):
              security_declarations(),
              '',
              # its cases are signed with the TEST key: the verify part with the TEST key, whatever Licence.incl carries
-             re.sub(r'(// [^\n]*\n)?#define LICENCE_PUBLIC_KEY  @"[^"]*"', TEST_KEY_LINE.replace('\\', '\\\\') + '\n#define LICENCE_PUBLIC_KEY  @"'
+             re.sub(r'(?:// [^\n]*\n)*#define LICENCE_PUBLIC_KEY  @"[^"]*"', TEST_KEY_LINE.replace('\\', '\\\\') + '\n#define LICENCE_PUBLIC_KEY  @"'
                     + public_key_base64(test_keys()[1]) + '"', incl[start:end], count=1).replace('\n', '\r'),
              '',
              '',
@@ -221,8 +221,9 @@ def set_public_key(base64_key):
         raise SystemExit('not a P-256 public key (65 bytes, 04 || X || Y, base64)')
     ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), raw)        # a point on the curve, or it raises
     text = open(LICENCE_INCL, newline='').read()
-    old = re.search(r'(// THE TEST KEY[^\r]*\r)?#define LICENCE_PUBLIC_KEY  @"[^"]*"', text)
-    new = ('// the production public key (the Imagery License Server\'s; its private half never in this repository)\r'
+    old = re.search(r'(?:// (?:THE TEST KEY|the production public key|repository, then)[^\r]*\r)*#define LICENCE_PUBLIC_KEY  @"[^"]*"', text)
+    new = ('// the production public key. Its private half signs every real licence: kept by the author outside this\r'
+           '// repository, then on the Imagery License Server - never here. A licence signed with the TEST key is refused.\r'
            f'#define LICENCE_PUBLIC_KEY  @"{base64_key}"')
     with open(LICENCE_INCL, 'w', newline='') as f:
         f.write(text[:old.start()] + new + text[old.end():])

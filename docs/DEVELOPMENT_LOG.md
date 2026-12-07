@@ -8,6 +8,10 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ## 2026-12-07 - The Lite release: the download button and the production key
 
+- The author made the production key pair on the Mac (`--new-key`, its private key in `~/Imagery Keys/`); its public
+  key is in `Licence.incl` (`--set-public-key`). `make_dmg.sh` now makes a release DMG; the author's TEST Professional
+  licence stops working: a real one is issued with `--issue professional ... --key`.
+
 - Author: "can we enable the lite edition download button on the site?", then "let's generate the DMG and release it".
   Lite is free and needs no licence, so its button is the DMG itself: `make_site.py` takes the newest
   `App-Builder-for-FutureBasic-Lite-<date>.dmg` (dist/, else the site's own), never a `-TEST` one; none gives *Coming
