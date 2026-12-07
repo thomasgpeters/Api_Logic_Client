@@ -726,7 +726,7 @@ events, upsert) - 70 scenarios and 20 rules proven in the Python reference; the 
        repository), `--set-public-key`, `--issue ... --key`; the Mac test keeps the TEST key. Waiting: the author's key. Then the
        private key goes to the License Server (its L28). Before release: the production public key in `LICENCE_PUBLIC_KEY` (`LICENCE_SERVER`:
        https://license.imagery-business-systems.com; its `/appbuilder/upgrade` and `/account` pages to build there).
-4b. [ ] **Doing** - **Lite release, a DMG** (author, 2026-12-07: "let's generate the DMG and release it"): the site's Lite
+4b. [x] **Complete** - **Released 2026-12-07** (imagery-fb-site cdd214e: `App-Builder-for-FutureBasic-Lite-2026-12-06.dmg`, 1.6 MB, ad hoc signed; the Lite button live). **Lite release, a DMG** (author, 2026-12-07: "let's generate the DMG and release it"): the site's Lite
        button downloads the newest release DMG by itself; `make_dmg.sh` rebuilds the site's clone. The script is built (Installing, above). Before, still: signed Lite licences from
        the License Server, the production key, payments; then post the DMG.
 4c. [ ] **Planning** - **Parked by the author (2026-11-28)**: the Apple Developer Program for the LLC (D-U-N-S,

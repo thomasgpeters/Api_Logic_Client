@@ -8,6 +8,10 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ## 2026-12-07 - The Lite release: the download button and the production key
 
+- **Released** (author, 2026-12-07: "download lite button is lighted"): `App-Builder-for-FutureBasic-Lite-2026-12-06.dmg`
+  (1.6 MB, sha256 a14ff8df...f8293, ad hoc signed) on the site, imagery-fb-site cdd214e. The author's own Professional
+  licence is signed with the production key. A Mac build re-packs the site's zips (same contents, other bytes).
+
 - The author made the production key pair on the Mac (`--new-key`, its private key in `~/Imagery Keys/`); its public
   key is in `Licence.incl` (`--set-public-key`). `make_dmg.sh` now makes a release DMG; the author's TEST Professional
   licence stops working: a real one is issued with `--issue professional ... --key`.
