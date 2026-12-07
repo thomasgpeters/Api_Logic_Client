@@ -63,6 +63,12 @@ with tempfile.TemporaryDirectory() as tmp:
     name, title, line = make_site.VIDEOS[0]
     with open(os.path.join(clone, 'videos', name), 'wb') as f:
         f.write(b'\0' * 1024)
+    # a Lite release DMG already on the site, and a TEST one beside it (never published)
+    os.makedirs(os.path.join(clone, 'downloads'))
+    lite_dmg = 'App-Builder-for-FutureBasic-Lite-2026-12-07.dmg'
+    for dmg in (lite_dmg, 'App-Builder-for-FutureBasic-Lite-2026-12-07-TEST.dmg'):
+        with open(os.path.join(clone, 'downloads', dmg), 'wb') as f:
+            f.write(b'\0' * 2048)
     with open(os.path.join(clone, 'stale.html'), 'w') as f:
         f.write('old')
     make_site.build(clone)
@@ -77,6 +83,17 @@ with tempfile.TemporaryDirectory() as tmp:
     check('the home page: the video\'s title and line', f'<h2>{make_site.esc(title)}</h2>' in home and make_site.esc(line) in home)
     check('the home page: the video before the free modules', 0 < home.index('<video') < home.index('<h2>Free modules</h2>'))
     check('the home page: a link to the file where video does not play', f'<a href="{src}">' in home)
+
+    lite_on = f'<a class="button" href="../downloads/{lite_dmg}">Download Lite (free'
+    pages = {f: read(os.path.join(clone, 'app-builder', f)) for f in ('index.html', 'lite.html', 'editions.html', 'professional.html')}
+    check('with a Lite DMG: the Lite button downloads it, on every App Builder page',
+          all(lite_on in html_ and 'Lite: Coming Soon' not in html_ for html_ in pages.values())
+          and os.path.getsize(os.path.join(clone, 'downloads', lite_dmg)) == 2048)
+    check('with a Lite DMG: Professional is still Coming Soon', all('Professional: Coming Soon' in h for h in pages.values()))
+    check('a TEST DMG is never published', not any('TEST' in f for f in os.listdir(os.path.join(clone, 'downloads'))))
+    check('with a Lite DMG: the home page card downloads it', f'href="downloads/{lite_dmg}"' in home)
+    if not os.path.isdir(os.path.join(make_site.ROOT, 'dist')):
+        check('without a Lite DMG: Lite is Coming Soon', 'Lite: Coming Soon' in read(os.path.join(empty, 'app-builder', 'lite.html')))
 
 print('check_site:', failed, 'failed')
 sys.exit(1 if failed else 0)
