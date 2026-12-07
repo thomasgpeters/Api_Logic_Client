@@ -16,6 +16,7 @@ without redeploying them).
 | `/help/sql-generator/`, `/help/logicbank/`, `/help/web-toolkit/` | each example's (the Web Toolkit: the module's) `User Guide.txt` (the markup the apps' Help uses), with its diagram |
 | `/samples/`, `/samples/<name>/` | each sample's README and download |
 | `/app-builder/` | Lite and Professional. While `APP_BUILDER_RELEASED` is False (author, 2026-11-28: not released until it can be paid for) its buttons are disabled and say *Coming Soon*, the landing card's tag too, and nothing links to registration; set it True to show the registration buttons (the Imagery License Server: `LICENCE_SERVER` + `LICENCE_PAGE`, read from `Licence.incl`) |
+| `/app-builder/professional.html` | The Professional edition's landing page (author, 2026-12-07): the splash first (`docs/posts/LinkedIn Professional.png`, the LinkedIn post's card), the MyNW Invoice page (`docs/posts/MyNW Invoice Page.png`), what Professional adds (the rows of `EDITION_FEATURES` in Professional only, with their status), FutureBasic's download page; linked from `/app-builder/` and the editions page |
 | `/downloads/*.zip` | each module's example folder and each sample folder, named `<what>-<purpose>-<release date>.zip` |
 | `/examples/`, `/examples/<name>/` | apps App Builder made, free and open source (`EXAMPLES`, 2026-12-04: Northwind): the newest `dist/<Name>-Example-<date>.dmg` made on the Mac by `tools/make_example_dmg.sh`, else the DMG the site already has (a rebuild without it keeps it); a home-page card each. No DMG, no page |
 

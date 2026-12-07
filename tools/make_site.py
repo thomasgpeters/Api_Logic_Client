@@ -197,12 +197,13 @@ EDITION_FEATURES = [
         ('The record navigator: first, previous, next, last, "Customer 3 of 91"', True, True, 'In testing'),
         ('A toolbar: New, Save and Delete when they apply; Search by any field, by value or by date', True, True, 'In testing'),
         ('Related records: dropdowns, auto-complete, the details in a popover', True, True, 'In testing'),
-        ('The page designer: pages built from several entities (an order with its customer and its lines), linked by their relationships', False, True, 'In development'),
+        ('The page designer: pages built from several entities (an order with its customer and its lines), linked by their relationships', False, True, 'In testing'),
         ('Links between pages, and the page flow diagram', False, True, 'In development'),
     ]),
     ('Data', [
         ('The app and its SQLite database, on the Mac (two tiers)', True, True, 'Available'),
-        ('Three tiers: the app, API Logic Server, the database; many users, sign-in', False, True, 'In development'),
+        ('Three tiers: the app, API Logic Server, the database; many users, sign-in', False, True, 'In testing'),
+        ('Settings in every app: point it at another API Logic Server with the same model', False, True, 'In testing'),
     ]),
     ('Business rules', [
         ('LogicBank for FutureBasic in every app: formulas, constraints, sums, counts, copies, parent checks, delete actions, events', True, True, 'Available'),
@@ -242,6 +243,7 @@ pre { background:var(--code); border:1px solid var(--line); border-radius:10px; 
 code { font-family: ui-monospace, Menlo, monospace; font-size:0.92em; } p code, li code, td code { background:var(--code); padding:1px 4px; border-radius:4px; }
 table { border-collapse:collapse; margin:16px 0; width:100%; font-size:15px; display:block; overflow-x:auto; } th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; } th { background:var(--card); }
 img.figure { max-width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; }
+img.splash { width:100%; height:auto; border-radius:14px; margin:4px 0 20px; display:block; }
 .editions td:nth-child(2), .editions td:nth-child(3), .editions th:nth-child(2), .editions th:nth-child(3) { text-align:center; width:110px; }
 .editions td.group { background:var(--card); font-weight:700; } .yes { color:var(--accent); font-weight:700; } .no { color:var(--soft); }
 .status { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:999px; border:1px solid var(--line); color:var(--soft); white-space:nowrap; }
@@ -730,7 +732,7 @@ def build(out):
     write(out, 'app-builder/index.html', page('App Builder for FutureBasic', f"""<h1>App Builder for FutureBasic</h1>
 <p class="lead">A Mac app that builds a complete FutureBasic application from your database: the windows and forms, the lists,
 the data binding and the business rules, ready for you to open in the FutureBasic editor and build.</p>
-{get_it}<a class="button secondary" href="editions.html">Compare the editions</a></p>
+{get_it}<a class="button secondary" href="professional.html">The Professional edition</a><a class="button secondary" href="editions.html">Compare the editions</a></p>
 <table><thead><tr><th></th><th>Lite</th><th>Professional</th></tr></thead><tbody>
 <tr><td>Licence</td><td>free, no licence needed</td><td>paid</td></tr>
 <tr><td>Start from</td><td>a SQLite database</td><td>a SQLite database, or an API Logic Server project</td></tr>
@@ -774,7 +776,35 @@ Logic Server, and the page designer.</p>
 <p><span class="status available">Available</span> built and in use &middot; <span class="status testing">In testing</span> built, being
 tried on a Mac before release &middot; <span class="status">In development</span> being built &middot; <span class="status">Planned</span>
 designed, not yet built. A Lite project moves to Professional with its rules unchanged.</p>
-<p><a href="index.html">Back to App Builder</a></p>""", 1, 'App Builder for FutureBasic: the Lite and Professional editions compared, feature by feature.'))
+<p><a href="professional.html">The Professional edition</a> &middot; <a href="index.html">Back to App Builder</a></p>""", 1, 'App Builder for FutureBasic: the Lite and Professional editions compared, feature by feature.'))
+
+    # App Builder: the Professional edition's landing page - the splash (docs/posts/LinkedIn Professional.png, the card the
+    # LinkedIn post introduced it with) and what Professional adds, from EDITION_FEATURES (author, 2026-12-07)
+    for picture in ('LinkedIn Professional.png', 'MyNW Invoice Page.png'):
+        shutil.copy(os.path.join(ROOT, 'docs', 'posts', picture), os.path.join(out, 'app-builder', picture.replace(' ', '-')))
+    pro_rows = ''.join(f'<tr><td>{esc(name)}</td><td><span class="status {"available" if status == "Available" else "testing" if status == "In testing" else ""}">{esc(status)}</span></td></tr>'
+                       for group, features in EDITION_FEATURES for name, lite, pro, status in features
+                       if lite is False and pro is True)
+    write(out, 'app-builder/professional.html', page('App Builder for FutureBasic, Professional', f"""<img class="splash" src="LinkedIn-Professional.png" width="1200" height="627"
+alt="App Builder for FutureBasic, Professional Edition: the Imagery and FutureBasic logos beside an invoice page App Builder built">
+<h1>App Builder for FutureBasic, Professional Edition</h1>
+<p class="lead">Rapid application development for the Mac, on Apple's Cocoa library, without having to learn Objective-C. App Builder
+builds complete, business-friendly Mac apps modeled straight from your database, in plain FutureBasic you can read, change and keep.
+Professional adds pages designed from several entities, and three tiers with API Logic Server.</p>
+{get_it}<a class="button secondary" href="editions.html">Compare the editions</a></p>
+<h2>Pages designed from your model</h2>
+<p>Compose each page from your entities. The Invoice page below was designed in App Builder: an order and its lines on one page,
+the lines following the record browser as you move from order to order, the customer and employee chosen by name.</p>
+<p><img class="figure" src="MyNW-Invoice-Page.png" alt="The Invoice page of an app App Builder built: an order's details above its order lines"></p>
+<h2>What Professional adds</h2>
+<table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody>
+{pro_rows}
+</tbody></table>
+<p>Everything in Lite is in Professional too: <a href="editions.html">the editions compared, feature by feature</a>.
+<span class="status testing">In testing</span> built, being tried on a Mac before release &middot; <span class="status">In development</span>
+being built &middot; <span class="status">Planned</span> designed, not yet built.</p>
+<p>You'll need FutureBasic, free from Brilor Software: <a href="https://www.brilorsoftware.com/fb/pages/downloads.html">FutureBasic downloads</a>.</p>
+<p><a href="index.html">Back to App Builder</a></p>""", 1, 'App Builder for FutureBasic, Professional Edition: native Mac business apps from your database, with pages designed from your model and API Logic Server.'))
 
     # the home page
     videos = ''.join(f'<section class="video"><h2>{esc(title)}</h2>'

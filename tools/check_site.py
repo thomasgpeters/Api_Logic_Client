@@ -41,6 +41,12 @@ with tempfile.TemporaryDirectory() as tmp:
                  'responsive-window/index.html', 'samples/index.html'):
         check(f'an empty folder: {page} written', os.path.isfile(os.path.join(empty, page)))
     check('an empty folder: no video on the home page (none there)', '<video' not in home)
+    pro = read(os.path.join(empty, 'app-builder', 'professional.html'))
+    check('the Professional page shows its splash first, and the Invoice page',
+          pro.index('class="splash" src="LinkedIn-Professional.png"') < pro.index('<h1>') and 'src="MyNW-Invoice-Page.png"' in pro
+          and all(os.path.isfile(os.path.join(empty, 'app-builder', f)) for f in ('LinkedIn-Professional.png', 'MyNW-Invoice-Page.png')))
+    check('the App Builder page and the editions page link the Professional page',
+          all('href="professional.html"' in read(os.path.join(empty, 'app-builder', f)) for f in ('index.html', 'editions.html')))
 
     clone = os.path.join(tmp, 'imagery-fb-site')
     os.makedirs(os.path.join(clone, 'videos'))
