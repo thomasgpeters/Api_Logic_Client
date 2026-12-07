@@ -263,8 +263,8 @@ R=os.path.join(ROOT,'src')+'/'
 COMMON=['Pill Buttons.incl','App Shell.incl','Binding Support.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl','Record Search.incl','App Toolbar.incl','Page Links.incl']
 # the two editions' runtime, as Edition.incl lists it: the data layer, the shared files, the Settings part, the window
 EDITIONS={
-  'Lite':(['Data SQLite.incl','DataObject.glbl','DataObject_Super.incl','DataObject.incl','Data Model.incl','Data Records.incl','Logic Rules.incl','Logic Row.incl','Logic Engine.incl','App Data Lite.incl']+COMMON+['App Settings Database.incl','App Settings.incl'], True),
-  'Professional':(['Data Model.incl','ALS Client.incl','App Data Professional.incl']+COMMON+['App Sign In.incl','App Settings Server.incl','App Settings.incl'], False),
+  'Lite':(['Data SQLite.incl','DataObject.glbl','DataObject_Super.incl','DataObject.incl','Data Model.incl','Data Records.incl','Logic Rules.incl','Logic Row.incl','Logic Engine.incl','Page Edits.incl','App Data Lite.incl']+COMMON+['App Settings Database.incl','App Settings.incl'], True),
+  'Professional':(['Data Model.incl','ALS Client.incl','Page Edits.incl','App Data Professional.incl']+COMMON+['App Sign In.incl','App Settings Server.incl','App Settings.incl'], False),
 }
 failed=0
 # Lite: a page per entity; Professional: a page per entity (no pages designed yet), and the pages designed
