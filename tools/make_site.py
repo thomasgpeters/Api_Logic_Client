@@ -732,7 +732,7 @@ def build(out):
     write(out, 'app-builder/index.html', page('App Builder for FutureBasic', f"""<h1>App Builder for FutureBasic</h1>
 <p class="lead">A Mac app that builds a complete FutureBasic application from your database: the windows and forms, the lists,
 the data binding and the business rules, ready for you to open in the FutureBasic editor and build.</p>
-{get_it}<a class="button secondary" href="professional.html">The Professional edition</a><a class="button secondary" href="editions.html">Compare the editions</a></p>
+{get_it}<a class="button secondary" href="lite.html">The Lite edition</a><a class="button secondary" href="professional.html">The Professional edition</a><a class="button secondary" href="editions.html">Compare the editions</a></p>
 <table><thead><tr><th></th><th>Lite</th><th>Professional</th></tr></thead><tbody>
 <tr><td>Licence</td><td>free, no licence needed</td><td>paid</td></tr>
 <tr><td>Start from</td><td>a SQLite database</td><td>a SQLite database, or an API Logic Server project</td></tr>
@@ -776,7 +776,32 @@ Logic Server, and the page designer.</p>
 <p><span class="status available">Available</span> built and in use &middot; <span class="status testing">In testing</span> built, being
 tried on a Mac before release &middot; <span class="status">In development</span> being built &middot; <span class="status">Planned</span>
 designed, not yet built. A Lite project moves to Professional with its rules unchanged.</p>
-<p><a href="professional.html">The Professional edition</a> &middot; <a href="index.html">Back to App Builder</a></p>""", 1, 'App Builder for FutureBasic: the Lite and Professional editions compared, feature by feature.'))
+<p><a href="lite.html">The Lite edition</a> &middot; <a href="professional.html">The Professional edition</a> &middot; <a href="index.html">Back to App Builder</a></p>""", 1, 'App Builder for FutureBasic: the Lite and Professional editions compared, feature by feature.'))
+
+    # App Builder: the Lite edition's landing page (author, 2026-12-07) - its splash (docs/posts/LinkedIn Lite.png: the same
+    # card, a Lite app beside it: Northwind, SQLite) and what Lite holds, from EDITION_FEATURES
+    shutil.copy(os.path.join(ROOT, 'docs', 'posts', 'LinkedIn Lite.png'), os.path.join(out, 'app-builder', 'LinkedIn-Lite.png'))
+    lite_rows = ''.join(f'<tr><td>{esc(name)}</td><td><span class="status {"available" if status == "Available" else "testing" if status == "In testing" else ""}">{esc(status)}</span></td></tr>'
+                        for group, features in EDITION_FEATURES for name, lite, pro, status in features if lite is True)
+    write(out, 'app-builder/lite.html', page('App Builder for FutureBasic, Lite', f"""<img class="splash" src="LinkedIn-Lite.png" width="1200" height="627"
+alt="App Builder for FutureBasic, Lite Edition, free: the Imagery and FutureBasic logos beside the Northwind app App Builder built">
+<h1>App Builder for FutureBasic, Lite Edition</h1>
+<p class="lead">Free, with no licence needed. Point App Builder at a SQLite database and it builds a complete, native Mac app in
+FutureBasic: a list and a form for every table, the data binding, and the business rules, with LogicBank for FutureBasic built in.
+The app runs on your Mac with its database, in plain FutureBasic you can read, change and keep.</p>
+{get_it}<a class="button secondary" href="professional.html">The Professional edition</a><a class="button secondary" href="editions.html">Compare the editions</a></p>
+<h2>See one it built</h2>
+<p>The Northwind example is a Lite app: the classic Northwind database as a native Mac app, with its full source and its database.
+It is free to download now: <a href="../examples/northwind/index.html">the Northwind example</a>.</p>
+<h2>What Lite includes</h2>
+<table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody>
+{lite_rows}
+</tbody></table>
+<p><span class="status available">Available</span> built and in use &middot; <span class="status testing">In testing</span> built, being
+tried on a Mac before release &middot; <span class="status">Planned</span> designed, not yet built. A Lite project moves to
+<a href="professional.html">Professional</a> with its rules unchanged.</p>
+<p>You'll need FutureBasic, free from Brilor Software: <a href="https://www.brilorsoftware.com/fb/pages/downloads.html">FutureBasic downloads</a>.</p>
+<p><a href="index.html">Back to App Builder</a></p>""", 1, 'App Builder for FutureBasic, Lite Edition: free; a native Mac app in FutureBasic from your SQLite database, its business rules built in.'))
 
     # App Builder: the Professional edition's landing page - the splash (docs/posts/LinkedIn Professional.png, the card the
     # LinkedIn post introduced it with) and what Professional adds, from EDITION_FEATURES (author, 2026-12-07)
@@ -800,7 +825,7 @@ the lines following the record browser as you move from order to order, the cust
 <table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody>
 {pro_rows}
 </tbody></table>
-<p>Everything in Lite is in Professional too: <a href="editions.html">the editions compared, feature by feature</a>.
+<p>Everything in <a href="lite.html">Lite</a> is in Professional too: <a href="editions.html">the editions compared, feature by feature</a>.
 <span class="status testing">In testing</span> built, being tried on a Mac before release &middot; <span class="status">In development</span>
 being built &middot; <span class="status">Planned</span> designed, not yet built.</p>
 <p>You'll need FutureBasic, free from Brilor Software: <a href="https://www.brilorsoftware.com/fb/pages/downloads.html">FutureBasic downloads</a>.</p>

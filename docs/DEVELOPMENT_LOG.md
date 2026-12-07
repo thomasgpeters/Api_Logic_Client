@@ -14,6 +14,8 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 - The site: `app-builder/professional.html`, the card as its splash (author: "add that splash screen into the site, on
   the Professional edition landing page"), the Invoice page, what Professional adds from `EDITION_FEATURES`; linked
   from the App Builder and editions pages. `check_site.py`: two checks.
+- The Lite edition's landing page, `app-builder/lite.html` (author: "the link for the lite edition landing page"): its own
+  card (`docs/posts/LinkedIn Lite.png`, Northwind beside it), the Northwind example to download now, what Lite includes.
 - `EDITION_FEATURES`: the page designer and three tiers move to *In testing* (built, running on the Mac); a row for the
   app's Settings (another API Logic Server with the same model).
 

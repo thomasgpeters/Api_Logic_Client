@@ -45,6 +45,12 @@ with tempfile.TemporaryDirectory() as tmp:
     check('the Professional page shows its splash first, and the Invoice page',
           pro.index('class="splash" src="LinkedIn-Professional.png"') < pro.index('<h1>') and 'src="MyNW-Invoice-Page.png"' in pro
           and all(os.path.isfile(os.path.join(empty, 'app-builder', f)) for f in ('LinkedIn-Professional.png', 'MyNW-Invoice-Page.png')))
+    lite = read(os.path.join(empty, 'app-builder', 'lite.html'))
+    check('the Lite page shows its splash first, links Northwind and Professional',
+          lite.index('class="splash" src="LinkedIn-Lite.png"') < lite.index('<h1>') and 'examples/northwind/index.html' in lite
+          and 'href="professional.html"' in lite and os.path.isfile(os.path.join(empty, 'app-builder', 'LinkedIn-Lite.png')))
+    check('the App Builder page and the editions page link the Lite page',
+          all('href="lite.html"' in read(os.path.join(empty, 'app-builder', f)) for f in ('index.html', 'editions.html')))
     check('the App Builder page and the editions page link the Professional page',
           all('href="professional.html"' in read(os.path.join(empty, 'app-builder', f)) for f in ('index.html', 'editions.html')))
 
