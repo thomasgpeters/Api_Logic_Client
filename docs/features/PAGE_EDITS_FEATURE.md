@@ -6,22 +6,39 @@ also enable a double-click action to open a dialog with the in-focus row and edi
 "needs to iterate the dictionary and save. It should be an upsert"; and "remember, we need this to be generic. Order &
 OrderDetail are just an example page."
 
+The author's correction (2026-12-07): "seems like this functionality will be enabled for a page, not for an entity on a
+page. Entities on a page will be set to read-only, or editable (in which case they will participate in the transaction
+for that page."
+
 ## What it does
 
-A part of a designed page (Professional) that is a List following an earlier part (an Order's OrderDetail lines) can be
-marked **Rows can be edited** in the Page editor (Pages.json: `"editable": true`). In the generated app its grid's
-cells can be typed over, rows added (a new row takes its foreign key from the record it follows: OrderDetail.OrderId =
-the Order's Id) and deleted, and a row double-clicked opens it in a dialog that saves that one row.
+Every part of a designed page (Professional) is **editable** or **read-only**: the Page editor's checkbox *Editable: its
+changes are saved with the page (one transaction)* (Pages.json: `"editable"`). The driver (part 0) is editable unless
+the designer says otherwise; the parts after it are read-only unless the designer says otherwise; Tiles are always
+read-only (`tools/pages_reference.py`, `part_editable`; `Page Parts.incl`, `PagePartEditable`).
 
-The page's **Save** sends the header (the driver's Form, when it has a change or is new) and every changed, new or
-deleted row as one list of operations, each an **upsert** (a key: update that record, or insert it with that key when it
-is not there; no key: insert) or a **delete**:
+How an editable part is edited (`part_edit_mode`, `PagePartEditMode`):
+
+| Part | Edited in | In the generated app |
+|---|---|---|
+| the driver (Detail, or List with detail) | its Form | as before: New, Save, Delete |
+| a Detail that follows (an order's customer) | its Form | the change is saved with the page, an upsert of the record shown |
+| a List, or List with detail, that follows (an order's lines) | its grid | cells typed over; **+** adds a row (its foreign key from the record it follows: OrderDetail.OrderId = the Order's Id), **-** deletes the row chosen; a row double-clicked opens in a window of its own (Row Editor.incl) and is saved on its own |
+| a read-only part | nothing | its Form is shown, not edited (`BindingFormSetEditable`); its grid's cells are not editable. A read-only driver has no New, Save or Delete |
+
+The keys, and the foreign key a grid follows by, stay read-only in the grid (`XibPartReadOnlyColumns`).
+
+The page's **Save** sends every change as one list of operations: the driver's Form (when it is editable and has a
+change or is new), then the other editable Forms with a change, then every changed, new or deleted row. Each is an
+**upsert** (a key: update that record, or insert it with that key when it is not there; no key: insert) or a **delete**:
 
 ```json
 [ {"entity":"Order","op":"upsert","key":{"Id":10248},"attributes":{"ShipName":"..."},"checksum":"..."},
   {"entity":"OrderDetail","op":"upsert","key":null,"attributes":{"OrderId":{"ref":0,"attribute":"Id"},"ProductId":11,"Quantity":3}},
   {"entity":"OrderDetail","op":"delete","key":{"Id":77}} ]
 ```
+
+When only the driver's Form changed, Save sends that one record as before (`AppDataSave`).
 
 The list names no page: each operation names its entity, so the same code saves any page of any model. `{"ref": n}` is
 the key of the record operation n inserts: a new order and its new lines save together.
@@ -58,6 +75,37 @@ Found in the live test, asked about (Discord, Tyler and Val):
   constraint is checked on the order being deleted too. Made not Ready first, it deletes.
 - in ALS 17.5.55's Northwind sample, `Order` and `OrderDetail` come without `S_CheckSum` (`Customer` has it).
 
+## ALS's own B2B sample
+
+ALS's Northwind sample has the same idea for one message: `POST /api/ServicesEndPoint/OrderB2B` (`api/customize_api.py`,
+mapped by `integration/row_dict_maps/OrderB2B.py` with ALS's `RowDictMapper`) takes a partner's order with its Items,
+makes SQLAlchemy rows of them, `session.add`s them, and the commit runs the LogicBank rules in one transaction (the
+author, 2026-12-07: "there may be a demo in ApiLogicServer called B2B endpoint"). The endpoint here is built the same way;
+what a page's Save needs beyond it:
+
+| | OrderB2B | `imagery/save-all` |
+|---|---|---|
+| shapes | one, declared in its mapper (an Order and its Items) | any: each operation names its entity, one endpoint for every page of any model |
+| operations | insert only (`dict_to_row` makes new rows) | upsert (update or insert) and delete, an update checked with S_CheckSum |
+| related records | parents found by name (ProductName -> ProductId) | the keys the app has; a new header's key by `ref` |
+
+## In the generated app
+
+`App Generator.incl` writes it into `App Associations.incl` and `App Pages.incl` from each part's editable and edit mode:
+`gAppPartEdits` (an edited grid's rows, `Page Edits.incl`), `gAppPartCurrent` (the record each part shows: a new row's
+foreign key), `gAppPartClean` (an editable Form as shown); `AppPartCellEdited` (`_tableViewCellTextDidEndEditing`: FB
+has put the text in the table's data), `AppPartRowsClicked` (the + and - segmented control, `_<part>ListRows`),
+`AppPartRowOpened` (`_tableViewDoubleAction`), `AppPartsChangedForms`, `AppPartsEditsList`, `AppPartsPending`; Save
+(`AppPageSave`) and its answer (`AppDataDone`, `_appDataSaveAll`: "The changes were not saved." keeps the edits;
+"Saved." shows the page again). The XIB of a grid edited has its cells editable but the keys, and the + / - under it.
+
+Limitations, for now:
+- choosing another driver record (or Refresh) shows that record's rows: changes in a grid not saved are left behind;
+- a row opened by double-click is not opened while the page has changes not saved (it would save on its own, apart
+  from them); a double-click on an editable cell may start editing the cell - double-click a read-only column (the key);
+- a row is added only to a part that lists children (a parent or "all" part has no record to take a key from);
+- a grid sorted by a column click no longer matches the rows' order in the edits (the columns are not sortable today).
+
 ## Verification
 
 - `tools/pages_reference.py --test`: Pages.json's `editable` (the check), a part's edits, the operations a Save sends
@@ -69,11 +117,16 @@ Found in the live test, asked about (Discord, Tyler and Val):
   endpoint installed by `install.sh`): ALS found it; no token, 401; an order and its lines, the rules in the commit
   (UnitPrice copied, AmountTotal, Balance); past the credit limit nothing saved; a stale S_CheckSum refused; the data
   left as found (12 checks). Run on 2026-12-07 against ApiLogicServer 17.5.55.
+- `tools/check_app_pages.py`: the App Pages.incl and App Associations.incl generated for a page with an editable driver,
+  an editable Detail and a grid edited, and a read-only page, linted with both editions' runtime (Page Edits.incl, Row
+  Editor.incl); seven PD-5 checks (the + and - belong to their part, an editable Form read for the Save, Forms editable
+  or not, a read-only driver without New / Save / Delete, Save's one transaction, the grid's events).
 - `tools/run_tests.sh` runs both (the first with `SAVE_ALL_PYTHON` set to a Python with logicbank; the second when a
   server with the endpoint is on localhost:5656).
 
 ## Status
 
-Built: the endpoint, its install script, the reference, the tests. In progress: the Page editor's checkbox, the editable
-grid, add / delete / double-click in the generated app, Lite's one-transaction Save, the app's request to the endpoint
-and its fallback.
+Built: the endpoint, its install script, the reference and its tests; the Page editor's checkbox for every part, its
+check and the canvas line; the runtime (Page Edits.incl, Row Editor.incl, `BindingFormSetEditable`, Lite's one
+transaction, the request to the endpoint and its fallback); the generated app (above). Not yet run on a Mac: the
+author's build of a page with an edited grid is the test (`docs/TEST_SCENARIOS.md`, PD-5).

@@ -860,6 +860,15 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   small circle at the foot of a card onto another page to open that page from it - only along a relationship in the
   model. Connectors show which page opens which, with the relationship's name and cardinality. In the generated
   Professional app (coming), the navigation bar lists these pages only, not every entity.
+  **Editable or read-only** (in testing): every part of a page has the box *Editable: its changes are saved with the
+  page (one transaction)* in its details. The page's first part is editable unless you untick it; the others are
+  read-only unless you tick it; Tiles are always read-only. In the generated app a read-only part is shown, not
+  edited. An editable Detail is edited in its Form; an editable List that follows (an order's lines) is edited in its
+  grid: type over a cell, **+** adds a row for the record above it (it takes that record's key), **-** deletes the row
+  chosen, and a double-click opens a row in a window of its own, saved on its own. **Save** saves every change on the
+  page together, with the business rules: all of it, or - when a rule refuses - none of it. A Professional app needs
+  App Builder's extension in the API Logic Server project for that one transaction
+  (`src/Professional/als-extensions/install.sh`); without it, the changes are sent one at a time.
 - **More Form controls**: toggle switch, combo box, calendar and colour pickers, formatted date and
   time displays (`BACKLOG.md` → Modern look).
 - **Renaming** the project file and the repository to the product's name.

@@ -278,3 +278,12 @@ log before reading the code again.
 21. **The same Build Log after a merge** (2026-11-29). The pull request had been merged before the fix was pushed, so
     `main` did not have it. **Guard:** the hand-over names the latest commit; `tools/update.sh` prints the commit it
     reached; they must match.
+25. **One flush for a batch, not one per row** (2026-12-07, `imagery/save-all`). The first version flushed after each
+    operation: LogicBank then judged a new order made Ready before its lines existed ("Empty Order"). **Guard:** build
+    every row of a Save with autoflush off, refer to a new parent through the relationship, flush once, then commit
+    (`tools/check_save_all.py`: a Ready order with new lines in one Save).
+26. **Look in ALS's own samples before building on ALS** (2026-12-07). The author: "there may be a demo in
+    ApiLogicServer called B2B endpoint". It is there (`ServicesEndPoint/OrderB2B`, `RowDictMapper`: a message's rows
+    added to the session, the rules at the commit) - the same mechanism as our endpoint, found after it was built.
+    **Guard:** before an ALS extension, search the installed `api_logic_server_cli/prototypes/` (nw, basic_demo) for
+    the idea, and say in the feature doc what the sample does and what ours adds.

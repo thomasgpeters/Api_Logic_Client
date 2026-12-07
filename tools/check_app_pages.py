@@ -44,9 +44,10 @@ def card(kind,prefix,nib,title,mask):
 def views(cards): return ', '.join(f'fn NumberWithInteger( {c["tag"]} ), fn NumberWithInteger( {c["tag"]} + _shellCardTagOffset )' for c in cards)
 def finish(spec):
     spec['views']=views(spec['cards']); spec['gaps']=str(len(spec['cards'])-1)
-    spec['driverForm']=spec['parts'][0]['form']; spec['driverTable']=spec['parts'][0]['table']
+    spec['driverForm']=spec['parts'][0]['form']; spec['driverTable']=spec['parts'][0]['table']; spec['driverEditable']=spec['parts'][0]['editable']
     return spec
-def part(entity,form,table,n): return {'entity':entity,'form':form,'table':table,'number':str(n),'associated':'1' if n>0 else ''}
+# PD-5: editable ('1' or ''), edit ('form', 'grid' or '': read-only), rows (a grid's + and - control)
+def part(entity,form,table,n,editable='1',edit='form',rows=''): return {'entity':entity,'form':form,'table':table,'number':str(n),'associated':'1' if n>0 else '','editable':editable,'edit':edit,'rows':rows}
 # as App Generator.incl's AppEntitySpecs makes them: one page per entity, its List above its Form
 def entity_specs():
     out=[]
@@ -56,19 +57,20 @@ def entity_specs():
             'splitList':f'_{p}List','splitForm':f'_{p}View','parts':[part(n,f'_{p}View',f'_{p}ListTable',0)],
             'cards':[card('list',p,r['listNib'],n+'s List',LIST_MASK),card('form',p,r['formNib'],n+'s Details',BOTTOM_MASK)]}))
     return out
-# as AppDesignedSpecs makes them (Professional, Pages.json): "Order Entry" - an Order (Detail, the driver), its Customer
-# (List with detail, the parent), every Order (List, not linked) - and "Customers" (one List with detail)
+# as AppDesignedSpecs makes them (Professional, Pages.json): "Order Entry" - an Order (Detail, the driver, editable), its
+# Customer (Detail, the parent, editable in its Form), every Order (List, edited in its grid) - and "Customers" (one List
+# with detail, read-only: its Form shown, not edited; no New, Save or Delete)
 def designed_specs():
     entry=finish({'title':'Order Entry','icon':'doc.text','entity':'Order','search':SEARCH,'tiles':'','tilesList':'','splitList':'','splitForm':'',
-        'associations':'@{ @"part":@"1", @"entity":@"Customer", @"from":@"0", @"how":@"parent", @"fks":@[ @"CustomerId" ], @"parentKeys":@[ @"Id" ], @"form":@"1", @"list":@"1" }, '
-                    '@{ @"part":@"2", @"entity":@"Order", @"from":@"0", @"how":@"all", @"fks":@[], @"parentKeys":@[], @"form":@"", @"list":@"1" }',
-        'parts':[part('Order','_orderEntryOrderView','',0),part('Customer','_orderEntryCustomerView','_orderEntryCustomerListTable',1),part('Order','','_orderEntryOrder2ListTable',2)],
+        'associations':'@{ @"part":@"1", @"entity":@"Customer", @"from":@"0", @"how":@"parent", @"fks":@[ @"CustomerId" ], @"parentKeys":@[ @"Id" ], @"form":@"1", @"list":@"1", @"edit":@"form", @"readOnly":@[  ] }, '
+                    '@{ @"part":@"2", @"entity":@"Order", @"from":@"0", @"how":@"all", @"fks":@[], @"parentKeys":@[], @"form":@"", @"list":@"1", @"edit":@"grid", @"readOnly":@[ @"Id" ] }',
+        'parts':[part('Order','_orderEntryOrderView','',0),part('Customer','_orderEntryCustomerView','_orderEntryCustomerListTable',1),part('Order','','_orderEntryOrder2ListTable',2,'1','grid','_orderEntryOrder2ListRows')],
         'cards':[card('form','orderEntryOrder','Order Entry - Order Form','Orders Details',TOP_MASK),
                  card('list','orderEntryCustomer','Order Entry - Customer List','Customers List',LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin'),
                  card('form','orderEntryCustomer','Order Entry - Customer Form','Customers Details','NSViewWidthSizable + NSViewMinYMargin + NSViewMaxYMargin'),
                  card('list','orderEntryOrder2','Order Entry - Order 2 List','Orders List',LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin')]})
     cust=finish({'title':'Customers','icon':'person.2','entity':'Customer','search':SEARCH,'associations':'','tiles':tiles(1),'tilesList':'_customersCustomerList',
-        'splitList':'_customersCustomerList','splitForm':'_customersCustomerView','parts':[part('Customer','_customersCustomerView','_customersCustomerListTable',0)],
+        'splitList':'_customersCustomerList','splitForm':'_customersCustomerView','parts':[part('Customer','_customersCustomerView','_customersCustomerListTable',0,'','')],
         'cards':[card('list','customersCustomer','Customers - Customer List','Customers List',LIST_MASK),card('form','customersCustomer','Customers - Customer Form','Customers Details',BOTTOM_MASK)]})
     return [entry,cust]
 def ev(e,env):
@@ -88,6 +90,8 @@ def cond(c,env):
     if ' && ' in c: return all(cond(x,env) for x in c.split(' && '))
     m=re.fullmatch(r'fn StringLength\( (.*) \) > 0',c)
     if m: return len(ev(m.group(1),env))>0
+    m=re.fullmatch(r'fn StringLength\( (.*) \) == 0',c)
+    if m: return len(ev(m.group(1),env))==0
     m=re.fullmatch(r'fn StringIsEqual\( (.*), @"(\w+)" \)',c)
     if m: return ev(m.group(1),env)==m.group(2)
     raise Exception('cond '+c)
@@ -178,6 +182,7 @@ for k,r in enumerate(res):
 # the page parts (Page Parts.incl, XIB Generator.incl XibGeneratePart): their own constants, the binding given their tags
 for p,base in (('orderEntryOrder',10000),('orderEntryCustomer',10100),('orderEntryOrder2',10200),('customersCustomer',10300)):
     tags+=f'\r// a page part\r_{p}View = {base}\r_{p}ViewHeight = 200\r_{p}List = {base+20000}\r_{p}ListScroll = {base+20001}\r_{p}ListTable = {base+20002}\r'
+tags+='_orderEntryOrder2ListRows = 30203\r'                 # an edited grid's + and - (PD-5)
 open(G+'/Model Tags.incl','w',newline='').write('/*\r *   Model Tags.incl - every view and control tag (as XIB Generator.incl writes it)\r */\r'+tags)
 for r in res:
     n=r['name']
@@ -260,7 +265,7 @@ end fn
 """
     open(G+f'/{n} Binding.incl','w',newline='').write(src.replace('\n','\r'))
 R=os.path.join(ROOT,'src')+'/'
-COMMON=['Pill Buttons.incl','App Shell.incl','Binding Support.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl','Record Search.incl','App Toolbar.incl','Page Links.incl']
+COMMON=['Pill Buttons.incl','App Shell.incl','Binding Support.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl','Record Search.incl','App Toolbar.incl','Page Links.incl','Row Editor.incl']
 # the two editions' runtime, as Edition.incl lists it: the data layer, the shared files, the Settings part, the window
 EDITIONS={
   'Lite':(['Data SQLite.incl','DataObject.glbl','DataObject_Super.incl','DataObject.incl','Data Model.incl','Data Records.incl','Logic Rules.incl','Logic Row.incl','Logic Engine.incl','Page Edits.incl','App Data Lite.incl']+COMMON+['App Settings Database.incl','App Settings.incl'], True),
@@ -299,6 +304,17 @@ for edition,mode,specs in RUNS:
         ok='if ( pageIndex == 0 ) then associations = @[ @{ @"part":@"1"' in associations and 'fn CustomerRecordToFormAt( aRecord, _orderEntryCustomerView )' in associations
         print(('PASS' if ok else 'FAIL')+'  the parts associated with the driver are filled from it')
         if not ok: failed+=1
+        # PD-5: the editable parts take part in the page's one Save; the read-only ones are shown, not edited
+        checks=[('the grid\'s + and - belong to its part','if ( pageIndex == 0 && tag == _orderEntryOrder2ListRows ) then part = 2' in associations),
+                ('an editable Form is read for the Save','if ( pageIndex == 0 && part == 1 ) then aRecord = fn CustomerFormToRecordAt( _orderEntryCustomerView )' in associations),
+                ('the editable Forms are editable','if ( pageIndex == 0 ) then fn BindingFormSetEditable( _orderEntryOrderView, YES )' in associations and 'if ( pageIndex == 0 ) then fn BindingFormSetEditable( _orderEntryCustomerView, YES )' in associations),
+                ('a read-only driver\'s Form is shown, not edited','if ( pageIndex == 1 ) then fn BindingFormSetEditable( _customersCustomerView, NO )' in associations),
+                ('a read-only driver has no New, Save or Delete','if ( pageIndex == 1 ) then editable = NO' in pages and 'if ( pageIndex == 0 ) then editable = NO' not in pages),
+                ('Save sends every change in one transaction','fn AppDataSaveAll( fn PageEditsOperations( header, grids, forms ) )' in pages and 'case _appDataSaveAll' in pages),
+                ('a cell typed over, a row double-clicked','_tableViewCellTextDidEndEditing' in pages and '_tableViewDoubleAction' in pages)]
+        for what,ok in checks:
+            print(('PASS' if ok else 'FAIL')+'  PD-5: '+what)
+            if not ok: failed+=1
     for f in files:
         shutil.copy(R+'Runtime/'+f,E)
     for f in ['App Globals.glbl','EventHandlers.incl','Menus.incl','Theme.incl']+(['Rules.incl'] if rulesInApp else []):
