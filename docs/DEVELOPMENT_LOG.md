@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-07 - The Professional edition's landing page; the LinkedIn post
+
+- MyNW on the Mac (author, 2026-12-07: "that fixed it"): the Invoice page shows an order's lines, following the record
+  browser. The LinkedIn post introducing Professional, `docs/posts/` (6cddbf4): its card (the Imagery logo,
+  FutureBasic's icon, the Invoice page) and the screenshot.
+- The site: `app-builder/professional.html`, the card as its splash (author: "add that splash screen into the site, on
+  the Professional edition landing page"), the Invoice page, what Professional adds from `EDITION_FEATURES`; linked
+  from the App Builder and editions pages. `check_site.py`: two checks.
+- The Lite edition's landing page, `app-builder/lite.html` (author: "the link for the lite edition landing page"): its own
+  card (`docs/posts/LinkedIn Lite.png`, Northwind beside it), the Northwind example to download now, what Lite includes.
+- `EDITION_FEATURES`: the page designer and three tiers move to *In testing* (built, running on the Mac); a row for the
+  app's Settings (another API Logic Server with the same model).
+
 ## 2026-12-06 - Fixed: gAppPartShown declared after App Associations.incl used it
 
 - MyNW's build: "Bad factor in expression" five times in `App Associations.incl` - `gAppPartShown` was still declared
