@@ -722,7 +722,7 @@ events, upsert) - 70 scenarios and 20 rules proven in the Python reference; the 
 3a. [ ] **Planning** - The edition in the About box.
 4. [x] **Complete** - Lite needs no licence; Professional hidden until licensed; Help > Upgrade to Professional
        (2026-11-28).
-4a. [ ] **Doing** - The tools are built (2026-12-07): `licence_reference.py --new-key` (on the Mac, outside the
+4a. [x] **Complete** - The production public key is in `Licence.incl` (2026-12-07); the author keeps the private key; the tools are built (2026-12-07): `licence_reference.py --new-key` (on the Mac, outside the
        repository), `--set-public-key`, `--issue ... --key`; the Mac test keeps the TEST key. Waiting: the author's key. Then the
        private key goes to the License Server (its L28). Before release: the production public key in `LICENCE_PUBLIC_KEY` (`LICENCE_SERVER`:
        https://license.imagery-business-systems.com; its `/appbuilder/upgrade` and `/account` pages to build there).
