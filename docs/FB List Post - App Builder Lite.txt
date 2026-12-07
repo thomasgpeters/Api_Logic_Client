@@ -1,0 +1,40 @@
+Subject: App Builder for FutureBasic, Lite edition: free, a complete FB app from your SQLite database
+
+Hi all,
+
+App Builder for FutureBasic is out, in its free Lite edition. Point it at a SQLite database and it writes a complete
+FutureBasic project for it, ready to open in the FB editor and build: a native Mac app with a list and a form for every
+table, laid out in XIB files.
+
+Download (one DMG, no registration, no licence needed):
+https://thomasgpeters.github.io/imagery-fb-site/app-builder/lite.html
+
+What the apps it builds have:
+- a navigation bar of your tables, a toolbar (Search, New, Save, Delete, Refresh), and a record navigator
+  ("Customer 6 of 91");
+- lists as a grid or as tiles;
+- related records picked from a dropdown or found as you type, their details a click away;
+- SQLite through the SQL Generator, and business rules through LogicBank for FutureBasic: sums, counts, formulas and
+  constraints, declared once and enforced on every save;
+- light and dark mode with no extra code.
+
+Everything it writes is plain, commented FB. The starting files you change yourself are never overwritten when you generate
+again, so the app stays yours. None of FutureBasic's own files are copied into your project; you build it with your
+own FB.
+
+The Northwind example on the same site was made with it, if you'd like to see the result before installing anything:
+https://thomasgpeters.github.io/imagery-fb-site/examples/northwind/
+
+Before you start:
+- macOS 15 or later. Built and tested with FutureBasic 7.1.6.
+- The app isn't notarized by Apple yet, so the first time you open it macOS will stop it. Go to System Settings >
+  Privacy & Security, scroll down and click Open Anyway. It only asks once.
+- Some parts are still being tried on more Macs than mine; the Lite page lists each feature with where it stands.
+
+A Professional edition is coming: pages designed from several tables (an order with its customer and its lines), and
+apps that work through API Logic Server for many users. A Lite project moves to it with its rules unchanged.
+
+This is a first release, so I'd like to hear what works, what breaks, and what you'd want it to build next.
+
+Thomas Peters
+Imagery Business Systems, LLC
