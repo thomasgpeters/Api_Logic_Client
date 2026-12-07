@@ -25,7 +25,7 @@ The Professional edition adds:
 Start with the Lite edition: a SQLite database in, a native Mac app out, with LogicBank for FutureBasic's rules engine built in.
 
 Coming soon. Follow along here:
-App Builder for FutureBasic: https://thomasgpeters.github.io/imagery-fb-site/app-builder/
+App Builder for FutureBasic, Professional: https://thomasgpeters.github.io/imagery-fb-site/app-builder/professional.html
 FutureBasic (free, from Brilor Software): https://www.brilorsoftware.com/fb/pages/downloads.html
 
 #FutureBasic #macOS #MacDev #Cocoa #RapidApplicationDevelopment #LowCode #APILogicServer #ImageryBusinessSystems
