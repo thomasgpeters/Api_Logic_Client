@@ -113,6 +113,9 @@ mode work without extra code).
   repository when it is sold): `DataObject_JSONAPI.incl` (the SQL Generator's JSON:API side: the same
   statement dictionaries -> ALS requests, on the model `src/AppBuilder/ALS Model.incl` reads). The contract: `docs/design/ALS Contract.md`;
   references and tests: `tools/als_contract.py`, `tools/jsonapi_reference.py`, `tools/models_py_reference.py`.
+  `als-extensions/` - what a Professional app needs in the ALS project, installed once (`install.sh`): `api_discovery/imagery_save_all.py`,
+  `POST /api/imagery/save-all`, a designed page's Save (header and rows, any entities) in one transaction with the rules (Python: it runs
+  in the ALS server, not in anything FB builds; `docs/features/PAGE_EDITS_FEATURE.md`, tested by `tools/check_save_all.py`).
 - `src/Runtime/` — our FB code copied into every generated app. Not bundled into the Studio
   (author, 2026-11-24): `Studio Library.incl` copies `src/Runtime` and `src/Templates` into the
   workspace (`workspace/Runtime`, `workspace/Templates`) the first time they are needed, and on
