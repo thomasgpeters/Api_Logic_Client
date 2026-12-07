@@ -115,10 +115,10 @@
                             <font key="font" metaFont="system" />
                         </buttonCell>
                     </button>
-                    <button hidden="YES" verticalHuggingPriority="750" fixedFrame="YES" tag="7844" translatesAutoresizingMaskIntoConstraints="NO" id="pe-edit" toolTip="Its rows can be changed in the grid, added and deleted, a row double-clicked to edit it in a dialog; the page's Save saves them with the record above in one transaction. Unchecked: read-only.">
-                        <rect key="frame" x="340" y="302" width="220" height="18" />
+                    <button verticalHuggingPriority="750" fixedFrame="YES" tag="7844" translatesAutoresizingMaskIntoConstraints="NO" id="pe-edit" toolTip="Editable: what it shows can be changed, and the page's Save saves it with the page's other editable parts in one transaction (a Detail in its fields; a List that follows in its grid: rows typed over, added, deleted, double-clicked). Unchecked: read-only. Tiles are read-only.">
+                        <rect key="frame" x="136" y="268" width="424" height="18" />
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                        <buttonCell key="cell" type="check" title="Rows can be edited" bezelStyle="regularSquare" imagePosition="left" inset="2" id="pe-edit-cel">
+                        <buttonCell key="cell" type="check" title="Editable: its changes are saved with the page (one transaction)" bezelStyle="regularSquare" imagePosition="left" inset="2" id="pe-edit-cel">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES" />
                             <font key="font" metaFont="system" />
                         </buttonCell>

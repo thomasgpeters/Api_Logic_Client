@@ -19,9 +19,12 @@ A project's pages are kept in <project>/Pages.json:
     attributes  (2026-12-05) the attributes the part shows, in the model's order; absent: all (the designer's hidden ones
               aside). The entity's key is always among them (the check reports it left out).
     navigator (2026-12-05) a Detail with the record navigator (first, previous, next, last); absent: false
-    editable  (2026-12-07, PD-5) a List (list, listDetail) that follows an earlier part: its rows can be changed in the
-              grid, added and deleted, a row double-clicked in a dialog; the page's Save sends them with the header in
-              one transaction (Lite: SQLite; Professional: the endpoint POST /api/imagery/save-all). absent: false
+    editable  (2026-12-07, PD-5) the part is editable (true) or read-only (false): the page's one Save, one
+              transaction (Lite: SQLite; Professional: the endpoint POST /api/imagery/save-all), takes the changes of
+              every editable part (author: "Entities on a page will be set to read-only, or editable, in which case they
+              will participate in the transaction for that page"). Its Form (a Detail; the driver's Form) is saved as an
+              upsert; its grid (a List, or a List with detail that follows) has its rows changed, added and deleted, a
+              row double-clicked in a dialog. Tiles are read-only. absent: the driver editable, the other parts read-only
     follows   null for the page's driver (part 0: the navigator and the search move it) or a part that is not linked;
               else the earlier part it follows and how:
                 children  this part lists the children of that part's current record (its fks = their parentKeys)
@@ -51,7 +54,8 @@ What this file is the reference for (the FB port lives in the Studio and the gen
     check_pages( model, pages )              what is wrong with a Pages.json ([] when nothing)
     resolve_link( db, link, record )         the other page's driver records, for the current record of fromPart
     resolve_page( db, model, page, driver )  each part's records for a driver record, as the generated app shows them
-    part_editable( page, index )             can the part's rows be edited (PD-5)
+    part_editable( page, index )             is the part editable: does it take part in the page's Save (PD-5)
+    part_edit_mode( page, index )            what of it is edited: 'form', 'grid' or None (read-only)
     edits_new / edit_cell / add_row / delete_row / save_operations   a page's edits and the operations its Save sends:
                                              each an upsert (key: update, or insert with it; none: insert) or a
                                              delete, in the endpoint's format (src/Professional/als-extensions); the
@@ -117,7 +121,7 @@ from sqlite_model import read_model, q   # noqa: E402
 
 DISPLAYS = ('detail', 'list', 'tiles', 'listDetail')
 LISTS = ('list', 'tiles', 'listDetail')                # the displays that list records
-EDITABLE_DISPLAYS = ('list', 'listDetail')             # the grids whose rows can be edited (PD-5): not tiles
+EDITABLE_DISPLAYS = ('detail', 'list', 'listDetail')   # what can be editable (PD-5): not tiles
 TAG_FIRST, TAG_LAST, TAG_STEP, LIST_OFFSET = 10000, 19900, 100, 20000
 
 
@@ -371,8 +375,8 @@ def check_pages(model, pages):
             editable = part.get('editable')
             if editable is not None and not isinstance(editable, bool):
                 problems.append(f'{at}: editable is {editable!r}, not true or false')
-            elif editable and (i == 0 or part.get('display') not in EDITABLE_DISPLAYS):
-                problems.append(f'{at}: only a List that follows an earlier part can have rows edited')
+            elif editable and part.get('display') not in EDITABLE_DISPLAYS:
+                problems.append(f'{at}: Tiles are read-only: it cannot be editable')
             follows = part.get('follows')
             if follows is None:
                 continue
@@ -477,12 +481,27 @@ def page_link_records(records, current, how, fks, parentKeys):
 # --- a page's edits (PD-5): rows changed in a grid, added, deleted; the operations a Save sends -------------------------
 
 def part_editable(page, index):
-    """a part whose rows can be edited: marked editable, a grid (List, List with detail), after the driver"""
+    """is the part editable - does it take part in the page's Save: its own editable, else the driver yes and the other
+    parts no; Tiles never"""
     parts = page.get('parts', [])
-    if index <= 0 or index >= len(parts):
+    if index < 0 or index >= len(parts):
         return False
     part = parts[index]
-    return part.get('editable') is True and part.get('display') in EDITABLE_DISPLAYS
+    editable = part.get('editable')
+    if not isinstance(editable, bool):
+        editable = index == 0
+    return editable and part.get('display') in EDITABLE_DISPLAYS
+
+
+def part_edit_mode(page, index):
+    """what of an editable part is edited: 'form' (a Detail; the driver's Form - its List is the navigator), 'grid' (a
+    List, or a List with detail that follows: its rows, the Form showing the row chosen), None (read-only)"""
+    if not part_editable(page, index):
+        return None
+    display = page['parts'][index].get('display')
+    if display == 'detail' or (index == 0 and display == 'listDetail'):
+        return 'form'
+    return 'grid' if index > 0 else None
 
 
 def edits_new(entity, records, key_names):
@@ -532,15 +551,17 @@ def edits_pending(edits):
     return bool(edits['removed']) or any(e['changed'] for e in edits['rows'])
 
 
-def save_operations(header, parts_edits):
-    """the operations a page's Save sends, in order: the header first (when the driver's Form has a change or is new:
-    {'entity', 'record', 'key' (None: new), 'checksum'}), then each editable part's rows - the changed and new ones as
-    upserts, the deleted ones as deletes. The same list runs in one transaction in Lite and on the server."""
+def save_operations(header, parts_edits, forms=()):
+    """the operations a page's Save sends, in order: the header first (an editable driver whose Form has a change or is
+    new: {'entity', 'record', 'key' (None: new), 'checksum'}), then the Forms of the other editable parts that have a
+    change (an order's customer: the same shape), then each editable grid's rows - the changed and new ones as upserts,
+    the deleted ones as deletes. Read-only parts send nothing. The same list runs in one transaction in Lite and on
+    the server."""
     ops = []
-    if header is not None:
-        ops.append({'entity': header['entity'], 'op': 'upsert', 'key': header.get('key'), 'attributes': dict(header['record'])})
-        if header.get('checksum') is not None:
-            ops[-1]['checksum'] = header['checksum']
+    for form in ([header] if header is not None else []) + list(forms):
+        ops.append({'entity': form['entity'], 'op': 'upsert', 'key': form.get('key'), 'attributes': dict(form['record'])})
+        if form.get('checksum') is not None:
+            ops[-1]['checksum'] = form['checksum']
     for edits in parts_edits:
         for entry in edits['rows']:
             if not entry['changed']:
@@ -1221,13 +1242,24 @@ def run_tests():
               'follows': {'part': 0, 'how': 'children', 'relationship': 'Orders', 'fks': ['OrderID'], 'parentKeys': ['OrderID']}}]}
     check('an editable List that follows the driver passes the check', check_pages(model, {'pages': [lines]}) == [],
           check_pages(model, {'pages': [lines]}))
-    check('...its rows can be edited; the driver\'s cannot', part_editable(lines, 1) and not part_editable(lines, 0))
-    bad = {'title': 'Bad', 'parts': [{'entity': 'Orders', 'display': 'list', 'editable': True, 'follows': None},
-           {'entity': 'Order Details', 'display': 'tiles', 'editable': 'yes', 'follows': None},
-           {'entity': 'Customers', 'display': 'detail', 'editable': True, 'follows': None}]}
+    check('...its rows are edited in the grid; the driver (editable by default) in its Form',
+          part_edit_mode(lines, 1) == 'grid' and part_edit_mode(lines, 0) == 'form')
+    up = [l for l in proposed_links(model, lines['parts'], 'Customers') if l['how'] == 'parent'][0]
+    cust = {'entity': 'Customers', 'display': 'detail',
+            'follows': {k: up[k] for k in ('part', 'name', 'how', 'cardinality', 'relationship', 'fks', 'parentKeys', 'through')}}
+    page3 = dict(lines, parts=lines['parts'] + [cust])
+    check('a part that is not marked is read-only (the driver aside)', not part_editable(page3, 2) and part_edit_mode(page3, 2) is None)
+    page3['parts'][2] = dict(cust, editable=True)
+    page3['parts'][0] = dict(page3['parts'][0], editable=False)
+    check('...marked editable, a Detail that follows is edited in its Form; the driver can be made read-only',
+          part_edit_mode(page3, 2) == 'form' and not part_editable(page3, 0), [part_edit_mode(page3, i) for i in range(3)])
+    check('...and that page passes the check', check_pages(model, {'pages': [page3]}) == [], check_pages(model, {'pages': [page3]}))
+    bad = {'title': 'Bad', 'parts': [{'entity': 'Orders', 'display': 'tiles', 'editable': True, 'follows': None},
+           {'entity': 'Order Details', 'display': 'list', 'editable': 'yes', 'follows': None}]}
     got = check_pages(model, {'pages': [bad]})
-    check('the check refuses editable on the driver, on a Detail, and a value that is not true or false',
-          sum('only a List that follows' in p for p in got) == 2 and any("editable is 'yes'" in p for p in got), got)
+    check('the check refuses editable Tiles and a value that is not true or false',
+          any('Tiles are read-only' in p for p in got) and any("editable is 'yes'" in p for p in got), got)
+    check('Tiles are never editable, not even as the driver', not part_editable({'parts': [{'display': 'tiles'}]}, 0))
     order = {'OrderID': 10248, 'CustomerID': 'VINET'}
     shown = page_link_records(_rows(db, 'SELECT * FROM "Order Details"', ()), order, 'children', ['OrderID'], ['OrderID'])
     e = edits_new('Order Details', shown, ['OrderID', 'ProductID'])
@@ -1245,6 +1277,9 @@ def run_tests():
           ops[1]['key'] == {'OrderID': 10248, 'ProductID': 11} and ops[2]['key'] is None
           and ops[2]['attributes'] == {'OrderID': 10248, 'ProductID': 1}, ops[1:3])
     check('...the deleted row by its key; the rows not touched are not sent', ops[3]['key'] == {'OrderID': 10248, 'ProductID': 42} and len(ops) == 4)
+    ops = save_operations(None, [e], [{'entity': 'Customers', 'record': {'Phone': '030-0074321'}, 'key': {'CustomerID': 'VINET'}}])
+    check('a read-only driver sends nothing; an editable Detail\'s Form goes before the grids\' rows',
+          [(o['op'], o['entity']) for o in ops][:2] == [('upsert', 'Customers'), ('upsert', 'Order Details')] and len(ops) == 4, ops)
     e2 = edits_new('Order Details', [], ['OrderID', 'ProductID'])
     check('a new order (no key yet) cannot give its key: none without the header\'s operation',
           add_row(e2, 'children', ['OrderID'], ['OrderID'], {'CustomerID': 'VINET'}) is None)
