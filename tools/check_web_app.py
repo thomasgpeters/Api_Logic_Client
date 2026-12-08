@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""
+check_web_app - test only: the web app Generate Web App writes, linted with the runtime (docs/features/WEB_APP_FEATURE.md).
+
+    check_web_app.py [<path to FutureBasic_Documentation>]
+    check_web_app.py --help
+
+The generator (src/AppBuilder/Web Generator.incl) writes Pages.incl and the project's data.fbproj as text. FB does not
+run here, so this check plays that string building from the generator's source (WebGenPagesSource, WebGenProjectFile:
+each MutableStringAppendString, StringWithFormat, if and for), for a Lite app and a Professional one. Each is put in a
+temporary project with the files the generator copies - the runtime it lists (src/Runtime), the starting files
+(src/Templates/Web, Rules.incl) - and Web Pages.json from the reference (tools/web_app_reference.py), then fblint runs
+on it: a call to a function that does not exist, a function called before it is defined in the build order, a keyword
+used as a name fail here instead of in the author's build. It also checks that the generator and the runtime agree with
+the reference on Web Pages.json's keys, and that the runtime's copies of the Web Toolkit are the toolkit's.
+"""
+import json, os, re, shutil, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+if len(sys.argv) > 1 and sys.argv[1] in ('-h', '--help'):
+    print(__doc__); sys.exit(0)
+DOCS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '..', 'FutureBasic_Documentation')
+if not os.path.isdir(DOCS):
+    DOCS = os.path.join(ROOT, '..', 'futurebasic_documentation')
+sys.path.insert(0, HERE)
+import web_app_reference as war                                    # noqa: E402
+import pages_reference as pr                                       # noqa: E402
+from sqlite_model import read_model                                # noqa: E402
+
+failed = 0
+
+
+def check(what, ok, detail=''):
+    global failed
+    print(('PASS  ' if ok else 'FAIL  ') + what + ('' if ok else f'   [{detail}]'))
+    if not ok:
+        failed += 1
+
+
+def read(path):
+    return open(path, newline='').read().replace('\r', '\n')
+
+
+gen = read(os.path.join(ROOT, 'src', 'AppBuilder', 'Web Generator.incl'))
+pages_rt = read(os.path.join(ROOT, 'src', 'Runtime', 'Web App Pages.incl'))
+
+
+def fn_body(name):
+    start = gen.index('local fn ' + name)
+    end = gen.index('\nend fn', start)
+    return gen[start:end].split('\n')[1:]
+
+
+def fn_array(name):
+    """the array literals a generator function returns (exit fn = @[...] and end fn = @[...]), in order"""
+    start = gen.index('local fn ' + name)
+    end = gen.index('\n\n', gen.index('\nend fn', start))
+    return [re.findall(r'@"([^"]*)"', a) for a in re.findall(r'@\[([^\]]*)\]', gen[start:end])]
+
+
+pro_files, lite_files = fn_array('WebGenDataFiles')
+toolkit = fn_array('WebGenToolkitFiles')[0]
+
+
+def data_files(edition):
+    return pro_files if edition == 'professional' else lite_files
+
+
+def data_layer(edition):
+    return 'Web Data Professional.incl' if edition == 'professional' else 'Web Data Lite.incl'
+
+
+def runtime_files(edition):
+    tail = re.search(r'MutableArrayAddObjectsFromArray\( files, @\[ ([^\]]*) \] \)\nend fn = files', gen).group(1)
+    return data_files(edition) + toolkit + [data_layer(edition)] + re.findall(r'@"([^"]*)"', tail)
+
+
+# --- playing the generator's string building ---
+
+def unescape(t):
+    return t.replace('\\n', '\n').replace('\\"', '"').replace('\\\\', '\\')
+
+
+def split_args(t):
+    out, depth, cur, i = [], 0, '', 0
+    while i < len(t):
+        c = t[i]
+        if c == '"':
+            j = i + 1
+            while t[j] != '"':
+                j += 2 if t[j] == '\\' else 1
+            cur += t[i:j + 1]; i = j + 1; continue
+        if c in '([': depth += 1
+        if c in ')]': depth -= 1
+        if c == ',' and depth == 0:
+            out.append(cur.strip()); cur = ''
+        else:
+            cur += c
+        i += 1
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+def ev(e, env):
+    e = e.strip()
+    if e.startswith('@"'):
+        return unescape(e[2:-1])
+    m = re.match(r'fn (\w+)\((.*)\)$', e)
+    if m:
+        name, args = m.group(1), split_args(m.group(2))
+        if name == 'StringWithFormat':
+            fmt, vals = ev(args[0], env), [ev(a, env) for a in args[1:]]
+            out = ''
+            for part in re.split(r'(%@|%%)', fmt):
+                out += (str(vals.pop(0)) if part == '%@' else '%' if part == '%%' else part)
+            return out
+        if name == 'AppQuote':
+            return ev(args[0], env).replace('\\', '\\\\').replace('"', '\\"')
+        if name == 'WebGenDataLayer':
+            return data_layer(env['edition'])
+        if name == 'WebGenDataFiles':
+            return data_files(env['edition'])
+        if name == 'WebGenToolkitFiles':
+            return toolkit
+        raise ValueError('unknown fn ' + name)
+    if e in env:
+        return env[e]
+    raise ValueError('unknown expression ' + e)
+
+
+def cond(c, env):
+    c = c.strip()
+    table = {'fn StringIsEqual( edition, EDITION_PROFESSIONAL )': env['edition'] == 'professional',
+             'fn EditionRulesInApp( edition )': env['edition'] == 'lite',
+             'securityOn': env.get('securityOn', False)}
+    if c not in table:
+        raise ValueError('unknown condition ' + c)
+    return table[c]
+
+
+def stmt(line, env, out):
+    m = re.match(r'MutableStringAppendString\( s, (.*) \)$', line)
+    if m:
+        out.append(ev(m.group(1), env)); return
+    m = re.match(r'(\w+) = (.*)$', line)
+    if m:
+        env[m.group(1)] = ev(m.group(2), env); return
+    raise ValueError('unknown statement ' + line)
+
+
+def run(lines, env, out):
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if not line or line.startswith('//') or re.match(r'^(CF\w+|BOOL|long)\s', line):
+            m = re.match(r'^CF\w+\s+(\w+)\s*=\s*(@".*")$', line)
+            if m:
+                env[m.group(1)] = ev(m.group(2), env)
+            i += 1; continue
+        m = re.match(r'if \((.*)\) then (.*)$', line)
+        if m:
+            if cond(m.group(1), env):
+                stmt(m.group(2), env, out)
+            i += 1; continue
+        m = re.match(r'if \((.*)\)$', line)
+        if m:
+            depth, j, els = 1, i + 1, None
+            while depth:
+                t = lines[j].strip()
+                if re.match(r'if \(.*\)$', t): depth += 1
+                elif t == 'end if': depth -= 1
+                elif t == 'else' and depth == 1: els = j
+                j += 1
+            end = j - 1
+            body = lines[i + 1:els] if els else lines[i + 1:end]
+            other = lines[els + 1:end] if els else []
+            run(body if cond(m.group(1), env) else other, env, out)
+            i = end + 1; continue
+        m = re.match(r'for (\w+) in (\w+)$', line)
+        if m:
+            j = i + 1
+            while lines[j].strip() != 'next':
+                j += 1
+            for v in env[m.group(2)]:
+                env[m.group(1)] = v
+                run(lines[i + 1:j], env, out)
+            i = j + 1; continue
+        stmt(line, env, out)
+        i += 1
+
+
+def play(name, env):
+    out = []
+    run(fn_body(name), dict(env), out)
+    return ''.join(out)
+
+
+def project_env(edition):
+    return {'edition': edition, 'dataFiles': data_files(edition), 'toolkitFiles': toolkit}
+
+
+# --- the checks ---
+
+# every file the generator copies exists where the Studio installs it from
+for edition in ('lite', 'professional'):
+    missing = [f for f in runtime_files(edition) if not os.path.exists(os.path.join(ROOT, 'src', 'Runtime', f))]
+    check(f'{edition}: every runtime file the generator copies is in src/Runtime', not missing, missing)
+templates = re.search(r'CFArrayRef\s+templates = @\[ ([^\]]*) \]', gen).group(1)
+templates = re.findall(r'@"([^"]*)"', templates)
+missing = [f for f in templates if not os.path.exists(os.path.join(ROOT, 'src', 'Templates', 'Web', f))]
+check('every starting file is in src/Templates/Web', not missing, missing)
+same = [f for f in toolkit + ['Web Binding.incl'] if open(os.path.join(ROOT, 'src', 'Runtime', f), 'rb').read() != open(os.path.join(ROOT, 'src', 'WebToolkit', f), 'rb').read()]
+same += [f for f in ('web.js', 'web.css') if open(os.path.join(ROOT, 'src', 'Runtime', f), 'rb').read() != open(os.path.join(ROOT, 'src', 'WebToolkit', 'Resources', f), 'rb').read()]
+same += [f for f in templates if open(os.path.join(ROOT, 'src', 'Templates', 'Web', f), 'rb').read() != open(os.path.join(ROOT, 'src', 'WebToolkit', 'Template', f), 'rb').read()]
+check('the runtime\'s and the templates\' copies of the Web Toolkit are the toolkit\'s', not same, same)
+
+# Web Pages.json: the generator writes the reference's keys, the runtime reads them
+copied = re.findall(r'@"(\w+)"', re.search(r'CFArrayRef\s+copied = @\[([^\]]*)\]', gen).group(1))
+check('the generator writes a part\'s keys as the reference (and follows, editable)', set(copied) | {'follows', 'editable'} == set(war.PART_KEYS), copied)
+for key in ('"entity"', '"display"', '"attributes"', '"follows"', '"editable"', '"header"', '"footer"', '"texts"', '"how"', '"fks"', '"parentKeys"', '"style"', '"at"'):
+    check(f'the runtime reads {key}', '@' + key in pages_rt)
+check('the follows the reference keeps (children, parent, same) are the generator\'s',
+      all(f'@"{h}"' in gen[gen.index('local fn WebGenPart'):gen.index('local fn WebGenPage(')] for h in war.WEB_HOWS))
+
+# Pages.incl, as the generator writes it
+lite_pages = play('WebGenPagesSource', {'title': 'Northwind "Traders"', 'edition': 'lite', 'hostURL': 'http://localhost:5656', 'securityOn': False})
+pro_pages = play('WebGenPagesSource', {'title': 'Northwind', 'edition': 'professional', 'hostURL': 'http://localhost:5656', 'securityOn': True})
+check('Lite: opens the database, declares the Studio\'s rules and yours, activates them',
+      'if ( fn DataOpen( NULL ) == NO ) then exit fn = NO\nfn DeclareStudioRules\nfn DeclareRules\nif ( fn LogicActivate == NO ) then exit fn = NO' in lite_pages
+      and 'WebDataServerUse' not in lite_pages)
+check('...the title quoted', 'end fn = @"Northwind \\"Traders\\""' in lite_pages)
+check('Professional: the server it was generated for, signing in', 'fn WebDataServerUse( @"http://localhost:5656", YES )' in pro_pages and 'DataOpen' not in pro_pages)
+check('both: the page is Web Pages.json\'s', 'fn WebAppBuild( session, fn AppTitle )' in lite_pages and 'fn WebAppBuild( session, fn AppTitle )' in pro_pages)
+
+model = read_model(pr.northwind_db())
+designed = {'pages': [{'title': 'Order Entry', 'icon': 'doc.text', 'parts': []}]}
+for entity, display in (('Orders', 'detail'), ('Customers', 'detail'), ('Order Details', 'list')):
+    pr.drop(model, designed['pages'][0], entity, display)
+designed['pages'][0]['texts'] = [{'id': 't1', 'style': 'label', 'text': 'Order Entry', 'at': 0}]
+
+D = tempfile.mkdtemp()
+for edition in ('lite', 'professional'):
+    E = os.path.join(D, edition)
+    os.makedirs(os.path.join(E, 'Northwind.fbeproj'))
+    project = play('WebGenProjectFile', project_env(edition))
+    open(os.path.join(E, 'Northwind.fbeproj', 'data.fbproj'), 'w', newline='').write(project.replace('\n', '\r'))
+    shutil.copy(os.path.join(ROOT, 'src', 'Templates', 'Project', 'Settings2.plist'), os.path.join(E, 'Northwind.fbeproj'))
+    for f in runtime_files(edition):
+        shutil.copy(os.path.join(ROOT, 'src', 'Runtime', f), E)
+    for f in templates:
+        shutil.copy(os.path.join(ROOT, 'src', 'Templates', 'Web', f), E)
+    if edition == 'lite':
+        shutil.copy(os.path.join(ROOT, 'src', 'Templates', 'App', 'Rules.incl'), E)
+        open(os.path.join(E, 'Studio Rules.incl'), 'w', newline='').write('// Studio Rules.incl - generated from the project\'s Rules.json\r\rvoid local fn DeclareStudioRules\rend fn\r')
+    json.dump({'project': 'Northwind', 'about': '', 'database': '', 'resources': []}, open(os.path.join(E, 'Model.json'), 'w'))   # the Studio writes the real one
+    source = lite_pages if edition == 'lite' else pro_pages
+    open(os.path.join(E, 'Pages.incl'), 'w', newline='').write(source.replace('\n', '\r'))
+    json.dump(war.web_pages(model, designed if edition == 'professional' else None, edition, 'Northwind'), open(os.path.join(E, 'Web Pages.json'), 'w'), indent=2)
+    listed = re.findall(r'^(?:include|resources) "([^"]+)"', project, re.M)
+    missing = [f for f in listed if not os.path.exists(os.path.join(E, f))]
+    check(f'{edition}: every file data.fbproj lists is in the project', not missing, missing)
+    check(f'{edition}: the data layer before Web Binding.incl, Web App Pages.incl after it, Pages.incl after that',
+          listed.index(data_layer(edition)) < listed.index('Web Binding.incl') < listed.index('Web App Pages.incl') < listed.index('Pages.incl') < listed.index('Server Window.incl'))
+    r = subprocess.run([sys.executable, os.path.join(HERE, 'fblint.py'), '--headers', os.path.join(DOCS, 'Toolboxes', 'Headers'), E], capture_output=True, text=True)
+    out = r.stdout.strip()
+    check(f'{edition}: the generated web project lints clean', r.returncode == 0 and ' 0 problems' in out, out[-3000:])
+shutil.rmtree(D)
+print('check_web_app: %d failed' % failed)
+sys.exit(0 if failed == 0 else 1)

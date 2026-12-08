@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""
+web_app_reference.py - reference for the generated web app (docs/features/WEB_APP_FEATURE.md).
+
+App Builder's Generate Web App writes a Web Toolkit for FutureBasic app (src/WebToolkit) into <project>/WebApp/. Its
+pages are data, not code: Web Pages.json (beside Model.json in the app's Resources) says which pages there are and what
+each holds; src/Runtime/Web App Pages.incl builds them in the browser from it, with Model.json's fields. The same
+runtime serves both editions:
+
+    Lite           one page per table (a List and the Form of its row: the desktop Lite app's pages); SQLite and the
+                   business rules in the web app itself (Web Binding.incl: LogicBank for FutureBasic)
+    Professional   the pages designed in App Builder (Pages.json): their parts, how each follows another, the headers,
+                   footers and text blocks; with a problem left in the pages (the designer's check), they are all left out
+                   (as in the desktop app) and the app gets the Lite pages. The data is the API Logic Server's: the same function
+                   names as Lite's data layer (DataFetch, LogicInsert ...), answered by src/Runtime/Web Data Professional.incl
+
+Web Pages.json:
+    { "title": "Northwind", "edition": "lite" | "professional",
+      "pages": [ { "title": "Order Entry", "icon": "doc.text",
+                   "parts": [ { "entity": "Orders", "display": "detail" | "list" | "listDetail",
+                                "attributes": [ ... ] (absent: the entity's shown fields),
+                                "follows": null | { "part": 0, "how": "children" | "parent" | "same",
+                                                    "fks": [ ... ], "parentKeys": [ ... ] },
+                                "editable": true | false, "header": "...", "footer": "..." } ],
+                   "texts": [ { "id": "t1", "style": "label" | "paragraph", "text": "...", "at": 0 } ] } ] }
+    Tiles are shown as a List on the web; a part linked "through" a join table, as one not linked (every record).
+
+What this file is the reference for (the FB port: Web App Pages.incl, Web Generator.incl):
+    web_pages( model, designed, edition, title )   the Web Pages.json the generator writes
+    part_filter( part, source )                    a following part's records: the filter for its entity, given the
+                                                   current record of the part it follows (None: no record, show none)
+    new_child_values( part, source )               a new record in a following part: the values it takes from the
+                                                   record it follows (a new line of the chosen order: its OrderID)
+    widget_id( page, part, what )                  the widgets' ids: "p0_1_table", "p0_1_form", "p0_1_f3" ...
+    widget_part( widget )                          the other way: (page, part, what) from an id
+    field_widget( field )                          how a Model.json field is shown: (widget, input type)
+    search_rows( rows, typed, names )              the driver's search: the rows with the text in a shown column
+    part_header( part ) / part_footer( part )      a part's heading (its header, else "<Entity> Details" / "... List")
+
+    python3 tools/web_app_reference.py --test     the tests (Northwind fixture)
+Standard library only.
+"""
+import json, os, sqlite3, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sqlite_model import read_model, q                             # noqa: E402
+import pages_reference as pr                                       # noqa: E402
+
+WEB_DISPLAYS = ('detail', 'list', 'listDetail')
+WEB_HOWS = ('children', 'parent', 'same')
+PART_KEYS = ('entity', 'display', 'attributes', 'follows', 'editable', 'header', 'footer')
+
+# Model.json field kinds (src/AppBuilder/Type Mapping.incl, _xibKind...)
+KIND_TEXT, KIND_TEXTAREA, KIND_INTEGER, KIND_DECIMAL, KIND_DATE, KIND_CHECKBOX, KIND_READONLY, KIND_HIDDEN, \
+    KIND_TIME, KIND_DATETIME, KIND_RADIO, KIND_DROPDOWN, KIND_AUTOCOMPLETE = range(1, 14)
+
+
+def web_part(part):
+    """a designed part as the web app needs it: Tiles shown as a List, "through" as not linked"""
+    out = {k: part[k] for k in PART_KEYS if k in part and part[k] is not None}
+    if out.get('display') == 'tiles':
+        out['display'] = 'list'
+    follows = part.get('follows')
+    if follows and follows.get('how') in WEB_HOWS:
+        out['follows'] = {'part': follows['part'], 'how': follows['how'],
+                          'fks': list(follows.get('fks') or []), 'parentKeys': list(follows.get('parentKeys') or [])}
+    else:
+        out['follows'] = None
+    return out
+
+
+def web_page(page):
+    parts = []
+    for i, part in enumerate(page.get('parts', [])):
+        p = web_part(part)
+        p['editable'] = pr.part_editable(page, i)
+        parts.append(p)
+    out = {'title': page.get('title', ''), 'icon': page.get('icon'), 'parts': parts}
+    texts = [{'id': t.get('id'), 'style': t.get('style'), 'text': t.get('text'), 'at': t.get('at')}
+             for t in pr.page_texts(page) if isinstance(t, dict)]
+    if texts:
+        out['texts'] = texts
+    return out
+
+
+def web_pages(model, designed, edition, title):
+    """Lite: one page per table. Professional: the designed pages when they pass the designer's check (all of them:
+    the Studio checks Pages.json as a whole, Project Actions.incl ProjectPagesIntoDictionary), else Lite's"""
+    pages = []
+    if edition == 'professional' and designed and pr.check_pages(model, designed) == []:
+        pages = [web_page(page) for page in designed.get('pages', []) if page.get('parts')]
+    if not pages:
+        pages = [web_page(p) for p in pr.default_pages(model)['pages']]
+    return {'title': title, 'edition': edition, 'pages': pages}
+
+
+def part_filter(part, source):
+    """the filter on the part's entity for the current record of the part it follows; {} for a part that follows
+    none; None when it follows one with no record (it shows nothing)"""
+    follows = part.get('follows')
+    if not follows:
+        return {}
+    if source is None:
+        return None
+    if follows['how'] == 'children':                  # this part's fks = the source's parentKeys
+        return {fk: source.get(pk) for fk, pk in zip(follows['fks'], follows['parentKeys'])}
+    if follows['how'] == 'parent':                    # the source's fks = this part's parentKeys
+        return {pk: source.get(fk) for fk, pk in zip(follows['fks'], follows['parentKeys'])}
+    return dict(source)                               # same: the record itself (its keys pick it)
+
+
+def new_child_values(part, source):
+    """a new record in a part listing the children of source: the keys it takes from it"""
+    follows = part.get('follows')
+    if not follows or follows['how'] != 'children' or source is None:
+        return {}
+    return part_filter(part, source)
+
+
+def widget_id(page, part, what):
+    return f'p{page}_{part}_{what}'
+
+
+def widget_part(widget):
+    """(page, part, what) for a part's widget id; None for another"""
+    bits = widget.split('_', 2)
+    if len(bits) != 3 or not bits[0].startswith('p') or not bits[0][1:].isdigit() or not bits[1].isdigit():
+        return None
+    return int(bits[0][1:]), int(bits[1]), bits[2]
+
+
+def field_widget(field):
+    """(widget, input type) for a Model.json field: None for a hidden one"""
+    kind = field.get('kind', KIND_TEXT)
+    if field.get('hidden') or kind == KIND_HIDDEN:
+        return None
+    if kind == KIND_TEXTAREA:
+        return ('textarea', '')
+    if kind == KIND_CHECKBOX:
+        return ('checkbox', '')
+    if kind in (KIND_DROPDOWN, KIND_AUTOCOMPLETE) and (field.get('lookup') or field.get('values')):
+        return ('select', '')
+    if kind == KIND_RADIO and field.get('values'):
+        return ('radio', '')
+    if kind in (KIND_INTEGER, KIND_DECIMAL):
+        return ('field', 'number')
+    if kind == KIND_DATE:
+        return ('field', 'date')
+    if kind == KIND_TIME:
+        return ('field', 'time')
+    if kind == KIND_DATETIME:
+        return ('field', 'datetime-local')
+    if kind == KIND_READONLY or field.get('derived'):
+        return ('field', 'readonly')
+    return ('field', 'text')
+
+
+def shown(value):
+    """a value as the page shows it (Web Toolkit's WebValueText): numbers without trailing zeros"""
+    if value is None:
+        return ''
+    if isinstance(value, bool):
+        return '1' if value else '0'
+    if isinstance(value, (int, float)):
+        if float(value) == int(value) and abs(value) < 1e15:
+            return str(int(value))
+        return f'{value:.10g}'
+    return str(value)
+
+
+def search_rows(rows, typed, names):
+    """the rows with what was typed in one of the shown columns, any case; all of them for nothing typed"""
+    typed = (typed or '').strip().lower()
+    if not typed:
+        return list(rows)
+    return [r for r in rows if any(typed in shown(r.get(n)).lower() for n in names)]
+
+
+def part_header(part):
+    if part.get('header'):
+        return part['header']
+    return f"{part['entity']} {'Details' if part['display'] == 'detail' else 'List'}"
+
+
+def part_footer(part):
+    return part.get('footer') or ''
+
+
+# --- tests ---
+
+def fetch(db, entity, flt):
+    if flt is None:
+        return []
+    where = ' AND '.join(f'{q(c)} = ?' for c in flt)
+    sql = f'SELECT * FROM {q(entity)}' + (f' WHERE {where}' if where else '')
+    db.row_factory = sqlite3.Row
+    return [dict(r) for r in db.execute(sql, list(flt.values()))]
+
+
+def run_tests():
+    failed = 0
+
+    def check(what, ok, detail=''):
+        nonlocal failed
+        print(('PASS  ' if ok else 'FAIL  ') + what + ('' if ok else f'   [{detail}]'))
+        if not ok:
+            failed += 1
+
+    path = pr.northwind_db()
+    model = read_model(path)
+    db = sqlite3.connect(path)
+
+    lite = web_pages(model, None, 'lite', 'Northwind')
+    check('Lite: one page per table (13), each a List with detail that follows nothing',
+          len(lite['pages']) == 13 and all(p['parts'] == [{'entity': p['title'], 'display': 'listDetail',
+                                                              'follows': None, 'editable': True}] for p in lite['pages']),
+          lite['pages'][0])
+    check('Lite: the title and edition', lite['title'] == 'Northwind' and lite['edition'] == 'lite')
+
+    page = {'title': 'Order Entry', 'icon': 'doc.text', 'parts': []}
+    for entity, display in (('Orders', 'detail'), ('Customers', 'detail'), ('Order Details', 'list'), ('Products', 'detail')):
+        pr.drop(model, page, entity, display)
+    page['parts'][2]['header'] = 'The lines'
+    page['parts'][2]['footer'] = 'Prices are per unit'
+    page['parts'][2]['x'] = 40
+    page['texts'] = [{'id': 't1', 'style': 'label', 'text': 'Order Entry', 'at': 0, 'look': {'size': 20}}]
+    tiles = {'title': 'Products', 'parts': [{'entity': 'Products', 'display': 'tiles', 'follows': None}]}
+    broken = {'title': 'Broken', 'parts': [{'entity': 'Nowhere', 'display': 'detail', 'follows': None}]}
+    designed = {'pages': [page, tiles]}
+
+    pro = web_pages(model, designed, 'professional', 'Northwind')
+    titles = [p['title'] for p in pro['pages']]
+    check('Professional: the designed pages', titles == ['Order Entry', 'Products'], titles)
+    left = web_pages(model, {'pages': [page, tiles, broken]}, 'professional', 'Northwind')
+    check('...a problem in the pages: all left out, the Lite pages (the Studio checks Pages.json as a whole)', len(left['pages']) == 13)
+    op = pro['pages'][0]
+    check('...a part keeps its entity, display, follows, header and footer; the canvas places are not carried',
+          op['parts'][2] == {'entity': 'Order Details', 'display': 'list', 'header': 'The lines', 'footer': 'Prices are per unit',
+                             'follows': {'part': 0, 'how': 'children', 'fks': ['OrderID'], 'parentKeys': ['OrderID']},
+                             'editable': False}, op['parts'][2])
+    check('...the driver editable, the others read-only unless ticked', [p['editable'] for p in op['parts']] == [True, False, False, False])
+    check('...the text blocks, without their looks', op['texts'] == [{'id': 't1', 'style': 'label', 'text': 'Order Entry', 'at': 0}], op.get('texts'))
+    check('...Tiles shown as a List', pro['pages'][1]['parts'][0]['display'] == 'list')
+    check('Professional with no designed page: the Lite pages', len(web_pages(model, {'pages': []}, 'professional', 'N')['pages']) == 13)
+    check('Lite ignores designed pages', len(web_pages(model, designed, 'lite', 'N')['pages']) == 13)
+    check('Web Pages.json is JSON', json.loads(json.dumps(pro)) == pro)
+
+    # following parts: the same records as the page resolved from the database
+    order = fetch(db, 'Orders', {'OrderID': 10248})[0]
+    resolved = pr.resolve_page(db, model, page, order)
+    current = [order]
+    same = True
+    for i, part in enumerate(op['parts'][1:], start=1):
+        source = current[part['follows']['part']]
+        rows = fetch(db, part['entity'], part_filter(part, source))
+        if [dict(r) for r in rows] != [dict(r) for r in resolved[i]['records']]:
+            same = False
+        current.append(rows[0] if rows else None)
+    check('order 10248: the customer, the lines and the first line\'s product, as resolve_page gives', same)
+    check('a part that follows a part with no record shows none', part_filter(op['parts'][2], None) is None)
+    check('a part that follows none: every record', part_filter({'entity': 'Region'}, None) == {})
+    check('a new line takes the order\'s key', new_child_values(op['parts'][2], order) == {'OrderID': 10248})
+    check('...a parent part gives none', new_child_values(op['parts'][1], order) == {})
+
+    check('widget ids', widget_id(0, 2, 'table') == 'p0_2_table' and widget_part('p0_2_table') == (0, 2, 'table')
+          and widget_part('p12_3_f_Unit_Price') == (12, 3, 'f_Unit_Price') and widget_part('nav3') is None
+          and widget_part('p0_search') is None)
+
+    checks = [({'kind': KIND_TEXT}, ('field', 'text')), ({'kind': KIND_TEXTAREA}, ('textarea', '')),
+              ({'kind': KIND_INTEGER}, ('field', 'number')), ({'kind': KIND_DECIMAL}, ('field', 'number')),
+              ({'kind': KIND_DATE}, ('field', 'date')), ({'kind': KIND_CHECKBOX}, ('checkbox', '')),
+              ({'kind': KIND_READONLY}, ('field', 'readonly')), ({'kind': KIND_HIDDEN}, None),
+              ({'kind': KIND_TEXT, 'hidden': True}, None), ({'kind': KIND_TIME}, ('field', 'time')),
+              ({'kind': KIND_DATETIME}, ('field', 'datetime-local')), ({'kind': KIND_RADIO, 'values': ['a']}, ('radio', '')),
+              ({'kind': KIND_DROPDOWN, 'lookup': {'entity': 'Customers'}}, ('select', '')),
+              ({'kind': KIND_AUTOCOMPLETE, 'lookup': {'entity': 'Customers'}}, ('select', '')),
+              ({'kind': KIND_DROPDOWN}, ('field', 'text')), ({'kind': KIND_TEXT, 'derived': True}, ('field', 'readonly'))]
+    bad = [(f, field_widget(f), w) for f, w in checks if field_widget(f) != w]
+    check('each field kind has its widget', bad == [], bad)
+
+    rows = fetch(db, 'Customers', {})
+    found = search_rows(rows, '  aLfRed ', ['CompanyName', 'City'])
+    check('search: any case, trimmed, in a shown column', [r['CustomerID'] for r in found] == ['ALFKI'], found)
+    check('search: nothing typed, every row', len(search_rows(rows, '', ['CompanyName'])) == len(rows))
+    check('search: a number as shown', len(search_rows(fetch(db, 'Products', {}), '18', ['UnitPrice'])) >= 1)
+    check('shown values', [shown(v) for v in (None, 18.0, 18.5, 7, 'x', True)] == ['', '18', '18.5', '7', 'x', '1'])
+
+    check('headers: the header, else the default', part_header(op['parts'][2]) == 'The lines'
+          and part_header(op['parts'][0]) == 'Orders Details' and part_header({'entity': 'Region', 'display': 'listDetail'}) == 'Region List')
+    check('footer', part_footer(op['parts'][2]) == 'Prices are per unit' and part_footer(op['parts'][0]) == '')
+
+    print(f'web_app_reference: {failed} failed')
+    return failed
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--test']:
+        sys.exit(1 if run_tests() else 0)
+    print(__doc__)

@@ -26,6 +26,7 @@ Runs, in order:
        and rules as sentences: the AI request, its answer, the check (tools/rules_ai_reference.py --test)
     5. the FB test project assembles and lints clean (tools/make_logic_test.py)
     6. the generated App Pages.incl lints with the runtime and templates (tools/check_app_pages.py)
+       and the generated web app, Lite and Professional (tools/check_web_app.py, tools/web_app_reference.py)
     7. the model diagram page: filled as ERD Generator.incl fills it, drawn in headless Chromium
        when node + Playwright are installed (tools/check_erd_page.py)
 
@@ -202,6 +203,8 @@ for sample in Telecom Customs FlightPlanner; do
     run "$sample sample: Rules.incl lints with the runtime" sample_lint "$sample"
 done
 run "generated pages: App Pages.incl, as AppPagesSource writes it, lints with the runtime and templates" python3 "$here/tools/check_app_pages.py" "$docs"
+run "web app: Web Pages.json from the model (Lite) and the designed pages (Professional), the parts' records (Northwind fixture)" python3 "$here/tools/web_app_reference.py" --test
+run "web app: Generate Web App's project, Lite and Professional, lints with the runtime and templates" python3 "$here/tools/check_web_app.py" "$docs"
 run "Studio XIBs: responsive window design - buttons float right, fields scale, the logo floats left" python3 "$here/tools/check_xib_layout.py"
 run "Responsive Window example: its XIB follows the same rules" python3 "$here/tools/check_xib_layout.py" "$here/src/ResponsiveWindowExample/Window.xib"
 run "Output Window example: its three XIBs follow the same rules" python3 "$here/tools/check_xib_layout.py" "$here/src/OutputWindowExample/Main.xib" "$here/src/OutputWindowExample/Inspector.xib" "$here/src/OutputWindowExample/Settings.xib"

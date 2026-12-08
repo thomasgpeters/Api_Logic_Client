@@ -78,6 +78,7 @@ Design: [Logic Engine Design](design/Logic%20Engine%20Design.md).
 | The SQL Generator: the module, the example app, the one-file demo | done; shared on the FB list next |
 | LogicBank for FutureBasic: the module and its example story | built (the example's crash fix waits for a Mac run) |
 | Web Toolkit for FutureBasic: the module, the Orders example, the Layout Tool | built |
+| Generate Web App: the project as a Web Toolkit app, Lite (a page per table, SQLite and the rules) and Professional (the pages designed, the API Logic Server) | built; to try on a Mac |
 | Record Files for FutureBasic: record files with B-tree indexes (an experiment) | built |
 | The site, fb.imagery-business-systems.com, built from this repository | built; to upload |
 | The test scenario guide (`TEST_SCENARIOS.pdf`) | done |

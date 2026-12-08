@@ -45,6 +45,7 @@ include "Binding Generator.incl"
 include "Studio Library.incl"
 include "Edition.incl"
 include "App Generator.incl"
+include "Web Generator.incl"
 // "Projects" 1
 include "Project Workspace.incl"
 include "Pages Model.incl"
