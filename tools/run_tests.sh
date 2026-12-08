@@ -161,6 +161,9 @@ else
 fi
 # the Open ALS Project screen's logic: GitHub addresses always; folders, files and the Studio model
 # on the ALS projects in ALS_PROJECTS; public repositories over raw.githubusercontent.com with ALS_GITHUB=1
+# derived attributes (shown read-only, not sent on a save): Rules.json and an ALS project's logic as text; ALS's own sample
+# projects too when ALS_SOURCE names its source's prototypes folder
+run "derived attributes: from Rules.json and an ALS project's logic (docstrings and comments left out)" python3 "$here/tools/derived_reference.py" --test ${ALS_SOURCE:+"$ALS_SOURCE"}
 run "Professional: the page designer - Pages.json, the links proposed on a drop, a page resolved (Northwind fixture, the samples)" python3 "$here/tools/pages_reference.py" --test
 # a page's Save as one transaction (PD-5): the endpoint's core on LogicBank's rules (a Python with logicbank installed:
 # SAVE_ALL_PYTHON, else ALS_PYTHON), and in the server on localhost:5656 when the endpoint is installed there

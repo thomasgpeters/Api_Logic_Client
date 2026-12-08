@@ -439,6 +439,22 @@ Purpose: The Form's columns and the entity's icon.
 1. Choose "Form: 2 columns" for an entity, then Generate XIBs. -> The entity's Form has its fields in two columns.
 2. Choose an icon in the Icon popup. -> The preview beside it shows the symbol; the generated app's navigation button uses it.
 
+### C-05 The attributes' order
+Purpose: The Form, the List and the tiles follow the designer's order.
+1. Drag an attribute's row to another place in the table. -> It stays where it was dropped.
+2. Right-click another row, Move to Top. -> It is first.
+3. Close the project and open it again. -> The order is kept (Design.json).
+4. Generate App and open the entity's page. -> The Form's fields, the List's columns and the tiles' lines are in that order; a tile's title is the first attribute shown.
+5. Right-click a row, Reset to the Model's Order. -> The database's order is back.
+
+### C-06 Derived attributes are read-only
+Purpose: A value a rule computes cannot be typed over, and is not sent on a save.
+Before: Northwind with its rules (Rules page, or an ALS project with its logic), Order.AmountTotal and Order Detail.Amount derived.
+1. Click Order. -> AmountTotal's Form Control is Read-only text.
+2. Generate App, open an Order. -> AmountTotal shows but cannot be edited.
+3. On a page with an editable Order Detail grid, click into Amount. -> The cell does not edit; Quantity does. The row editor (double-click) shows Amount read-only.
+4. Change a Quantity, Save. -> The Order's AmountTotal and the row's Amount are the rules' values, not the old ones.
+
 ## D. Studio for FB: project settings
 
 ### D-01 About text, tag-line, copyright

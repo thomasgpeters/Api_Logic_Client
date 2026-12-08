@@ -67,6 +67,20 @@ The popup at the top right of the entity view (`_formColumnsPopup`, created in `
 { "Customer": { "@entity": { "formColumns": "3" }, "Fax": { "formControl": "Hidden" } } }
 ```
 
+## Attribute order
+
+The attributes' order is the Form's fields, the List's columns and a tile's lines (a tile's title: the first attribute
+neither Hidden nor a key, when the order was changed). Drag a row of the attribute table, or right-click: Move Up, Move
+Down, Move to Top, Move to Bottom, Reset to the Model's Order (`Menus.incl` `_mAttributeContext`). Kept in `Design.json`
+as the entity's `order` (left out when it is the model's own); `DesignLoad` arranges the attributes by it
+(`Project Actions.incl`: `DesignArrangeAttributes`, `DesignSetOrder`, `DesignMoveAttribute`, `DesignOrderFromTable` -
+read back after a drop, on the drag's end and on a selection change, since which event follows a drop is not certain).
+A name the order lacks (a new column) goes after the others; a name the model no longer has is ignored.
+
+## Derived attributes
+
+An attribute a rule computes is Read-only (`Derived Attributes.incl`, `docs/design/Derived Attributes Design.md`).
+
 ## Notes
 
 - Table column identifiers equal the row-dictionary keys — FB's table data source

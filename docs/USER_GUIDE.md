@@ -213,6 +213,19 @@ What each control does:
 - **Hidden** leaves the attribute off the Form and the List. It stays in the database, and a save
   leaves its value as it was.
 
+**Derived attributes are read-only.** An attribute a rule computes (a formula, sum, count or copy) is shown as
+Read-only text on the Form, as a column you cannot type in on an editable grid and in the row editor, and it is never
+sent on a Save: the rules compute it. App Builder finds them in the project's rules (the Rules page, `Rules.json`) and,
+for an API Logic Server project, in its logic (`logic/declare_logic.py` and `logic/logic_discovery/`, read as text and
+kept as `<project>/ALS Model/logic.py`). A project made from a GitHub or Git address before this was added: open the
+ALS project again to read its logic; a local folder is read on its own the next time the project opens. Hidden stays
+hidden.
+
+**The order of the attributes** is the order of the Form's fields, the List's columns and a tile's lines (the tile's
+title is the first attribute shown). Drag a row in the attribute table to move it, or right-click it: **Move Up**,
+**Move Down**, **Move to Top**, **Move to Bottom**, **Reset to the Model's Order**. The order is saved in `Design.json`
+and used on the next Generate.
+
 Dates are stored as `1996-07-04`, times as `14:30:00`, and dates with times as
 `1996-07-04 14:30:00`: the forms SQLite's date and time functions read.
 

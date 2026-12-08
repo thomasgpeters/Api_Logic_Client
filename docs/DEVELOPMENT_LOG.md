@@ -6,6 +6,22 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - Derived attributes read-only; the attributes' order (branch `claude/page-designer`)
+
+- Author: "properties with derived values should be read only in the form and columns with derived values in the grid
+  also" and "we need to be able to reorder the attributes, so the forms, tiles, and grids follow that order".
+- `Derived Attributes.incl` (new): the model's attributes a rule computes, marked `"derived"`, from `Rules.json` and an
+  ALS project's logic read as text (`Rule.sum|count|formula|copy(derive=...)`, docstrings and comments taken out).
+  `ALS Project.incl` keeps the logic as `<project>/ALS Model/logic.py`; an older project reads it once from a local
+  `alsSource`. Type Mapping: Read-only text; XIB Generator: Model.json `"derived"`, the grid's and Row Editor's
+  read-only columns; runtime: `PageEditsIsDerived`, left out of a page's Save and of a Professional save.
+  Reference and test: `tools/derived_reference.py --test` (in `run_tests.sh`; on ALS's prototypes, 12 projects, 58
+  derived attributes).
+- The order: the attribute table's rows dragged or moved from a right-click menu, kept in Design.json `order`
+  (`Project Actions.incl`), applied in `DesignLoad`; a tile's title is then the first attribute shown.
+- Learned: FB moves a reorderable table's rows itself, and which event follows a drop is not certain - the order is read
+  back from the table on the drag's end, on the drop and on a selection change.
+
 ## 2026-12-08 - The page action bar: Save, Cancel Changes on every page (branch `claude/page-designer`)
 
 - Author: "there is not area in the page with the Save button. Perhaps these types of actions, Save, Undo or Cancel
