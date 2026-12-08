@@ -317,6 +317,15 @@ Before: A Professional project; a page Invoice whose driver is Order (Detail: Or
 5. New, fill in the header and the footer, Save. -> One new order with the fields of both layouts.
 6. Make the Order part read-only in the designer, Generate, run. -> The footer is read-only too.
 
+### S-38 Delete takes the related rows with it
+Purpose: A page's Delete warns, then deletes the record and the child rows the page shows, in one transaction (author, 2026-12-08).
+Before: S-34's Order Entry page (an Order, its Customer, its Order Details).
+1. Choose an order with 3 lines; Delete. -> A warning: "Delete this record and its 3 related rows?", with Delete and Cancel.
+2. Cancel. -> Nothing deleted; the order and its lines still shown.
+3. Delete, then Delete in the warning. -> "Deleted."; the form starts over; the list shows the order now in its place. The customer is still there (Customers page).
+4. With a rule that refuses the delete (or the server stopped), Delete, Delete. -> "The record was not deleted." with the reason; the order and its lines unchanged.
+5. On a page with no child part (Customers), Delete. -> "Delete this record?"; Delete deletes that record alone, as before.
+
 ### S-37 Two pages with the same top entity keep the record
 Purpose: Going between pages whose first entity is the same keeps the record (author, 2026-12-08: "a page that shows Customer with orders, and the other Page shows same Customer with Service Requests").
 Before: A Professional project with two pages whose driver is Customer (one with its Orders, one with another child list).

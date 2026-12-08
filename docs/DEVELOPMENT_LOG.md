@@ -6,6 +6,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - Delete cascades to the related rows (branch `claude/page-designer`)
+
+- Author: "In the screen, there is a Delete button. it should cascade delete the related rows as well" and "delete with
+  a warning, and Delete or Cancel button."
+- Reference first (`pages_reference.py` `cascade_deletes`: the child parts' rows, the deepest first, then the record;
+  a parent or a footer kept), then the generator: `AppPartsCascadeDeletes` (App Associations.incl, recursive),
+  `AppPageDelete` warns with the count (Delete / Cancel) and sends the deletes through `AppDataSaveAll` (one
+  transaction); `gAppPageDeleting` makes the answer "Deleted." or "The record was not deleted.".
+
 ## 2026-12-08 - Build fix: @YES outside a literal (branch `claude/page-designer`)
 
 - The author's build of 564defc: "cannot take the address of an rvalue of type 'BOOL'" in XIB Generator.incl and

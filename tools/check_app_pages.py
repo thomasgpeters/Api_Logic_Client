@@ -324,6 +324,14 @@ for edition,mode,specs in RUNS:
                 ('the Order twice: its records asked for once (the driver\'s)','if ( fn ArrayContainsObject( asked, entity ) == NO )' in associations and 'MutableArrayAddObject( asked, driverEntity )' in associations),
                 ('...the footer\'s Form goes with the driver\'s key, marked driver','@"driver":fn NumberWithBool( YES )' in associations and 'if ( driverKeys != NULL ) then MutableDictionarySetObjectForKey( form, driverKeys, @"key" )' in associations),
                 ('...a footer changed saves the record, once','if ( gAppPageKeys == NULL || fn AppPageFormChanged || extensionChanged )' in pages),
+                # Delete cascades to the rows of the parts that follow as children (2026-12-08), after a warning
+                ('Delete: the related rows first, then the record, in one transaction, after a warning (Delete / Cancel)',
+                 'void local fn AppPartsCascadeDeletes' in associations and 'fn AppPartsCascadeDeletes( pageIndex, childPart, childEntity, child, operations )' in associations
+                 and 'fn AppPartsCascadeDeletes( gShellCurrentPage, 0, fn AppPageEntity, gAppPageRecord, operations )' in pages
+                 and 'related rows?", related ), @"The related rows shown on this page are deleted with it' in pages and '@[@"Delete", @"Cancel"]' in pages
+                 and pages.index('gAppPageDeleting = YES') < pages.index('fn AppDataSaveAll( operations )')),
+                ('...done: "Deleted.", the Form starts over; refused: "The record was not deleted."',
+                 'fn ShellSetStatus( @"Deleted." )' in pages and '@"The record was not deleted.", message' in pages),
                 # a page with the same top entity as the page left (Customer with Orders -> Customer with Service Requests)
                 ('a page with the same top entity keeps the record, from the records read, no read of its own',
                  'sameRecord = fn StringIsEqual( entity, gAppPageLastEntity )' in pages and 'fn AppPageChooseRow( cached, NULL )' in pages

@@ -317,6 +317,8 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
   different attributes in each): one read and one save operation; the second and third layouts extend the first
   (`features/PAGE_EDITS_FEATURE.md`, *The same entity twice*). Also between pages with the same top entity (a Customer
   with its Orders, then with its Service Requests): the record kept, no read of its own.
+- [ ] **In testing** - A page's Delete cascades to the related rows (author, 2026-12-08: "it should cascade delete the
+  related rows as well", "with a warning, and Delete or Cancel"): the child parts' rows, then the record, one transaction.
 - [ ] **In testing** - PD-5: add, change and delete records in an associated part (author, 2026-12-06: "We'll need to be
       able to add OrderDetail records"; 2026-12-07: a page's parts each editable or read-only, the editable ones saved
       in one transaction). Built on `claude/page-designer`: the designer's checkbox, Page Edits.incl, Row Editor.incl,

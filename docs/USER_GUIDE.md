@@ -860,7 +860,9 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   again as you move from record to record; a row chosen in a following part's List fills the parts that follow that
   one. The page's own entity placed again as a Detail (an Invoice header and an invoice footer, different
   attributes in each) is the same record in another layout: it moves with the first, is edited with it, and Save
-  writes the record once with the fields of every layout. Going from one page to another with the same first entity
+  writes the record once with the fields of every layout. **Delete** on a page asks first, with Delete and Cancel: when the page shows rows that belong to the record
+  (an order's lines), they are deleted with it, in one transaction ("Delete this record and its 3 related rows?"); a
+  parent shown on the page (the order's customer) is not. Going from one page to another with the same first entity
   (a Customer with its Orders, then the Customer with its Service Requests) keeps the record: the second page opens
   on the same Customer, without reading the customers again. Not yet: links between pages (Go to, Back), a link through a join table, Save on a part other than the first.
   A Professional project with no pages yet gets a page per entity, as a Lite app does. Pages with a problem in the

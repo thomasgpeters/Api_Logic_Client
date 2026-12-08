@@ -53,6 +53,24 @@ extensions of the first."
   were lost.
 - Reference and tests: `tools/pages_reference.py` (`save_operations`), `tools/check_app_pages.py` (an Order footer).
 
+### Delete cascades to the related rows (author, 2026-12-08)
+
+"In the screen, there is a Delete button. it should cascade delete the related rows as well" - "delete with a warning,
+and Delete or Cancel button."
+
+- `AppPageDelete` (generated) gathers the deletes with `AppPartsCascadeDeletes` (App Associations.incl): for each part
+  that follows the driver as **children** (an order's lines), its rows for the record, and their own children in turn,
+  then the record itself - the deepest first. A part that follows as a parent (an order's customer) or as the same
+  record (an Invoice footer) is not deleted. The rows are the page's own (`gAppPageRecords`), picked as Page Links.incl
+  picks them, so they are every child row, not only the ones scrolled into view.
+- A warning first, **Delete** or **Cancel**: "Delete this record and its 3 related rows?" ("The related rows shown on
+  this page are deleted with it, in one transaction. This cannot be undone."). With no child part, the warning is
+  "Delete this record?" and the record goes alone, as before (`AppDataRemove`).
+- The deletes go as one list through `AppDataSaveAll`: one SQLite transaction in Lite, the save-all endpoint in
+  Professional - a rule that refuses leaves everything as it was ("The record was not deleted."). Done: "Deleted.", the
+  Form starts over and the list shows the record now in its place.
+- Reference: `tools/pages_reference.py` `cascade_deletes`; test: `tools/check_app_pages.py`.
+
 ### Between pages with the same top entity (author, 2026-12-08)
 
 "this concept should also extend to a page navigation from one page to another where the top entity on each are the

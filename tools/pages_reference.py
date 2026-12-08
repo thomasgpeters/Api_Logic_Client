@@ -611,6 +611,32 @@ def save_operations(header, parts_edits, forms=()):
     return ops
 
 
+def cascade_deletes(page, records_by_entity, record, key_names):
+    """a page's Delete (author, 2026-12-08: "it should cascade delete the related rows as well"): the driver's record
+    and, first, the rows of the parts that follow it as children - an order's lines, and their own children in turn -
+    as one list of deletes, the deepest first, for the page's one transaction. A part that follows as a parent (an
+    order's customer) or the same record (a footer) is not deleted. records_by_entity: each entity's records as the page
+    has them; key_names: entity -> its key's names."""
+    parts = page.get('parts', [])
+    ops = []
+
+    def delete(index, entity, row):
+        for child_index, part in enumerate(parts):
+            follows = part.get('follows')
+            if child_index == index or not isinstance(follows, dict) or follows.get('part') != index:
+                continue
+            if follows.get('how') != 'children':
+                continue
+            for child in page_link_records(records_by_entity.get(part['entity'], []), row, 'children',
+                                           follows.get('fks', []), follows.get('parentKeys', [])):
+                delete(child_index, part['entity'], child)
+        ops.append({'entity': entity, 'op': 'delete', 'key': {k: row.get(k) for k in key_names[entity]}})
+
+    if parts and record:
+        delete(0, parts[0]['entity'], record)
+    return ops
+
+
 def _through(db, entity, t, record):
     """many to many: the entity's rows joined to record through the join table"""
     on = ' AND '.join(f'j.{q(f)} = e.{q(k)}' for f, k in zip(t['toFks'], t['toKeys']))
@@ -1355,6 +1381,17 @@ def run_tests():
                                      {'entity': 'Customers', 'record': {'Fax': '3'}, 'key': {'CustomerID': 'ALFKI'}}])
     check('two Forms of the same record (entity and key) are one operation; another record its own',
           len(ops) == 2 and ops[0]['attributes'] == {'Phone': '1', 'Fax': '2'}, ops)
+    # Delete cascades to the rows of the parts that follow as children (2026-12-08)
+    keys = {'Orders': ['OrderID'], 'Order Details': ['OrderID', 'ProductID'], 'Customers': ['CustomerID']}
+    by = {'Order Details': _rows(db, 'SELECT * FROM "Order Details"', ()), 'Customers': _rows(db, 'SELECT * FROM Customers', ())}
+    ops = cascade_deletes(page3, by, order, keys)
+    check('Delete: the order\'s lines first, then the order - the customer (a parent) is kept',
+          [(o['entity'], o['op']) for o in ops] == [('Order Details', 'delete')] * 3 + [('Orders', 'delete')]
+          and ops[-1]['key'] == {'OrderID': 10248} and all(o['key']['OrderID'] == 10248 for o in ops), ops)
+    ops = cascade_deletes(invoice, by, order, keys)
+    check('...an Invoice: the lines, then the order once (its footer is the same record, not deleted twice)',
+          [o['entity'] for o in ops] == ['Order Details'] * 3 + ['Orders'], ops)
+    check('...no record: nothing', cascade_deletes(page3, by, None, keys) == [])
     e2 = edits_new('Order Details', [], ['OrderID', 'ProductID'])
     check('a new order (no key yet) cannot give its key: none without the header\'s operation',
           add_row(e2, 'children', ['OrderID'], ['OrderID'], {'CustomerID': 'VINET'}) is None)
