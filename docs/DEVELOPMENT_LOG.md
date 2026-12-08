@@ -6,6 +6,26 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - The web app: Lists a page at a time; edited grids and the page's one Save (branch `claude/web-paging-grids`)
+
+- Author: "go ahead with the web app paging and editable grids"; "we're using FB in the WebApp to connect the Web App to
+  the Database (lite) or to ApiLogicServer (professional)"; "for Lite, all transactions go through FB and fire rules.
+  For Professional all transactions go through ALS and fire rules".
+- Every List in the web app pages its rows (`WebAppShowRows`, `WebAppListPage`: the reference's `list_page`): "Rows
+  1-50 of 830", First / Previous / Next / Last, the Max rows field (`WebAppMaxRowsValue`).
+- Edited grids (`"edit": "grid"` in Web Pages.json, from the Studio's `PagePartEditMode`; an extension of the driver its
+  Form): cells typed over (`WebAppCellInput`: not keys, the followed key, derived), a foreign key by the parent's name
+  (`WebAppLookupFind`, the reference's `lookup_find`), Add Row (a ref to a new header), Delete Row; the edits are the
+  desktop's `Page Edits.incl`. Save on such a page is the page's (`WebAppPageSave`): `PageEditsOperations` to
+  `WebDataSaveAll` - Lite: LogicBank for FutureBasic in one SQLite transaction; Professional: `POST
+  /api/imagery/save-all` (each update with its S_CheckSum), else one JSON:API request at a time.
+- The Web Toolkit's tables edit cells: a column with `"input"` draws an input per cell (`Web Render.incl`); `web.js`
+  sends `edited` `{ row, column, value }` on a change, marks the table changed (the page asks before it is left) and
+  chooses a row once for clicks in its cells; `WebCellEdit` reads the event. Tested in headless Chromium
+  (`web_toolkit_reference.py`). Copies kept identical (Template, the Orders example, `src/Runtime`).
+- Checks: `web_app_reference.py` (pager, cell inputs, the event, the Save's operations), `check_web_app.py` (the Save
+  path in both data layers, the pager and grid events, Page Edits.incl before the data layer, both projects lint clean).
+
 ## 2026-12-08 - Generate Web App: Lite and Professional (branch `claude/web-app-generator`)
 
 - Author: "generate web application for both a light build and a professional build ... the professional build is

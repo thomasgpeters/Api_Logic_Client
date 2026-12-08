@@ -320,7 +320,11 @@ README says how); the site is at `http://localhost:8088`.
   (click Delete twice). The data is the project's SQLite database; the business rules run in the web app.
 - **Professional:** the pages you designed - their sections in cards with their headers and footers, your labels and
   paragraphs, each section showing the records of the one it follows. The data and the rules are the API Logic
-  Server's; when its security is on, each visitor signs in first.
+  Server's; when its security is on, each visitor signs in first. A section ticked *Editable* that lists another's
+  rows (an order's lines) is edited in its grid: type over a cell (a product by its name), **Add Row**, **Delete Row**;
+  **Save** then saves the whole page - the order and its lines - in one transaction, through the server's rules.
+- **Both:** every list shows its rows a page at a time - "Rows 1-50 of 830", First / Previous / Next / Last and the
+  **Max rows** field (empty or 0: every row on one page).
 
 Regenerated every time: `Pages.incl`, `Web Pages.json`, `Model.json`, the project file and the runtime. Yours, written
 only when missing: `Web App.glbl`, `Web App.main`, `Server Window.incl`, `nginx.conf` and, in Lite, `Rules.incl`.

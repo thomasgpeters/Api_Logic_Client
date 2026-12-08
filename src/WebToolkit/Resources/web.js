@@ -10,6 +10,9 @@
  * window switched), leaving (closed or left), and a keep-alive while the page is visible. A page with unsaved changes
  * in a bound form asks before it is left, unless the form saves itself.
  *
+ * A table's edited cells (a column with an "input": Web Render.incl) send "edited" when a cell's value changes (Return
+ * or leaving the cell): { row, column, value }; the table is marked as having unsaved changes until FB redraws it.
+ *
  * Nothing here builds HTML from what a user typed: the server escapes every text, and this script sets text with
  * textContent. No framework, no inline script (the page's Content-Security-Policy allows only this file).
  *
@@ -294,7 +297,11 @@
     const nativeButton = e.target.closest('[data-fb-native]');
     if (nativeButton && !nativeButton.disabled) { nativeClick(nativeButton); return; }
     const row = e.target.closest('[data-fb-row]');
-    if (row) { chooseRow(row); return; }
+    if (row) {
+      // a click in an edited cell chooses its row once (typing in the row chosen sends nothing until the change)
+      if (!e.target.hasAttribute('data-fb-cell') || row.getAttribute('aria-selected') !== 'true') chooseRow(row);
+      return;
+    }
     const w = widgetOf(e.target);
     if (!w) return;
     if (w.tagName === 'A' && w.getAttribute('href') === '#') e.preventDefault();
@@ -316,6 +323,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
+    if (e.target.hasAttribute && e.target.hasAttribute('data-fb-cell')) { e.preventDefault(); e.target.blur(); return; }   // Return ends the cell: its change is sent
     const row = e.target.closest && e.target.closest('[data-fb-row]');
     if (row) { e.preventDefault(); chooseRow(row); return; }
     const w = widgetOf(e.target);
@@ -325,7 +333,19 @@
     }
   });
 
+  // an edited cell of a table: "edited" with { row, column, value } (the row on the page shown, the column's key)
+  function cellEdited(cell) {
+    const w = widgetOf(cell);
+    const row = cell.closest('[data-fb-row]');
+    if (!w || !row) return;
+    w.setAttribute('data-fb-dirty', '');
+    if (!listens(w, 'edited')) return;
+    const value = cell.type === 'checkbox' ? (cell.checked ? '1' : '0') : cell.value;
+    send(w.getAttribute('data-fb-id'), 'edited', JSON.stringify({ row: Number(row.getAttribute('data-fb-row')), column: cell.getAttribute('data-fb-cell'), value }));
+  }
+
   document.addEventListener('input', (e) => {
+    if (e.target.hasAttribute && e.target.hasAttribute('data-fb-cell')) return;
     edited(e.target);
     const w = widgetOf(e.target);
     if (!w || !listens(w, 'typed')) return;
@@ -335,6 +355,7 @@
   });
 
   document.addEventListener('change', (e) => {
+    if (e.target.hasAttribute && e.target.hasAttribute('data-fb-cell')) { cellEdited(e.target); return; }
     edited(e.target);
     const w = widgetOf(e.target);
     if (!w || !listens(w, 'changed')) return;
@@ -371,7 +392,7 @@
 
   // unsaved changes in a form that does not save itself: the browser asks before the page is left
   window.addEventListener('beforeunload', (e) => {
-    if (!expired && document.querySelector('[data-fb-bound][data-fb-dirty]:not([data-fb-autosave])')) {
+    if (!expired && document.querySelector('[data-fb-bound][data-fb-dirty]:not([data-fb-autosave]), .fb-table[data-fb-dirty]')) {
       e.preventDefault();
       e.returnValue = '';
     }
