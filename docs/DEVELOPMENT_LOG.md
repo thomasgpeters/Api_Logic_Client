@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - The Page editor in dependency order, in sections (branch `claude/web-paging-grids`)
+
+- Author: "When adding an entity or adding a new page in the page designer, we need logical separation of the controls
+  from top to bottom dependencies should be considered."
+- `PageEditor.xib` 120 points taller with four headings (7816-7819; their lines 7800-7803 made in code); `PageEditorLayout`
+  places rows by y: Entity (title, entity, Association / Opened from), Display (Shown as + Navigation, Editable), Card
+  (Header, Footer, Tags), Attributes (All / None on the heading's row, the list). The Association moved above Shown as,
+  which it decides; Editable below Shown as, which decides whether it applies.
+- A new part's Shown as follows the association chosen (`PageEditorProposeDisplay`: children or through a List, else a
+  Detail) - when the entity or the association changes - until the user picks it (`gPageEditorShownPicked`).
+
+---
+
 ## 2026-12-08 - A List keeps room for its rows; the window opens taller (branch `claude/web-paging-grids`)
 
 - Author's Invoice page: the Order Details card read "2 rows" but showed none - "it's just not tall enough. Default
