@@ -79,6 +79,23 @@ What this file is the reference for (the FB port lives in the Studio and the gen
     smart_anchors( a, b )                    where a connector meets two cards: the closest of 8 x 8 anchors (VCP's)
     canvas_hit( rects, x, y )                the card under a point (the last drawn is on top)
     relate( model, page, source, target )    a connector drawn from one part to another: the follows it gets
+    page_rows( page ) / row_hit( card, page, x, y )   a page card's rows: its parts and its text blocks, in page order
+    text_positions( page ) / add_text( page, style, text, at )   a text block placed on a page (Add Text...)
+    texts_after_part_removed( page, index )  the text blocks below a removed part move up with the parts
+    part_cards( page, index, title )         a part's cards in the generated app: their titles (the header) and footer
+
+Headers, footers and text blocks (author, 2026-12-08: "A section on a page needs a Header and footer. Header typically
+will be a Label and footer will typically be caption text. We also need to be able to add static label and paragraph to
+a page that behaves independent of other sections"):
+    a part's "header" replaces its card's title ("Customers Details"); its "footer" is a caption at the card's foot. A List
+    with detail has two cards: the header goes on the first (the List), the footer on the last (the Form).
+    A page's "texts" are its text blocks: [ { "id": "t1", "style": "label" | "paragraph", "text": ..., "at": n } ], "at"
+    the number of parts above it (0: the top of the page). They are kept apart from the parts, so the parts' numbers -
+    the driver, follows, tags, the Save - never change for a text block; a part removed moves the blocks below it up.
+    Each has an id of its own, and each text (header, footer, block) may have a "look" ("headerLook", "footerLook"):
+    { "font", "size", "bold", "italic", "align": left | center | right, "colour": label | secondary | accent | title }
+    - none yet from the designer (the app's own look); the page mockup to come (handles on the sections, fonts, text
+    attributes, positioning; author, 2026-12-08) edits the same values, by id.
 
 The canvas (author, 2026-12-05: "a very similar look to Visual Control Plane's designer ... tiles or cards that can be
 moved around ... the connections between each card represent the relationship"): a part's card is placed at its "x",
@@ -326,6 +343,165 @@ def default_pages(model):
     return pages
 
 
+TEXT_STYLES = ('label', 'paragraph')
+LOOK_ALIGNS = ('left', 'center', 'right')
+LOOK_COLOURS = ('label', 'secondary', 'accent', 'title')
+LOOK_SIZES = (8, 48)
+HEADER_MOST, FOOTER_MOST, TEXT_MOST = 80, 160, 2000
+
+
+def _str(value):
+    return value if isinstance(value, str) else ''
+
+
+def page_texts(page):
+    texts = page.get('texts')
+    return texts if isinstance(texts, list) else []
+
+
+def _text_at(text, parts):
+    at = text.get('at')
+    if not isinstance(at, int) or isinstance(at, bool):
+        return parts
+    return max(0, min(parts, at))
+
+
+def page_rows(page):
+    """The page's rows, as its card on the canvas lists them and the generated app stacks them: each part, with the
+    text blocks placed above it ("at" the number of parts above), in their order; the blocks at the foot last."""
+    parts = len(page.get('parts') or [])
+    texts = page_texts(page)
+    rows = []
+    for i in range(parts + 1):
+        rows += [('text', t) for t in range(len(texts)) if _text_at(texts[t], parts) == i]
+        if i < parts:
+            rows.append(('part', i))
+    return rows
+
+
+def text_positions(page):
+    """Where a text block can go (the sheet's Position): 0 "Top of the page", n "After <entity of part n - 1>"."""
+    parts = page.get('parts') or []
+    names = ['Top of the page']
+    for i, part in enumerate(parts):
+        entity = part.get('entity') or 'part'
+        same = sum(1 for p in parts[:i + 1] if p.get('entity') == entity)
+        names.append(f'After {entity}' + (f' ({same})' if same > 1 else ''))
+    return names
+
+
+def new_text_id(page):
+    used = {t.get('id') for t in page_texts(page)}
+    n = 1
+    while f't{n}' in used:
+        n += 1
+    return f't{n}'
+
+
+def add_text(page, style, text, at):
+    """A text block placed on the page (Add Text...), after the blocks already there at that place."""
+    block = {'id': new_text_id(page), 'style': style, 'text': text, 'at': at}
+    page.setdefault('texts', []).append(block)
+    return block
+
+
+def texts_after_part_removed(page, index):
+    """Part index removed: the blocks below it move up with the parts (a block right after it stays in its place)."""
+    for t in page_texts(page):
+        if isinstance(t.get('at'), int) and t['at'] > index:
+            t['at'] -= 1
+
+
+def check_look(look, at):
+    """A text's look (the page mockup sets it): what is wrong with it."""
+    if look is None:
+        return []
+    if not isinstance(look, dict):
+        return [f'{at}: its look is not a dictionary']
+    problems = []
+    for key, value in look.items():
+        if key == 'font':
+            ok = isinstance(value, str) and value.strip() != ''
+        elif key == 'size':
+            ok = isinstance(value, (int, float)) and not isinstance(value, bool) and LOOK_SIZES[0] <= value <= LOOK_SIZES[1]
+        elif key in ('bold', 'italic'):
+            ok = isinstance(value, bool)
+        elif key == 'align':
+            ok = value in LOOK_ALIGNS
+        elif key == 'colour':
+            ok = value in LOOK_COLOURS
+        else:
+            problems.append(f'{at}: its look has {key!r}, which is not a font, size, bold, italic, align or colour')
+            continue
+        if not ok:
+            problems.append(f'{at}: its look\'s {key} is {value!r}')
+    return problems
+
+
+def check_texts(page, where):
+    problems = []
+    parts = len(page.get('parts') or [])
+    if 'texts' in page and not isinstance(page['texts'], list):
+        return [f'{where}: its texts are not a list']
+    ids = set()
+    for t, text in enumerate(page_texts(page)):
+        at = f'{where}, text {t + 1}'
+        if not isinstance(text, dict):
+            problems.append(f'{at}: not a text block')
+            continue
+        tid = text.get('id')
+        if not isinstance(tid, str) or not tid:
+            problems.append(f'{at}: no id')
+        elif tid in ids:
+            problems.append(f'{at}: its id {tid!r} is used twice')
+        ids.add(tid)
+        if text.get('style') not in TEXT_STYLES:
+            problems.append(f'{at}: style {text.get("style")!r} (a label or a paragraph)')
+        words = text.get('text')
+        if not isinstance(words, str) or not words.strip():
+            problems.append(f'{at}: no text')
+        elif len(words) > TEXT_MOST:
+            problems.append(f'{at}: its text is longer than {TEXT_MOST} characters')
+        elif text.get('style') == 'label' and '\n' in words:
+            problems.append(f'{at}: a label is one line')
+        place = text.get('at')
+        if not isinstance(place, int) or isinstance(place, bool) or place < 0 or place > parts:
+            problems.append(f'{at}: its place {place!r} is not 0 to {parts} (the parts above it)')
+        problems += check_look(text.get('look'), at)
+    return problems
+
+
+def check_header_footer(part, at):
+    problems = []
+    for key, most in (('header', HEADER_MOST), ('footer', FOOTER_MOST)):
+        value = part.get(key)
+        if value is None:
+            continue
+        if not isinstance(value, str):
+            problems.append(f'{at}: its {key} is not text')
+        elif len(value) > most:
+            problems.append(f'{at}: its {key} is longer than {most} characters')
+        elif '\n' in value:
+            problems.append(f'{at}: its {key} is one line')
+        problems += check_look(part.get(key + 'Look'), f'{at}, {key}')
+    return problems
+
+
+def part_cards(page, index, title):
+    """A part's cards in the generated app, top to bottom: [ (kind, title, footer) ]; title is the entity's (its
+    Title). The header, when there is one, is the first card's title, the footer the last card's caption."""
+    part = page['parts'][index]
+    display = part.get('display')
+    kinds = {'detail': ['form'], 'list': ['list'], 'tiles': ['list'], 'listDetail': ['list', 'form']}.get(display, ['form'])
+    cards = [[k, f'{title} List' if k == 'list' else f'{title} Details', ''] for k in kinds]
+    header, footer = _str(part.get('header')).strip(), _str(part.get('footer')).strip()
+    if header:
+        cards[0][1] = header
+    if footer:
+        cards[-1][2] = footer
+    return [tuple(c) for c in cards]
+
+
 def check_pages(model, pages):
     problems = []
     titles = set()
@@ -372,6 +548,7 @@ def check_pages(model, pages):
                     problems.append(f'{at}: tags from {base} are already {bases[base]}\'s')
                 else:
                     bases[base] = at
+            problems += check_header_footer(part, at)
             editable = part.get('editable')
             if editable is not None and not isinstance(editable, bool):
                 problems.append(f'{at}: editable is {editable!r}, not true or false')
@@ -393,6 +570,7 @@ def check_pages(model, pages):
             if not match:
                 problems.append(f'{at}: no relationship "{follows.get("relationship")}" ({follows.get("how")}) '
                                 f'between {entity} and {parts[target]["entity"]}')
+        problems += check_texts(page, where)
         by_title = {pg.get('title'): pg for pg in pages.get('pages', [])}
         for k, link in enumerate(page.get('links', [])):
             at = f'{where}, link {k + 1}'
@@ -806,8 +984,9 @@ def canvas_place(page, index):
 
 
 def page_card_height(page):
-    """A page's card: its title and how it is opened (the head), a row per part, room for its circle (the foot)."""
-    return PAGE_CARD_HEAD + PAGE_CARD_ROW * len(page.get('parts') or []) + PAGE_CARD_FOOT
+    """A page's card: its title and how it is opened (the head), a row per part and per text block, room for its
+    circle (the foot)."""
+    return PAGE_CARD_HEAD + PAGE_CARD_ROW * len(page_rows(page)) + PAGE_CARD_FOOT
 
 
 def on_grid(value):
@@ -879,13 +1058,26 @@ def part_row_rect(card, k):
     return (x + 8, y + PAGE_CARD_HEAD + PAGE_CARD_ROW * k, w - 16, PAGE_CARD_ROW)
 
 
-def part_row_hit(card, page, x, y):
-    """The part whose row is under the point in the page's card; -1: none (the head, the foot, outside)."""
-    for k in range(len(page.get('parts') or [])):
+def row_hit(card, page, x, y):
+    """The row under the point in the page's card: ('part', i), ('text', t) or None (the head, the foot, outside)."""
+    rows = page_rows(page)
+    for k in range(len(rows)):
         rx, ry, rw, rh = part_row_rect(card, k)
         if rx <= x <= rx + rw and ry <= y < ry + rh:
-            return k
-    return -1
+            return rows[k]
+    return None
+
+
+def part_row_hit(card, page, x, y):
+    """The part whose row is under the point in the page's card; -1: none (a text block, the head, the foot)."""
+    hit = row_hit(card, page, x, y)
+    return hit[1] if hit and hit[0] == 'part' else -1
+
+
+def text_row_hit(card, page, x, y):
+    """The text block whose row is under the point; -1: none."""
+    hit = row_hit(card, page, x, y)
+    return hit[1] if hit and hit[0] == 'text' else -1
 
 
 def page_handle(card):
@@ -1638,6 +1830,58 @@ def run_tests():
     check('opened from none: a start page again', page_role(flow, 2) == 'start' and opened_from(flow, 'Lines') == [])
     check('Categories and Customers: no way from one to the other', next_page_offer(model, {'title': 'Categories',
           'parts': [{'entity': 'Categories'}]}, 'Customers', 'Customers') == [])
+
+    # headers, footers and text blocks (author, 2026-12-08)
+    tp = {'title': 'Invoice', 'parts': [{'entity': 'Orders', 'display': 'detail', 'follows': None, 'tagBase': 10000},
+                                        {'entity': 'Order Details', 'display': 'list', 'tagBase': 10100}]}
+    tp['parts'][1]['follows'] = drop(model, {'title': 'x', 'parts': [dict(tp['parts'][0])]}, 'Order Details', 'list')[0]
+    check('positions: the top, then after each part', text_positions(tp) == ['Top of the page', 'After Orders',
+          'After Order Details'], text_positions(tp))
+    a = add_text(tp, 'label', 'Invoice', 0)
+    b = add_text(tp, 'paragraph', 'Thank you for your order.', 2)
+    c = add_text(tp, 'label', 'Lines', 1)
+    check('text blocks get ids of their own: t1, t2, t3', [a['id'], b['id'], c['id']] == ['t1', 't2', 't3'])
+    check('the rows: Invoice label, Orders, Lines label, Order Details, the paragraph', page_rows(tp) ==
+          [('text', 0), ('part', 0), ('text', 2), ('part', 1), ('text', 1)], page_rows(tp))
+    check('the page card grows a row per text block', page_card_height(tp) == 46 + 22 * 5 + 16, page_card_height(tp))
+    tcard = (0, 0, 260, page_card_height(tp))
+    check('a click on a text row: the text block, not a part', text_row_hit(tcard, tp, 20, 46 + 22 * 2 + 5) == 2
+          and part_row_hit(tcard, tp, 20, 46 + 22 * 2 + 5) == -1 and part_row_hit(tcard, tp, 20, 46 + 22 + 5) == 0
+          and part_row_hit(tcard, tp, 20, 46 + 22 * 3 + 5) == 1)
+    tp['parts'][0]['header'] = 'Invoice header'
+    tp['parts'][1]['footer'] = 'Prices include tax.'
+    tpages = {'pages': [tp]}
+    check('headers, footers and text blocks pass the check', check_pages(model, tpages) == [], check_pages(model, tpages))
+    check('part cards: the header is the card\'s title', part_cards(tp, 0, 'Orders') == [('form', 'Invoice header', '')])
+    check('part cards: the footer under the List', part_cards(tp, 1, 'Order Details') ==
+          [('list', 'Order Details List', 'Prices include tax.')])
+    ld = {'parts': [{'display': 'listDetail', 'header': 'Customers', 'footer': 'All customers'}]}
+    check('List with detail: the header on the List, the footer on the Form', part_cards(ld, 0, 'Customers') ==
+          [('list', 'Customers', ''), ('form', 'Customers Details', 'All customers')], part_cards(ld, 0, 'Customers'))
+    check('no header: the card keeps its title', part_cards({'parts': [{'display': 'detail', 'header': '  '}]}, 0, 'X')
+          == [('form', 'X Details', '')])
+    bad = json.loads(json.dumps(tpages))
+    bad['pages'][0]['texts'][1]['at'] = 3
+    bad['pages'][0]['texts'][0]['style'] = 'heading'
+    bad['pages'][0]['texts'][2]['id'] = 't1'
+    bad['pages'][0]['texts'][2]['text'] = 'two\nlines'
+    bad['pages'][0]['parts'][0]['header'] = 'a\nb'
+    bad['pages'][0]['parts'][1]['footerLook'] = {'size': 99, 'colour': 'red', 'shadow': True}
+    pr = check_pages(model, bad)
+    check('the check: a place past the parts, a style, an id twice, a two-line label, a two-line header, a look',
+          any('place 3' in x for x in pr) and any("'heading'" in x for x in pr) and any('used twice' in x for x in pr)
+          and any('a label is one line' in x for x in pr) and any('header is one line' in x for x in pr)
+          and any("size is 99" in x for x in pr) and any("colour is 'red'" in x for x in pr)
+          and any("'shadow'" in x for x in pr), pr)
+    good_look = {'font': 'Avenir Next', 'size': 18, 'bold': True, 'italic': False, 'align': 'center', 'colour': 'accent'}
+    check('a look with every attribute passes', check_look(good_look, 'x') == [])
+    texts_after_part_removed(tp, 0)
+    check('part 0 removed: the blocks below it move up; the one above stays', [t['at'] for t in tp['texts']] == [0, 1, 0],
+          [t['at'] for t in tp['texts']])
+    tp['parts'].pop(0)
+    check('... and the rows keep their order', page_rows(tp) == [('text', 0), ('text', 2), ('part', 0), ('text', 1)],
+          page_rows(tp))
+    check('a new block takes the lowest free id', new_text_id({'texts': [{'id': 't1'}, {'id': 't3'}]}) == 't2')
 
     print(f'pages_reference: {failed} failed')
     return failed

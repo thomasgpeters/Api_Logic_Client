@@ -887,6 +887,12 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   small circle at the foot of a card onto another page to open that page from it - only along a relationship in the
   model. Connectors show which page opens which, with the relationship's name and cardinality. In the generated
   Professional app (coming), the navigation bar lists these pages only, not every entity.
+  **Headers, footers and text** (in testing): a part's details have **Header** (its card's title in the app; empty:
+  "Orders Details" / "Orders List") and **Footer** (a caption at the card's foot). **Add Text…** adds a **Label** (one
+  line, bold, in the title's colour) or a **Paragraph** (wrapped to the page's width; Option-Return for a new line)
+  to the page picked, at a **Position**: the top of the page or after a part. The blocks are listed on the page's card
+  among its parts; double-click one to change it, right-click for Edit Text… and Remove Text. A text block is not a
+  section: it shows no record and takes no part of the page's Save.
   **Editable or read-only** (in testing): every part of a page has the box *Editable: its changes are saved with the
   page (one transaction)* in its details. The page's first part is editable unless you untick it; the others are
   read-only unless you tick it; Tiles are always read-only. In the generated app a read-only part is shown, not

@@ -6,6 +6,18 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - Sections get a header and a footer; pages get labels and paragraphs (branch `claude/page-designer`)
+
+- Author: "A section on a page needs a Header and footer ... static label and paragraph to a page that behaves
+  independent of other sections"; placed on the sheet for now, a mockup with handles later.
+- `Pages.json`: a part's `header` / `footer` (and `headerLook` / `footerLook`); a page's `texts` (`id`, `style` label or
+  paragraph, `text`, `at` = parts above it, `look`). The Page editor has Header and Footer; Add Text… / Edit Text… /
+  Remove Text; the canvas lists the blocks among the parts. The generated app: the header as the card's title, the
+  footer a caption inside the card, a block its own view between the parts (`ShellTextBlock`). Reference:
+  `pages_reference.py`. Docs: `PAGE_TEXTS_FEATURE.md`.
+- Discovered: `text`, `block` and `width` are FB keywords (fblint), and the generator builds before `Pages Model.incl`,
+  so the row helpers it shares with the canvas live in `Page Parts.incl`.
+
 ## 2026-12-08 - Lists page with Max rows; long text wraps; sections apart (branch `claude/page-designer`)
 
 - Author: "larger text in a column ... should not truncate ... expanding the height of each row. We should be able to

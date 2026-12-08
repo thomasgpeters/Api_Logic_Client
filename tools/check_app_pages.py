@@ -38,9 +38,14 @@ def pre(n): return n[0].lower()+n[1:]
 SEARCH='@{ @"name":@"Name", @"title":@"Name", @"kind":@"text" }, @{ @"name":@"Since", @"title":@"Since", @"kind":@"date" }, @{ @"name":@"Id", @"title":@"Id", @"kind":@"key" }'
 def tiles(i): return f'fn RecordTilesShow( {i}, records, @"Name", @[ @"City", @"Phone" ], @[ @"City", @"Phone" ] )'
 LIST_MASK,TOP_MASK,BOTTOM_MASK='NSViewWidthSizable + NSViewHeightSizable','NSViewWidthSizable + NSViewMinYMargin','NSViewWidthSizable + NSViewMaxYMargin'
-def card(kind,prefix,nib,title,mask):
-    if kind=='list': return {'kind':'list','tag':f'_{prefix}List','table':f'_{prefix}ListTable','height':'','nib':nib,'title':title,'mask':mask}
-    return {'kind':'form','tag':f'_{prefix}View','table':'','height':f'_{prefix}ViewHeight','nib':nib,'title':title,'mask':mask}
+def card(kind,prefix,nib,title,mask,footer='',headerLook='',footerLook='NULL'):
+    extra={'footer':footer,'headerLook':headerLook,'footerLook':footerLook}
+    if kind=='list': return {'kind':'list','tag':f'_{prefix}List','table':f'_{prefix}ListTable','height':'','nib':nib,'title':title,'mask':mask,**extra}
+    return {'kind':'form','tag':f'_{prefix}View','table':'','height':f'_{prefix}ViewHeight','nib':nib,'title':title,'mask':mask,**extra}
+# a text block (AppTextCard): a label or a paragraph among the cards, its tag _shellTextBase + page * 100 + its index
+def text_card(tag,words,style,mask,look='NULL'):
+    return {'kind':'text','tag':str(tag),'table':'','height':'','nib':'','title':'','mask':mask,'footer':'','headerLook':'','footerLook':'NULL',
+            'text':words,'style':style,'look':look}
 def views(cards): return ', '.join(f'fn NumberWithInteger( {c["tag"]} ), fn NumberWithInteger( {c["tag"]} + _shellCardTagOffset )' for c in cards)
 def finish(spec):
     spec['views']=views(spec['cards']); spec['gaps']=str(len(spec['cards'])-1)
@@ -66,11 +71,15 @@ def designed_specs():
                     '@{ @"part":@"2", @"entity":@"Order", @"from":@"0", @"how":@"all", @"fks":@[], @"parentKeys":@[], @"form":@"", @"list":@"1", @"edit":@"grid", @"readOnly":@[ @"Id" ] }, '
                     '@{ @"part":@"3", @"entity":@"Order", @"from":@"0", @"how":@"same", @"fks":@[], @"parentKeys":@[], @"form":@"1", @"list":@"", @"edit":@"form", @"readOnly":@[  ], @"extends":@"1" }',
         'parts':[part('Order','_orderEntryOrderView','',0),part('Customer','_orderEntryCustomerView','_orderEntryCustomerListTable',1),part('Order','','_orderEntryOrder2ListTable',2,'1','grid','_orderEntryOrder2ListRows'),part('Order','_orderEntryOrder3View','',3)],
-        'cards':[card('form','orderEntryOrder','Order Entry - Order Form','Orders Details',TOP_MASK),
-                 card('list','orderEntryCustomer','Order Entry - Customer List','Customers List',LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin'),
+        # headers, footers and text blocks (2026-12-08): a label at the top, the driver's header with a look, a footer
+        # under the Customer List, a paragraph (two lines, a quote in it) at the foot
+        'cards':[text_card(400000,'Order Entry','label',TOP_MASK,'@{ @"align":@"center", @"size":@"20" }'),
+                 card('form','orderEntryOrder','Order Entry - Order Form','The order',TOP_MASK,headerLook='@{ @"bold":@"1", @"colour":@"accent" }'),
+                 card('list','orderEntryCustomer','Order Entry - Customer List','Customers List',LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin',footer='The customer who placed the order'),
                  card('form','orderEntryCustomer','Order Entry - Customer Form','Customers Details','NSViewWidthSizable + NSViewMinYMargin + NSViewMaxYMargin'),
                  card('list','orderEntryOrder2','Order Entry - Order 2 List','Orders List',LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin'),
-                 card('form','orderEntryOrder3','Order Entry - Order 3 Form','Orders Details','NSViewWidthSizable + NSViewMinYMargin + NSViewMaxYMargin')]})
+                 card('form','orderEntryOrder3','Order Entry - Order 3 Form','Orders Details','NSViewWidthSizable + NSViewMinYMargin + NSViewMaxYMargin',footer='Saved with the order'),
+                 text_card(400001,'Thank you for your order.\\nPrices include \\"tax\\".','paragraph',BOTTOM_MASK)]})
     cust=finish({'title':'Customers','icon':'person.2','entity':'Customer','search':SEARCH,'associations':'','tiles':tiles(1),'tilesList':'_customersCustomerList',
         'splitList':'_customersCustomerList','splitForm':'_customersCustomerView','parts':[part('Customer','_customersCustomerView','_customersCustomerListTable',0,'','')],
         'cards':[card('list','customersCustomer','Customers - Customer List','Customers List',LIST_MASK),card('form','customersCustomer','Customers - Customer Form','Customers Details',BOTTOM_MASK)]})
@@ -352,7 +361,21 @@ for edition,mode,specs in RUNS:
                 # a page with the same top entity as the page left (Customer with Orders -> Customer with Service Requests)
                 ('a page with the same top entity keeps the record, from the records read, no read of its own',
                  'sameRecord = fn StringIsEqual( entity, gAppPageLastEntity )' in pages and 'fn AppPageChooseRow( cached, NULL )' in pages
-                 and pages.index('if ( sameRecord )\nfn AppPageFilterShown') < pages.index('else\nfn AppDataList( entity )\nend if\nfn AppPartsRequest( pageIndex, entity )'))]
+                 and pages.index('if ( sameRecord )\nfn AppPageFilterShown') < pages.index('else\nfn AppDataList( entity )\nend if\nfn AppPartsRequest( pageIndex, entity )')),
+                # headers, footers and text blocks (2026-12-08)
+                ('text blocks: a label at the top and a paragraph at the foot, made before the heights are shared, with their looks',
+                 'fixedH = fixedH + fn ShellTextBlock( 400000, @"Order Entry", @"label", @{ @"align":@"center", @"size":@"20" }, content.size.width )' in pages
+                 and 'fn ShellTextBlock( 400001, @"Thank you for your order.\\nPrices include \\"tax\\".", @"paragraph", NULL, content.size.width )' in pages
+                 and pages.index('fn ShellTextBlock( 400001') < pages.index('flexH = 0')),
+                ('...placed in page order: the label above the driver\'s card, the paragraph under the last',
+                 pages.index('fn ShellPlaceTextBlock( 400000') < pages.index('fn ShellCard( _orderEntryOrderView')
+                 and pages.index('fn ShellCard( _orderEntryOrder3View') < pages.index('fn ShellPlaceTextBlock( 400001')
+                 and 'fn NumberWithInteger( 400000 ), fn NumberWithInteger( 400000 + _shellCardTagOffset )' in pages),
+                ('a header is the card\'s title, with its look; a footer is a caption, its room kept',
+                 'fn ShellCard( _orderEntryOrderView, fn CGRectMake( 0, y, content.size.width, h ), NSViewWidthSizable + NSViewMinYMargin, @"The order" )\nfn ShellCardHeaderLook( _orderEntryOrderView, @{ @"bold":@"1", @"colour":@"accent" } )' in pages
+                 and 'fn ShellCardFooter( _orderEntryCustomerList, @"The customer who placed the order", NULL )' in pages
+                 and 'h = _orderEntryOrder3ViewHeight + _shellCardPadding * 2 + _shellCardTitleHeight\nh = h + _shellCardFooterHeight\n' in pages
+                 and 'fixedH = fixedH + _orderEntryOrder3ViewHeight + _shellCardPadding * 2 + _shellCardTitleHeight\nfixedH = fixedH + _shellCardFooterHeight' in pages)]
         for what,ok in checks:
             print(('PASS' if ok else 'FAIL')+'  PD-5: '+what)
             if not ok: failed+=1

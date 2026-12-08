@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- PageEditor.xib - the Page editor, a sheet over the Studio's window (Page Editor.incl): a new page, an entity added or changed, a page's details. Tags in My Globals.glbl, 7820-7843; the attributes' checkboxes are made in code (7850 on). -->
+<!-- PageEditor.xib - the Page editor, a sheet over the Studio's window (Page Editor.incl): a new page, an entity added or changed (its header and footer), a page's details, a text block on a page. Tags in My Globals.glbl, 7810-7815 and 7820-7848; the attributes' checkboxes are made in code (7850 on). -->
 <document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="22146" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="22146" />
@@ -11,14 +11,14 @@
         <customObject id="-3" userLabel="Application" customClass="NSObject" />
         <window identifier="PageEditor" title="Page" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" oneShot="NO" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" id="pe-win">
             <windowStyleMask key="styleMask" titled="YES" />
-            <rect key="contentRect" x="400" y="300" width="580" height="520" />
+            <rect key="contentRect" x="400" y="300" width="580" height="600" />
             <rect key="screenRect" x="0" y="0" width="1440" height="877" />
             <view key="contentView" id="pe-content">
-                <rect key="frame" x="0" y="0" width="580" height="520" />
+                <rect key="frame" x="0" y="0" width="580" height="600" />
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
                 <subviews>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7820" translatesAutoresizingMaskIntoConstraints="NO" id="pe-hdg">
-                        <rect key="frame" x="20" y="478" width="540" height="20" />
+                        <rect key="frame" x="20" y="558" width="540" height="20" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                         <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Add Page" id="pe-hdg-cel">
                             <font key="font" metaFont="systemBold" />
@@ -27,7 +27,7 @@
                         </textFieldCell>
                     </textField>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7821" translatesAutoresizingMaskIntoConstraints="NO" id="pe-inf">
-                        <rect key="frame" x="20" y="432" width="540" height="40" />
+                        <rect key="frame" x="20" y="512" width="540" height="40" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                         <textFieldCell key="cell" lineBreakMode="wordWrapping" title="" id="pe-inf-cel">
                             <font key="font" metaFont="smallSystem" />
@@ -36,7 +36,7 @@
                         </textFieldCell>
                     </textField>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7822" translatesAutoresizingMaskIntoConstraints="NO" id="pe-tl">
-                        <rect key="frame" x="20" y="400" width="110" height="17" />
+                        <rect key="frame" x="20" y="480" width="110" height="17" />
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                         <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Page title" id="pe-tl-cel">
                             <font key="font" metaFont="system" />
@@ -45,7 +45,7 @@
                         </textFieldCell>
                     </textField>
                     <textField verticalHuggingPriority="750" fixedFrame="YES" tag="7823" translatesAutoresizingMaskIntoConstraints="NO" id="pe-tf">
-                        <rect key="frame" x="136" y="396" width="424" height="22" />
+                        <rect key="frame" x="136" y="476" width="424" height="22" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" placeholderString="The page's name in the app's navigation bar" drawsBackground="YES" id="pe-tf-cel">
                             <font key="font" metaFont="system" />
@@ -54,7 +54,7 @@
                         </textFieldCell>
                     </textField>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7824" translatesAutoresizingMaskIntoConstraints="NO" id="pe-el">
-                        <rect key="frame" x="20" y="368" width="110" height="17" />
+                        <rect key="frame" x="20" y="448" width="110" height="17" />
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                         <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Primary entity" id="pe-el-cel">
                             <font key="font" metaFont="system" />
@@ -63,7 +63,7 @@
                         </textFieldCell>
                     </textField>
                     <popUpButton verticalHuggingPriority="750" fixedFrame="YES" tag="7825" translatesAutoresizingMaskIntoConstraints="NO" id="pe-ep" toolTip="The page's first part: the one the others follow.">
-                        <rect key="frame" x="133" y="362" width="430" height="25" />
+                        <rect key="frame" x="133" y="442" width="430" height="25" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                         <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" id="pe-ep-cel">
                             <behavior key="behavior" lightByBackground="YES" lightByGray="YES" />
@@ -72,7 +72,7 @@
                         </popUpButtonCell>
                     </popUpButton>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7826" translatesAutoresizingMaskIntoConstraints="NO" id="pe-ol">
-                        <rect key="frame" x="20" y="336" width="110" height="17" />
+                        <rect key="frame" x="20" y="416" width="110" height="17" />
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                         <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Opened from" id="pe-ol-cel">
                             <font key="font" metaFont="system" />
@@ -81,7 +81,7 @@
                         </textFieldCell>
                     </textField>
                     <popUpButton verticalHuggingPriority="750" fixedFrame="YES" tag="7827" translatesAutoresizingMaskIntoConstraints="NO" id="pe-op" toolTip="The page this one is opened from, along the model's relationship: its current record opens this page. None: a start page, with the search, the filter and the navigator.">
-                        <rect key="frame" x="133" y="330" width="430" height="25" />
+                        <rect key="frame" x="133" y="410" width="430" height="25" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                         <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" id="pe-op-cel">
                             <behavior key="behavior" lightByBackground="YES" lightByGray="YES" />
@@ -90,7 +90,7 @@
                         </popUpButtonCell>
                     </popUpButton>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7828" translatesAutoresizingMaskIntoConstraints="NO" id="pe-sl">
-                        <rect key="frame" x="20" y="304" width="110" height="17" />
+                        <rect key="frame" x="20" y="384" width="110" height="17" />
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                         <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Shown as" id="pe-sl-cel">
                             <font key="font" metaFont="system" />
@@ -99,7 +99,7 @@
                         </textFieldCell>
                     </textField>
                     <popUpButton verticalHuggingPriority="750" fixedFrame="YES" tag="7829" translatesAutoresizingMaskIntoConstraints="NO" id="pe-sp" toolTip="">
-                        <rect key="frame" x="133" y="298" width="190" height="25" />
+                        <rect key="frame" x="133" y="378" width="190" height="25" />
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                         <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" id="pe-sp-cel">
                             <behavior key="behavior" lightByBackground="YES" lightByGray="YES" />
@@ -108,7 +108,7 @@
                         </popUpButtonCell>
                     </popUpButton>
                     <button verticalHuggingPriority="750" fixedFrame="YES" tag="7830" translatesAutoresizingMaskIntoConstraints="NO" id="pe-nav" toolTip="A Detail with the record navigator, over the records it has.">
-                        <rect key="frame" x="340" y="302" width="220" height="18" />
+                        <rect key="frame" x="340" y="382" width="220" height="18" />
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                         <buttonCell key="cell" type="check" title="Navigation: first … last" bezelStyle="regularSquare" imagePosition="left" inset="2" id="pe-nav-cel">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES" />
@@ -116,7 +116,7 @@
                         </buttonCell>
                     </button>
                     <button verticalHuggingPriority="750" fixedFrame="YES" tag="7844" translatesAutoresizingMaskIntoConstraints="NO" id="pe-edit" toolTip="Editable: what it shows can be changed, and the page's Save saves it with the page's other editable parts in one transaction (a Detail in its fields; a List that follows in its grid: rows typed over, added, deleted, double-clicked). Unchecked: read-only. Tiles are read-only.">
-                        <rect key="frame" x="136" y="268" width="424" height="18" />
+                        <rect key="frame" x="136" y="348" width="424" height="18" />
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                         <buttonCell key="cell" type="check" title="Editable: its changes are saved with the page (one transaction)" bezelStyle="regularSquare" imagePosition="left" inset="2" id="pe-edit-cel">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES" />
@@ -124,7 +124,7 @@
                         </buttonCell>
                     </button>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7831" translatesAutoresizingMaskIntoConstraints="NO" id="pe-fl">
-                        <rect key="frame" x="20" y="272" width="110" height="17" />
+                        <rect key="frame" x="20" y="352" width="110" height="17" />
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                         <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Association" id="pe-fl-cel">
                             <font key="font" metaFont="system" />
@@ -133,7 +133,7 @@
                         </textFieldCell>
                     </textField>
                     <popUpButton verticalHuggingPriority="750" fixedFrame="YES" tag="7832" translatesAutoresizingMaskIntoConstraints="NO" id="pe-fp" toolTip="The part above it whose record this part follows, along the model's relationship.">
-                        <rect key="frame" x="133" y="266" width="430" height="25" />
+                        <rect key="frame" x="133" y="346" width="430" height="25" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                         <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" id="pe-fp-cel">
                             <behavior key="behavior" lightByBackground="YES" lightByGray="YES" />
@@ -142,7 +142,7 @@
                         </popUpButtonCell>
                     </popUpButton>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7833" translatesAutoresizingMaskIntoConstraints="NO" id="pe-gl">
-                        <rect key="frame" x="20" y="240" width="110" height="17" />
+                        <rect key="frame" x="20" y="320" width="110" height="17" />
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                         <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Tags from" id="pe-gl-cel">
                             <font key="font" metaFont="system" />
@@ -151,7 +151,7 @@
                         </textFieldCell>
                     </textField>
                     <textField verticalHuggingPriority="750" fixedFrame="YES" tag="7834" translatesAutoresizingMaskIntoConstraints="NO" id="pe-gf">
-                        <rect key="frame" x="136" y="236" width="90" height="22" />
+                        <rect key="frame" x="136" y="316" width="90" height="22" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" placeholderString="auto" drawsBackground="YES" id="pe-gf-cel">
                             <font key="font" metaFont="system" />
@@ -160,7 +160,7 @@
                         </textFieldCell>
                     </textField>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7835" translatesAutoresizingMaskIntoConstraints="NO" id="pe-gn">
-                        <rect key="frame" x="236" y="240" width="324" height="16" />
+                        <rect key="frame" x="236" y="320" width="324" height="16" />
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                         <textFieldCell key="cell" lineBreakMode="truncatingTail" title="10000 to 19900, in hundreds; empty: assigned" id="pe-gn-cel">
                             <font key="font" metaFont="smallSystem" />
@@ -169,7 +169,7 @@
                         </textFieldCell>
                     </textField>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7836" translatesAutoresizingMaskIntoConstraints="NO" id="pe-al">
-                        <rect key="frame" x="20" y="208" width="110" height="17" />
+                        <rect key="frame" x="20" y="288" width="110" height="17" />
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
                         <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Attributes" id="pe-al-cel">
                             <font key="font" metaFont="system" />
@@ -178,7 +178,7 @@
                         </textFieldCell>
                     </textField>
                     <button verticalHuggingPriority="750" fixedFrame="YES" tag="7837" translatesAutoresizingMaskIntoConstraints="NO" id="pe-all">
-                        <rect key="frame" x="408" y="200" width="76" height="32" />
+                        <rect key="frame" x="408" y="280" width="76" height="32" />
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" />
                         <buttonCell key="cell" type="push" title="All" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="pe-all-cel">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
@@ -186,7 +186,7 @@
                         </buttonCell>
                     </button>
                     <button verticalHuggingPriority="750" fixedFrame="YES" tag="7838" translatesAutoresizingMaskIntoConstraints="NO" id="pe-non">
-                        <rect key="frame" x="484" y="200" width="80" height="32" />
+                        <rect key="frame" x="484" y="280" width="80" height="32" />
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" />
                         <buttonCell key="cell" type="push" title="None" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="pe-non-cel">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
@@ -210,7 +210,7 @@
                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
                             <subviews>
                                 <customView identifier="7840" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pe-lst-view" customClass="ViewSC">
-                                    <rect key="frame" x="0.0" y="0.0" width="538" height="130" />
+                                    <rect key="frame" x="0.0" y="0" width="538" height="130" />
                                     <autoresizingMask key="autoresizingMask" />
                                 </customView>
                             </subviews>
@@ -224,6 +224,96 @@
                             <autoresizingMask key="autoresizingMask" />
                         </scroller>
                     </scrollView>
+                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7845" translatesAutoresizingMaskIntoConstraints="NO" id="pe-hl">
+                        <rect key="frame" x="20" y="180" width="110" height="17" />
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                        <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Header" id="pe-hl-cel">
+                            <font key="font" metaFont="system" />
+                            <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                        </textFieldCell>
+                    </textField>
+                    <textField verticalHuggingPriority="750" fixedFrame="YES" tag="7846" translatesAutoresizingMaskIntoConstraints="NO" id="pe-hf" toolTip="The section's heading in the app, over its card. Empty: the entity's title.">
+                        <rect key="frame" x="136" y="176" width="424" height="22" />
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
+                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" placeholderString="" drawsBackground="YES" id="pe-hf-cel">
+                            <font key="font" metaFont="system" />
+                            <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog" />
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                        </textFieldCell>
+                    </textField>
+                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7847" translatesAutoresizingMaskIntoConstraints="NO" id="pe-ftl">
+                        <rect key="frame" x="20" y="150" width="110" height="17" />
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                        <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Footer" id="pe-ftl-cel">
+                            <font key="font" metaFont="system" />
+                            <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                        </textFieldCell>
+                    </textField>
+                    <textField verticalHuggingPriority="750" fixedFrame="YES" tag="7848" translatesAutoresizingMaskIntoConstraints="NO" id="pe-ftf" toolTip="A caption at the foot of the section's card in the app. Empty: none.">
+                        <rect key="frame" x="136" y="146" width="424" height="22" />
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
+                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" placeholderString="none" drawsBackground="YES" id="pe-ftf-cel">
+                            <font key="font" metaFont="system" />
+                            <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog" />
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                        </textFieldCell>
+                    </textField>
+                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7810" translatesAutoresizingMaskIntoConstraints="NO" id="pe-yl">
+                        <rect key="frame" x="20" y="120" width="110" height="17" />
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                        <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Style" id="pe-yl-cel">
+                            <font key="font" metaFont="system" />
+                            <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                        </textFieldCell>
+                    </textField>
+                    <popUpButton verticalHuggingPriority="750" fixedFrame="YES" tag="7811" translatesAutoresizingMaskIntoConstraints="NO" id="pe-yp" toolTip="A label: one line, bold, a heading. A paragraph: text that wraps.">
+                        <rect key="frame" x="133" y="114" width="190" height="25" />
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                        <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" id="pe-yp-cel">
+                            <behavior key="behavior" lightByBackground="YES" lightByGray="YES" />
+                            <font key="font" metaFont="system" />
+                            <menu key="menu" id="pe-yp-men" />
+                        </popUpButtonCell>
+                    </popUpButton>
+                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7812" translatesAutoresizingMaskIntoConstraints="NO" id="pe-pl">
+                        <rect key="frame" x="20" y="90" width="110" height="17" />
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                        <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Position" id="pe-pl-cel">
+                            <font key="font" metaFont="system" />
+                            <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                        </textFieldCell>
+                    </textField>
+                    <popUpButton verticalHuggingPriority="750" fixedFrame="YES" tag="7813" translatesAutoresizingMaskIntoConstraints="NO" id="pe-pp" toolTip="Where the text goes on the page: at the top, or after an entity.">
+                        <rect key="frame" x="133" y="84" width="430" height="25" />
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                        <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" id="pe-pp-cel">
+                            <behavior key="behavior" lightByBackground="YES" lightByGray="YES" />
+                            <font key="font" metaFont="system" />
+                            <menu key="menu" id="pe-pp-men" />
+                        </popUpButtonCell>
+                    </popUpButton>
+                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7814" translatesAutoresizingMaskIntoConstraints="NO" id="pe-xl">
+                        <rect key="frame" x="20" y="60" width="110" height="17" />
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                        <textFieldCell key="cell" lineBreakMode="truncatingTail" alignment="right" title="Text" id="pe-xl-cel">
+                            <font key="font" metaFont="system" />
+                            <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                        </textFieldCell>
+                    </textField>
+                    <textField verticalHuggingPriority="750" fixedFrame="YES" tag="7815" translatesAutoresizingMaskIntoConstraints="NO" id="pe-xf" toolTip="The label's or the paragraph's text. A new line in a paragraph: Option-Return.">
+                        <rect key="frame" x="136" y="30" width="424" height="120" />
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
+                        <textFieldCell key="cell" lineBreakMode="wordWrapping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" placeholderString="The text the page shows" drawsBackground="YES" id="pe-xf-cel">
+                            <font key="font" metaFont="system" />
+                            <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog" />
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                        </textFieldCell>
+                    </textField>
                     <button verticalHuggingPriority="750" fixedFrame="YES" tag="7841" translatesAutoresizingMaskIntoConstraints="NO" id="pe-ok">
                         <rect key="frame" x="444" y="14" width="120" height="32" />
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES" />
