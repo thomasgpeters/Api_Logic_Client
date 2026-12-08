@@ -227,6 +227,11 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
         km = re.search(r'(?:^\s*|\bthen\s+)(\w+)\s*=\s*(?:\(\s*\w+\s*\)\s*)?fn\s+\w+', strip_strings_and_comments(line))
         if km and km.group(1).lower() in kept_globals and 'Kept(' not in line and 'within one event' not in line and 'kept by' not in line and not kept_by_file(km.group(1)):
             unkept = (no, km.group(1))
+        # @YES / @NO outside a literal (@{ } or @[ ]): FB translates it to &YES, and clang stops: "cannot take the address
+        # of an rvalue of type 'BOOL'" (2026-12-08, MutableDictionarySetObjectForKey( field, @YES, ... )); use fn NumberWithBool( YES )
+        bm = re.search(r'@(YES|NO)\b', strip_strings_and_comments(line))
+        if bm and '@{' not in strip_strings_and_comments(line)[:bm.start()] and '@[' not in strip_strings_and_comments(line)[:bm.start()]:
+            report(no, f'@{bm.group(1)} outside a literal - FB writes &{bm.group(1)} ("cannot take the address of an rvalue"): fn NumberWithBool( {bm.group(1)} )')
         if re.match(r'(?i)^\s*cln\b', line):
             continue
         if re.match(r"^\s*'~'\d*\s*$", line):
