@@ -6,6 +6,38 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - Lists page with Max rows; long text wraps; sections apart (branch `claude/page-designer`)
+
+- Author: "larger text in a column ... should not truncate ... expanding the height of each row. We should be able to
+  page longer lists" - "enable paging, exposes a field called max rows" - "two or more sections of the same entity ...
+  do not need to be consecutive on the page".
+- New runtime `List Paging.incl`; every List XIB has a foot with the pager and Max rows (list + 4 ... + 7); the
+  bindings give their rows to `ListPagingSetRows`; every table row -> record mapping goes through it. Text columns wrap
+  (automatic row heights, the cell's text field pinned by constraints). A Detail dropped where a Detail of its entity
+  already is, anywhere on the page, is proposed as another section of that record (`drop` / `PagesDrop`).
+  Reference: `pages_reference.py` (`list_page`, `page_of_row`, `max_rows_value`, sections apart). Docs: `LIST_PAGING_FEATURE.md`.
+- Discovered: FB's documentation has no example of answering `_tableViewHeightOfRow`; NSTableView's automatic row
+  heights are in the toolbox and the XIB format, so wrapping uses them.
+
+## 2026-12-08 - A foreign key in a List shows its parent's name (branch `claude/page-designer`)
+
+- Author: "related Foreign key references should some-how display a value from the related record ... the product key
+  in the OrderDetail table, should provide a lookup to allow users to change the related product in an intelligent way."
+- Forms already had it (Dropdowns, Auto Complete); Lists showed the key. New runtime `List Lookups.incl`; the bindings
+  register their foreign keys and show `ListLookupText`; the page asks for the lookups of its Lists too (each parent
+  once); a name typed in a grid cell or the Row Editor is resolved by `ListLookupFind` (exact, key, starts with,
+  contains; else a message). Reference: `pages_reference.py` `lookup_text` / `lookup_find`. Docs: `LIST_LOOKUPS_FEATURE.md`.
+- Discovered: `check_app_pages.py`'s small interpreter takes no `||` in the generator's conditions; one condition a line.
+
+## 2026-12-08 - Delete cascades to the related rows (branch `claude/page-designer`)
+
+- Author: "In the screen, there is a Delete button. it should cascade delete the related rows as well" and "delete with
+  a warning, and Delete or Cancel button."
+- Reference first (`pages_reference.py` `cascade_deletes`: the child parts' rows, the deepest first, then the record;
+  a parent or a footer kept), then the generator: `AppPartsCascadeDeletes` (App Associations.incl, recursive),
+  `AppPageDelete` warns with the count (Delete / Cancel) and sends the deletes through `AppDataSaveAll` (one
+  transaction); `gAppPageDeleting` makes the answer "Deleted." or "The record was not deleted.".
+
 ## 2026-12-08 - Build fix: @YES outside a literal (branch `claude/page-designer`)
 
 - The author's build of 564defc: "cannot take the address of an rvalue of type 'BOOL'" in XIB Generator.incl and

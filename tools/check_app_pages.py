@@ -242,14 +242,14 @@ CFMutableArrayRef      rows = fn MutableArrayNew
 CFMutableDictionaryRef row
 CFDictionaryRef        aRecord
 
+fn ListLookupsRegister( @"{n}", @"RegionId", @"Region", @"Id", @"Name" )   // shown by the Region's Name
 for aRecord in records
 row = fn MutableDictionaryNew
 MutableDictionarySetObjectForKey( row, fn BindingString( aRecord, @"Name" ), @"Name" )
+MutableDictionarySetObjectForKey( row, fn ListLookupText( @"{n}", @"RegionId", aRecord ), @"RegionId" )
 MutableArrayAddObject( rows, row )
 next
-TableViewSetData( tableTag, rows )
-TableViewReloadData( tableTag )
-if ( fn ArrayCount( rows ) > 0 ) then TableViewScrollRowToVisible( tableTag, 0 )   // start at the first row
+fn ListPagingSetRows( tableTag, rows )         // a page of them, with First / Previous / Next / Last and Max rows
 end fn
 
 void local fn {n}RecordsToList( records as CFArrayRef )
@@ -267,7 +267,7 @@ end fn
 """
     open(G+f'/{n} Binding.incl','w',newline='').write(src.replace('\n','\r'))
 R=os.path.join(ROOT,'src')+'/'
-COMMON=['Pill Buttons.incl','App Shell.incl','Binding Support.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl','Record Search.incl','App Toolbar.incl','Page Links.incl','Row Editor.incl']
+COMMON=['Pill Buttons.incl','App Shell.incl','Binding Support.incl','List Lookups.incl','List Paging.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl','Record Search.incl','App Toolbar.incl','Page Links.incl','Row Editor.incl']
 # the two editions' runtime, as Edition.incl lists it: the data layer, the shared files, the Settings part, the window
 EDITIONS={
   'Lite':(['Data SQLite.incl','DataObject.glbl','DataObject_Super.incl','DataObject.incl','Data Model.incl','Data Records.incl','Logic Rules.incl','Logic Row.incl','Logic Engine.incl','Page Edits.incl','App Data Lite.incl']+COMMON+['App Settings Database.incl','App Settings.incl'], True),
@@ -324,6 +324,31 @@ for edition,mode,specs in RUNS:
                 ('the Order twice: its records asked for once (the driver\'s)','if ( fn ArrayContainsObject( asked, entity ) == NO )' in associations and 'MutableArrayAddObject( asked, driverEntity )' in associations),
                 ('...the footer\'s Form goes with the driver\'s key, marked driver','@"driver":fn NumberWithBool( YES )' in associations and 'if ( driverKeys != NULL ) then MutableDictionarySetObjectForKey( form, driverKeys, @"key" )' in associations),
                 ('...a footer changed saves the record, once','if ( gAppPageKeys == NULL || fn AppPageFormChanged || extensionChanged )' in pages),
+                # Delete cascades to the rows of the parts that follow as children (2026-12-08), after a warning
+                ('Delete: the related rows first, then the record, in one transaction, after a warning (Delete / Cancel)',
+                 'void local fn AppPartsCascadeDeletes' in associations and 'fn AppPartsCascadeDeletes( pageIndex, childPart, childEntity, child, operations )' in associations
+                 and 'fn AppPartsCascadeDeletes( gShellCurrentPage, 0, fn AppPageEntity, gAppPageRecord, operations )' in pages
+                 and 'related rows?", related ), @"The related rows shown on this page are deleted with it' in pages and '@[@"Delete", @"Cancel"]' in pages
+                 and pages.index('gAppPageDeleting = YES') < pages.index('fn AppDataSaveAll( operations )')),
+                # a foreign key in a grid shows its parent's name and takes a name typed over it (2026-12-08)
+                ('a List\'s foreign keys: their lookup rows asked for, once each, and kept',
+                 'fn AppPageAskLookups( fn OrderLookups, asked )' in pages and 'if ( fn ArrayContainsObject( asked, lookupEntity ) == NO )' in pages
+                 and 'fn ListLookupsSetRows( lookupEntity, records )' in pages),
+                ('...a name typed over a foreign key\'s cell finds the key; not found or several: the message, the cell as it was',
+                 'found = fn ListLookupFind( fn DictionaryObjectForKey( edits, @"entity" ), column, typed )' in associations
+                 and 'if ( fn PageEditsSetCell( edits, row, column, typed ) )' in associations
+                 and 'fn ShellSetStatus( fn DictionaryObjectForKey( found, @"message" ) )' in associations),
+                # a List's pages and Max rows (2026-12-08): rows on a page mapped to the records, the pager's events first
+                ('Lists page: the pager and Max rows handled first; a row on a page is the record\'s row',
+                 'if ( fn ListPagingDoDialog( ev, tag ) ) then exit fn = YES' in pages
+                 and pages.index('fn ListPagingDoDialog( ev, tag )') < pages.index('fn AppPartRowsClicked( pageIndex, tag')
+                 and 'row = fn ListPagingRecordRow( tag, fn TableViewSelectedRow( tag ) )' in pages
+                 and 'fn ShellSelectRow( fn AppPageTable( gShellCurrentPage ), fn ListPagingTableRow( fn AppPageTable( gShellCurrentPage ), row ) )' in pages),
+                ('...in the parts\' grids too: a row chosen, a cell typed, a row added, deleted, double-clicked',
+                 associations.count('fn ListPagingRecordRow(') == 4 and 'fn ShellSelectRow( table, fn ListPagingTableRow( table, row ) )' in associations
+                 and associations.count('if ( fn ListPagingSelecting ) then exit fn = YES') == 1),
+                ('...done: "Deleted.", the Form starts over; refused: "The record was not deleted."',
+                 'fn ShellSetStatus( @"Deleted." )' in pages and '@"The record was not deleted.", message' in pages),
                 # a page with the same top entity as the page left (Customer with Orders -> Customer with Service Requests)
                 ('a page with the same top entity keeps the record, from the records read, no read of its own',
                  'sameRecord = fn StringIsEqual( entity, gAppPageLastEntity )' in pages and 'fn AppPageChooseRow( cached, NULL )' in pages

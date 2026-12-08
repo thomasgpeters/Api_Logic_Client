@@ -51,7 +51,31 @@ extensions of the first."
   Forms of the same record elsewhere (entity and key) are merged the same way. Before, the footer was a second update
   of the same record: two calls, the second refused by its stale S_CheckSum, and on a new record the footer's fields
   were lost.
-- Reference and tests: `tools/pages_reference.py` (`save_operations`), `tools/check_app_pages.py` (an Order footer).
+- **Sections apart** (author, 2026-12-08: "when a form has two or more sections of the same entity ... they do not
+  need to be consecutive on the page"): a Detail dropped where a Detail of the same entity is already on the page -
+  anywhere, not only just above - is proposed as another section of that record (*same*, first in the offer), whatever
+  lies between: an Invoice header, its lines, its customer, then its footer; an order's customer above the lines and
+  the customer's address below them. A section of the driver is its extension; a section of another part shows that
+  part's record, and its Form is saved in that record's one operation (merged by entity and key).
+- Reference and tests: `tools/pages_reference.py` (`save_operations`; `drop`: sections apart), `tools/check_app_pages.py` (an Order footer).
+
+### Delete cascades to the related rows (author, 2026-12-08)
+
+"In the screen, there is a Delete button. it should cascade delete the related rows as well" - "delete with a warning,
+and Delete or Cancel button."
+
+- `AppPageDelete` (generated) gathers the deletes with `AppPartsCascadeDeletes` (App Associations.incl): for each part
+  that follows the driver as **children** (an order's lines), its rows for the record, and their own children in turn,
+  then the record itself - the deepest first. A part that follows as a parent (an order's customer) or as the same
+  record (an Invoice footer) is not deleted. The rows are the page's own (`gAppPageRecords`), picked as Page Links.incl
+  picks them, so they are every child row, not only the ones scrolled into view.
+- A warning first, **Delete** or **Cancel**: "Delete this record and its 3 related rows?" ("The related rows shown on
+  this page are deleted with it, in one transaction. This cannot be undone."). With no child part, the warning is
+  "Delete this record?" and the record goes alone, as before (`AppDataRemove`).
+- The deletes go as one list through `AppDataSaveAll`: one SQLite transaction in Lite, the save-all endpoint in
+  Professional - a rule that refuses leaves everything as it was ("The record was not deleted."). Done: "Deleted.", the
+  Form starts over and the list shows the record now in its place.
+- Reference: `tools/pages_reference.py` `cascade_deletes`; test: `tools/check_app_pages.py`.
 
 ### Between pages with the same top entity (author, 2026-12-08)
 
