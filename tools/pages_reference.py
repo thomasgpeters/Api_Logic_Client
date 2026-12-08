@@ -611,6 +611,56 @@ def save_operations(header, parts_edits, forms=()):
     return ops
 
 
+def _text(value):
+    """a value as the List shows it (BindingString): a whole number without .0, null as empty"""
+    if value is None:
+        return ''
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
+def lookup_text(rows, key, display, value):
+    """a foreign key as a List shows it (author, 2026-12-08: "related Foreign key references should some-how display a
+    value from the related record"): the parent's display column (Order Detail's ProductID 11 -> "Queso Cabrales"); the
+    key itself while the parent's rows are not there, or when no parent has it"""
+    for row in rows or []:
+        if _text(row.get(key)) == _text(value) and _text(value) != '':
+            shown = _text(row.get(display))
+            return shown if shown else _text(value)
+    return _text(value)
+
+
+def lookup_find(rows, key, display, typed, entity='record'):
+    """a name typed over a foreign key's cell (or in the Row Editor) -> the parent's key, the way the user means it:
+    empty clears it; the name exactly (any case); the key itself; else the one name that starts with it, else the one
+    that contains it. None of them, or more than one: no key, and a message that says so (with up to five names).
+    Returns {'key': text or None, 'cleared': bool, 'message': text or None}"""
+    t = (typed or '').strip()
+    if t == '':
+        return {'key': None, 'cleared': True, 'message': None}
+    low = t.lower()
+    rows = rows or []
+    for test in (lambda n: n.lower() == low,):
+        hits = [r for r in rows if test(_text(r.get(display)))]
+        if len(hits) == 1:
+            return {'key': _text(hits[0].get(key)), 'cleared': False, 'message': None}
+    for r in rows:
+        if _text(r.get(key)) == t:
+            return {'key': t, 'cleared': False, 'message': None}
+    hits = []
+    for test in (lambda n: n.lower().startswith(low), lambda n: low in n.lower()):
+        hits = [r for r in rows if test(_text(r.get(display)))]
+        if len(hits) == 1:
+            return {'key': _text(hits[0].get(key)), 'cleared': False, 'message': None}
+        if len(hits) > 1:
+            break
+    if not hits:
+        return {'key': None, 'cleared': False, 'message': 'No %s matches "%s".' % (entity, t)}
+    names = ', '.join(_text(r.get(display)) for r in hits[:5]) + (', ...' if len(hits) > 5 else '')
+    return {'key': None, 'cleared': False, 'message': '"%s" matches %s: type more of the name.' % (t, names)}
+
+
 def cascade_deletes(page, records_by_entity, record, key_names):
     """a page's Delete (author, 2026-12-08: "it should cascade delete the related rows as well"): the driver's record
     and, first, the rows of the parts that follow it as children - an order's lines, and their own children in turn -
@@ -1392,6 +1442,22 @@ def run_tests():
     check('...an Invoice: the lines, then the order once (its footer is the same record, not deleted twice)',
           [o['entity'] for o in ops] == ['Order Details'] * 3 + ['Orders'], ops)
     check('...no record: nothing', cascade_deletes(page3, by, None, keys) == [])
+    # a foreign key shows its parent's name, and takes a name typed over it (2026-12-08)
+    products = _rows(db, 'SELECT * FROM Products', ())
+    check('a foreign key shows the parent\'s display column (ProductID 11 -> Queso Cabrales)',
+          lookup_text(products, 'ProductID', 'ProductName', 11) == 'Queso Cabrales')
+    check('...the key itself before the rows arrive, or with no such parent',
+          lookup_text([], 'ProductID', 'ProductName', 11) == '11' and lookup_text(products, 'ProductID', 'ProductName', 99) == '99')
+    f = lambda typed: lookup_find(products, 'ProductID', 'ProductName', typed, 'Products')
+    check('a name typed: the exact name, any case', f('queso cabrales')['key'] == '11')
+    check('...the key itself', f('72')['key'] == '72')
+    check('...the one name that starts with it', f('moz')['key'] == '72')
+    check('...the one name that contains it', f('hokkien')['key'] == '42')
+    check('...the one that starts with it before those that contain it ("s" -> Singaporean...)', f('s')['key'] == '42')
+    check('...more than one: no key, the names in the message', f('a')['key'] is None and 'Chai' in f('a')['message']
+          and 'type more' in f('a')['message'], f('a'))
+    check('...none: no key, "No Products matches"', f('zzz') == {'key': None, 'cleared': False, 'message': 'No Products matches "zzz".'})
+    check('...empty: the key cleared', f('  ')['cleared'] is True)
     e2 = edits_new('Order Details', [], ['OrderID', 'ProductID'])
     check('a new order (no key yet) cannot give its key: none without the header\'s operation',
           add_row(e2, 'children', ['OrderID'], ['OrderID'], {'CustomerID': 'VINET'}) is None)

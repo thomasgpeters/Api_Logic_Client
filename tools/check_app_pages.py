@@ -242,9 +242,11 @@ CFMutableArrayRef      rows = fn MutableArrayNew
 CFMutableDictionaryRef row
 CFDictionaryRef        aRecord
 
+fn ListLookupsRegister( @"{n}", @"RegionId", @"Region", @"Id", @"Name" )   // shown by the Region's Name
 for aRecord in records
 row = fn MutableDictionaryNew
 MutableDictionarySetObjectForKey( row, fn BindingString( aRecord, @"Name" ), @"Name" )
+MutableDictionarySetObjectForKey( row, fn ListLookupText( @"{n}", @"RegionId", aRecord ), @"RegionId" )
 MutableArrayAddObject( rows, row )
 next
 TableViewSetData( tableTag, rows )
@@ -267,7 +269,7 @@ end fn
 """
     open(G+f'/{n} Binding.incl','w',newline='').write(src.replace('\n','\r'))
 R=os.path.join(ROOT,'src')+'/'
-COMMON=['Pill Buttons.incl','App Shell.incl','Binding Support.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl','Record Search.incl','App Toolbar.incl','Page Links.incl','Row Editor.incl']
+COMMON=['Pill Buttons.incl','App Shell.incl','Binding Support.incl','List Lookups.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl','Record Search.incl','App Toolbar.incl','Page Links.incl','Row Editor.incl']
 # the two editions' runtime, as Edition.incl lists it: the data layer, the shared files, the Settings part, the window
 EDITIONS={
   'Lite':(['Data SQLite.incl','DataObject.glbl','DataObject_Super.incl','DataObject.incl','Data Model.incl','Data Records.incl','Logic Rules.incl','Logic Row.incl','Logic Engine.incl','Page Edits.incl','App Data Lite.incl']+COMMON+['App Settings Database.incl','App Settings.incl'], True),
@@ -330,6 +332,14 @@ for edition,mode,specs in RUNS:
                  and 'fn AppPartsCascadeDeletes( gShellCurrentPage, 0, fn AppPageEntity, gAppPageRecord, operations )' in pages
                  and 'related rows?", related ), @"The related rows shown on this page are deleted with it' in pages and '@[@"Delete", @"Cancel"]' in pages
                  and pages.index('gAppPageDeleting = YES') < pages.index('fn AppDataSaveAll( operations )')),
+                # a foreign key in a grid shows its parent's name and takes a name typed over it (2026-12-08)
+                ('a List\'s foreign keys: their lookup rows asked for, once each, and kept',
+                 'fn AppPageAskLookups( fn OrderLookups, asked )' in pages and 'if ( fn ArrayContainsObject( asked, lookupEntity ) == NO )' in pages
+                 and 'fn ListLookupsSetRows( lookupEntity, records )' in pages),
+                ('...a name typed over a foreign key\'s cell finds the key; not found or several: the message, the cell as it was',
+                 'found = fn ListLookupFind( fn DictionaryObjectForKey( edits, @"entity" ), column, typed )' in associations
+                 and 'if ( fn PageEditsSetCell( edits, row, column, typed ) )' in associations
+                 and 'fn ShellSetStatus( fn DictionaryObjectForKey( found, @"message" ) )' in associations),
                 ('...done: "Deleted.", the Form starts over; refused: "The record was not deleted."',
                  'fn ShellSetStatus( @"Deleted." )' in pages and '@"The record was not deleted.", message' in pages),
                 # a page with the same top entity as the page left (Customer with Orders -> Customer with Service Requests)

@@ -326,6 +326,16 @@ Before: S-34's Order Entry page (an Order, its Customer, its Order Details).
 4. With a rule that refuses the delete (or the server stopped), Delete, Delete. -> "The record was not deleted." with the reason; the order and its lines unchanged.
 5. On a page with no child part (Customers), Delete. -> "Delete this record?"; Delete deletes that record alone, as before.
 
+### S-39 A foreign key shows its parent's name, and takes a name
+Purpose: A List's foreign key shows the parent's name; typed over in a grid or the Row Editor, a name finds the key (author, 2026-12-08).
+Before: S-34's Order Entry page; Order Details editable.
+1. Choose an order. -> The lines' Product column shows the products' names, not their numbers; the Customers page's List shows names for its foreign keys too.
+2. In a line's Product cell type "hokkien", Return. -> The cell shows "Singaporean Hokkien Fried Mee"; Save; the line keeps that product after Refresh.
+3. Type "a" over a Product cell. -> The status line lists the products that match, "type more of the name"; the cell shows the name it had.
+4. Type "zzz". -> "No Products matches "zzz"."; nothing changes.
+5. Type a product's number (e.g. 72). -> The cell shows Mozzarella di Giovanni.
+6. Double-click a line (with nothing pending). -> The Row Editor's Product field shows the name; type "chai", Save -> the line's product is Chai.
+
 ### S-37 Two pages with the same top entity keep the record
 Purpose: Going between pages whose first entity is the same keeps the record (author, 2026-12-08: "a page that shows Customer with orders, and the other Page shows same Customer with Service Requests").
 Before: A Professional project with two pages whose driver is Customer (one with its Orders, one with another child list).

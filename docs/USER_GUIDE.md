@@ -860,7 +860,8 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   again as you move from record to record; a row chosen in a following part's List fills the parts that follow that
   one. The page's own entity placed again as a Detail (an Invoice header and an invoice footer, different
   attributes in each) is the same record in another layout: it moves with the first, is edited with it, and Save
-  writes the record once with the fields of every layout. **Delete** on a page asks first, with Delete and Cancel: when the page shows rows that belong to the record
+  writes the record once with the fields of every layout. A foreign key in a List or grid shows its parent's name (an order line's product by its name, not its
+  number); in an edited grid, or a row opened on its own, type the name (or the start of it) to change it. **Delete** on a page asks first, with Delete and Cancel: when the page shows rows that belong to the record
   (an order's lines), they are deleted with it, in one transaction ("Delete this record and its 3 related rows?"); a
   parent shown on the page (the order's customer) is not. Going from one page to another with the same first entity
   (a Customer with its Orders, then the Customer with its Service Requests) keeps the record: the second page opens

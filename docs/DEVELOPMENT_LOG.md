@@ -6,6 +6,16 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - A foreign key in a List shows its parent's name (branch `claude/page-designer`)
+
+- Author: "related Foreign key references should some-how display a value from the related record ... the product key
+  in the OrderDetail table, should provide a lookup to allow users to change the related product in an intelligent way."
+- Forms already had it (Dropdowns, Auto Complete); Lists showed the key. New runtime `List Lookups.incl`; the bindings
+  register their foreign keys and show `ListLookupText`; the page asks for the lookups of its Lists too (each parent
+  once); a name typed in a grid cell or the Row Editor is resolved by `ListLookupFind` (exact, key, starts with,
+  contains; else a message). Reference: `pages_reference.py` `lookup_text` / `lookup_find`. Docs: `LIST_LOOKUPS_FEATURE.md`.
+- Discovered: `check_app_pages.py`'s small interpreter takes no `||` in the generator's conditions; one condition a line.
+
 ## 2026-12-08 - Delete cascades to the related rows (branch `claude/page-designer`)
 
 - Author: "In the screen, there is a Delete button. it should cascade delete the related rows as well" and "delete with
