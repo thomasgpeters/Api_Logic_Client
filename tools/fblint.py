@@ -446,7 +446,9 @@ def keywords(headers):
              if re.fullmatch(r'[A-Za-z_]\w*', l.split('//')[0].strip())}
     # keywords the translator rejected as names that the list lacks (author's builds)
     # 'handle': FB's Handle type ("Unexpected token before name", Page Designer Canvas.incl, 2026-12-05)
-    return found | {'width', 'handle'}
+    # 'yes', 'no', ...: FB's constants, and FB names are not case-sensitive ("Redefined variable ... BOOL yes",
+    # Page Parts.incl, 2026-12-08)
+    return found | {'width', 'handle', 'yes', 'no', 'true', 'false', 'null', 'nil'}
 
 
 def active_lines(text):
