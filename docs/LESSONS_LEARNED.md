@@ -226,6 +226,13 @@ run. **Guard:** after a sign-in the page asks for everything again (`AppPageRequ
 `AppPartsRequest`); `check_app_pages.py` checks it in every edition. When a run disagrees with the code, ask for the
 log before reading the code again.
 
+**The same record in two layouts, saved as two records** (2026-12-08, found by reading the Save before the author met it:
+an Invoice header and footer, the Order twice on one page). Each editable Form was its own operation: the footer an
+update of the record the header had just updated - a second call, refused on the server for its stale S_CheckSum - and
+on a new record the footer had no key, so its fields were dropped. And the drop proposed no link for the same entity
+under a Detail, so the footer showed the first record of all, not the header's. **Guard:** one record, one operation
+(`PageEditsMergeForm`); a part with no link shows every record, so check what the drop proposes for each display.
+
 ## Checking what can be checked here
 
 13. **GNUstep cannot check modern Objective-C**: its runtime has no `@[...]`, `@{...}` or `dict[key]`, so compiling

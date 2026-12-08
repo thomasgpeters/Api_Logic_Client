@@ -307,6 +307,16 @@ Before: S-34's Order Entry page. For Professional, App Builder's extension insta
 10. Professional without the extension installed (remove api/api_discovery/imagery_save_all.py, restart). -> Save still works, one request after another; a refusal says how many changes were saved before it and suggests installing the extension.
 11. Lite: the same steps 2-7 on a Lite project with the page designed. -> One SQLite transaction: a refused Save leaves the database as it was.
 
+### S-36 The same entity twice: an Invoice header and footer
+Purpose: Two layouts of one record are read once and saved in one operation (author, 2026-12-08: "they should be considered one entity, but separate UI layouts").
+Before: A Professional project; a page Invoice whose driver is Order (Detail: OrderDate, CustomerId, ...).
+1. Add Entity... Order again as a Detail, with Freight, ShipVia, ShipName only. -> It follows the Order "the same record"; the key need not be among its attributes; the check is clean.
+2. Generate App, build, run; Invoice. -> The footer shows the same order as the header, moving with the navigator. The server's log: one list request for Order, none for the footer.
+3. Change the header's OrderDate and the footer's Freight, Save. -> One update of the order with both fields (server log: one request, or one operation in save-all); no "changed by another user" refusal. Refresh: both changes kept.
+4. Change only the footer's Freight, Save. -> The order is saved (the footer's change alone is enough).
+5. New, fill in the header and the footer, Save. -> One new order with the fields of both layouts.
+6. Make the Order part read-only in the designer, Generate, run. -> The footer is read-only too.
+
 ## A. Studio for FB: first launch and licence
 
 ### A-01 Build and launch the Studio

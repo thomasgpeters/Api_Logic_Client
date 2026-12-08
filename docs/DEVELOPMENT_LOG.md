@@ -6,6 +6,22 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - The same entity twice on a page: one record, one operation (branch `claude/page-designer`)
+
+- Author: "if the designer places two or more entities on a page that are the same entity, the system should bunch the
+  API operations together ... an Invoice header, and an invoice footer ... The second and third layouts are extensions
+  of the first."
+- Found: reads were already once per entity (`AppPartsRequest`), but the Save sent the footer as a second update of
+  the same record - a second call, refused on the server by its stale S_CheckSum, and on a new record the footer's
+  fields were dropped (no key). Worse, dropping the driver's entity again as a Detail proposed no link, so the footer
+  showed the first of every record, not the header's.
+- Built: the drop proposes *same* to a Detail of the same entity; an extension of the driver (`PagePartExtendsDriver`)
+  is edited with the driver and need not show the key; its changes go into the header's operation
+  (`PageEditsMergeForm`), a new record's too; two Forms of one record elsewhere merge the same way. Reference first
+  (`pages_reference.py`), then the FB port; `check_app_pages.py` generates an Order footer.
+- Caught by `check_app_pages.py`: the generated `AppPartsChangedForms` (App Associations.incl, built before App
+  Pages.incl) first read `gAppPageKeys`, declared after it; the driver's key is now passed in.
+
 ## 2026-12-08 - Derived attributes read-only; the attributes' order (branch `claude/page-designer`)
 
 - Author: "properties with derived values should be read only in the form and columns with derived values in the grid

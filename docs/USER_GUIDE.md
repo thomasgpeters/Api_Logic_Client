@@ -858,7 +858,9 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   to bottom (a Detail its own height, the Lists sharing the rest); its first entity drives the page (the navigator, the
   search, New, Save and Delete), and the parts that follow it show its children, its parent or the same record, filled
   again as you move from record to record; a row chosen in a following part's List fills the parts that follow that
-  one. Not yet: links between pages (Go to, Back), a link through a join table, Save on a part other than the first.
+  one. The page's own entity placed again as a Detail (an Invoice header and an invoice footer, different
+  attributes in each) is the same record in another layout: it moves with the first, is edited with it, and Save
+  writes the record once with the fields of every layout. Not yet: links between pages (Go to, Back), a link through a join table, Save on a part other than the first.
   A Professional project with no pages yet gets a page per entity, as a Lite app does. Pages with a problem in the
   designer are left out, and you are told.
   The Pages view lists the pages on the left; the rest is a white canvas where each page is a card, the same pages

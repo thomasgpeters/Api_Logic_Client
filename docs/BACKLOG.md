@@ -313,8 +313,9 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
   (`Rule.sum/count/formula/copy(derive=...)`); not sent on Save (`Derived Attributes.incl`, `tools/derived_reference.py`).
 - [ ] **In testing** - The attributes' order (author, 2026-12-08: "we need to be able to reorder the attributes, so the
   forms, tiles, and grids follow that order when generated"): drag or right-click in the attribute table, kept in Design.json.
-- [ ] **Next** - The same entity twice on a page, one record (author, 2026-12-08: an Invoice header and an invoice footer,
-  different attributes in each): one read and one save operation; the second and third layouts extend the first.
+- [ ] **In testing** - The same entity twice on a page, one record (author, 2026-12-08: an Invoice header and an invoice footer,
+  different attributes in each): one read and one save operation; the second and third layouts extend the first
+  (`features/PAGE_EDITS_FEATURE.md`, *The same entity twice*).
 - [ ] **In testing** - PD-5: add, change and delete records in an associated part (author, 2026-12-06: "We'll need to be
       able to add OrderDetail records"; 2026-12-07: a page's parts each editable or read-only, the editable ones saved
       in one transaction). Built on `claude/page-designer`: the designer's checkbox, Page Edits.incl, Row Editor.incl,

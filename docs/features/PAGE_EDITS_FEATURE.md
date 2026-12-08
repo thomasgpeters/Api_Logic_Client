@@ -26,7 +26,32 @@ How an editable part is edited (`part_edit_mode`, `PagePartEditMode`):
 | a List, or List with detail, that follows (an order's lines) | its grid | cells typed over; **+** adds a row (its foreign key from the record it follows: OrderDetail.OrderId = the Order's Id), **-** deletes the row chosen; a row double-clicked opens in a window of its own (Row Editor.incl) and is saved on its own |
 | a read-only part | nothing | its Form is shown, not edited (`BindingFormSetEditable`); its grid's cells are not editable. A read-only driver has no New, Save or Delete |
 
-The keys, and the foreign key a grid follows by, stay read-only in the grid (`XibPartReadOnlyColumns`).
+The keys, and the foreign key a grid follows by, stay read-only in the grid (`XibPartReadOnlyColumns`), and so do the
+attributes a rule computes (`Derived Attributes.incl`).
+
+## The same entity twice: one record, one operation (author, 2026-12-08)
+
+"if the designer places two or more entities on a page that are the same entity, the system should bunch the API
+operations together ... they should be considered one entity, but separate UI layouts. This is so we can create an
+Invoice header, and an invoice footer, placing different attributes into each ... The second and third layouts are
+extensions of the first."
+
+- **On a drop**, the driver's entity dropped again as a Detail follows the driver by *same* (the same record), as a
+  Detail under a List already did (`proposed_links` / `PagesProposedLinks`; `drop` / `PagesDrop` offer it to a Detail
+  only: a List of one record is not offered). Before, nothing was proposed and the second layout showed every record
+  (the first one: a mismatch).
+- **An extension of the driver** (`part_extends_driver`, `PagePartExtendsDriver`): a Detail of the driver's entity that
+  follows the driver by *same*, directly or through another extension. It need not show the key; it is edited when the
+  driver is, whatever its own box says (`AppDesignedSpecs`); its association carries `"extends":"1"`.
+- **Reading:** nothing of its own - each entity's records are asked for once per page (`AppPartsRequest`), and the
+  extension shows the driver's record.
+- **Saving:** `AppPartsChangedForms` gives an extension's changed Form the driver's key and `driver` YES (a new record:
+  no key); `AppPageSave` then writes the header whenever an extension changed; `PageEditsOperations` merges it into
+  the header's operation (`PageEditsMergeForm`) - one upsert with every layout's fields, the S_CheckSum once. Two
+  Forms of the same record elsewhere (entity and key) are merged the same way. Before, the footer was a second update
+  of the same record: two calls, the second refused by its stale S_CheckSum, and on a new record the footer's fields
+  were lost.
+- Reference and tests: `tools/pages_reference.py` (`save_operations`), `tools/check_app_pages.py` (an Order footer).
 
 The page's **Save** sends every change as one list of operations: the driver's Form (when it is editable and has a
 change or is new), then the other editable Forms with a change, then every changed, new or deleted row. Each is an
