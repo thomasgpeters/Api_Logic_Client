@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - A List keeps room for its rows; the window opens taller (branch `claude/web-paging-grids`)
+
+- Author's Invoice page: the Order Details card read "2 rows" but showed none - "it's just not tall enough. Default
+  window should be slightly taller". Under a tall Form the List fell to its 120-point minimum; its title, footer, column
+  headings (28) and the new pager (24) took all of it.
+- `App Shell.incl`: the window opens 880 points high (760 before; the screen's height at most); `_shellListMinHeight`
+  (220: title, footer, headings, four rows, pager); `ShellFitPage( need )` grows the window to fit a page's Forms, text
+  blocks and Lists' least, as far as the screen allows, and makes that the window's least height. The generated
+  `AppPagesBuild` calls it for each page before sharing the height among its Lists.
+- `check_app_pages.py` checks the minimum covers a List's parts and the call comes before the layout.
+
+---
+
 ## 2026-12-08 - Studio build fix: PagesView.xib's duplicate ids (branch `claude/web-paging-grids`)
 
 - Author's Build Log: ibtool "Multiple elements have the IDs "pv-txt" and "pv-txt-cel"" in `PagesView.xib`, then the
