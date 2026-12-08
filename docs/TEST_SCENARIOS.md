@@ -357,6 +357,24 @@ Purpose: Two Details of the same entity need not be next to each other (author, 
 1. In Pages, a page: Orders (Detail), Order Details (List), Customers (Detail), Orders (Detail) again. -> The last Orders follows the first by "the same record" (Page Details), not a relationship.
 2. Generate App; on the page change a field in each Orders section, Save. -> One save of the order, with both fields.
 
+### S-43 A section's header and footer
+Purpose: A part has a header (its card's title) and a footer (a caption at its foot) (author, 2026-12-08).
+Before: S-34's Order Entry page (Orders, Order Details).
+1. Pages; double-click Order Details' row on the card. -> Page Details shows Header (placeholder "Order Details List") and Footer.
+2. Header "The lines", Footer "Prices are per unit", OK. -> The card's line says header "The lines", footer.
+3. Type 81 characters in Header, OK. -> Refused: the header is longer than 80 characters.
+4. Generate App, build, run Order Entry. -> The lines' card is titled "The lines"; "Prices are per unit" under the grid, inside the card; drag the divider: the caption moves with the card.
+5. Clear the Header. -> The card's title is the default again.
+
+### S-44 Labels and paragraphs on a page
+Purpose: Static text on a page, apart from the sections (author, 2026-12-08).
+Before: S-43's page.
+1. Pick the page; Add Text…. -> Style Label, Position "Top of the page", Text.
+2. Label "Order Entry" at the top, OK; Add Text… again, Paragraph, Position "After Order Details", two lines (Option-Return), OK. -> The card lists "T Label · Order Entry" first and "T Paragraph · …" last.
+3. Double-click the label's row. -> Edit Text with its values; change it, OK -> changed. Right-click -> Remove Text removes it; add it back.
+4. Remove the Order Details part. -> The paragraph is now "After Orders" (the foot of the page).
+5. Generate App, build, run. -> The label above the order, bold in the title's colour; the paragraph at the foot, wrapped to the window's width, both lines; the parts share the rest of the height.
+
 ### S-37 Two pages with the same top entity keep the record
 Purpose: Going between pages whose first entity is the same keeps the record (author, 2026-12-08: "a page that shows Customer with orders, and the other Page shows same Customer with Service Requests").
 Before: A Professional project with two pages whose driver is Customer (one with its Orders, one with another child list).

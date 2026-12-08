@@ -506,6 +506,14 @@ components such as the individual layouts in multi-entity pages designed by the 
 5. The invoice example on Northwind (Order Entry) as a test scenario; then the samples (Customs: an entry with its
    lines and its fees).
 
+6. **Headers, footers and text blocks (built 2026-12-08, not yet on a Mac):** a part's header and footer, a page's
+   labels and paragraphs, set on the Page editor's sheet (`features/PAGE_TEXTS_FEATURE.md`). **Next, the page mockup**
+   (author, 2026-12-08: "a mockup of a page with handles on the sections and other elements in the designer, with
+   ability to affect changes in that page designer mockup. E.g., Fonts, text attributes, positioning"): the page drawn
+   as the generated app shows it; a section or a block picked shows handles; fonts, size, bold / italic, alignment and
+   colour set there and kept as the `look`, `headerLook` and `footerLook` the generator already writes; a block dragged
+   to another position (its `at`).
+
 ## Decided (author, 2026-12-05, starting phase 3)
 
 1. Requirements: this document as written.

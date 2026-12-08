@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- PagesView.xib - the Pages view (Professional): the Pages list, the buttons, the canvas of pages (Page Designer.incl). Tags in My Globals.glbl, 7700-7709. -->
+<!-- PagesView.xib - the Pages view (Professional): the Pages list, the buttons, the canvas of pages (Page Designer.incl). Tags in My Globals.glbl, 7700-7710. -->
 <document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="22146" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="22146" />
@@ -30,7 +30,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7707" translatesAutoresizingMaskIntoConstraints="NO" id="pv-hnt">
-                                <rect key="frame" x="16" y="358" width="340" height="16" />
+                                <rect key="frame" x="16" y="358" width="230" height="16" />
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
                                 <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Click a page to show it with the pages it opens. Right-click for more." id="pv-hnt-cel">
                                     <font key="font" metaFont="smallSystem" />
@@ -39,7 +39,7 @@
                                 </textFieldCell>
                             </textField>
                             <button verticalHuggingPriority="750" fixedFrame="YES" tag="7704" translatesAutoresizingMaskIntoConstraints="NO" id="pv-add" toolTip="A new page: its primary entity, how it shows, the page it is opened from.">
-                                <rect key="frame" x="360" y="368" width="104" height="32" />
+                                <rect key="frame" x="254" y="368" width="104" height="32" />
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" />
                                 <buttonCell key="cell" type="push" title="Add Page…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="pv-add-cel">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
@@ -47,9 +47,17 @@
                                 </buttonCell>
                             </button>
                             <button verticalHuggingPriority="750" fixedFrame="YES" tag="7705" translatesAutoresizingMaskIntoConstraints="NO" id="pv-ent" toolTip="The next part of the page picked, following one of its parts along the model.">
-                                <rect key="frame" x="464" y="368" width="110" height="32" />
+                                <rect key="frame" x="358" y="368" width="110" height="32" />
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" />
                                 <buttonCell key="cell" type="push" title="Add Entity…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="pv-ent-cel">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
+                                    <font key="font" metaFont="system" />
+                                </buttonCell>
+                            </button>
+                            <button verticalHuggingPriority="750" fixedFrame="YES" tag="7710" translatesAutoresizingMaskIntoConstraints="NO" id="pv-txt" toolTip="A label or a paragraph on the page picked: at the top, or after one of its entities.">
+                                <rect key="frame" x="468" y="368" width="106" height="32" />
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" />
+                                <buttonCell key="cell" type="push" title="Add Text…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="pv-txt-cel">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
                                     <font key="font" metaFont="system" />
                                 </buttonCell>
