@@ -54,6 +54,17 @@ Every app generated from a SQLite project opens in the same frame:
   hidden with its page (so a hidden page's scroll view never covers the one shown).
 - **Spacing:** 8 points above the first card (author, 2026-11-28), 16 around the others, 12 inside them, a 26-point title row (less room above a List: author,
   2026-11-27).
+- **Page action bar** (author, 2026-12-08: "there is not area in the page with the Save button ... these types of
+  actions, Save, Undo or Cancel should be in the top of the form, in a toolbar. that toolbar needs to be a shared
+  architype element that works for all cases no matter which items we have placed on the Page"): a 48-point strip under
+  the header, above the cards, built once by `ShellBuildWindow` for every page - designed pages and entity pages alike.
+  **New** and **Delete** at the left; a note in the middle (what just happened, `ShellSetStatus`, or *Changes not
+  saved* on the first change); **Refresh**, **Cancel Changes** and **Save** at the right, Save last (pills when the
+  theme says so: Save the default, Delete destructive). The buttons reuse the footer's old tags (`_shellNewButton` ...
+  `_shellRefreshButton`, which App Pages.incl already handled) plus `_shellCancelButton`; `ShellSetActions` turns them
+  on and off with the toolbar's items (`AppPageUpdateToolbar`, after every event). **Cancel Changes** (`AppPageCancel`)
+  shows the record again from the list, so the Form and every part with it are as saved (a grid's edits left behind);
+  for a new record not saved yet, the empty Form again. The window's toolbar keeps the same actions.
 - **Toolbar** (author, 2026-11-27; `App Toolbar.incl`): FB's `toolbar` and `toolbaritem`, so each item has a tag and
   sends `_toolbarItemClick`. **Search** is first (`magnifyingglass`), its label following the page ("Search
   Customers": `AppToolbarShowPage`); then a flexible space and **New**, **Save**, **Delete**, **Refresh**, moved out of the

@@ -305,6 +305,12 @@ Every generated app has the same frame (`App Shell.incl`):
   follow what you are doing: **Save** comes on only when you have changed something in the Form,
   **Delete** only when a record is shown (not while you fill in a new one). Like any Mac toolbar you can
   rearrange it (right-click it, *Customize Toolbar…*), and the app remembers how you left it;
+- a **page action bar** at the top of every page, above its cards, whatever the page holds: **New** and
+  **Delete** on the left, **Refresh**, **Cancel Changes** and **Save** on the right. Save and Cancel Changes come
+  on when the page has a change not saved, and the bar then says *Changes not saved*. **Save** saves every change on
+  the page together (on a designed page, the editable parts' changes in one transaction); **Cancel Changes** puts
+  the page back as it was saved, the Form and the grids with it. What just happened (*Saved.*, why a save was
+  refused) shows in the bar too;
 - the **search dialog** (click Search): **Search by** a field, or *Any Field*, then the value, in the
   control that suits the field: a **calendar** for a date (the records of that day); a **dropdown of
   the field's values** when it has only a few, such as a type or a status (worked out from the records);
