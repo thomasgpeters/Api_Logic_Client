@@ -10,6 +10,8 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 - 2026-12-08, the author's build: "Redefined variable in line 34 of Page Parts.incl: yes" - a local named `yes` is FB's
   `YES` (names are not case-sensitive). Renamed `isEditable`; fblint now refuses FB's constants as names (LESSONS 27).
+- 2026-12-08, the author's Professional app (two entities on a page): "Unknown function ... AppPageRefresh" - the Save's
+  answer called it above its definition. Moved up; fblint now checks definition before use within a file (LESSONS 28).
 - Author: "designer should select a checkbox when adding the entity, read-only or editable ... the rows are then also
   saved in the transaction ... a double-click action to open a dialog with the in-focus row"; the Save "should be an
   upsert"; "we need this to be generic"; then "this functionality will be enabled for a page, not for an entity on a
