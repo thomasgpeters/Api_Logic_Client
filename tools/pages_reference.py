@@ -661,6 +661,47 @@ def lookup_find(rows, key, display, typed, entity='record'):
     return {'key': None, 'cleared': False, 'message': '"%s" matches %s: type more of the name.' % (t, names)}
 
 
+LIST_DEFAULT_MAX_ROWS = 50
+LIST_MOST_MAX_ROWS = 1000
+
+
+def max_rows_value(typed, before):
+    """the List's Max rows field (author, 2026-12-08: "enable paging, exposes a field called max rows"): a number of rows
+    a page (at most 1000); empty or 0: every row on one page; anything else: the value before it"""
+    t = (typed or '').strip()
+    if t == '':
+        return 0
+    if not t.isdigit():
+        return before
+    return min(int(t), LIST_MOST_MAX_ROWS)
+
+
+def list_page(total, max_rows, page):
+    """a List's page (author, 2026-12-08: "We should be able to page longer lists of data within a list"): the page
+    shown (kept within the pages there are), the first row's index, how many rows, the label under the List, and which
+    of First / Previous / Next / Last apply"""
+    if max_rows <= 0 or total <= max_rows:
+        pages, page, offset, count = 1, 0, 0, total
+    else:
+        pages = (total + max_rows - 1) // max_rows
+        page = max(0, min(page, pages - 1))
+        offset = page * max_rows
+        count = min(max_rows, total - offset)
+    if total == 0:
+        label = 'No rows'
+    elif pages == 1:
+        label = '1 row' if total == 1 else '%d rows' % total
+    else:
+        label = 'Rows %d-%d of %d' % (offset + 1, offset + count, total)
+    return {'page': page, 'pages': pages, 'offset': offset, 'count': count, 'label': label,
+            'first': page > 0, 'previous': page > 0, 'next': page < pages - 1, 'last': page < pages - 1}
+
+
+def page_of_row(row, max_rows):
+    """the page a record's row is on (the record navigator goes to a record on another page)"""
+    return row // max_rows if max_rows > 0 and row >= 0 else 0
+
+
 def cascade_deletes(page, records_by_entity, record, key_names):
     """a page's Delete (author, 2026-12-08: "it should cascade delete the related rows as well"): the driver's record
     and, first, the rows of the parts that follow it as children - an order's lines, and their own children in turn -
@@ -713,6 +754,10 @@ def drop(model, page, entity, display):
     links = proposed_links(model, page['parts'], entity)
     if display != 'detail':        # the same record in another layout is a Detail; a List of one record is not offered
         links = [l for l in links if not (l['how'] == 'same' and page['parts'][l['part']]['display'] == 'detail')]
+    else:                          # another section of a record already on the page, wherever it is (author, 2026-12-08:
+        # "two or more sections of the same entity ... do not need to be consecutive"): that record, not a link to it
+        same = [l for l in links if l['how'] == 'same' and page['parts'][l['part']]['display'] == 'detail']
+        links = same[:1] + [l for l in links if l not in same[:1]]
     follows = None
     if page['parts'] and links:
         l = links[0]
@@ -1415,6 +1460,17 @@ def run_tests():
           part_edit_mode(invoice, 2) == 'form' and part_edit_mode(dict(invoice, parts=[invoice['parts'][0]] + [dict(footer, editable=False)]), 1) == 'form'
           and part_edit_mode(dict(invoice, parts=[dict(invoice['parts'][0], editable=False), footer]), 1) is None)
     check('...and that page passes the check', check_pages(model, {'pages': [invoice]}) == [], check_pages(model, {'pages': [invoice]}))
+    # sections of the same record need not be next to each other (2026-12-08)
+    sec = {'title': 'Sections', 'parts': []}
+    for entity, display in (('Orders', 'list'), ('Customers', 'detail'), ('Order Details', 'list'), ('Customers', 'detail')):
+        drop(model, sec, entity, display)
+    check('a second Customers section after the lines: the same record as the first (part 1), not a link of its own',
+          sec['parts'][3]['follows']['part'] == 1 and sec['parts'][3]['follows']['how'] == 'same', sec['parts'][3]['follows'])
+    inv2 = {'title': 'Invoice', 'parts': []}
+    for entity, display in (('Orders', 'detail'), ('Order Details', 'list'), ('Customers', 'detail'), ('Orders', 'detail')):
+        drop(model, inv2, entity, display)
+    check('...an Invoice footer after the lines and the customer: the header\'s record, an extension of the driver',
+          inv2['parts'][3]['follows']['part'] == 0 and part_extends_driver(inv2, 3), inv2['parts'][3]['follows'])
     key = {'OrderID': 10248}
     ops = save_operations({'entity': 'Orders', 'record': {'OrderDate': '1996-07-04'}, 'key': key, 'checksum': 'c1'}, [],
                           [{'entity': 'Orders', 'record': {'Freight': 33.5}, 'key': key, 'driver': True},
@@ -1442,6 +1498,22 @@ def run_tests():
     check('...an Invoice: the lines, then the order once (its footer is the same record, not deleted twice)',
           [o['entity'] for o in ops] == ['Order Details'] * 3 + ['Orders'], ops)
     check('...no record: nothing', cascade_deletes(page3, by, None, keys) == [])
+    # a List's pages, and its Max rows field (2026-12-08)
+    v = list_page(830, 50, 0)
+    check('830 rows, 50 a page: page 1 shows rows 1-50, Next and Last apply', v['label'] == 'Rows 1-50 of 830' and v['pages'] == 17
+          and v['next'] and v['last'] and not v['previous'] and not v['first'], v)
+    v = list_page(830, 50, 16)
+    check('...the last page: rows 801-830, Previous and First apply', v['label'] == 'Rows 801-830 of 830' and v['count'] == 30
+          and v['previous'] and not v['next'], v)
+    check('...a page past the end is the last page', list_page(830, 50, 99)['page'] == 16)
+    check('...fewer rows than a page: one page, "12 rows", nothing to page', list_page(12, 50, 3) == {'page': 0, 'pages': 1,
+          'offset': 0, 'count': 12, 'label': '12 rows', 'first': False, 'previous': False, 'next': False, 'last': False})
+    check('...Max rows 0: every row on one page', list_page(830, 0, 5)['count'] == 830)
+    check('...no rows / one row', list_page(0, 50, 0)['label'] == 'No rows' and list_page(1, 50, 0)['label'] == '1 row')
+    check('the record navigator\'s row 120, 50 a page: page 3 (index 2)', page_of_row(120, 50) == 2 and page_of_row(5, 0) == 0)
+    check('Max rows: a number (at most 1000), empty is every row, anything else keeps the value before',
+          max_rows_value('25', 50) == 25 and max_rows_value('', 50) == 0 and max_rows_value('abc', 50) == 50
+          and max_rows_value('5000', 50) == 1000 and max_rows_value(' 0 ', 50) == 0)
     # a foreign key shows its parent's name, and takes a name typed over it (2026-12-08)
     products = _rows(db, 'SELECT * FROM Products', ())
     check('a foreign key shows the parent\'s display column (ProductID 11 -> Queso Cabrales)',

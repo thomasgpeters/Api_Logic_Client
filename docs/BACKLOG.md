@@ -317,6 +317,8 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
   different attributes in each): one read and one save operation; the second and third layouts extend the first
   (`features/PAGE_EDITS_FEATURE.md`, *The same entity twice*). Also between pages with the same top entity (a Customer
   with its Orders, then with its Service Requests): the record kept, no read of its own.
+- [ ] **In testing** - Lists page their rows (First / Previous / Next / Last, "Rows 1-50 of 830", a Max rows field)
+  and long text wraps with the row growing (author, 2026-12-08); sections of the same record need not be consecutive.
 - [ ] **In testing** - A foreign key in a List shows its parent's name; a name typed in a grid or the Row Editor finds
   the key (author, 2026-12-08: "the product key in the OrderDetail table, should provide a lookup").
 - [ ] **In testing** - A page's Delete cascades to the related rows (author, 2026-12-08: "it should cascade delete the

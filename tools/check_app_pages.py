@@ -249,9 +249,7 @@ MutableDictionarySetObjectForKey( row, fn BindingString( aRecord, @"Name" ), @"N
 MutableDictionarySetObjectForKey( row, fn ListLookupText( @"{n}", @"RegionId", aRecord ), @"RegionId" )
 MutableArrayAddObject( rows, row )
 next
-TableViewSetData( tableTag, rows )
-TableViewReloadData( tableTag )
-if ( fn ArrayCount( rows ) > 0 ) then TableViewScrollRowToVisible( tableTag, 0 )   // start at the first row
+fn ListPagingSetRows( tableTag, rows )         // a page of them, with First / Previous / Next / Last and Max rows
 end fn
 
 void local fn {n}RecordsToList( records as CFArrayRef )
@@ -269,7 +267,7 @@ end fn
 """
     open(G+f'/{n} Binding.incl','w',newline='').write(src.replace('\n','\r'))
 R=os.path.join(ROOT,'src')+'/'
-COMMON=['Pill Buttons.incl','App Shell.incl','Binding Support.incl','List Lookups.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl','Record Search.incl','App Toolbar.incl','Page Links.incl','Row Editor.incl']
+COMMON=['Pill Buttons.incl','App Shell.incl','Binding Support.incl','List Lookups.incl','List Paging.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl','Record Search.incl','App Toolbar.incl','Page Links.incl','Row Editor.incl']
 # the two editions' runtime, as Edition.incl lists it: the data layer, the shared files, the Settings part, the window
 EDITIONS={
   'Lite':(['Data SQLite.incl','DataObject.glbl','DataObject_Super.incl','DataObject.incl','Data Model.incl','Data Records.incl','Logic Rules.incl','Logic Row.incl','Logic Engine.incl','Page Edits.incl','App Data Lite.incl']+COMMON+['App Settings Database.incl','App Settings.incl'], True),
@@ -340,6 +338,15 @@ for edition,mode,specs in RUNS:
                  'found = fn ListLookupFind( fn DictionaryObjectForKey( edits, @"entity" ), column, typed )' in associations
                  and 'if ( fn PageEditsSetCell( edits, row, column, typed ) )' in associations
                  and 'fn ShellSetStatus( fn DictionaryObjectForKey( found, @"message" ) )' in associations),
+                # a List's pages and Max rows (2026-12-08): rows on a page mapped to the records, the pager's events first
+                ('Lists page: the pager and Max rows handled first; a row on a page is the record\'s row',
+                 'if ( fn ListPagingDoDialog( ev, tag ) ) then exit fn = YES' in pages
+                 and pages.index('fn ListPagingDoDialog( ev, tag )') < pages.index('fn AppPartRowsClicked( pageIndex, tag')
+                 and 'row = fn ListPagingRecordRow( tag, fn TableViewSelectedRow( tag ) )' in pages
+                 and 'fn ShellSelectRow( fn AppPageTable( gShellCurrentPage ), fn ListPagingTableRow( fn AppPageTable( gShellCurrentPage ), row ) )' in pages),
+                ('...in the parts\' grids too: a row chosen, a cell typed, a row added, deleted, double-clicked',
+                 associations.count('fn ListPagingRecordRow(') == 4 and 'fn ShellSelectRow( table, fn ListPagingTableRow( table, row ) )' in associations
+                 and associations.count('if ( fn ListPagingSelecting ) then exit fn = YES') == 1),
                 ('...done: "Deleted.", the Form starts over; refused: "The record was not deleted."',
                  'fn ShellSetStatus( @"Deleted." )' in pages and '@"The record was not deleted.", message' in pages),
                 # a page with the same top entity as the page left (Customer with Orders -> Customer with Service Requests)

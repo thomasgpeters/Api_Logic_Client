@@ -336,6 +336,27 @@ Before: S-34's Order Entry page; Order Details editable.
 5. Type a product's number (e.g. 72). -> The cell shows Mozzarella di Giovanni.
 6. Double-click a line (with nothing pending). -> The Row Editor's Product field shows the name; type "chai", Save -> the line's product is Chai.
 
+### S-40 A List a page at a time, with Max rows
+Purpose: Lists page their rows; Max rows sets how many (author, 2026-12-08).
+Before: a generated app with a page of more than 50 records (Northwind Orders: 830).
+1. Open Orders. -> Under the List: "Rows 1-50 of 830", Max rows 50, Next and Last on, First and Previous dimmed.
+2. Next; Last; Previous; First. -> "Rows 51-100 of 830"; "Rows 801-830 of 830"; "Rows 751-800 of 830"; "Rows 1-50 of 830".
+3. Type 20 in Max rows, Return. -> "Rows 1-20 of 830"; quit and reopen the app: still 20.
+4. Empty Max rows, Return. -> "830 rows": every row, the pager dimmed.
+5. Max rows 50; the record navigator's Last (page foot). -> The List turns to its last page, the last order selected.
+6. Search for a customer with 12 orders. -> "12 rows".
+7. On Order Entry, an order's lines grid with more lines than Max rows: page it, type over a cell on page 2, Save. -> The right line is saved.
+
+### S-41 Long text wraps in a List
+Purpose: A text column's long text wraps and its row grows (author, 2026-12-08).
+1. Open a page whose List has a long text column (Customers' Address, or Categories' Description). -> Long values wrap onto two or more lines, the row taller; short rows stay one line; numbers and dates are not wrapped.
+2. Widen the column. -> The text re-wraps, the rows get shorter.
+
+### S-42 Sections of the same record apart on a page
+Purpose: Two Details of the same entity need not be next to each other (author, 2026-12-08).
+1. In Pages, a page: Orders (Detail), Order Details (List), Customers (Detail), Orders (Detail) again. -> The last Orders follows the first by "the same record" (Page Details), not a relationship.
+2. Generate App; on the page change a field in each Orders section, Save. -> One save of the order, with both fields.
+
 ### S-37 Two pages with the same top entity keep the record
 Purpose: Going between pages whose first entity is the same keeps the record (author, 2026-12-08: "a page that shows Customer with orders, and the other Page shows same Customer with Service Requests").
 Before: A Professional project with two pages whose driver is Customer (one with its Orders, one with another child list).

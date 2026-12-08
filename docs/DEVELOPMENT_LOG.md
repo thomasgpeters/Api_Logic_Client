@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - Lists page with Max rows; long text wraps; sections apart (branch `claude/page-designer`)
+
+- Author: "larger text in a column ... should not truncate ... expanding the height of each row. We should be able to
+  page longer lists" - "enable paging, exposes a field called max rows" - "two or more sections of the same entity ...
+  do not need to be consecutive on the page".
+- New runtime `List Paging.incl`; every List XIB has a foot with the pager and Max rows (list + 4 ... + 7); the
+  bindings give their rows to `ListPagingSetRows`; every table row -> record mapping goes through it. Text columns wrap
+  (automatic row heights, the cell's text field pinned by constraints). A Detail dropped where a Detail of its entity
+  already is, anywhere on the page, is proposed as another section of that record (`drop` / `PagesDrop`).
+  Reference: `pages_reference.py` (`list_page`, `page_of_row`, `max_rows_value`, sections apart). Docs: `LIST_PAGING_FEATURE.md`.
+- Discovered: FB's documentation has no example of answering `_tableViewHeightOfRow`; NSTableView's automatic row
+  heights are in the toolbox and the XIB format, so wrapping uses them.
+
 ## 2026-12-08 - A foreign key in a List shows its parent's name (branch `claude/page-designer`)
 
 - Author: "related Foreign key references should some-how display a value from the related record ... the product key
