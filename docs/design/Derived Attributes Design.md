@@ -7,6 +7,24 @@ A derived attribute is one a rule computes: a formula (`Amount = Quantity * Unit
 count, a copy. Today every one must be a column in the database: the rules engine refuses a rule on any other name
 when the rules are activated (`LogicActivate`; the scenario "unknown attribute is refused at activation").
 
+## Built: derived attributes are read-only (2026-12-08)
+
+Author, 2026-12-08: "properties with derived values should be read only in the form and columns with derived values
+in the grid also." Built before the stored / in-memory choice below, and independent of it:
+
+- `src/AppBuilder/Derived Attributes.incl` marks the model (`"derived": YES` on each attribute) from the Studio's rules
+  (`Rules.json`: formula, sum, count, copy switched on) and, for an ALS project, its logic read as text, never run
+  (`Rule.sum|count|formula|copy( derive=[models.]Entity.attr`; docstrings and `#` comments taken out first). The logic
+  is kept as `<project>/ALS Model/logic.py` when the ALS project is opened (`ALS Project.incl`; from GitHub only
+  `declare_logic.py`); an older project reads it once from a local `alsSource`. Marked on open and on every Generate.
+- `Type Mapping.incl`: a derived attribute's control is Read-only text (Hidden stays Hidden).
+- `XIB Generator.incl`: Model.json's field carries `"derived"`; an editable grid's read-only columns include it, and so
+  does the Row Editor (the same list).
+- Runtime: `Page Edits.incl` `PageEditsIsDerived`; a page's Save (`PageEditsAttributes`) and a Professional save
+  (`AppDataAttributes`) leave it out - the rules compute it.
+- Reference and test: `tools/derived_reference.py --test` (also on ALS's own sample projects: 12 projects, 58 derived
+  attributes; Northwind's Order.AmountTotal, OrderDetail.Amount, Customer.Balance).
+
 ## The choice, per derived attribute
 
 | | Stored | In memory |

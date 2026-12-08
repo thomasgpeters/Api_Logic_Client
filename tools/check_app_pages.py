@@ -63,12 +63,14 @@ def entity_specs():
 def designed_specs():
     entry=finish({'title':'Order Entry','icon':'doc.text','entity':'Order','search':SEARCH,'tiles':'','tilesList':'','splitList':'','splitForm':'',
         'associations':'@{ @"part":@"1", @"entity":@"Customer", @"from":@"0", @"how":@"parent", @"fks":@[ @"CustomerId" ], @"parentKeys":@[ @"Id" ], @"form":@"1", @"list":@"1", @"edit":@"form", @"readOnly":@[  ] }, '
-                    '@{ @"part":@"2", @"entity":@"Order", @"from":@"0", @"how":@"all", @"fks":@[], @"parentKeys":@[], @"form":@"", @"list":@"1", @"edit":@"grid", @"readOnly":@[ @"Id" ] }',
-        'parts':[part('Order','_orderEntryOrderView','',0),part('Customer','_orderEntryCustomerView','_orderEntryCustomerListTable',1),part('Order','','_orderEntryOrder2ListTable',2,'1','grid','_orderEntryOrder2ListRows')],
+                    '@{ @"part":@"2", @"entity":@"Order", @"from":@"0", @"how":@"all", @"fks":@[], @"parentKeys":@[], @"form":@"", @"list":@"1", @"edit":@"grid", @"readOnly":@[ @"Id" ] }, '
+                    '@{ @"part":@"3", @"entity":@"Order", @"from":@"0", @"how":@"same", @"fks":@[], @"parentKeys":@[], @"form":@"1", @"list":@"", @"edit":@"form", @"readOnly":@[  ], @"extends":@"1" }',
+        'parts':[part('Order','_orderEntryOrderView','',0),part('Customer','_orderEntryCustomerView','_orderEntryCustomerListTable',1),part('Order','','_orderEntryOrder2ListTable',2,'1','grid','_orderEntryOrder2ListRows'),part('Order','_orderEntryOrder3View','',3)],
         'cards':[card('form','orderEntryOrder','Order Entry - Order Form','Orders Details',TOP_MASK),
                  card('list','orderEntryCustomer','Order Entry - Customer List','Customers List',LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin'),
                  card('form','orderEntryCustomer','Order Entry - Customer Form','Customers Details','NSViewWidthSizable + NSViewMinYMargin + NSViewMaxYMargin'),
-                 card('list','orderEntryOrder2','Order Entry - Order 2 List','Orders List',LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin')]})
+                 card('list','orderEntryOrder2','Order Entry - Order 2 List','Orders List',LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin'),
+                 card('form','orderEntryOrder3','Order Entry - Order 3 Form','Orders Details','NSViewWidthSizable + NSViewMinYMargin + NSViewMaxYMargin')]})
     cust=finish({'title':'Customers','icon':'person.2','entity':'Customer','search':SEARCH,'associations':'','tiles':tiles(1),'tilesList':'_customersCustomerList',
         'splitList':'_customersCustomerList','splitForm':'_customersCustomerView','parts':[part('Customer','_customersCustomerView','_customersCustomerListTable',0,'','')],
         'cards':[card('list','customersCustomer','Customers - Customer List','Customers List',LIST_MASK),card('form','customersCustomer','Customers - Customer Form','Customers Details',BOTTOM_MASK)]})
@@ -180,7 +182,7 @@ for k,r in enumerate(res):
     tags+=f'_{p}View = {100+k*100}\r_{p}Name = {101+k*100}\r_{p}Since = {102+k*100}\r_{p}List = {20010+k*10}\r_{p}ListScroll = {20011+k*10}\r_{p}ListTable = {20012+k*10}\r_{p}ViewHeight = 300\r'
 # a page part (Page Parts.incl, XIB Generator.incl XibGeneratePart): its own constants, the binding given its tags
 # the page parts (Page Parts.incl, XIB Generator.incl XibGeneratePart): their own constants, the binding given their tags
-for p,base in (('orderEntryOrder',10000),('orderEntryCustomer',10100),('orderEntryOrder2',10200),('customersCustomer',10300)):
+for p,base in (('orderEntryOrder',10000),('orderEntryCustomer',10100),('orderEntryOrder2',10200),('customersCustomer',10300),('orderEntryOrder3',10400)):
     tags+=f'\r// a page part\r_{p}View = {base}\r_{p}ViewHeight = 200\r_{p}List = {base+20000}\r_{p}ListScroll = {base+20001}\r_{p}ListTable = {base+20002}\r'
 tags+='_orderEntryOrder2ListRows = 30203\r'                 # an edited grid's + and - (PD-5)
 open(G+'/Model Tags.incl','w',newline='').write('/*\r *   Model Tags.incl - every view and control tag (as XIB Generator.incl writes it)\r */\r'+tags)
@@ -317,7 +319,15 @@ for edition,mode,specs in RUNS:
                 ('a read-only driver\'s Form is shown, not edited','if ( pageIndex == 1 ) then fn BindingFormSetEditable( _customersCustomerView, NO )' in associations),
                 ('a read-only driver has no New, Save or Delete','if ( pageIndex == 1 ) then editable = NO' in pages and 'if ( pageIndex == 0 ) then editable = NO' not in pages),
                 ('Save sends every change in one transaction','fn AppDataSaveAll( fn PageEditsOperations( header, grids, forms ) )' in pages and 'case _appDataSaveAll' in pages),
-                ('a cell typed over, a row double-clicked','_tableViewCellTextDidEndEditing' in pages and '_tableViewDoubleAction' in pages)]
+                ('a cell typed over, a row double-clicked','_tableViewCellTextDidEndEditing' in pages and '_tableViewDoubleAction' in pages),
+                # the same record in another layout (an Invoice footer, 2026-12-08): no read of its own, saved in the driver's operation
+                ('the Order twice: its records asked for once (the driver\'s)','if ( fn ArrayContainsObject( asked, entity ) == NO )' in associations and 'MutableArrayAddObject( asked, driverEntity )' in associations),
+                ('...the footer\'s Form goes with the driver\'s key, marked driver','@"driver":@YES' in associations and 'if ( driverKeys != NULL ) then MutableDictionarySetObjectForKey( form, driverKeys, @"key" )' in associations),
+                ('...a footer changed saves the record, once','if ( gAppPageKeys == NULL || fn AppPageFormChanged || extensionChanged )' in pages),
+                # a page with the same top entity as the page left (Customer with Orders -> Customer with Service Requests)
+                ('a page with the same top entity keeps the record, from the records read, no read of its own',
+                 'sameRecord = fn StringIsEqual( entity, gAppPageLastEntity )' in pages and 'fn AppPageChooseRow( cached, NULL )' in pages
+                 and pages.index('if ( sameRecord )\nfn AppPageFilterShown') < pages.index('else\nfn AppDataList( entity )\nend if\nfn AppPartsRequest( pageIndex, entity )'))]
         for what,ok in checks:
             print(('PASS' if ok else 'FAIL')+'  PD-5: '+what)
             if not ok: failed+=1

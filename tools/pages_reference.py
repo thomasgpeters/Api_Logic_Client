@@ -184,8 +184,8 @@ def proposed_links(model, parts, entity):
     for index, part in enumerate(parts):
         other = part['entity']
         if other == entity:
-            if part['display'] in LISTS:
-                add(index, other, 'same', None, [], [])
+            if part['display'] in LISTS or part['display'] == 'detail':
+                add(index, other, 'same', None, [], [])  # a List's row; a Detail's record in another layout (2026-12-08)
             continue                                   # a self-relationship (an employee's manager): later
         for rel in rels:
             if rel['resource'] == other:
@@ -356,7 +356,7 @@ def check_pages(model, pages):
                     if a not in attr_names:
                         problems.append(f'{at}: {entity} has no attribute {a!r}')
                 for k in model[entity]['keys']:
-                    if k not in chosen:
+                    if k not in chosen and not part_extends_driver(page, i):   # an extension shows the driver's record
                         problems.append(f'{at}: its key {k!r} is left out (a part always shows its key)')
             if page.get('title'):
                 name = part_name(page, i)
@@ -493,9 +493,32 @@ def part_editable(page, index):
     return editable and part.get('display') in EDITABLE_DISPLAYS
 
 
+def part_extends_driver(page, index):
+    """does the part extend the driver - the same entity's record in another layout (author, 2026-12-08: an Invoice
+    header and an invoice footer, different attributes in each; "they should be considered one entity, but separate UI
+    layouts ... The second and third layouts are extensions of the first")? A Detail of the driver's entity that follows
+    the driver by 'same', directly or through another extension. It is edited when the driver is, and its changes go
+    in the driver's one operation; it reads nothing of its own (the driver's record)."""
+    parts = page.get('parts', [])
+    seen = set()
+    while 0 < index < len(parts) and index not in seen:
+        seen.add(index)
+        part = parts[index]
+        follows = part.get('follows')
+        if part.get('entity') != parts[0].get('entity') or part.get('display') != 'detail':
+            return False
+        if not isinstance(follows, dict) or follows.get('how') != 'same' or not isinstance(follows.get('part'), int):
+            return False
+        index = follows['part']
+    return index == 0 and len(parts) > 0 and len(seen) > 0
+
+
 def part_edit_mode(page, index):
     """what of an editable part is edited: 'form' (a Detail; the driver's Form - its List is the navigator), 'grid' (a
-    List, or a List with detail that follows: its rows, the Form showing the row chosen), None (read-only)"""
+    List, or a List with detail that follows: its rows, the Form showing the row chosen), None (read-only). An extension
+    of the driver is edited in its Form when the driver is editable, whatever it says itself."""
+    if part_extends_driver(page, index):
+        return 'form' if part_editable(page, 0) else None
     if not part_editable(page, index):
         return None
     display = page['parts'][index].get('display')
@@ -556,9 +579,21 @@ def save_operations(header, parts_edits, forms=()):
     new: {'entity', 'record', 'key' (None: new), 'checksum'}), then the Forms of the other editable parts that have a
     change (an order's customer: the same shape), then each editable grid's rows - the changed and new ones as upserts,
     the deleted ones as deletes. Read-only parts send nothing. The same list runs in one transaction in Lite and on
-    the server."""
+    the server.
+    One record, one operation (author, 2026-12-08): a Form of an extension of the driver ('driver': True) goes into the
+    header's operation - a new record's too; a Form whose entity and key are an earlier upsert's goes into that one. Its
+    attributes are added to that operation's (each layout reads back only its own fields), so the record is written once,
+    with its S_CheckSum once."""
     ops = []
-    for form in ([header] if header is not None else []) + list(forms):
+    for n, form in enumerate(([header] if header is not None else []) + list(forms)):
+        target = None
+        if header is not None and n > 0 and form.get('driver'):
+            target = ops[0]
+        elif form.get('key') is not None:
+            target = next((o for o in ops if o['entity'] == form['entity'] and o['key'] == form['key']), None)
+        if target is not None:
+            target['attributes'].update(form['record'])
+            continue
         ops.append({'entity': form['entity'], 'op': 'upsert', 'key': form.get('key'), 'attributes': dict(form['record'])})
         if form.get('checksum') is not None:
             ops[-1]['checksum'] = form['checksum']
@@ -600,6 +635,8 @@ def resolve_link(db, link, record, receiver):
 def drop(model, page, entity, display):
     """What the designer does on a drop: the part added with the proposed link (or none)."""
     links = proposed_links(model, page['parts'], entity)
+    if display != 'detail':        # the same record in another layout is a Detail; a List of one record is not offered
+        links = [l for l in links if not (l['how'] == 'same' and page['parts'][l['part']]['display'] == 'detail')]
     follows = None
     if page['parts'] and links:
         l = links[0]
@@ -1280,6 +1317,44 @@ def run_tests():
     ops = save_operations(None, [e], [{'entity': 'Customers', 'record': {'Phone': '030-0074321'}, 'key': {'CustomerID': 'VINET'}}])
     check('a read-only driver sends nothing; an editable Detail\'s Form goes before the grids\' rows',
           [(o['op'], o['entity']) for o in ops][:2] == [('upsert', 'Customers'), ('upsert', 'Order Details')] and len(ops) == 4, ops)
+    # the same entity twice (author, 2026-12-08): an Invoice header and footer, one record, one operation
+    inv = {'title': 'Invoice', 'icon': None, 'parts': []}
+    drop(model, inv, 'Orders', 'detail')
+    drop(model, inv, 'Orders', 'detail')
+    check('Orders dropped twice as Details: the second follows the first by same (the same record, another layout)',
+          inv['parts'][1]['follows'] is not None and inv['parts'][1]['follows']['how'] == 'same'
+          and inv['parts'][1]['follows']['part'] == 0, inv['parts'][1])
+    footer = {'entity': 'Orders', 'display': 'detail', 'attributes': ['Freight', 'ShipVia'],
+              'follows': {'part': 0, 'how': 'same', 'fks': [], 'parentKeys': []}}
+    note = dict(footer, attributes=['ShipName'], follows={'part': 2, 'how': 'same', 'fks': [], 'parentKeys': []})
+    invoice = {'title': 'Invoice', 'parts': [{'entity': 'Orders', 'display': 'detail', 'attributes': ['OrderID', 'OrderDate', 'CustomerID'],
+               'follows': None}, lines['parts'][1], footer, note]}
+    check('an Invoice footer (the driver\'s entity, a Detail following it by same) extends the driver; through another too',
+          part_extends_driver(invoice, 2) and part_extends_driver(invoice, 3) and not part_extends_driver(invoice, 1)
+          and not part_extends_driver(invoice, 0), [part_extends_driver(invoice, i) for i in range(4)])
+    check('...a Customers Detail or a List of the same entity does not',
+          not part_extends_driver(dict(invoice, parts=invoice['parts'][:2] + [cust]), 2)
+          and not part_extends_driver(dict(invoice, parts=invoice['parts'][:2] + [dict(footer, display='list')]), 2))
+    check('...it is edited in its Form when the driver is, whatever it says itself; read-only when the driver is',
+          part_edit_mode(invoice, 2) == 'form' and part_edit_mode(dict(invoice, parts=[invoice['parts'][0]] + [dict(footer, editable=False)]), 1) == 'form'
+          and part_edit_mode(dict(invoice, parts=[dict(invoice['parts'][0], editable=False), footer]), 1) is None)
+    check('...and that page passes the check', check_pages(model, {'pages': [invoice]}) == [], check_pages(model, {'pages': [invoice]}))
+    key = {'OrderID': 10248}
+    ops = save_operations({'entity': 'Orders', 'record': {'OrderDate': '1996-07-04'}, 'key': key, 'checksum': 'c1'}, [],
+                          [{'entity': 'Orders', 'record': {'Freight': 33.5}, 'key': key, 'driver': True},
+                           {'entity': 'Orders', 'record': {'ShipName': 'Vins'}, 'key': key, 'driver': True}])
+    check('a Save: the header and its footers are one operation, every layout\'s fields in it, the checksum once',
+          len(ops) == 1 and ops[0]['attributes'] == {'OrderDate': '1996-07-04', 'Freight': 33.5, 'ShipName': 'Vins'}
+          and ops[0]['checksum'] == 'c1', ops)
+    ops = save_operations({'entity': 'Orders', 'record': {'CustomerID': 'VINET'}, 'key': None}, [],
+                          [{'entity': 'Orders', 'record': {'Freight': 9}, 'key': None, 'driver': True}])
+    check('...a new invoice too: one insert with the footer\'s fields', len(ops) == 1 and ops[0]['key'] is None
+          and ops[0]['attributes'] == {'CustomerID': 'VINET', 'Freight': 9}, ops)
+    ops = save_operations(None, [], [{'entity': 'Customers', 'record': {'Phone': '1'}, 'key': {'CustomerID': 'VINET'}},
+                                     {'entity': 'Customers', 'record': {'Fax': '2'}, 'key': {'CustomerID': 'VINET'}},
+                                     {'entity': 'Customers', 'record': {'Fax': '3'}, 'key': {'CustomerID': 'ALFKI'}}])
+    check('two Forms of the same record (entity and key) are one operation; another record its own',
+          len(ops) == 2 and ops[0]['attributes'] == {'Phone': '1', 'Fax': '2'}, ops)
     e2 = edits_new('Order Details', [], ['OrderID', 'ProductID'])
     check('a new order (no key yet) cannot give its key: none without the header\'s operation',
           add_row(e2, 'children', ['OrderID'], ['OrderID'], {'CustomerID': 'VINET'}) is None)

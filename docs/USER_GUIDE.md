@@ -213,6 +213,19 @@ What each control does:
 - **Hidden** leaves the attribute off the Form and the List. It stays in the database, and a save
   leaves its value as it was.
 
+**Derived attributes are read-only.** An attribute a rule computes (a formula, sum, count or copy) is shown as
+Read-only text on the Form, as a column you cannot type in on an editable grid and in the row editor, and it is never
+sent on a Save: the rules compute it. App Builder finds them in the project's rules (the Rules page, `Rules.json`) and,
+for an API Logic Server project, in its logic (`logic/declare_logic.py` and `logic/logic_discovery/`, read as text and
+kept as `<project>/ALS Model/logic.py`). A project made from a GitHub or Git address before this was added: open the
+ALS project again to read its logic; a local folder is read on its own the next time the project opens. Hidden stays
+hidden.
+
+**The order of the attributes** is the order of the Form's fields, the List's columns and a tile's lines (the tile's
+title is the first attribute shown). Drag a row in the attribute table to move it, or right-click it: **Move Up**,
+**Move Down**, **Move to Top**, **Move to Bottom**, **Reset to the Model's Order**. The order is saved in `Design.json`
+and used on the next Generate.
+
 Dates are stored as `1996-07-04`, times as `14:30:00`, and dates with times as
 `1996-07-04 14:30:00`: the forms SQLite's date and time functions read.
 
@@ -845,7 +858,11 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   to bottom (a Detail its own height, the Lists sharing the rest); its first entity drives the page (the navigator, the
   search, New, Save and Delete), and the parts that follow it show its children, its parent or the same record, filled
   again as you move from record to record; a row chosen in a following part's List fills the parts that follow that
-  one. Not yet: links between pages (Go to, Back), a link through a join table, Save on a part other than the first.
+  one. The page's own entity placed again as a Detail (an Invoice header and an invoice footer, different
+  attributes in each) is the same record in another layout: it moves with the first, is edited with it, and Save
+  writes the record once with the fields of every layout. Going from one page to another with the same first entity
+  (a Customer with its Orders, then the Customer with its Service Requests) keeps the record: the second page opens
+  on the same Customer, without reading the customers again. Not yet: links between pages (Go to, Back), a link through a join table, Save on a part other than the first.
   A Professional project with no pages yet gets a page per entity, as a Lite app does. Pages with a problem in the
   designer are left out, and you are told.
   The Pages view lists the pages on the left; the rest is a white canvas where each page is a card, the same pages

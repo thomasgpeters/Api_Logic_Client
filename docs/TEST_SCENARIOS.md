@@ -307,6 +307,25 @@ Before: S-34's Order Entry page. For Professional, App Builder's extension insta
 10. Professional without the extension installed (remove api/api_discovery/imagery_save_all.py, restart). -> Save still works, one request after another; a refusal says how many changes were saved before it and suggests installing the extension.
 11. Lite: the same steps 2-7 on a Lite project with the page designed. -> One SQLite transaction: a refused Save leaves the database as it was.
 
+### S-36 The same entity twice: an Invoice header and footer
+Purpose: Two layouts of one record are read once and saved in one operation (author, 2026-12-08: "they should be considered one entity, but separate UI layouts").
+Before: A Professional project; a page Invoice whose driver is Order (Detail: OrderDate, CustomerId, ...).
+1. Add Entity... Order again as a Detail, with Freight, ShipVia, ShipName only. -> It follows the Order "the same record"; the key need not be among its attributes; the check is clean.
+2. Generate App, build, run; Invoice. -> The footer shows the same order as the header, moving with the navigator. The server's log: one list request for Order, none for the footer.
+3. Change the header's OrderDate and the footer's Freight, Save. -> One update of the order with both fields (server log: one request, or one operation in save-all); no "changed by another user" refusal. Refresh: both changes kept.
+4. Change only the footer's Freight, Save. -> The order is saved (the footer's change alone is enough).
+5. New, fill in the header and the footer, Save. -> One new order with the fields of both layouts.
+6. Make the Order part read-only in the designer, Generate, run. -> The footer is read-only too.
+
+### S-37 Two pages with the same top entity keep the record
+Purpose: Going between pages whose first entity is the same keeps the record (author, 2026-12-08: "a page that shows Customer with orders, and the other Page shows same Customer with Service Requests").
+Before: A Professional project with two pages whose driver is Customer (one with its Orders, one with another child list).
+1. Generate App, build, run; the first page; move to the third customer. -> Its orders.
+2. Click the second page in the navigation bar. -> The same (third) customer, with its other child records; the server's log: no customer list request, one for the child entity.
+3. Back to the first page. -> Still the third customer.
+4. Go to a page with another entity, then to a Customer page. -> It starts on the first customer (the last page's entity was not Customer).
+5. On a Customer page, New, then go to the other Customer page. -> It starts on the first customer (nothing saved to keep).
+
 ## A. Studio for FB: first launch and licence
 
 ### A-01 Build and launch the Studio
@@ -438,6 +457,22 @@ Purpose: Radio buttons and Dropdowns from a value list.
 Purpose: The Form's columns and the entity's icon.
 1. Choose "Form: 2 columns" for an entity, then Generate XIBs. -> The entity's Form has its fields in two columns.
 2. Choose an icon in the Icon popup. -> The preview beside it shows the symbol; the generated app's navigation button uses it.
+
+### C-05 The attributes' order
+Purpose: The Form, the List and the tiles follow the designer's order.
+1. Drag an attribute's row to another place in the table. -> It stays where it was dropped.
+2. Right-click another row, Move to Top. -> It is first.
+3. Close the project and open it again. -> The order is kept (Design.json).
+4. Generate App and open the entity's page. -> The Form's fields, the List's columns and the tiles' lines are in that order; a tile's title is the first attribute shown.
+5. Right-click a row, Reset to the Model's Order. -> The database's order is back.
+
+### C-06 Derived attributes are read-only
+Purpose: A value a rule computes cannot be typed over, and is not sent on a save.
+Before: Northwind with its rules (Rules page, or an ALS project with its logic), Order.AmountTotal and Order Detail.Amount derived.
+1. Click Order. -> AmountTotal's Form Control is Read-only text.
+2. Generate App, open an Order. -> AmountTotal shows but cannot be edited.
+3. On a page with an editable Order Detail grid, click into Amount. -> The cell does not edit; Quantity does. The row editor (double-click) shows Amount read-only.
+4. Change a Quantity, Save. -> The Order's AmountTotal and the row's Amount are the rules' values, not the old ones.
 
 ## D. Studio for FB: project settings
 

@@ -308,9 +308,15 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       `App Associations.incl` (author: "there is no _Association.incl file in the project").
 - [ ] **In testing** - The page action bar (author, 2026-12-08): New, Delete, Refresh, Cancel Changes and Save at the
   top of every page, one element of the app shell whatever the page holds (`App Shell.incl`, `features/APP_SHELL_FEATURE.md`).
-- [ ] **Next** - Derived attributes read-only (author, 2026-12-08: "properties with derived values should be read only
+- [ ] **In testing** - Derived attributes read-only (author, 2026-12-08: "properties with derived values should be read only
   in the form and columns with derived values in the grid also"): from Rules.json and the ALS project's logic
-  (`Rule.sum/count/formula/copy(derive=...)`); not sent on Save.
+  (`Rule.sum/count/formula/copy(derive=...)`); not sent on Save (`Derived Attributes.incl`, `tools/derived_reference.py`).
+- [ ] **In testing** - The attributes' order (author, 2026-12-08: "we need to be able to reorder the attributes, so the
+  forms, tiles, and grids follow that order when generated"): drag or right-click in the attribute table, kept in Design.json.
+- [ ] **In testing** - The same entity twice on a page, one record (author, 2026-12-08: an Invoice header and an invoice footer,
+  different attributes in each): one read and one save operation; the second and third layouts extend the first
+  (`features/PAGE_EDITS_FEATURE.md`, *The same entity twice*). Also between pages with the same top entity (a Customer
+  with its Orders, then with its Service Requests): the record kept, no read of its own.
 - [ ] **In testing** - PD-5: add, change and delete records in an associated part (author, 2026-12-06: "We'll need to be
       able to add OrderDetail records"; 2026-12-07: a page's parts each editable or read-only, the editable ones saved
       in one transaction). Built on `claude/page-designer`: the designer's checkbox, Page Edits.incl, Row Editor.incl,
