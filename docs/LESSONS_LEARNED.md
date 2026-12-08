@@ -290,3 +290,7 @@ log before reading the code again.
 27. **"Redefined variable ... BOOL yes"** (2026-12-08, Page Parts.incl, the Studio would not translate). FB names are
     not case-sensitive: a local `yes` is FB's constant `YES`. fblint's keyword list (the headers' *Key Words*) has no
     constants, so it passed. **Guard:** fblint also refuses `yes`, `no`, `true`, `false`, `null`, `nil` as names.
+28. **"Unknown function ... AppPageRefresh"** (2026-12-08, the generated App Pages.incl). A new branch of AppDataDone
+    called AppPageRefresh, generated further down the same file: FB needs definition before use, and fblint only
+    checked that a function exists somewhere. **Guard:** fblint reports a local fn called above its definition in the
+    same file (no `def fn` prototype before the call); `check_app_pages.py` runs it on the generated files.

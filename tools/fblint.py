@@ -382,6 +382,38 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
                     report(no, f'{n} is in the headers but not in the author\'s FutureBasic: {NEWER_THAN_FB[n.lower()]}')
     for no, msg in uncast_mutable(text):
         report(no, msg)
+    # definition before use, within the file: a local fn called on a line before its own definition, with no
+    # prototype (def fn) before the call ("Unknown function ... AppPageRefresh", App Pages.incl, 2026-12-08)
+    defined, protos = {}, {}
+    stripped_lines, in_block, in_c = [], False, False
+    for l in text.split('\n'):
+        if re.match(r'\s*BeginC', l): in_c = True
+        if in_c:
+            if re.match(r'\s*EndC', l): in_c = False
+            stripped_lines.append(''); continue
+        out = ''
+        while l:
+            if in_block:
+                k = l.find('*/')
+                if k < 0: l = ''
+                else: in_block, l = False, l[k + 2:]
+            else:
+                code = strip_strings_and_comments(l)
+                k = code.find('/*')
+                if k < 0: out += code; l = ''
+                else: out += code[:k]; in_block = True; l = l[l.find('/*') + 2:]
+        stripped_lines.append(out)
+    for i, l in enumerate(stripped_lines, 1):
+        dm = re.match(r'\s*(?:\w+\s+)?local\s+fn\s+(\w+)', l)
+        if dm: defined.setdefault(dm.group(1).lower(), i)
+        pm = re.match(r'\s*(?:\w+\s+)?def\s+fn\s+(\w+)', l)
+        if pm: protos.setdefault(pm.group(1).lower(), i)
+    for i, l in enumerate(stripped_lines, 1):
+        if re.match(r'\s*(?:\w+\s+)?(?:local|def)\s+fn\b', l): continue
+        for cm in re.finditer(r'(?<![@\w])fn\s+(\w+)', l):
+            name = cm.group(1).lower()
+            if name in defined and i < defined[name] and not ( name in protos and protos[name] < i ):
+                report(i, f'fn {cm.group(1)} is called before its definition (line {defined[name]}) - FB: "Unknown function"; move the definition up')
     return problems
 
 
