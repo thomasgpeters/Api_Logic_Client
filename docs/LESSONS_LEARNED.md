@@ -287,3 +287,6 @@ log before reading the code again.
     added to the session, the rules at the commit) - the same mechanism as our endpoint, found after it was built.
     **Guard:** before an ALS extension, search the installed `api_logic_server_cli/prototypes/` (nw, basic_demo) for
     the idea, and say in the feature doc what the sample does and what ours adds.
+27. **"Redefined variable ... BOOL yes"** (2026-12-08, Page Parts.incl, the Studio would not translate). FB names are
+    not case-sensitive: a local `yes` is FB's constant `YES`. fblint's keyword list (the headers' *Key Words*) has no
+    constants, so it passed. **Guard:** fblint also refuses `yes`, `no`, `true`, `false`, `null`, `nil` as names.
