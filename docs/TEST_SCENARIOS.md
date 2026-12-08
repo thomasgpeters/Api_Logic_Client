@@ -375,6 +375,27 @@ Before: S-43's page.
 4. Remove the Order Details part. -> The paragraph is now "After Orders" (the foot of the page).
 5. Generate App, build, run. -> The label above the order, bold in the title's colour; the paragraph at the foot, wrapped to the window's width, both lines; the parts share the rest of the height.
 
+### S-45 Generate a Lite web app
+Purpose: The same project as a web app, Lite (author, 2026-12-08: "a simple web application with the same capabilities as ... a desktop").
+Before: A Lite project from a SQLite database (Northwind); nginx installed (Homebrew).
+1. Generate > Generate Lite Web App (shift-command-G). -> The progress sheet ticks every step and says Generated; <project>/WebApp/ holds Northwind.fbeproj, Pages.incl, Web Pages.json, Model.json, nginx.conf.
+2. Open WebApp/Northwind.fbeproj in FutureBasic and build it. -> The Build Log ends without errors; the server window says it is serving.
+3. In Terminal, in WebApp/: nginx -c nginx.conf -p . ; open http://localhost:8088. -> The app's title, a button per table, the theme menu, the first table's page: search, the List, the Form.
+4. Click a row. -> Its fields in the Form. Change one, Save. -> "Saved."; the List shows the change.
+5. Save a change a rule refuses (e.g. a negative quantity, if the rules say so). -> The rule's message in red; nothing saved.
+6. New, fill the fields, Save. -> "Added."; the row in the List. Delete, then Delete again ("Delete - Sure?"). -> "Deleted."
+7. Type in the search field. -> Only the rows with that text. Change the theme to Dark. -> The page follows.
+
+### S-46 Generate a Professional web app
+Purpose: The pages designed, on the web, with the data through the API Logic Server.
+Before: A Professional project with S-43 / S-44's page (Orders, Customers, Order Details, Products; a header, a footer, a label, a paragraph); its API Logic Server running.
+1. Generate > Generate Professional Web App; build WebApp/<project>.fbeproj; start nginx; open the site. -> With security on: a Sign In card first. Sign in with a wrong password -> "The user name or password is not right."; with the right one -> the pages.
+2. The Order Entry page. -> The label at the top; the order's card titled by its header; the record navigator "1 of N"; the customer, the lines and the first line's product under it; the footer under the lines; the paragraph at the foot.
+3. Next. -> The next order, its customer and lines. Click a line. -> Its product.
+4. In the lines, New, fill a product and quantity, Save. -> "Added."; the line has the order's key; the order's total (a rule on the server) changes when the page is read again.
+5. Stop the server's token (wait for it to end, or restart ALS with a new key) and click Next. -> The Sign In card again.
+6. A second browser changes the same order first; Save in the first. -> The server's message ("row altered by another user"); nothing overwritten.
+
 ### S-37 Two pages with the same top entity keep the record
 Purpose: Going between pages whose first entity is the same keeps the record (author, 2026-12-08: "a page that shows Customer with orders, and the other Page shows same Customer with Service Requests").
 Before: A Professional project with two pages whose driver is Customer (one with its Orders, one with another child list).

@@ -6,6 +6,23 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - Generate Web App: Lite and Professional (branch `claude/web-app-generator`)
+
+- Author: "generate web application for both a light build and a professional build ... the professional build is
+  enriched by the page designer and the light edition is a simple web application with the same capabilities as ... a
+  desktop".
+- *Generate > Generate Web App* writes `<project>/WebApp/` with the Web Toolkit for FutureBasic (`Web Generator.incl`).
+  The pages are data: `Web Pages.json` (one page per table, or the designed pages with their parts, follows, headers,
+  footers and texts), built in the browser by one runtime file, `Web App Pages.incl`. Two data layers with the same
+  function names: `Web Data Lite.incl` (SQLite and LogicBank for FutureBasic in the app) and `Web Data
+  Professional.incl` (the API Logic Server: GET page by page, POST, PATCH with S_CheckSum, DELETE; a Sign In card, the
+  token in the visitor's session). The toolkit's files are copied into `src/Runtime` and `src/Templates/Web` (kept
+  identical); `web.css` has the caption, label and paragraph looks. Reference `tools/web_app_reference.py`; check
+  `tools/check_web_app.py` (both editions' projects assembled and linted). Docs: `WEB_APP_FEATURE.md`.
+- Discovered: a web event is answered while the browser waits, and FB's toolbox has no URLSession request that waits:
+  `WebDataSyncRequest` (C) waits on a semaphore. `bit` and `data` are FB keywords (fblint, in the assembled project).
+  The Studio checks Pages.json as a whole, so the reference now leaves all the designed pages out when one has a problem.
+
 ## 2026-12-08 - Sections get a header and a footer; pages get labels and paragraphs (branch `claude/page-designer`)
 
 - Author: "A section on a page needs a Header and footer ... static label and paragraph to a page that behaves

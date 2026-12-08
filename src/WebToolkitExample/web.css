@@ -76,6 +76,9 @@ a { color: var(--fb-primary); }
 .fb-text { margin: 0 0 .75em; }
 .fb-muted { color: var(--fb-muted); }
 .fb-lead { font-size: 1.2em; }
+.fb-caption { font-size: .85em; color: var(--fb-muted); margin: .5em 0 0; }
+.fb-label { font-weight: 600; font-size: 1.1em; }
+.fb-paragraph { white-space: pre-line; }
 .fb-small { font-size: .875em; }
 .fb-mono { font-family: var(--fb-mono); }
 .fb-success { color: var(--fb-success); } .fb-warning { color: var(--fb-warning); } .fb-danger { color: var(--fb-danger); }

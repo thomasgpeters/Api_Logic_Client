@@ -309,6 +309,23 @@ lists them, and `App Pages.incl` says where each thing it holds is changed inste
 that are yours are written only when missing: an app generated before 2026-11-28 gets the markers when you delete a
 file and generate again.
 
+### 8.0 The web app
+
+*Generate → Generate Web App* (⇧⌘G; *Generate Lite Web App* or *Generate Professional Web App*) writes the same
+project as a web app into **`<project>/WebApp/`**, beside `FBapp/`, with the Web Toolkit for FutureBasic: open
+`WebApp/<name>.fbeproj` in FutureBasic, build it, and start nginx with the folder's `nginx.conf` (the toolkit's
+README says how); the site is at `http://localhost:8088`.
+
+- **Lite:** a page per table, as the desktop app - search, the List, the Form of the row chosen, New, Save, Delete
+  (click Delete twice). The data is the project's SQLite database; the business rules run in the web app.
+- **Professional:** the pages you designed - their sections in cards with their headers and footers, your labels and
+  paragraphs, each section showing the records of the one it follows. The data and the rules are the API Logic
+  Server's; when its security is on, each visitor signs in first.
+
+Regenerated every time: `Pages.incl`, `Web Pages.json`, `Model.json`, the project file and the runtime. Yours, written
+only when missing: `Web App.glbl`, `Web App.main`, `Server Window.incl`, `nginx.conf` and, in Lite, `Rules.incl`.
+What the web app does not have yet: `docs/features/WEB_APP_FEATURE.md` → *Not yet*.
+
 ### 8.1 The app's look
 
 Every generated app has the same frame (`App Shell.incl`):
