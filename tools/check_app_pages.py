@@ -323,7 +323,11 @@ for edition,mode,specs in RUNS:
                 # the same record in another layout (an Invoice footer, 2026-12-08): no read of its own, saved in the driver's operation
                 ('the Order twice: its records asked for once (the driver\'s)','if ( fn ArrayContainsObject( asked, entity ) == NO )' in associations and 'MutableArrayAddObject( asked, driverEntity )' in associations),
                 ('...the footer\'s Form goes with the driver\'s key, marked driver','@"driver":@YES' in associations and 'if ( driverKeys != NULL ) then MutableDictionarySetObjectForKey( form, driverKeys, @"key" )' in associations),
-                ('...a footer changed saves the record, once','if ( gAppPageKeys == NULL || fn AppPageFormChanged || extensionChanged )' in pages)]
+                ('...a footer changed saves the record, once','if ( gAppPageKeys == NULL || fn AppPageFormChanged || extensionChanged )' in pages),
+                # a page with the same top entity as the page left (Customer with Orders -> Customer with Service Requests)
+                ('a page with the same top entity keeps the record, from the records read, no read of its own',
+                 'sameRecord = fn StringIsEqual( entity, gAppPageLastEntity )' in pages and 'fn AppPageChooseRow( cached, NULL )' in pages
+                 and pages.index('if ( sameRecord )\nfn AppPageFilterShown') < pages.index('else\nfn AppDataList( entity )\nend if\nfn AppPartsRequest( pageIndex, entity )'))]
         for what,ok in checks:
             print(('PASS' if ok else 'FAIL')+'  PD-5: '+what)
             if not ok: failed+=1

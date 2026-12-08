@@ -53,6 +53,20 @@ extensions of the first."
   were lost.
 - Reference and tests: `tools/pages_reference.py` (`save_operations`), `tools/check_app_pages.py` (an Order footer).
 
+### Between pages with the same top entity (author, 2026-12-08)
+
+"this concept should also extend to a page navigation from one page to another where the top entity on each are the
+same. E.g., this would solve for a page that shows Customer with orders, and the other Page shows same Customer with
+Service Requests."
+
+- `AppPageShown` (generated): when the page shown has the same driver entity as the page left
+  (`gAppPageLastEntity`) and a record was showing there, the record's key is kept and the records already read are
+  shown (`AppPageChooseRow( cached, NULL )`): the same Customer, no list request for it. Its parts (Service Requests)
+  are asked for as usual. Otherwise the page reads its records and starts on the first, as before.
+- Not kept: a record not saved yet (no key), the search (a new page starts without one), a page in between with
+  another entity (the last page's entity is what counts). Refresh reads the records again.
+- Test: `tools/check_app_pages.py`.
+
 The page's **Save** sends every change as one list of operations: the driver's Form (when it is editable and has a
 change or is new), then the other editable Forms with a change, then every changed, new or deleted row. Each is an
 **upsert** (a key: update that record, or insert it with that key when it is not there; no key: insert) or a **delete**:

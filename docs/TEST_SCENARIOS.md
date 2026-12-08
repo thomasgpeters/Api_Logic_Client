@@ -317,6 +317,15 @@ Before: A Professional project; a page Invoice whose driver is Order (Detail: Or
 5. New, fill in the header and the footer, Save. -> One new order with the fields of both layouts.
 6. Make the Order part read-only in the designer, Generate, run. -> The footer is read-only too.
 
+### S-37 Two pages with the same top entity keep the record
+Purpose: Going between pages whose first entity is the same keeps the record (author, 2026-12-08: "a page that shows Customer with orders, and the other Page shows same Customer with Service Requests").
+Before: A Professional project with two pages whose driver is Customer (one with its Orders, one with another child list).
+1. Generate App, build, run; the first page; move to the third customer. -> Its orders.
+2. Click the second page in the navigation bar. -> The same (third) customer, with its other child records; the server's log: no customer list request, one for the child entity.
+3. Back to the first page. -> Still the third customer.
+4. Go to a page with another entity, then to a Customer page. -> It starts on the first customer (the last page's entity was not Customer).
+5. On a Customer page, New, then go to the other Customer page. -> It starts on the first customer (nothing saved to keep).
+
 ## A. Studio for FB: first launch and licence
 
 ### A-01 Build and launch the Studio

@@ -19,6 +19,10 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   is edited with the driver and need not show the key; its changes go into the header's operation
   (`PageEditsMergeForm`), a new record's too; two Forms of one record elsewhere merge the same way. Reference first
   (`pages_reference.py`), then the FB port; `check_app_pages.py` generates an Order footer.
+- Then, author: "this concept should also extend to a page navigation from one page to another where the top entity
+  on each are the same ... Customer with orders, and the other Page shows same Customer with Service Requests."
+  `AppPageShown` keeps the record and shows the records already read when the page left had the same driver entity
+  (`gAppPageLastEntity`); only the parts' entities are asked for.
 - Caught by `check_app_pages.py`: the generated `AppPartsChangedForms` (App Associations.incl, built before App
   Pages.incl) first read `gAppPageKeys`, declared after it; the driver's key is now passed in.
 
