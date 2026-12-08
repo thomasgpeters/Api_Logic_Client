@@ -70,6 +70,12 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    own, so it saw nothing. **Guard:** a generated file declares every global it uses, or uses only those of a file
    built before it; `check_app_pages.py` fails when `App Associations.incl` uses a global `App Pages.incl` declares.
    When code moves to a new file, move its globals with it.
+10. **ibtool: "PagesView.xib could not be opened. Multiple elements have the IDs "pv-txt" and "pv-txt-cel"", then "Copying
+   Resources ... encountered a failure"** (2026-12-08). The Add Text... button, added to the Pages view with the page
+   texts, was given the ids `pv-txt` / `pv-txt-cel` - already the Pages list cell's text field and its cell. A XIB's ids
+   are unique per document; ibtool refuses the whole file and FB's build stops at the resource copy. The layout check
+   parsed the XIB with Python, which does not care. **Guard:** `check_xib_layout.py` reports an id used twice in any
+   XIB under `src/`; a new element's id is named after it (`pv-addtxt`), never after a neighbour.
 
 ## Run time
 

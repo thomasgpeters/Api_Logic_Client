@@ -205,7 +205,7 @@ done
 run "generated pages: App Pages.incl, as AppPagesSource writes it, lints with the runtime and templates" python3 "$here/tools/check_app_pages.py" "$docs"
 run "web app: Web Pages.json from the model (Lite) and the designed pages (Professional), the parts' records (Northwind fixture)" python3 "$here/tools/web_app_reference.py" --test
 run "web app: Generate Web App's project, Lite and Professional, lints with the runtime and templates" python3 "$here/tools/check_web_app.py" "$docs"
-run "Studio XIBs: responsive window design - buttons float right, fields scale, the logo floats left" python3 "$here/tools/check_xib_layout.py"
+run "Studio XIBs: responsive window design - buttons float right, fields scale, the logo floats left; every XIB in src, each id once" python3 "$here/tools/check_xib_layout.py"
 run "Responsive Window example: its XIB follows the same rules" python3 "$here/tools/check_xib_layout.py" "$here/src/ResponsiveWindowExample/Window.xib"
 run "Output Window example: its three XIBs follow the same rules" python3 "$here/tools/check_xib_layout.py" "$here/src/OutputWindowExample/Main.xib" "$here/src/OutputWindowExample/Inspector.xib" "$here/src/OutputWindowExample/Settings.xib"
 run "site: builds, a rebuild keeps videos/ and .gitignore, the home page plays the video" python3 "$here/tools/check_site.py"
