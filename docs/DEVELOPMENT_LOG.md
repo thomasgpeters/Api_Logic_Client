@@ -6,6 +6,12 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - Build fix: @YES outside a literal (branch `claude/page-designer`)
+
+- The author's build of 564defc: "cannot take the address of an rvalue of type 'BOOL'" in XIB Generator.incl and
+  Derived Attributes.incl. FB writes a bare `@YES` argument as `&YES`. Now `fn NumberWithBool( YES )` (and in the
+  generated `AppPartsChangedForms`); `fblint` reports `@YES` / `@NO` outside a literal (FB Coding Rules, LESSONS).
+
 ## 2026-12-08 - The same entity twice on a page: one record, one operation (branch `claude/page-designer`)
 
 - Author: "if the designer places two or more entities on a page that are the same entity, the system should bunch the
