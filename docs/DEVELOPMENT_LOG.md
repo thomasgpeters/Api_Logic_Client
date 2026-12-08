@@ -6,6 +6,13 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - Studio build fix: PagesView.xib's duplicate ids (branch `claude/web-paging-grids`)
+
+- Author's Build Log: ibtool "Multiple elements have the IDs "pv-txt" and "pv-txt-cel"" in `PagesView.xib`, then the
+  resource copy failed. The Add Text... button reused the Pages list cell's ids; renamed `pv-addtxt` / `pv-addtxt-cel`.
+- `tools/check_xib_layout.py` now reports an id used twice in any XIB under `src/` (no other XIB had one).
+  LESSONS_LEARNED, build entry 10.
+
 ## 2026-12-08 - The web app: Lists a page at a time; edited grids and the page's one Save (branch `claude/web-paging-grids`)
 
 - Author: "go ahead with the web app paging and editable grids"; "we're using FB in the WebApp to connect the Web App to

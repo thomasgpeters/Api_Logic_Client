@@ -54,10 +54,10 @@
                                     <font key="font" metaFont="system" />
                                 </buttonCell>
                             </button>
-                            <button verticalHuggingPriority="750" fixedFrame="YES" tag="7710" translatesAutoresizingMaskIntoConstraints="NO" id="pv-txt" toolTip="A label or a paragraph on the page picked: at the top, or after one of its entities.">
+                            <button verticalHuggingPriority="750" fixedFrame="YES" tag="7710" translatesAutoresizingMaskIntoConstraints="NO" id="pv-addtxt" toolTip="A label or a paragraph on the page picked: at the top, or after one of its entities.">
                                 <rect key="frame" x="468" y="368" width="106" height="32" />
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" />
-                                <buttonCell key="cell" type="push" title="Add Text…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="pv-txt-cel">
+                                <buttonCell key="cell" type="push" title="Add Text…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="pv-addtxt-cel">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
                                     <font key="font" metaFont="system" />
                                 </buttonCell>

@@ -14,9 +14,12 @@ In every XIB under src/AppBuilder, each view's autoresizing mask is checked:
 - a view with a mask, in a XIB that uses Auto Layout, is marked fixedFrame="YES" next to
   translatesAutoresizingMaskIntoConstraints="NO": that pair is how Xcode writes "Layout: Autoresizing Mask"; without
   fixedFrame the view has no constraints and no mask at run time, and never moves (author, 2026-12-05).
+And in every XIB under src/ (the skipped ones too: ibtool compiles every XIB in a project's resources), each id is
+used once: two elements with one id and ibtool refuses the document ("Multiple elements have the IDs ...") and the
+build stops copying the resources (PagesView.xib, 2026-12-08: the Add Text... button reused the list cell's ids).
 Run: python3 tools/check_xib_layout.py [files...]; exit 1 on a problem.
 """
-import sys, glob, os
+import sys, glob, os, re, collections
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'AppBuilder')
@@ -69,9 +72,18 @@ def check(path):
     return problems
 
 
+def duplicate_ids(path):
+    """Every element id once in a XIB (ibtool refuses a document with an id twice)."""
+    ids = collections.Counter(re.findall(r'\bid="([^"]+)"', open(path, encoding='utf-8').read()))
+    return [f'{os.path.relpath(path)}: the id "{k}" is used {n} times - ibtool refuses the document' for k, n in
+            sorted(ids.items()) if n > 1]
+
+
 def main():
     files = sys.argv[1:] or sorted(f for f in glob.glob(os.path.join(ROOT, '*.xib')) if os.path.basename(f) not in SKIPPED)
     problems = [p for f in files for p in check(f)]
+    every = sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, '..', '**', '*.xib'), recursive=True))
+    problems += [p for f in every for p in duplicate_ids(f)]
     for p in problems:
         print(p)
     print(f'check_xib_layout: {len(files)} XIBs, {len(problems)} problems')
