@@ -142,11 +142,25 @@ class Session:
             opts = ''.join(f'<option value="{esc(o["code"])}"{" selected" if str(o["code"]) == str(p.get("value", "")) else ""}>{esc(o["title"])}</option>' for o in p['options'])
             return f'<div class="mb-3 fb-field"{c}>{label}<select class="form-select" id="fb-in-{esc(wid)}" data-fb-input{dis}>{opts}</select></div>'
         if k == 'table':
-            head = ''.join(f'<th scope="col">{esc(col)}</th>' for col in p['columns'])
+            cols = [col if isinstance(col, dict) else {'key': col, 'title': col} for col in p['columns']]
+            edited = ' fb-edited' if any(col.get('input') for col in cols) else ''
+
+            def cell(i, j, col, value):
+                kind = col.get('input')
+                if not kind:
+                    return esc(value)
+                ident = f'id="fb-{esc(wid)}-{i}-{j}" data-fb-cell="{esc(col["key"])}" aria-label="{esc(col["title"])}"'
+                if kind == 'checkbox':
+                    on = ' checked' if str(value) not in ('', '0', 'None', 'false') else ''
+                    return f'<input class="form-check-input fb-cell" type="checkbox" {ident}{on}{dis}>'
+                step = ' step="any"' if kind == 'number' else ''
+                return f'<input class="form-control form-control-sm fb-cell" type="{esc(kind)}" {ident} value="{esc(value)}"{step}{dis}>'
+            head = ''.join(f'<th scope="col">{esc(col["title"])}</th>' for col in cols)
             rows = ''.join(
                 f'<tr data-fb-row="{i}" tabindex="0"{" class=\"table-active\" aria-selected=\"true\"" if i == p.get("selected", -1) else ""}>'
-                + ''.join(f'<td data-label="{esc(col)}">{esc(r.get(col))}</td>' for col in p['columns']) + '</tr>' for i, r in enumerate(p['rows']))
-            return f'<div class="table-responsive fb-table"{c}><table class="table table-hover align-middle"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+                + ''.join(f'<td data-label="{esc(col["title"])}">{cell(i, j, col, r.get(col["key"]))}</td>' for j, col in enumerate(cols)) + '</tr>'
+                for i, r in enumerate(p['rows']))
+            return f'<div class="table-responsive fb-table{edited}"{c}><table class="table table-hover align-middle"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
         raise ValueError(k)
 
     def page(self):
@@ -227,6 +241,9 @@ def build_test_page(s):
     s.add('page', 'agree', 'checkbox', label='I agree', checked=False)
     s.add('page', 'colour', 'select', label='Colour', options=[{'code': '', 'title': 'None'}, {'code': 'r', 'title': 'Red'}, {'code': 'g', 'title': 'Green'}], value='')
     s.add('page', 'people', 'table', columns=['Name', 'Town'], rows=[{'Name': 'Alice', 'Town': 'Hamilton'}, {'Name': 'Bob', 'Town': "St. George's"}], selected=-1)
+    s.add('page', 'grid', 'table', columns=[{'key': 'Product', 'title': 'Product'}, {'key': 'Qty', 'title': 'Qty', 'input': 'number'},
+                                            {'key': 'Ok', 'title': 'Ok', 'input': 'checkbox'}],
+          rows=[{'Product': 'Chai', 'Qty': 12, 'Ok': 1}, {'Product': 'Tofu', 'Qty': 3, 'Ok': 0}], selected=-1)
     s.add('page', 'more', 'link', text='Add a line', href='')
     s.add('page', 'lines', 'container', layout='column')
     s.add('page', 'itemForm', 'container', layout='form', entity='Item', fields=['product'], dirty=False, autosave=True)
@@ -272,6 +289,8 @@ def build_test_page(s):
     s.on('agree', 'changed', record)
     s.on('colour', 'changed', record)
     s.on('people', 'selected', record)
+    s.on('grid', 'selected', record)
+    s.on('grid', 'edited', record)
     s.on('more', 'clicked', more)
     s.on('theme', 'changed', theme)
     def captured(s, w, v):
@@ -415,6 +434,22 @@ const setVisibility = (page, v) => page.evaluate((v) => { Object.defineProperty(
   await page.click('#fb-people tr[data-fb-row="1"]');
   await page.waitForFunction(() => document.querySelector('#fb-echo').textContent === 'people:1');
   check('selected: a table row, marked at once', (await page.getAttribute('#fb-people tr[data-fb-row="1"]', 'aria-selected')) === 'true');
+
+  // an edited table: a cell's change sends "edited" { row, column, value }; Return ends the cell
+  await page.fill('#fb-grid-1-1', '7');
+  await page.press('#fb-grid-1-1', 'Enter');
+  await page.waitForFunction(() => document.querySelector('#fb-echo').textContent.startsWith('grid:{'));
+  check('edited: a cell typed in, Return: row, column and value', (await page.textContent('#fb-echo')) === 'grid:' + JSON.stringify({ row: 1, column: 'Qty', value: '7' }));
+  check('edited: the table shows unsaved changes, the page asks before it is left', await page.evaluate(() => document.querySelector('#fb-grid').hasAttribute('data-fb-dirty')) && await beforeUnloadGuarded(page));
+  await page.click('#fb-grid-0-2');
+  await page.waitForFunction(() => document.querySelector('#fb-echo').textContent.includes('"Ok"'));
+  check('edited: a check box cell sends 0 or 1', (await page.textContent('#fb-echo')) === 'grid:' + JSON.stringify({ row: 0, column: 'Ok', value: '0' }));
+  let gridSelected = (await state()).events.filter(e => e[0] === 'grid' && e[1] === '0').length;
+  check('a click in a cell chooses its row', gridSelected === 1);
+  await page.click('#fb-grid-0-1');
+  await page.waitForTimeout(300);
+  check('...once: another click in the row chosen sends nothing', (await state()).events.filter(e => e[0] === 'grid' && e[1] === '0').length === 1);
+  await page.evaluate(() => document.querySelector('#fb-grid').removeAttribute('data-fb-dirty'));
 
   await page.click('#fb-more');
   await page.waitForSelector('#fb-line0');

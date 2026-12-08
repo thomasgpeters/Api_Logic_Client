@@ -25,6 +25,22 @@ with the same capabilities as the other as a desktop."
     refused save shows the rule's message. When the ALS project has security on, each visitor signs in on a Sign In
     card first; the token is kept in their session, and a token that ends brings the card back.
   - Tiles are shown as a List on the web; a part linked "through" a join table shows every record of its entity.
+  - **Every List a page at a time** (author, 2026-12-08: "We should be able to page longer lists of data within a list
+    ... enable paging, exposes a field called max rows"): under it the rows shown ("Rows 1-50 of 830"; "12 rows" when
+    they fit), First / Previous / Next / Last (dimmed when they do not apply) and **Max rows** (50 at first; a number and
+    Return; empty or 0: every row on one page; at most 1000). A record chosen elsewhere (the search, a save) turns the
+    List to its page. Kept per visitor and List for the session.
+  - **Edited grids and the page's one Save** (Professional, PD-5; `docs/features/PAGE_EDITS_FEATURE.md`): a List part
+    that follows another and is ticked *Editable* in the page designer (an order's lines) has its cells typed over -
+    not its keys, the key it follows by, or what a rule computes; a foreign key's cell takes the parent's name ("Chai",
+    found as the desktop's lookups find it: exactly, then the one that starts with it, then the one that contains it).
+    **Add Row** adds a line to the record followed (its OrderID from the order; a new order not saved yet: the line
+    takes its key when it is written), **Delete Row** removes the row chosen. Nothing is written until **Save**: on a
+    page with an edited grid, every Save is the page's - the driver's Form (changed or new), the other edited Forms that
+    changed (an extension of the driver in the driver's one operation), and every changed, new and deleted row, as one
+    list of operations, saved in **one transaction with the rules**. Refused: "The changes were not saved." and the
+    rule's message; every edit stays on the page. Saved: "Saved (n changes, one transaction)." and the page read again,
+    so what the rules derived (an order's total) shows. The page asks before it is left with a grid changed.
 
 ## The files
 
@@ -41,10 +57,22 @@ with the same capabilities as the other as a desktop."
 The data layers have the same function names, so `Web Binding.incl` and `Web App Pages.incl` are the same in both:
 
 - **Lite** - `Data SQLite`, `DataObject*`, `Data Model`, `Data Records`, `Logic Rules`, `Logic Row`, `Logic Engine`
-  and `Web Data Lite.incl` (no sign-in).
+  and `Web Data Lite.incl` (no sign-in; `WebDataSaveAll`: a page's Save, every operation through LogicBank for
+  FutureBasic - the rules fire - in ONE SQLite transaction, `DataBegin` ... `LogicFinish`).
 - **Professional** - `Data Model`, `ALS Client` and `Web Data Professional.incl`: `DataFetch` (GET, page by page until
   `meta.total`), `DataFetchOne` (GET by id when the filter is the key), `LogicInsert` (POST), `LogicUpdate` (PATCH with
-  the S_CheckSum the record was read with), `LogicDelete`, `LogicMessage`, the sign-in.
+  the S_CheckSum the record was read with), `LogicDelete`, `LogicMessage`, the sign-in; `WebDataSaveAll`: a page's
+  Save to `POST /api/imagery/save-all` (one transaction in the API Logic Server, where its rules fire; each update with
+  its S_CheckSum), or - a server without the endpoint - one JSON:API request at a time, the rules on each, stopping at
+  the first refusal (it says how many were saved).
+- Both: `Page Edits.incl` (the desktop's, unchanged) before the data layer: a grid's edits and the operations a Save
+  sends.
+
+**Who writes the data** (author, 2026-12-08: "we're using FB in the WebApp to connect the Web App to the Database (lite)
+or to ApiLogicServer (professional)"; "for Lite, all transactions go through FB and fire rules. For Professional all
+transactions go through ALS and fire rules"): the browser only sends what the user did (a cell's new text, a click);
+the FB web app keeps the edits and writes them - Lite through LogicBank for FutureBasic, Professional through the API
+Logic Server. Nothing in `web.js` knows the data.
 
 `Web Pages.json`:
 
@@ -54,7 +82,8 @@ The data layers have the same function names, so `Web Binding.incl` and `Web App
                "parts": [ { "entity": "Orders", "display": "detail" | "list" | "listDetail",
                             "attributes": [ ... ] (absent: the entity's shown fields),
                             "follows": null | { "part": 0, "how": "children" | "parent" | "same", "fks": [], "parentKeys": [] },
-                            "editable": true | false, "header": "...", "footer": "..." } ],
+                            "editable": true | false, "edit": "form" | "grid" | null,
+                            "header": "...", "footer": "..." } ],
                "texts": [ { "id": "t1", "style": "label" | "paragraph", "text": "...", "at": 0 } ] } ] }
 ```
 
@@ -73,36 +102,52 @@ The data layers have the same function names, so `Web Binding.incl` and `Web App
   password is never kept. S_CheckSums are kept per visitor too, so another user's save is refused, not overwritten.
 - **The designed pages go all or none.** The Studio checks Pages.json as a whole (as for the desktop app); with a
   problem left, the web app gets the Lite pages and the user is told.
+- **Paging pages the rows the page has read** (as the desktop's List Paging.incl): no request per page.
+- **Edited cells in the toolkit, not in the app:** a table column with `"input"` (text, number, date, time,
+  datetime-local, checkbox) is drawn with an input in each cell (`Web Render.incl`), and `web.js` sends the table's
+  `edited` event `{ row, column, value }` when a cell changes (Return or leaving it); `WebCellEdit` reads it. Any Web
+  Toolkit app can edit a table's cells; the toolkit stays free of any data model.
+- **Edit modes come from the Studio** (`"edit"`: `PagePartEditMode`, an extension of the driver its Form), so the web
+  app edits what the desktop app edits.
 - **Rules:** Lite runs them in the web app (the Studio's from `Rules.json`, then the developer's `Rules.incl`);
   Professional's run on the server.
 
 ## How it works
 
 - Reference: `tools/web_app_reference.py` - `web_pages` (the file the generator writes), `part_filter`,
-  `new_child_values`, `widget_id`, `field_widget`, `search_rows`, `part_header` / `part_footer`; `--test` on the
-  Northwind fixture.
+  `new_child_values`, `widget_id`, `field_widget`, `search_rows`, `part_header` / `part_footer`, `grid_cell_input`,
+  `pager` / `page_rows` (`pages_reference.list_page`), `cell_edited`, `page_save` (`pages_reference.save_operations`);
+  `--test` on the Northwind fixture.
 - Runtime: `src/Runtime/Web App Pages.incl` (the pages, their events), `Web Data Lite.incl`, `Web Data Professional.incl`;
   copies of the Web Toolkit's files (kept identical to `src/WebToolkit`: `tools/check_web_app.py`).
 - Generator: `src/AppBuilder/Web Generator.incl` (`WebGenerate`, `WebGenPages`, `WebGenPagesSource`,
   `WebGenProjectFile`); the command: `GenerateWebApp` in `Project Actions.incl`; the menu item in `Menus.incl`.
 - Widget ids: `nav<n>`, `p<n>`, `p<n>_search`, `p<n>_<part>_table / _form / _f<field> / _msg / _new / _save /
-  _delete / _first / _previous / _next / _last / _where`, `p<n>_t<k>`; the Sign In card: `signIn`, `signInUser`,
+  _delete / _first / _previous / _next / _last / _where`, the pager `_pager / _pfirst / _pprevious / _pnext / _plast /
+  _rows / _max`, an edited grid's `_rowsbar / _addrow / _delrow`, `p<n>_t<k>`; the Sign In card: `signIn`, `signInUser`,
   `signInPassword`, `signInMsg`, `signInGo`.
 
 ## Verification
 
 - `python3 tools/web_app_reference.py --test` - the pages from the model and the designed pages, the following parts'
   records as `pages_reference.resolve_page` gives them, the ids, the fields, the search.
+- `python3 tools/web_toolkit_reference.py --test` - an edited table in headless Chromium: a cell typed in and Return
+  sends `edited` with its row, column and value; a check box cell 0 / 1; the table marked changed and the page asking
+  before it is left; a click in a cell chooses its row once.
 - `python3 tools/check_web_app.py` - plays the generator's `Pages.incl` and `data.fbproj`, assembles a Lite and a
-  Professional web project from the runtime and the templates, and runs `fblint` on each; checks the keys the
-  generator writes are the reference's and the runtime reads them.
+  Professional web project from the runtime and the templates (the lines edited in their grid), and runs `fblint` on
+  each; checks the keys the generator writes are the reference's and the runtime reads them; the page's Save through
+  `PageEditsOperations` to `WebDataSaveAll` (Lite: LogicBank in one transaction; Professional: save-all, else one
+  request at a time), the pager and the grid's events wired.
 - On a Mac (not possible here): Generate Lite Web App on Northwind, build `WebApp/Northwind.fbeproj`, run nginx with
   the folder's `nginx.conf`, open the site; then a Professional project against a running API Logic Server, with
-  security on and off. Test scenarios S-45 and S-46 (`docs/TEST_SCENARIOS.md`).
+  security on and off. Test scenarios S-45, S-46 and S-47 (`docs/TEST_SCENARIOS.md`).
 
 ## Not yet
 
-- Paging of long lists (the List shows every record), editable grids and the page's one Save (PD-5), cascade
-  deletes, the looks of headers and texts, links between pages ("opened from"), the record popover, Auto Complete and
-  record tiles: the desktop app has them; the web app has the List (foreign keys shown by the parent's name), the Form
-  (drop-downs for lookups) and the Delete that asks twice.
+- Cascade deletes, the looks of headers and texts, links between pages ("opened from"), the record popover, Auto
+  Complete, record tiles, a grid's row opened on its own (the desktop's Row Editor): the desktop app has them; the web
+  app has the List (paged; foreign keys shown by the parent's name), the Form (drop-downs for lookups), edited grids
+  with the page's one Save, and the Delete that asks twice.
+- As on the desktop: choosing another record (or a search) reads the grid again - its changes not saved are left
+  behind; a row is added only to a grid of another part's children.

@@ -219,10 +219,37 @@ check('the runtime\'s and the templates\' copies of the Web Toolkit are the tool
 # Web Pages.json: the generator writes the reference's keys, the runtime reads them
 copied = re.findall(r'@"(\w+)"', re.search(r'CFArrayRef\s+copied = @\[([^\]]*)\]', gen).group(1))
 check('the generator writes a part\'s keys as the reference (and follows, editable)', set(copied) | {'follows', 'editable'} == set(war.PART_KEYS), copied)
-for key in ('"entity"', '"display"', '"attributes"', '"follows"', '"editable"', '"header"', '"footer"', '"texts"', '"how"', '"fks"', '"parentKeys"', '"style"', '"at"'):
+check('the generator writes what of a part is edited ("edit": form, grid or null; an extension of the driver its Form)',
+      '@"edit"' in gen and 'PagePartEditMode' in gen and 'PagePartExtendsDriver' in gen and '@"edit" : @"form"' in gen)
+for key in ('"edit"', '"entity"', '"display"', '"attributes"', '"follows"', '"editable"', '"header"', '"footer"', '"texts"', '"how"', '"fks"', '"parentKeys"', '"style"', '"at"'):
     check(f'the runtime reads {key}', '@' + key in pages_rt)
 check('the follows the reference keeps (children, parent, same) are the generator\'s',
       all(f'@"{h}"' in gen[gen.index('local fn WebGenPart'):gen.index('local fn WebGenPage(')] for h in war.WEB_HOWS))
+
+# paging and edited grids (PD-5 on the web): the page's one Save through the edition's data layer
+def fb_fn(text, name):
+    i = text.index('local fn ' + name + '(')
+    j = text.find('\nend fn', i)
+    return text[i:j]
+
+
+lite_rt = open(os.path.join(ROOT, 'src', 'Runtime', 'Web Data Lite.incl'), newline='').read().replace('\r', '\n')
+pro_rt = open(os.path.join(ROOT, 'src', 'Runtime', 'Web Data Professional.incl'), newline='').read().replace('\r', '\n')
+lite_save = fb_fn(lite_rt, 'WebDataSaveAll')
+pro_save = fb_fn(pro_rt, 'WebDataSaveAll')
+check('Lite: the page\'s Save through LogicBank for FutureBasic, in one transaction (DataBegin ... LogicFinish)',
+      all(x in lite_save for x in ('fn DataBegin', 'fn LogicInsert', 'fn LogicUpdate', 'fn LogicDelete', 'fn LogicFinish( ok )', 'PageEditsResolved')))
+check('Professional: the page\'s Save to the API Logic Server (save-all, else one JSON:API request at a time)',
+      all(x in pro_save for x in ('/api/imagery/save-all', 'fn LogicInsert', 'fn LogicUpdate', 'fn LogicDelete', 'checksum', 'PageEditsResolved')))
+page_save = fb_fn(pages_rt, 'WebAppPageSave')
+check('the page\'s Save: the operations (Page Edits.incl) to WebDataSaveAll, refused: the edits kept',
+      'PageEditsOperations( header, partsEdits, forms )' in page_save and 'fn WebDataSaveAll( operations )' in page_save
+      and page_save.index('exit fn', page_save.index('message != NULL')) < page_save.index('WebAppRefreshPage'))
+check('a page with an edited grid saves as one', 'fn WebAppPageHasGrids( pageIndex )' in fb_fn(pages_rt, 'WebAppSave'))
+check('an edited grid: cells, Add Row, Delete Row', all(x in pages_rt for x in ('@"edited", @fn WebAppCellEdited', '@fn WebAppAddRow', '@fn WebAppDeleteRow')))
+check('every List: the pager and Max rows', all(x in pages_rt for x in ('@fn WebAppPagerClicked', '@"entered", @fn WebAppMaxRowsEntered', 'fn WebAppBuildPager( session, pageIndex, partIndex, cardId )')))
+check('the toolkit: an edited column\'s cells, the "edited" event read', 'data-fb-cell' in open(os.path.join(ROOT, 'src', 'Runtime', 'Web Render.incl'), newline='').read()
+      and 'local fn WebCellEdit(' in open(os.path.join(ROOT, 'src', 'Runtime', 'Web Widgets.incl'), newline='').read().replace('\r', '\n'))
 
 # Pages.incl, as the generator writes it
 lite_pages = play('WebGenPagesSource', {'title': 'Northwind "Traders"', 'edition': 'lite', 'hostURL': 'http://localhost:5656', 'securityOn': False})
@@ -239,6 +266,7 @@ designed = {'pages': [{'title': 'Order Entry', 'icon': 'doc.text', 'parts': []}]
 for entity, display in (('Orders', 'detail'), ('Customers', 'detail'), ('Order Details', 'list')):
     pr.drop(model, designed['pages'][0], entity, display)
 designed['pages'][0]['texts'] = [{'id': 't1', 'style': 'label', 'text': 'Order Entry', 'at': 0}]
+designed['pages'][0]['parts'][2]['editable'] = True                       # the lines edited in their grid
 
 D = tempfile.mkdtemp()
 for edition in ('lite', 'professional'):
@@ -261,8 +289,8 @@ for edition in ('lite', 'professional'):
     listed = re.findall(r'^(?:include|resources) "([^"]+)"', project, re.M)
     missing = [f for f in listed if not os.path.exists(os.path.join(E, f))]
     check(f'{edition}: every file data.fbproj lists is in the project', not missing, missing)
-    check(f'{edition}: the data layer before Web Binding.incl, Web App Pages.incl after it, Pages.incl after that',
-          listed.index(data_layer(edition)) < listed.index('Web Binding.incl') < listed.index('Web App Pages.incl') < listed.index('Pages.incl') < listed.index('Server Window.incl'))
+    check(f'{edition}: Page Edits.incl, the data layer, Web Binding.incl, Web App Pages.incl, Pages.incl after that',
+          listed.index('Page Edits.incl') < listed.index(data_layer(edition)) < listed.index('Web Binding.incl') < listed.index('Web App Pages.incl') < listed.index('Pages.incl') < listed.index('Server Window.incl'))
     r = subprocess.run([sys.executable, os.path.join(HERE, 'fblint.py'), '--headers', os.path.join(DOCS, 'Toolboxes', 'Headers'), E], capture_output=True, text=True)
     out = r.stdout.strip()
     check(f'{edition}: the generated web project lints clean', r.returncode == 0 and ' 0 problems' in out, out[-3000:])

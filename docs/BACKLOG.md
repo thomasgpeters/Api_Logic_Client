@@ -169,9 +169,13 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       Lite (a page per table, SQLite and the rules in the web app) and Professional (the pages designed, the data through
       the API Logic Server, a sign-in per visitor) into `<project>/WebApp/`; the pages from `Web Pages.json` (`Web App
       Pages.incl`); tested by `tools/web_app_reference.py` and `tools/check_web_app.py`. TEST_SCENARIOS S-45, S-46.
-- [ ] **Planning** - The web app, as the desktop app: paging of long Lists, editable grids and the page's one Save
-      (PD-5, `AppDataSaveAll` / save-all), the cascade delete with its count, headers' and texts' looks, links between
-      pages ("opened from"), the record popover, Auto Complete, record tiles.
+- [x] **Complete** (not yet built on a Mac) - The web app's Lists page (Max rows; First / Previous / Next / Last; "Rows
+      1-50 of 830") and edited grids with the page's one Save (2026-12-08; `docs/features/WEB_APP_FEATURE.md`): cells
+      typed over (a foreign key by the parent's name), Add Row, Delete Row; Save in one transaction - Lite through
+      LogicBank for FutureBasic in the web app, Professional through the API Logic Server (save-all, else one at a
+      time). The Web Toolkit's tables can edit cells (`"input"` columns, the `edited` event, `WebCellEdit`).
+- [ ] **Planning** - The web app, as the desktop app: the cascade delete with its count, headers' and texts' looks,
+      links between pages ("opened from"), the record popover, Auto Complete, record tiles, a row opened on its own.
 - [ ] **Doing** - Data through the SQL Generator (SQLite) in a web app, as in generated desktop apps: the Orders
       example on SQLite (2026-12-03: `Orders Database.incl`, `Orders Schema.sql`, the data runtime's files, Data > Start
       Over with the Sample Data; `tools/check_orders_schema.py`); not yet on a Mac (TEST_SCENARIOS H-04 steps 9-10).

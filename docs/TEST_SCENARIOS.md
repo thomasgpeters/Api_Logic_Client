@@ -396,6 +396,21 @@ Before: A Professional project with S-43 / S-44's page (Orders, Customers, Order
 5. Stop the server's token (wait for it to end, or restart ALS with a new key) and click Next. -> The Sign In card again.
 6. A second browser changes the same order first; Save in the first. -> The server's message ("row altered by another user"); nothing overwritten.
 
+### S-47 The web app: Lists a page at a time; edited grids and the page's one Save
+Purpose: Paging and editable grids on the web, as on the desktop (author, 2026-12-08: "go ahead with the web app paging and editable grids"; "for Lite, all transactions go through FB and fire rules. For Professional all transactions go through ALS and fire rules").
+Before: S-45's Lite web app; S-46's Professional web app with the Order Entry page's lines ticked Editable in the page designer (generate the web app again).
+1. Lite, the Orders page. -> Under the List: "Rows 1-50 of 830", First and Previous dimmed, Next and Last, Max rows 50.
+2. Next, then Last. -> "Rows 51-100 of 830", then "Rows 801-830 of 830"; Next and Last dimmed.
+3. Max rows: 20, Return. -> 20 rows a page. Empty, Return. -> "830 rows", every row on one page. Type abc, Return. -> The number before it stays.
+4. Search for a customer's name. -> The rows found, paged; the first chosen.
+5. Professional, the Order Entry page, an order with lines. -> The lines' cells are fields (Quantity, Discount, the product by name); OrderID and what a rule computes are not.
+6. Change a quantity, Return. -> "Changed - not saved yet"; the grid is marked changed. Type a product's first letters over the Product cell. -> One match: its name; several: "... matches ...: type more of the name."; none: "No Products matches ...".
+7. Add Row, fill the product and quantity; choose another line, Delete Row. -> The new row; the deleted one gone. Leaving the page now asks first.
+8. Save. -> "Saved (3 changes, one transaction)."; the lines read again; the order's total (a rule on the server) changed.
+9. Change a quantity so a rule refuses it (past the customer's credit limit), Save. -> "The changes were not saved." with the rule's message; nothing written (refresh to see), the edits still on the page.
+10. New order (New), Add Row in the lines, fill it, Save. -> The order and its line saved together; the line has the new order's key.
+11. Lite with a designed page is not possible (Lite has a page per table): its grids are the List with the Form, as in step 1.
+
 ### S-37 Two pages with the same top entity keep the record
 Purpose: Going between pages whose first entity is the same keeps the record (author, 2026-12-08: "a page that shows Customer with orders, and the other Page shows same Customer with Service Requests").
 Before: A Professional project with two pages whose driver is Customer (one with its Orders, one with another child list).

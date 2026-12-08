@@ -21,7 +21,8 @@ Web Pages.json:
                                 "attributes": [ ... ] (absent: the entity's shown fields),
                                 "follows": null | { "part": 0, "how": "children" | "parent" | "same",
                                                     "fks": [ ... ], "parentKeys": [ ... ] },
-                                "editable": true | false, "header": "...", "footer": "..." } ],
+                                "editable": true | false, "edit": "form" | "grid" | null,
+                                "header": "...", "footer": "..." } ],
                    "texts": [ { "id": "t1", "style": "label" | "paragraph", "text": "...", "at": 0 } ] } ] }
     Tiles are shown as a List on the web; a part linked "through" a join table, as one not linked (every record).
 
@@ -36,6 +37,12 @@ What this file is the reference for (the FB port: Web App Pages.incl, Web Genera
     field_widget( field )                          how a Model.json field is shown: (widget, input type)
     search_rows( rows, typed, names )              the driver's search: the rows with the text in a shown column
     part_header( part ) / part_footer( part )      a part's heading (its header, else "<Entity> Details" / "... List")
+    grid_cell_input( field, part, keys )           an edited grid's cell: its input type, or None (not edited there)
+    pager( total, max_rows, page )                 a List a page at a time (pages_reference.list_page): the label, the
+                                                   page's rows, which of First / Previous / Next / Last apply
+    page_rows( rows, max_rows, page )              the rows the table shows on that page
+    cell_edited( value )                           the toolkit's "edited" event value -> (row, column, text)
+    page_save( header, forms, grids )              the operations the page's Save sends (pages_reference.save_operations)
 
     python3 tools/web_app_reference.py --test     the tests (Northwind fixture)
 Standard library only.
@@ -49,6 +56,7 @@ import pages_reference as pr                                       # noqa: E402
 WEB_DISPLAYS = ('detail', 'list', 'listDetail')
 WEB_HOWS = ('children', 'parent', 'same')
 PART_KEYS = ('entity', 'display', 'attributes', 'follows', 'editable', 'header', 'footer')
+WEB_EDITS = ('form', 'grid')
 
 # Model.json field kinds (src/AppBuilder/Type Mapping.incl, _xibKind...)
 KIND_TEXT, KIND_TEXTAREA, KIND_INTEGER, KIND_DECIMAL, KIND_DATE, KIND_CHECKBOX, KIND_READONLY, KIND_HIDDEN, \
@@ -74,6 +82,7 @@ def web_page(page):
     for i, part in enumerate(page.get('parts', [])):
         p = web_part(part)
         p['editable'] = pr.part_editable(page, i)
+        p['edit'] = pr.part_edit_mode(page, i)        # form, grid or None (read-only): an extension of the driver too
         parts.append(p)
     out = {'title': page.get('title', ''), 'icon': page.get('icon'), 'parts': parts}
     texts = [{'id': t.get('id'), 'style': t.get('style'), 'text': t.get('text'), 'at': t.get('at')}
@@ -186,6 +195,53 @@ def part_footer(part):
     return part.get('footer') or ''
 
 
+# --- paging and edited grids ---
+
+def grid_cell_input(field, part, keys):
+    """how an edited grid's cell is typed in: 'text', 'number', 'date', 'time', 'datetime-local', 'checkbox', 'lookup' (the
+    parent's name, found again as its key: pages_reference.lookup_find); None: not edited in the grid - the entity's
+    keys, the foreign keys the part follows by, an attribute a rule computes, a read-only or hidden field (the desktop's
+    XibPartReadOnlyColumns)"""
+    name = field.get('name')
+    follows = part.get('follows') or {}
+    if name in keys or (follows.get('how') == 'children' and name in (follows.get('fks') or [])):
+        return None
+    if field.get('derived'):
+        return None
+    if field.get('lookup'):
+        return 'lookup'
+    widget = field_widget(field)
+    if widget is None or widget == ('field', 'readonly'):
+        return None
+    if widget[0] == 'checkbox':
+        return 'checkbox'
+    if widget[0] == 'field':
+        return widget[1]
+    return 'text'                                     # a text area, a drop-down of values, radio buttons: typed in
+
+
+def pager(total, max_rows, page):
+    return pr.list_page(total, max_rows, page)
+
+
+def page_rows(rows, max_rows, page):
+    p = pager(len(rows), max_rows, page)
+    return rows[p['offset']:p['offset'] + p['count']]
+
+
+def cell_edited(value):
+    """the "edited" event's value: {"row": n (on the page), "column": key, "value": text}"""
+    try:
+        d = json.loads(value)
+        return int(d['row']), str(d['column']), '' if d.get('value') is None else str(d['value'])
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def page_save(header, forms, grids):
+    return pr.save_operations(header, grids, forms)
+
+
 # --- tests ---
 
 def fetch(db, entity, flt):
@@ -213,7 +269,7 @@ def run_tests():
     lite = web_pages(model, None, 'lite', 'Northwind')
     check('Lite: one page per table (13), each a List with detail that follows nothing',
           len(lite['pages']) == 13 and all(p['parts'] == [{'entity': p['title'], 'display': 'listDetail',
-                                                              'follows': None, 'editable': True}] for p in lite['pages']),
+                                                              'follows': None, 'editable': True, 'edit': 'form'}] for p in lite['pages']),
           lite['pages'][0])
     check('Lite: the title and edition', lite['title'] == 'Northwind' and lite['edition'] == 'lite')
 
@@ -237,7 +293,7 @@ def run_tests():
     check('...a part keeps its entity, display, follows, header and footer; the canvas places are not carried',
           op['parts'][2] == {'entity': 'Order Details', 'display': 'list', 'header': 'The lines', 'footer': 'Prices are per unit',
                              'follows': {'part': 0, 'how': 'children', 'fks': ['OrderID'], 'parentKeys': ['OrderID']},
-                             'editable': False}, op['parts'][2])
+                             'editable': False, 'edit': None}, op['parts'][2])
     check('...the driver editable, the others read-only unless ticked', [p['editable'] for p in op['parts']] == [True, False, False, False])
     check('...the text blocks, without their looks', op['texts'] == [{'id': 't1', 'style': 'label', 'text': 'Order Entry', 'at': 0}], op.get('texts'))
     check('...Tiles shown as a List', pro['pages'][1]['parts'][0]['display'] == 'list')
@@ -288,6 +344,49 @@ def run_tests():
     check('headers: the header, else the default', part_header(op['parts'][2]) == 'The lines'
           and part_header(op['parts'][0]) == 'Orders Details' and part_header({'entity': 'Region', 'display': 'listDetail'}) == 'Region List')
     check('footer', part_footer(op['parts'][2]) == 'Prices are per unit' and part_footer(op['parts'][0]) == '')
+
+    # paging
+    p = pager(830, 50, 0)
+    check('pager: Rows 1-50 of 830, Next and Last only', p['label'] == 'Rows 1-50 of 830' and not p['first'] and p['next'] and p['last'], p)
+    p = pager(830, 50, 99)
+    check('...past the end: the last page, Rows 801-830', p['page'] == 16 and p['label'] == 'Rows 801-830 of 830' and not p['next'], p)
+    check('...Max rows 0 or more than the rows: one page', pager(12, 0, 3)['label'] == '12 rows' and pager(12, 50, 1)['page'] == 0)
+    check('...the rows on page 2 of 25 a page', page_rows(list(range(60)), 25, 1) == list(range(25, 50)))
+    check('...Max rows typed: empty 0, letters keep, capped', [pr.max_rows_value(t, 50) for t in ('', 'abc', '20', '5000')] == [0, 50, 20, 1000])
+
+    # edited grids
+    gp = {'title': 'Order Entry', 'parts': []}
+    for entity, display in (('Orders', 'detail'), ('Order Details', 'list'), ('Orders', 'detail')):
+        pr.drop(model, gp, entity, display)
+    gp['parts'][1]['editable'] = True
+    gw = web_page(gp)
+    check('edit modes: the driver\'s Form, the lines\' grid, the extension in the Form', [x['edit'] for x in gw['parts']] == ['form', 'grid', 'form'],
+          [x['edit'] for x in gw['parts']])
+    check('...a read-only part: none', web_page(page)['parts'][2]['edit'] is None)
+    check('...Lite pages: the Form', all(x['parts'][0]['edit'] == 'form' for x in lite['pages']))
+    lines = gw['parts'][1]
+    keys = ['OrderID', 'ProductID']
+    inputs = {n: grid_cell_input(f, lines, keys) for n, f in [
+        ('OrderID', {'name': 'OrderID', 'kind': KIND_INTEGER}), ('ProductID', {'name': 'ProductID', 'kind': KIND_INTEGER}),
+        ('Quantity', {'name': 'Quantity', 'kind': KIND_INTEGER}), ('UnitPrice', {'name': 'UnitPrice', 'kind': KIND_DECIMAL, 'derived': True}),
+        ('Discount', {'name': 'Discount', 'kind': KIND_DECIMAL}), ('Note', {'name': 'Note', 'kind': KIND_TEXTAREA}),
+        ('Shipped', {'name': 'Shipped', 'kind': KIND_CHECKBOX}), ('Product', {'name': 'Product', 'kind': KIND_DROPDOWN, 'lookup': {'entity': 'Products'}}),
+        ('Code', {'name': 'Code', 'kind': KIND_READONLY})]}
+    check('grid cells: keys, the followed key, derived and read-only are not edited; a lookup by name',
+          inputs == {'OrderID': None, 'ProductID': None, 'Quantity': 'number', 'UnitPrice': None, 'Discount': 'number',
+                     'Note': 'text', 'Shipped': 'checkbox', 'Product': 'lookup', 'Code': None}, inputs)
+    check('the edited event', cell_edited('{"row":3,"column":"Quantity","value":"12"}') == (3, 'Quantity', '12')
+          and cell_edited('nonsense') is None)
+    edits = pr.edits_new('Order Details', [{'OrderID': 10248, 'ProductID': 11, 'Quantity': 12}, {'OrderID': 10248, 'ProductID': 42, 'Quantity': 10}], keys)
+    row, column, text = cell_edited('{"row":0,"column":"Quantity","value":"5"}')
+    pr.edit_cell(edits, 25 * 0 + row, column, int(text))
+    pr.delete_row(edits, 1)
+    pr.add_row(edits, 'children', ['OrderID'], ['OrderID'], order)
+    ops = page_save(None, [], [edits])
+    check('the page\'s Save: a changed row, the new row with the order\'s key, the deleted row',
+          [(o['op'], o['key']) for o in ops] == [('upsert', {'OrderID': 10248, 'ProductID': 11}), ('upsert', None),
+                                                  ('delete', {'OrderID': 10248, 'ProductID': 42})]
+          and ops[1]['attributes'] == {'OrderID': 10248}, ops)
 
     print(f'web_app_reference: {failed} failed')
     return failed
