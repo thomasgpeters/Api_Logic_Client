@@ -162,6 +162,19 @@ fi
 # the Open ALS Project screen's logic: GitHub addresses always; folders, files and the Studio model
 # on the ALS projects in ALS_PROJECTS; public repositories over raw.githubusercontent.com with ALS_GITHUB=1
 run "Professional: the page designer - Pages.json, the links proposed on a drop, a page resolved (Northwind fixture, the samples)" python3 "$here/tools/pages_reference.py" --test
+# a page's Save as one transaction (PD-5): the endpoint's core on LogicBank's rules (a Python with logicbank installed:
+# SAVE_ALL_PYTHON, else ALS_PYTHON), and in the server on localhost:5656 when the endpoint is installed there
+savepy="${SAVE_ALL_PYTHON:-${ALS_PYTHON:-python3}}"
+if "$savepy" -c "import logic_bank" >/dev/null 2>&1; then
+    run "Professional: one Save, one transaction - the endpoint on LogicBank's rules (tools/check_save_all.py)" "$savepy" "$here/tools/check_save_all.py"
+else
+    echo; echo "== Professional: one Save, one transaction - skipped (set SAVE_ALL_PYTHON to a Python with logicbank installed)"
+fi
+if curl -s -o /dev/null -w "%{http_code}" -X POST http://localhost:5656/api/imagery/save-all 2>/dev/null | grep -q "401\|400"; then
+    run "Professional: one Save, one transaction - in the server on localhost:5656 (Northwind nw+, the endpoint installed)" python3 "$here/tools/check_save_all.py" --live http://localhost:5656
+else
+    echo; echo "== Professional: the save-all endpoint in a server - skipped (none on localhost:5656; src/Professional/als-extensions/install.sh)"
+fi
 run "ALS project: addresses, folders and files, the Studio model with its lookups" python3 "$here/tools/als_project_reference.py" --test ${ALS_PROJECTS:-} ${ALS_GITHUB:+--github}
 # the ALS model reader (Professional): database/models.py read as text, compared with SQLAlchemy's view
 # ALS_PROJECTS: ALS project folders (space-separated); ALS_PYTHON: the Python of the ALS install

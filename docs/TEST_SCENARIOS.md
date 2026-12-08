@@ -292,6 +292,21 @@ Before: S-31's Professional project (Northwind on API Logic Server); in its Page
 8. Delete Pages.json in the project (or open a Professional project with no pages) and Generate App. -> A page per entity again, as in a Lite app (the entities' XIBs written and listed again).
 9. In the app, App menu > Settings... (Command-,). -> The API Logic Server's address; type another server of the same model, Use: the page asks it for its records. Default: back to the server the app was generated for.
 
+### S-35 A page's changes saved in one transaction (PD-5)
+Purpose: Each part of a designed page is editable or read-only; the editable ones are saved with the page in one transaction (author, 2026-12-07: "Entities on a page will be set to read-only, or editable (in which case they will participate in the transaction for that page"). Design: docs/features/PAGE_EDITS_FEATURE.md.
+Before: S-34's Order Entry page. For Professional, App Builder's extension installed in the ALS project (src/Professional/als-extensions/install.sh) and the server restarted.
+1. In the Pages view, Page Details... on the Order part. -> "Editable: its changes are saved with the page (one transaction)" is ticked (the driver's default). On the Order Detail part: not ticked; tick it, OK. On a Tiles part: the box is off and dimmed. -> The canvas shows each part's line with ", editable" or ", read-only".
+2. Generate App, build, run; Order Entry. -> The Build Log has no errors. Under the Order Detail List, a + and - control. The Customer card's fields are shown, not editable (a read-only part).
+3. Type a new Quantity over a line's cell, press Return. -> The footer: "Changed: Save saves the page's changes together."; Save is enabled.
+4. Click +. -> A new row, chosen; type its ProductId and Quantity. Choose another line, click -. -> "Row deleted: Save deletes it with the page's other changes."
+5. Change the order's Freight too, then Save. -> "Saved."; the page shows again: the new line there, the deleted one gone, the changed quantity, the order's AmountTotal recomputed by the rules.
+6. Make a change a rule refuses (a Quantity that takes the customer past the credit limit), Save. -> "The changes were not saved." with the rule's message; nothing in the database changed (Refresh: the page as before); before the Refresh the edits are still on screen.
+7. New, fill in the order, + a line, Save. -> The order and its line saved together (the line takes the new order's Id).
+8. Double-click a line's Id (a read-only column) with no changes pending. -> A window with that row's fields (the keys dimmed); change Quantity, Save: the row is saved on its own, the order's total follows. With a change pending, the double-click says "Save the page's changes first...".
+9. Make Order read-only in the designer (untick its box), Generate, run. -> The Order card's fields are shown, not editable; New and Delete do nothing but say "This page's records are read-only."
+10. Professional without the extension installed (remove api/api_discovery/imagery_save_all.py, restart). -> Save still works, one request after another; a refusal says how many changes were saved before it and suggests installing the extension.
+11. Lite: the same steps 2-7 on a Lite project with the page designed. -> One SQLite transaction: a refused Save leaves the database as it was.
+
 ## A. Studio for FB: first launch and licence
 
 ### A-01 Build and launch the Studio

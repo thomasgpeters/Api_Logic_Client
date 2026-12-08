@@ -6,6 +6,29 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-07 - PD-5: a page's editable parts, saved in one transaction (branch `claude/page-designer`)
+
+- Author: "designer should select a checkbox when adding the entity, read-only or editable ... the rows are then also
+  saved in the transaction ... a double-click action to open a dialog with the in-focus row"; the Save "should be an
+  upsert"; "we need this to be generic"; then "this functionality will be enabled for a page, not for an entity on a
+  page. Entities on a page will be set to read-only, or editable".
+- cac7416: `POST /api/imagery/save-all` (`src/Professional/als-extensions`, installed by `install.sh`): one list of
+  upserts and deletes, any entities, one SQLAlchemy session and commit with the project's LogicBank rules;
+  `tools/check_save_all.py` (13 checks on LogicBank, 12 live against ALS 17.5.55's Northwind). Found: one flush for the
+  batch (per operation, LogicBank judged an order before its lines); a Ready order deleted with its lines is refused by
+  the commit constraint; Order and OrderDetail have no S_CheckSum in the sample.
+- 65a5641, bbb11e9: the Page editor's *Editable* checkbox for every part (the driver by default, Tiles never), its
+  check, the canvas line; `pages_reference.py` (`part_editable`, `part_edit_mode`, `save_operations`).
+- d292fee: `Page Edits.incl`, `AppDataSaveAll` - Lite in one SQLite transaction (DataBegin / LogicFinish nest),
+  Professional through the endpoint, one request at a time when it is not installed.
+- This commit: the generated app - a grid edited (cells editable but the keys, + / - under it: XIB Generator.incl),
+  `Row Editor.incl` (a row double-clicked, saved on its own), `BindingFormSetEditable` (read-only Forms), App
+  Associations / App Pages (grid edits, the editable Forms, Save of everything, the `_appDataSaveAll` answer, a
+  read-only driver without New / Save / Delete); `check_app_pages.py` lints it with seven PD-5 checks. Not yet built
+  on a Mac (S-35).
+- ALS's own Northwind sample has the idea for one message, `ServicesEndPoint/OrderB2B` (`RowDictMapper`, insert only,
+  one shape); the author pointed at it. Compared in `features/PAGE_EDITS_FEATURE.md`; LESSONS 25, 26.
+
 ## 2026-12-07 - The Lite release: the download button and the production key
 
 - **Released** (author, 2026-12-07: "download lite button is lighted"): `App-Builder-for-FutureBasic-Lite-2026-12-06.dmg`
