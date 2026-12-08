@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - The page action bar: Save, Cancel Changes on every page (branch `claude/page-designer`)
+
+- Author: "there is not area in the page with the Save button. Perhaps these types of actions, Save, Undo or Cancel
+  should be in the top of the form, in a toolbar. that toolbar needs to be a shared architype element that works for
+  all cases no matter which items we have placed on the Page." Save had been only in the window's toolbar (since
+  2026-11-27), easy to miss.
+- `App Shell.incl`: the page action bar under the header (New, Delete | note | Refresh, Cancel Changes, Save),
+  `ShellSetActions`, `ShellSetNote` (ShellSetStatus writes there too); the working area 48 points shorter. Generator:
+  `AppPageCancel` (the record shown again from the list, its parts with it), `_shellCancelButton`, the bar kept in step
+  in `AppPageUpdateToolbar`. `check_app_pages.py` checks it in every edition and mode.
+- Paused for it: derived attributes read-only (the author: "properties with derived values should be read only in the
+  form and columns with derived values in the grid also") - next.
+
 ## 2026-12-07 - PD-5: a page's editable parts, saved in one transaction (branch `claude/page-designer`)
 
 - 2026-12-08, the author's build: "Redefined variable in line 34 of Page Parts.incl: yes" - a local named `yes` is FB's

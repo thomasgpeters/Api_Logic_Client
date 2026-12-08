@@ -297,7 +297,7 @@ Purpose: Each part of a designed page is editable or read-only; the editable one
 Before: S-34's Order Entry page. For Professional, App Builder's extension installed in the ALS project (src/Professional/als-extensions/install.sh) and the server restarted.
 1. In the Pages view, Page Details... on the Order part. -> "Editable: its changes are saved with the page (one transaction)" is ticked (the driver's default). On the Order Detail part: not ticked; tick it, OK. On a Tiles part: the box is off and dimmed. -> The canvas shows each part's line with ", editable" or ", read-only".
 2. Generate App, build, run; Order Entry. -> The Build Log has no errors. Under the Order Detail List, a + and - control. The Customer card's fields are shown, not editable (a read-only part).
-3. Type a new Quantity over a line's cell, press Return. -> The footer: "Changed: Save saves the page's changes together."; Save is enabled.
+3. Type a new Quantity over a line's cell, press Return. -> The page action bar (above the cards): "Changed: Save saves the page's changes together."; its Save and Cancel Changes come on. Cancel Changes. -> The old Quantity is back; type the new one again.
 4. Click +. -> A new row, chosen; type its ProductId and Quantity. Choose another line, click -. -> "Row deleted: Save deletes it with the page's other changes."
 5. Change the order's Freight too, then Save. -> "Saved."; the page shows again: the new line there, the deleted one gone, the changed quantity, the order's AmountTotal recomputed by the rules.
 6. Make a change a rule refuses (a Quantity that takes the customer past the credit limit), Save. -> "The changes were not saved." with the rule's message; nothing in the database changed (Refresh: the page as before); before the Refresh the edits are still on screen.
@@ -568,6 +568,7 @@ Purpose: Search follows the page and the field; New, Save, Delete and Refresh wo
 6. Type one letter in a field of the Form. -> Save comes on at once. Save. -> The record is saved; Save is dimmed again.
 7. Toolbar New. -> An empty Form; Delete and Save are dimmed. Fill in a field. -> Save comes on; Delete stays dimmed until the new record is saved.
 8. Choose a record you can spare, Delete. -> The same as the Records menu's Delete.
+8b. Look under the header, above the cards. -> The page action bar: New and Delete on the left, Refresh, Cancel Changes and Save on the right; Save and Cancel Changes dimmed. Type in a Form field. -> Save and Cancel Changes come on, the bar says "Changes not saved". Cancel Changes. -> The field shows its saved value again, "Changes cancelled.", both dimmed. Change it again, the bar's Save. -> "Saved." in the bar. The same bar on every page, designed or not.
 9. Right-click the toolbar, Customize Toolbar..., drag Refresh before New, Done; quit and reopen. -> The new order is kept.
 
 ### G-02 Records: choose, add, change, delete

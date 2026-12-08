@@ -295,6 +295,12 @@ for edition,mode,specs in RUNS:
     ok=not late
     print(('PASS' if ok else 'FAIL')+'  '+edition+' ('+mode+'): App Associations.incl uses no global declared after it, in App Pages.incl'+('' if ok else ': '+', '.join(late)))
     if not ok: failed+=1
+    # the page action bar (App Shell.incl, author 2026-12-08): every page's, whatever its parts - kept in step with the
+    # window's toolbar, each of its buttons handled, Cancel Changes putting the page back
+    ok=('fn ShellSetActions( hasPage, hasChange, hasRecord )' in pages and all('case '+b+'\nfn ' in pages for b in ('_shellNewButton','_shellSaveButton','_shellCancelButton','_shellDeleteButton','_shellRefreshButton'))
+        and 'void local fn AppPageCancel' in pages and pages.index('void local fn AppPageCancel') < pages.index('case _shellCancelButton'))
+    print(('PASS' if ok else 'FAIL')+'  '+edition+' ('+mode+'): the page action bar - New, Delete, Refresh, Cancel Changes, Save - follows the page')
+    if not ok: failed+=1
     if mode=='pages':
         # the navigation lists only the pages designed, not the entities
         navs=re.findall(r'fn ShellAddNavItem\( @"([^"]*)"',pages)

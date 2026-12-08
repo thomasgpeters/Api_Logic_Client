@@ -306,6 +306,11 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       under the Order; the Order's lookup Dropdowns empty too). Pages.json holds the association; logging added
       (6b3577c) - waiting on the author's log. With the fix: the generated association code in its own file,
       `App Associations.incl` (author: "there is no _Association.incl file in the project").
+- [ ] **In testing** - The page action bar (author, 2026-12-08): New, Delete, Refresh, Cancel Changes and Save at the
+  top of every page, one element of the app shell whatever the page holds (`App Shell.incl`, `features/APP_SHELL_FEATURE.md`).
+- [ ] **Next** - Derived attributes read-only (author, 2026-12-08: "properties with derived values should be read only
+  in the form and columns with derived values in the grid also"): from Rules.json and the ALS project's logic
+  (`Rule.sum/count/formula/copy(derive=...)`); not sent on Save.
 - [ ] **In testing** - PD-5: add, change and delete records in an associated part (author, 2026-12-06: "We'll need to be
       able to add OrderDetail records"; 2026-12-07: a page's parts each editable or read-only, the editable ones saved
       in one transaction). Built on `claude/page-designer`: the designer's checkbox, Page Edits.incl, Row Editor.incl,
