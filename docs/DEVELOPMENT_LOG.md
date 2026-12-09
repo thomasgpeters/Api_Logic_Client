@@ -6,6 +6,32 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-08 - The Page editor in dependency order, in sections (branch `claude/web-paging-grids`)
+
+- Author: "When adding an entity or adding a new page in the page designer, we need logical separation of the controls
+  from top to bottom dependencies should be considered."
+- `PageEditor.xib` 120 points taller with four headings (7816-7819; their lines 7800-7803 made in code); `PageEditorLayout`
+  places rows by y: Entity (title, entity, Association / Opened from), Display (Shown as + Navigation, Editable), Card
+  (Header, Footer, Tags), Attributes (All / None on the heading's row, the list). The Association moved above Shown as,
+  which it decides; Editable below Shown as, which decides whether it applies.
+- A new part's Shown as follows the association chosen (`PageEditorProposeDisplay`: children or through a List, else a
+  Detail) - when the entity or the association changes - until the user picks it (`gPageEditorShownPicked`).
+
+---
+
+## 2026-12-08 - A List keeps room for its rows; the window opens taller (branch `claude/web-paging-grids`)
+
+- Author's Invoice page: the Order Details card read "2 rows" but showed none - "it's just not tall enough. Default
+  window should be slightly taller". Under a tall Form the List fell to its 120-point minimum; its title, footer, column
+  headings (28) and the new pager (24) took all of it.
+- `App Shell.incl`: the window opens 880 points high (760 before; the screen's height at most); `_shellListMinHeight`
+  (220: title, footer, headings, four rows, pager); `ShellFitPage( need )` grows the window to fit a page's Forms, text
+  blocks and Lists' least, as far as the screen allows, and makes that the window's least height. The generated
+  `AppPagesBuild` calls it for each page before sharing the height among its Lists.
+- `check_app_pages.py` checks the minimum covers a List's parts and the call comes before the layout.
+
+---
+
 ## 2026-12-08 - Studio build fix: PagesView.xib's duplicate ids (branch `claude/web-paging-grids`)
 
 - Author's Build Log: ibtool "Multiple elements have the IDs "pv-txt" and "pv-txt-cel"" in `PagesView.xib`, then the

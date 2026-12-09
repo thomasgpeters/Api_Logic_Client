@@ -312,6 +312,16 @@ for edition,mode,specs in RUNS:
         and 'void local fn AppPageCancel' in pages and pages.index('void local fn AppPageCancel') < pages.index('case _shellCancelButton'))
     print(('PASS' if ok else 'FAIL')+'  '+edition+' ('+mode+'): the page action bar - New, Delete, Refresh, Cancel Changes, Save - follows the page')
     if not ok: failed+=1
+    # a List keeps room for its headings, rows, pager and footer; the window grows to fit the page (2026-12-08: an
+    # Invoice's two lines had no room under its tall Form)
+    shell=open(os.path.join(ROOT,'src','Runtime','App Shell.incl'),newline='').read().replace('\r','\n')
+    m=re.search(r'_shellListMinHeight\s*=\s*(\d+)',shell)
+    room=12*2+26+20+28+24+4*24     # padding, title, footer, headings, pager, four rows
+    ok=(m is not None and int(m.group(1))>=room and 'void local fn ShellFitPage( need as CGFloat )' in shell
+        and 'fn ShellFitPage( fixedH + lists * _shellListMinHeight )' in pages and 'flexH < _shellListMinHeight ) then flexH = _shellListMinHeight' in pages
+        and pages.index('fn ShellFitPage(') < pages.index('content = fn ShellContentBounds\nif ( lists > 0 ) then flexH'))
+    print(('PASS' if ok else 'FAIL')+'  '+edition+' ('+mode+'): a List has room for its rows (at least %d points); the window grows to fit the page' % room)
+    if not ok: failed+=1
     if mode=='pages':
         # the navigation lists only the pages designed, not the entities
         navs=re.findall(r'fn ShellAddNavItem\( @"([^"]*)"',pages)

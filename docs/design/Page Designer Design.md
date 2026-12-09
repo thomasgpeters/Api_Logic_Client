@@ -209,6 +209,13 @@ which replace the palette, the parts table and the This Page / All Pages switch 
   opened from, shown as and navigation, tags, attributes), Add Entity… and Change Entity… (entity, shown as, follows,
   tags, attributes), Page Details… (title, opened from, what the page holds). The rows that do not apply are hidden
   and the others move up. The attributes are checkboxes made in code inside the list (7850 on).
+  **In dependency order, in sections** (author, 2026-12-08: "logical separation of the controls from top to bottom;
+  dependencies should be considered"): **Entity** (the page's title, the entity, then where its record comes from - the
+  Association with a part above it, offered from the entity's relationships, or Opened from), **Display** (Shown as,
+  proposed from the association: children or through a join a List, a parent or the same record a Detail, until the
+  user picks it; Navigation for a Detail; Editable, not for Tiles), **Card** (Header - its placeholder follows the
+  entity and the display -, Footer, Tags), **Attributes** (All / None, the list). Each heading has a line under it
+  (7800-7803, made in code); a choice updates what is under it, never what is above.
 - Dropped with the Objective-C: reordering the pages by dragging them in the list (the order of the app's navigation
   bar); a backlog item if it is wanted again.
 - **The generated app's navigation bar lists only the pages** (author, 2026-12-06), phase 4; see above.

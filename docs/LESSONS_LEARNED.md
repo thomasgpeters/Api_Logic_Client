@@ -76,6 +76,11 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    are unique per document; ibtool refuses the whole file and FB's build stops at the resource copy. The layout check
    parsed the XIB with Python, which does not care. **Guard:** `check_xib_layout.py` reports an id used twice in any
    XIB under `src/`; a new element's id is named after it (`pv-addtxt`), never after a neighbour.
+11. **A part's List said "2 rows" and showed none** (2026-12-08). The pager (24 points) and footers were added inside a
+   List's card, but the card's least height stayed 120 from before them; under a tall Form, the title, footer, headings
+   and pager took the whole card. **Guard:** `_shellListMinHeight` in `App Shell.incl` is checked against the sum of
+   what a List card holds (`check_app_pages.py`); a page too tall for the window grows the window (`ShellFitPage`).
+   When something is added inside a card, add its height to that card's least.
 
 ## Run time
 

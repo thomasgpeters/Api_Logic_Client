@@ -900,7 +900,11 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   from, or none for a start page (in the generated app, a start page gets the search, the filter and the navigator).
   **Add Entity...** adds the next entity to the page picked, its **Association** with a part above it proposed
   from the model's relationships (a relationship is the model's; an association is the page's, and the generated app
-  fills the part from it). Right-click a card for **Add Navigation to New Page...** (a page opened from this one), Change
+  fills the part from it). The sheet reads top to bottom in four sections, each depending on the ones above it:
+  **Entity** (the page's title, the entity, its Association or Opened from), **Display** (Shown as, Navigation,
+  Editable), **Card** (Header, Footer, Tags) and **Attributes**. Choose another entity or association and what is under
+  it follows: a part of an order's lines is proposed as a List, its customer as a Detail - until you choose Shown as
+  yourself. Right-click a card for **Add Navigation to New Page...** (a page opened from this one), Change
   Entity..., Remove Entity, **Page Details...** (title, Opened from, what the page holds) and Remove Page...;
   right-click a page in the list for Page Details... and Delete Page.... Double-click a page in the list or a card's
   head for its details, an entity's row to change it. The canvas has a grid of very light dots. Drag a card where you like: it lines up on the dots when you let go, and every card stays where you put it -
