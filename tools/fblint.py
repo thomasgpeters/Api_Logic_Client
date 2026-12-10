@@ -56,6 +56,20 @@ def comment_apostrophe(line):
     return -1
 
 
+def fn_result_member(line):
+    """The member read straight off a fn call's result (fn X( ... ).size), which FB's translator rejects; else None."""
+    for m in re.finditer(r'\bfn\s+\w+\s*\(', line):
+        depth, i = 1, m.end()
+        while i < len(line) and depth:
+            depth += {'(': 1, ')': -1}.get(line[i], 0)
+            i += 1
+        if depth == 0:
+            dm = re.match(r'\s*\.\s*([A-Za-z_]\w*)', line[i:])
+            if dm:
+                return dm.group(1)
+    return None
+
+
 def code_lines(text):
     """Yield (line_no, line) for FB code: skips /* */ blocks and BeginC..EndC blocks."""
     in_block = in_c = False
@@ -243,6 +257,10 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
             report(no, '#build is not supported in projects - use Build Settings')
         for rx, msg in DEPRECATED:
             if rx.search(line): report(no, msg)
+        member = fn_result_member(strip_strings_and_comments(line))
+        if member:
+            report(no, f'.{member} read straight off a fn\'s result - FB cannot ("Comma expected; too few items in line"): '
+                       f'assign the result to a local first, then read the local\'s .{member}')
         wm = re.search(r'\b(View\w+)\(\s*(_\w*(?:[Ww]indow|[Ww]nd)\w*)\s*[,)]', strip_strings_and_comments(line))
         if wm and 'ContentView' not in wm.group(2):
             report(no, f'{wm.group(1)} takes a view tag, but {wm.group(2)} looks like a window tag - '

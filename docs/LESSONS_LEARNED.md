@@ -81,6 +81,10 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    and pager took the whole card. **Guard:** `_shellListMinHeight` in `App Shell.incl` is checked against the sum of
    what a List card holds (`check_app_pages.py`); a page too tall for the window grows the window (`ShellFitPage`).
    When something is added inside a card, add its height to that card's least.
+12. **"Comma expected; too few items in line 745 of App Shell.incl"; translation failed, compile skipped** (2026-12-10).
+   `ShellFitPage` read `.size.height` straight off `fn WindowContentRectForFrameRect( ... )`'s result. FB's translator
+   accepts a member only on a variable, not on a call; fblint did not look for it, and nothing here translates FB.
+   **Guard:** the result goes into a local `CGRect` first; `fblint` reports `fn X( ... ).member` (Coding Rules 30).
 
 ## Run time
 

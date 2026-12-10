@@ -6,6 +6,17 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-10 - Translation fix: ShellFitPage (App Shell.incl)
+
+- Author's build of a generated invoice app: "Comma expected; too few items in line 745 of App Shell.incl", at
+  `fn WindowContentRectForFrameRect( _shellWindow, frame ).size.height`. FB reads no member off a call's result.
+- Fixed: the result goes into a local `CGRect contentFrame`, then `contentFrame.size.height` (the toolbox signature,
+  `WindowContentRectForFrameRect( NSInteger tag, CGRect r ) = CGRect`, checked in FB 7.1.6's `Window.incl`).
+- `fblint` reports any `fn X( ... ).member`; it was the only one in `src/`. Coding Rules 30, LESSONS_LEARNED build 12.
+- `tools/run_tests.sh`: all passed (44).
+
+---
+
 ## 2026-12-08 - The Page editor in dependency order, in sections (branch `claude/web-paging-grids`)
 
 - Author: "When adding an entity or adding a new page in the page designer, we need logical separation of the controls
