@@ -234,6 +234,10 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
             report(no, f'@{bm.group(1)} outside a literal - FB writes &{bm.group(1)} ("cannot take the address of an rvalue"): fn NumberWithBool( {bm.group(1)} )')
         if re.match(r'(?i)^\s*cln\b', line):
             continue
+        # a field read straight off a fn's result: FB stops ("Comma expected; too few items", 2026-12-10:
+        # fn WindowContentRectForFrameRect( ... ).size.height); put the result in a variable first
+        if re.search(r'\bfn\s+\w+\s*\((?:[^()]|\([^()]*\))*\)\.[A-Za-z_]', strip_strings_and_comments(line)):
+            report(no, "a field read off a fn's result (fn X( ... ).size) - FB stops: \"Comma expected\"; put the result in a variable first")
         if re.match(r"^\s*'~'\d*\s*$", line):
             report(no, "'~'1 divider line - delete it (no longer supported)")
             continue

@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-10 - Build fix: App Shell.incl read a field off a fn's result (branch `claude/web-paging-grids`)
+
+- Author's build of MyNW: "Comma expected; too few items in line 745 of App Shell.incl" - `ShellFitPage` read
+  `fn WindowContentRectForFrameRect( ... ).size.height`; FB needs the CGRect in a variable first. Fixed; `fblint` now
+  reports the shape (LESSONS_LEARNED, entry 12).
+
+---
+
 ## 2026-12-08 - The Page editor in dependency order, in sections (branch `claude/web-paging-grids`)
 
 - Author: "When adding an entity or adding a new page in the page designer, we need logical separation of the controls

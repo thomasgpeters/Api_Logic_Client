@@ -81,6 +81,10 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    and pager took the whole card. **Guard:** `_shellListMinHeight` in `App Shell.incl` is checked against the sum of
    what a List card holds (`check_app_pages.py`); a page too tall for the window grows the window (`ShellFitPage`).
    When something is added inside a card, add its height to that card's least.
+12. **"Comma expected; too few items in line 745 of App Shell.incl"** (2026-12-10). `CGFloat h = fn
+   WindowContentRectForFrameRect( _shellWindow, frame ).size.height`: FB cannot read a field straight off a fn's result
+   (it can off a variable). fblint saw nothing. **Guard:** `fblint` reports `fn X( ... ).field`; put the result in a
+   variable (`CGRect r = fn X( ... )`, then `r.size.height`).
 
 ## Run time
 
