@@ -250,6 +250,12 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
             report(no, f'@{bm.group(1)} outside a literal - FB writes &{bm.group(1)} ("cannot take the address of an rvalue"): fn NumberWithBool( {bm.group(1)} )')
         if re.match(r'(?i)^\s*cln\b', line):
             continue
+        # C's math library is not FB: "Bad factor in expression ... 'fabs'" (2026-12-10, Display Formats.incl). FB's own:
+        # abs (integer or floating point), int, fix, frac, sgn, sqr, exp, log, sin, cos, tan, atn; in C blocks C's are fine
+        cm = re.search(r'\b(fabs|fabsf|fmin|fmax|fmod|floorf|ceilf|roundf|sqrtf|powf|labs|llabs)\s*\(', strip_strings_and_comments(line))
+        if cm:
+            report(no, f'{cm.group(1)}() is C, not FB - the translator stops ("Bad factor in expression"); use FB\'s own '
+                       f'(abs for fabs), or call it inside a BeginCFunction')
         if re.match(r"^\s*'~'\d*\s*$", line):
             report(no, "'~'1 divider line - delete it (no longer supported)")
             continue
