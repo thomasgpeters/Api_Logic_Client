@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-check_app_tests - test only: the test app Generate App writes into FBapp/Tests/, linted with the runtime.
+check_app_tests - test only: the test app Generate App writes into <project>/Tests/, linted with the runtime.
 
     check_app_tests.py [<path to FutureBasic_Documentation>]
     check_app_tests.py --help

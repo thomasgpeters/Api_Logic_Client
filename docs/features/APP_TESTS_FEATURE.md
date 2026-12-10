@@ -1,4 +1,4 @@
-# App Tests - the generated app's tests, in FBapp/Tests/
+# App Tests - the generated app's tests, in <project>/Tests/
 
 Author, 2026-12-10: "Application is smoke tested, we'll need to see about generating test cases for the generated app,
 making that available in the folder so a user can test the app functions." Asked which kinds: all three - a test plan
@@ -6,7 +6,7 @@ for testing by hand, automated tests in FB, and a suite for the Imagery Testing 
 
 ## What the user sees
 
-*Generate App* has a tenth step, **Tests: the test plan and the test app**. It writes `FBapp/Tests/`:
+*Generate App* has a tenth step, **Tests: the test plan and the test app**. It writes `<project>/Tests/`, the project's test folder beside `FBapp/` and `WebApp/` (author, 2026-12-10: "They belong in the applications test folder not in the FB app test folder"); the test app copies what it needs from `FBapp/` (`Model.json`, Lite's `Studio Rules.incl` and `Rules.incl`):
 
 | File | What it is | Regenerated? |
 |---|---|---|
@@ -69,7 +69,7 @@ with `Done: N passed, N failed, N skipped`.
 - `tools/check_app_tests.py`: the test project assembled from the generator's own lists, Lite and Professional, lints
   clean with the runtime; the plan's case titles and phrases are the reference's.
 - Both in `tools/run_tests.sh` ("generated tests") and `testharness.json`.
-- On a Mac (the author): Generate App, open `FBapp/Tests/<App> Tests.fbeproj`, build, run; `sh run_tests.sh`.
+- On a Mac (the author): Generate App, open `<project>/Tests/<App> Tests.fbeproj`, build, run; `sh run_tests.sh`.
 
 ## Not yet
 

@@ -479,7 +479,7 @@ README.
       created only if missing.
 - [ ] **Planning** - Assigned keys: editable on New, read-only after.
 - [ ] **Planning** - `guid` key kind: generated with `UUIDString( UUIDInit )`, stored lower-case `TEXT`.
-- [ ] **Doing** - The app's tests in `FBapp/Tests/` (2026-12-10; `features/APP_TESTS_FEATURE.md`, G-31): the test plan
+- [ ] **Doing** - The app's tests in `<project>/Tests/` (2026-12-10; `features/APP_TESTS_FEATURE.md`, G-31): the test plan
       (Markdown and printable HTML), the automated test app (every entity's list, add, read back, change, delete, sum
       and count totals; Lite on a copy of the database, Professional on its server), `run_tests.sh`, a Testing Harness
       suite. Next: drive the pages themselves; exercise constraints and formulas automatically.

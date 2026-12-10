@@ -6,7 +6,7 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
-## 2026-12-10 - The generated app's tests: FBapp/Tests/ (branch `claude/web-paging-grids`)
+## 2026-12-10 - The generated app's tests: <project>/Tests/ (branch `claude/web-paging-grids`)
 
 - Author: "Application is smoke tested, we'll need to see about generating test cases for the generated app, making
   that available in the folder so a user can test the app functions" - all three kinds: a test plan, automated tests
@@ -20,6 +20,7 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   rule left out is caught; tables left as found), `tools/check_app_tests.py` (the project assembled from the
   generator's lists lints, Lite and Professional; the plan's wording is the reference's). In `run_tests.sh` and
   `testharness.json` (21 cases).
+- The folder is the project's, `<project>/Tests/`, beside `FBapp/` and `WebApp/` (author: "They belong in the applications test folder not in the FB app test folder").
 - Learned: `fblint` reads `textField` and `searchField` as FB keywords (a `...Field` name), as it does `cls` and `record`.
 
 ---

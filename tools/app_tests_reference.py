@@ -7,7 +7,7 @@ app_tests_reference - the generated app's tests: the reference for the FB code t
                                                              the test plan, as the Studio writes it
     app_tests_reference.py --help
 
-Generate App writes FBapp/Tests/ beside the app (App Tests Generator.incl):
+Generate App writes <project>/Tests/ beside the app (App Tests Generator.incl):
 
     Test Plan.md, Test Plan.html   the manual test plan: the app, each page, each business rule - steps, the expected
                                    result, Pass / Fail (plan(), markdown(), html() here)

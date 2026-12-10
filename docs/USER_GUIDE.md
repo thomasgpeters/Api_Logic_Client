@@ -309,7 +309,7 @@ lists them, and `App Pages.incl` says where each thing it holds is changed inste
 that are yours are written only when missing: an app generated before 2026-11-28 gets the markers when you delete a
 file and generate again.
 
-**The app's tests.** *Generate App* also writes **`FBapp/Tests/`**: `Test Plan.html` (and `.md`), the test plan - the
+**The app's tests.** *Generate App* also writes **`<project>/Tests/`**, the project's test folder beside `FBapp/` and `WebApp/`: `Test Plan.html` (and `.md`), the test plan - the
 app, each page, each business rule, step by step, with what you should see and Pass / Fail; print it or save it as a
 PDF. **`<name> Tests.fbeproj`**: build and run it in FutureBasic and it tests the app's data for you - every entity's
 list read, a record added to each table, read back, changed and deleted, each sum and count rule's total checked -
@@ -788,7 +788,7 @@ newer runtimes are in App Builder's `workspace/Runtime` folder if you want to br
 - **On a Mac:** `python3 tools/make_logic_test.py <db.sqlite> ~/Desktop/LogicTest`, then build and
   run `~/Desktop/LogicTest/Logic Test.fbeproj`: the same scenarios, in FutureBasic.
 - **XIBs:** `xcrun ibtool --errors --warnings --notices --output-format human-readable-text File.xib`.
-- **A generated app:** `FBapp/Tests/` - its test plan and its test app (§8).
+- **A generated app:** `<project>/Tests/` - its test plan and its test app (§8).
 - **Every feature, by hand:** `TEST_SCENARIOS.pdf` walks you through each one, step by step, with
   what you should see and a box to tick.
 
