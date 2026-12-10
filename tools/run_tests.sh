@@ -205,6 +205,7 @@ for sample in Telecom Customs FlightPlanner; do
     run "$sample sample: Rules.incl lints with the runtime" sample_lint "$sample"
 done
 run "generated pages: App Pages.incl, as AppPagesSource writes it, lints with the runtime and templates" python3 "$here/tools/check_app_pages.py" "$docs"
+run "display formats: date, time, date and time, currency, percentage - chosen from the column, shown, typed back" python3 "$here/tools/display_formats_reference.py" --test
 run "generated tests: every entity listed, added, read back, changed, deleted, each sum and count checked; a rule left out is caught (Northwind copy)" python3 "$here/tools/app_tests_reference.py" --test "$db"
 run "generated tests: the test project (App Tests Generator.incl), Lite and Professional, lints; the plan has the reference's wording" python3 "$here/tools/check_app_tests.py" "$docs"
 run "web app: Web Pages.json from the model (Lite) and the designed pages (Professional), the parts' records (Northwind fixture)" python3 "$here/tools/web_app_reference.py" --test

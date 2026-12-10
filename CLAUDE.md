@@ -110,7 +110,7 @@ mode work without extra code).
   scripts, make, npm) into categories (Unit, UI, Lint, Database, Integration, End-to-end, Build, Other) and run from one
   screen: badges, a spinner, a progress bar, FIGlet banners (ALL PASSED / N FAILED). Its README says how;
   `ctest --test-dir testing-harness/build` tests it. This repository's own `testharness.json` makes it the App Builder
-  Testing Suite (21 cases, each `tools/run_tests.sh --only TEXT`).
+  Testing Suite (22 cases, each `tools/run_tests.sh --only TEXT`).
 - `src/MacTests/` — single-file FB programs that answer a question on a Mac before a feature is built on it (`MapKit Points Test.fb`: how FB serves MapKit's point views); see `docs/TESTING.md`.
 - `src/Professional/` — the Professional edition, in this repository for now (author, 2026-11-25; a private
   repository when it is sold): `DataObject_JSONAPI.incl` (the SQL Generator's JSON:API side: the same
@@ -127,8 +127,9 @@ mode work without extra code).
   - data runtime — `Data SQLite.incl` (our SQLite declarations, transactions), the author's
     DataObject query builder (`DataObject.glbl`, `DataObject_Super.incl`, `DataObject.incl`,
     kept identical to Test_Xib_View's), `Data Model.incl` (Model.json entities),
-    `Data Records.incl` (fetch / parent / children / insert / update / delete). The rules
-    engine builds on it.
+    `Data Records.incl` (fetch / parent / children / insert / update / delete), `Display Formats.incl` (a value as
+    Model.json's `format` shows it: date, time, date and time, currency, percentage; `DisplayText` / `DisplayValue`,
+    reference `tools/display_formats_reference.py`). The rules engine builds on it.
   - LogicBank for FutureBasic (clean-room) — `Logic Rules.incl` (declare, activate, order),
     `Logic Row.incl` (what a rule reads), `Logic Engine.incl` (LogicInsert / LogicUpdate /
     LogicDelete). Rules are FB functions registered with `@fn` and called through a C cast.

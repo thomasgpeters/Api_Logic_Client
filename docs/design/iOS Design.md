@@ -146,7 +146,8 @@ developer who wants an all-Swift stack, and as the language of route 2's generat
   more than a frame; until an app has them, TestFlight, a custom app (Apple Business Manager) or *Add to Home Screen*
   are the ways to ship.
 - **Offline:** the FB app runs on the server, so the phone needs the network. Saving work offline is a later step
-  (the page keeps a draft, sent when the network returns).
+  (the page keeps a draft, sent when the network returns); in the backlog for the Professional hybrid app (author,
+  2026-12-10), after the mobile storyboard.
 - **Server hosting:** a Mac that is always on, with HTTPS (`design/Web Toolkit Design.md` -> Hosting).
 
 ## Route 2: App Builder generates an iPhone app

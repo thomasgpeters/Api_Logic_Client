@@ -762,6 +762,19 @@ Before: Generate App for Northwind and build it.
 5. Default. -> The app's own database again: the change from step 4 is not in it (it stays in the copy).
 6. Choose the new folder again. -> "northwind.sqlite is already in that folder": Use It. -> The change from step 4 is back.
 
+### G-32 Display formats: dates, currency, percentages
+Purpose: dates, times, money and percentages are shown in the Mac's style everywhere in the app; typed values are kept plain.
+Before: Quit FutureBasic, run `tools/update.sh`, start App Builder, open Northwind.
+1. Select OrderDetail, then UnitPrice. -> The Format popup reads "Format: Currency"; Discount reads "Format: Percentage".
+2. Select Order, then RequiredDate. -> "Format: Date". OrderDate reads "Format: Text" (Northwind keeps it as VARCHAR).
+3. Choose Date for OrderDate (an override), Generate App, build and run. -> OrderDate shows "Jul 4, 1996" like RequiredDate; the popup shows Date selected.
+4. Open Orders in the app. -> The list shows the dates as "Jul 4, 1996", Freight as "$32.38".
+5. Open an Order's details. -> Freight shows "$32.38"; a read-only date is "Jul 4, 1996".
+6. Type 45.5 in Freight, tab out, Save, reopen. -> "$45.50"; the database holds 45.5.
+7. Open OrderDetail; type 15% in Discount, Save. -> "15%"; the database holds 0.15.
+8. Switch a List to Tiles. -> Tiles show the same formatted values.
+9. Generate Web App, open the page in a browser. -> The table shows "$32.38", "15%", "Jul 4, 1996".
+
 ### G-31 The app's tests (<project>/Tests)
 Purpose: Generate App writes a test plan, a test app and a Testing Harness suite beside the app.
 Before: Quit FutureBasic, run `tools/update.sh`, start App Builder, open Northwind, Generate App (Command-G).

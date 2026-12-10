@@ -6,6 +6,21 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-10 - Display formats: dates, times, money, percentages (branch `claude/web-paging-grids`)
+
+- Author: "figure out when a value is Date, Time, Date-Time, Currency, Percentage and make sure the data is displayed
+  correctly in the generated apps, in both the forms, tiles & lists" (`docs/features/DISPLAY_FORMATS_FEATURE.md`).
+- App Builder recommends a format from the column's type and name (`TypeMapRecommendedFormat`); the Format popup
+  (tag 88, `ProjectDetailView.xib`) overrides it in `Design.json`; Model.json carries `"format"`.
+- Runtime `Display Formats.incl` (`DisplayText`, `DisplayValue`); editable Currency / Percentage fields get AppKit's
+  number formatter in the XIB; read-only fields, List cells, tiles, grid cells typed back and the web app's tables use
+  the runtime.
+- Reference and test: `tools/display_formats_reference.py --test` (run_tests.sh, testharness.json: 22 cases); G-32.
+- Backlogged the same day (author): Print and Export on every Professional page; the Map view's moving points (a live
+  feed from a phone in a plane or a car); offline mode for the hybrid app.
+
+---
+
 ## 2026-12-10 - The generated app's tests: <project>/Tests/ (branch `claude/web-paging-grids`)
 
 - Author: "Application is smoke tested, we'll need to see about generating test cases for the generated app, making

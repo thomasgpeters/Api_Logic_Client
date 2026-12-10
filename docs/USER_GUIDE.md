@@ -229,6 +229,13 @@ and used on the next Generate.
 Dates are stored as `1996-07-04`, times as `14:30:00`, and dates with times as
 `1996-07-04 14:30:00`: the forms SQLite's date and time functions read.
 
+- **Format** (the popup at the right of the row): how a value is shown - **Date**, **Time**, **Date and time**,
+  **Currency**, **Percentage**, **Number** or **Text**. App Builder recommends one from the column's type and name
+  (*Format: Currency* for a REAL `UnitPrice` or `Freight`, *Format: Percentage* for `Discount`, *Format: Date* for a DATE
+  column); choose another to override it. The app shows the value in the Mac's own style (`$1,234.50`, `15%`,
+  `Dec 10, 2026`) in forms, lists, tiles and the web app; a Currency or Percentage field also takes `$12.50` or `15%` typed.
+  The database keeps the plain value (`12.5`, `0.15`, `2026-12-10`). Generate to apply.
+
 ## 7. Project settings
 
 *Project → Project Settings…* (⌘;) holds what goes into the generated app beyond the model:

@@ -115,6 +115,14 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       the driver's fields, the parent's block, child rows as columns, totals, page numbers, single / multi-page), opened
       in the PDF Designer. First `tools/pdf_from_page_reference.py`, checked through ECM's `ecm_render_cli` on
       Northwind's Order Entry; then `PDF From Page.incl` and the sheet; then Update from Page and the Print button.
+- [ ] **Planning** - **Print and Export on every page** (Professional, desktop first; author, 2026-12-10: "each page in a
+      professional app ... should have a print button and that page print should print a PDF"; "the up arrow typical export
+      button ... Save as PDF, save to desk[top] as PDF, save as attachment, send by email, send by SMS"): a Print button
+      (the page as a PDF, the print panel) and a Share button (NSSharingServicePicker: Save as PDF, Mail with the PDF
+      attached, Messages); the PDF from the page's template (above) or, until one exists, the page itself. First study the
+      techniques in Imagery ECM (banded templates, `/render`), Journeyman's `PdfGenerator` and MyDocuments' template builder.
+      Questions for the author: a page's PDF before its template is designed - the page as drawn, or a generated shell?
+      SMS - Messages on the Mac, or a phone number and a text service?
 - [ ] **Planning** - ECM spec additions (ECM's repository): `max_pages` and `{{#more:list}}`, `source`, `data`; groups
       later.
 - [ ] **Planning** - **One template, three products** (author, 2026-12-03: templates identical in App Builder, MyDocuments
@@ -254,6 +262,14 @@ FB cannot build iOS apps (its runtime is AppKit); the model and the rules carry 
   - [ ] **Planning** - The Orders example inside the shell on an iPhone and an iPad: every widget and service tried
     (H-08).
   - [ ] **Planning** - The Orders example's own pages on a phone: its forms and tables checked at an iPhone's width.
+  - [ ] **Doing** - Professional: mobile-enabled web apps (author, 2026-12-10: "highly enriched web applications, mobile
+    enabled business applications in a hybrid wrapper that can touch location services, camera, files"): the project's
+    *Mobile enabled (storyboard)* checkbox; on a phone each designed part is a screen, pushed and popped by the parts'
+    links; location, camera and files through the shell's bridge.
+  - [ ] **Planning** - Professional: offline mode in the hybrid app (author, 2026-12-10: "we can put the off-line mode
+    piece into the backlog"): the shell keeps the pages and the records last seen, edits are queued while there is no
+    network and sent through the server's rules when it returns (a refusal shown on the record it refused); the
+    question of conflicts (S_CheckSum: another user changed the record) decided with the author first.
   - [ ] **Planning** - Professional: Face ID unlocks the stored sign-in; push notifications (APNs).
   - [ ] **Planning** - App Builder writes `Shell.json` and the icon for a project; a web app manifest for *Add to Home
     Screen*.
@@ -496,7 +512,8 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
       (2026-11-27, the author's screenshots).
 - [ ] **Planning** - Toggle switch (`NSSwitch`): a Control choice for BOOLEAN / yes-no columns, beside Checkbox.
 - [ ] **Planning** - Combo box (`NSComboBox`): a value list the user can also type into.
-- [ ] **Planning** - Date, time and date-and-time display: read-only, formatted (short / medium / long, relative).
+- [x] **Complete** - Date, time, date-and-time, currency and percentage display (author, 2026-12-10), in forms, lists, tiles
+      and the web app: `docs/features/DISPLAY_FORMATS_FEATURE.md`. Later: short / long / relative styles.
 - [ ] **Planning** - Calendar date picker: `NSDatePicker`'s graphical style, in a popover from the date field.
 - [ ] **Planning** - Colour picker (`NSColorWell`): for colour columns, stored as hex text (#RRGGBB).
 - [ ] **Planning** - **Map view** (author, 2026-11-25; `design/Map View Design.md`): any result set with latitude and
@@ -511,6 +528,12 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
     geocoder).
   - [ ] **Planning** - 5. The points: each row an icon, a bubble with more details, a menu of actions.
   - [ ] **Planning** - 6. Later: clustering; directions between rows; a small map on the Form.
+  - [ ] **Planning** - 7. **Moving points** (author, 2026-12-10: "an entity on the map linked to an external feed from an
+    iPhone in an airplane or somebody driving a car constantly updating"): a live position feed per record (the phone sends
+    latitude, longitude, heading, speed, altitude, time - the Imagery Shell's location service in the background); the
+    position kept on the record (Lite: Data Records + rules; Professional: ALS, a POST per fix); the map polls or is told
+    of new fixes and moves the point, its heading shown, its trail optional; a click opens the record. Questions: the feed
+    (the shell posts to ALS, or a small relay), the rate (every few seconds, fewer when still), who may see whom.
 - [ ] **Planning** - Form Control choices: Image, PDF, Tokens, Thumbnails (e.g. `Employee.PhotoPath` → Image).
 - [ ] **Planning** - More controls and looks (author to add): steppers and sliders, a segmented control for short value
       lists, glass / rounded panels in the shell.

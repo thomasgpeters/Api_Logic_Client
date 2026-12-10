@@ -202,6 +202,17 @@
       "timeout": 1800
     },
     {
+      "name": "Display formats: date, time, currency, percentage",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "display formats"
+      ],
+      "category": "Unit",
+      "timeout": 300
+    },
+    {
       "name": "Professional: page designer, ALS contract and models",
       "command": [
         "sh",
