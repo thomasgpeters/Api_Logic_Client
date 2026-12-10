@@ -6,6 +6,24 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-10 - The generated app's tests: FBapp/Tests/ (branch `claude/web-paging-grids`)
+
+- Author: "Application is smoke tested, we'll need to see about generating test cases for the generated app, making
+  that available in the folder so a user can test the app functions" - all three kinds: a test plan, automated tests
+  in FB, a Testing Harness suite (`docs/features/APP_TESTS_FEATURE.md`).
+- `src/Runtime/App Tests.incl`: one model-driven test runner, through the app's own data interface (the same calls
+  as its pages), a step at a time on a timer so Lite (synchronous) and Professional (asynchronous) run alike;
+  `App Tests Lite.incl` (a copy of the database, the rules) and `App Tests Professional.incl` (the server, sign-in).
+- `src/AppBuilder/App Tests Generator.incl`: Generate App's tenth step - the plan (Markdown, HTML), the test project
+  and its five-line main, `testharness.json`; templates in `src/Templates/Tests/` (globals, `run_tests.sh`, README).
+- Reference and checks: `tools/app_tests_reference.py --test` (Northwind copy: 122 passed, 0 failed, 2 skipped; a sum
+  rule left out is caught; tables left as found), `tools/check_app_tests.py` (the project assembled from the
+  generator's lists lints, Lite and Professional; the plan's wording is the reference's). In `run_tests.sh` and
+  `testharness.json` (21 cases).
+- Learned: `fblint` reads `textField` and `searchField` as FB keywords (a `...Field` name), as it does `cls` and `record`.
+
+---
+
 ## 2026-12-10 - Build fix: App Shell.incl read a field off a fn's result (branch `claude/web-paging-grids`)
 
 - Author's build of MyNW: "Comma expected; too few items in line 745 of App Shell.incl" - `ShellFitPage` read

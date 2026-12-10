@@ -13,6 +13,7 @@ it is missing. Once there, it's yours: regenerating never overwrites it (delete 
 | `App/Theme.incl` | `ApplyTheme`: the app's colours |
 | `App/Rules.incl` | `DeclareRules`: the app's business rules (LogicBank for FutureBasic) |
 | `App/SignInLogo.png`, `App/SignInLogoDark.png` | a Professional app's sign-in logo (the Imagery logo, for light and dark) when the project has none of its own; written on every generation, not only when missing |
+| `Tests/App Tests Globals.glbl`, `Tests/run_tests.sh`, `Tests/README.md` | the app's tests (`FBapp/Tests/`, `docs/features/APP_TESTS_FEATURE.md`): the test app's globals, its Terminal runner, the folder's guide |
 | `ERD/Model ERD.html` | not copied into apps: the Studio's model diagram page (*Show Model Diagram*) |
 
 `Windows.incl` (`BuildWindows`: the theme, the shell and the pages) follows the same rule, but it is generated

@@ -309,6 +309,14 @@ lists them, and `App Pages.incl` says where each thing it holds is changed inste
 that are yours are written only when missing: an app generated before 2026-11-28 gets the markers when you delete a
 file and generate again.
 
+**The app's tests.** *Generate App* also writes **`FBapp/Tests/`**: `Test Plan.html` (and `.md`), the test plan - the
+app, each page, each business rule, step by step, with what you should see and Pass / Fail; print it or save it as a
+PDF. **`<name> Tests.fbeproj`**: build and run it in FutureBasic and it tests the app's data for you - every entity's
+list read, a record added to each table, read back, changed and deleted, each sum and count rule's total checked -
+PASS / FAIL in its window and in `Results.txt`. A Lite app's tests work on a copy of its database; a Professional
+app's on its API Logic Server (use a test server: they add and delete records). `run_tests.sh` runs it from Terminal,
+and `testharness.json` makes the folder a suite of the Imagery Testing Harness. The folder's `README.md` says more.
+
 ### 8.0 The web app
 
 *Generate → Generate Web App* (⇧⌘G; *Generate Lite Web App* or *Generate Professional Web App*) writes the same
@@ -780,6 +788,7 @@ newer runtimes are in App Builder's `workspace/Runtime` folder if you want to br
 - **On a Mac:** `python3 tools/make_logic_test.py <db.sqlite> ~/Desktop/LogicTest`, then build and
   run `~/Desktop/LogicTest/Logic Test.fbeproj`: the same scenarios, in FutureBasic.
 - **XIBs:** `xcrun ibtool --errors --warnings --notices --output-format human-readable-text File.xib`.
+- **A generated app:** `FBapp/Tests/` - its test plan and its test app (§8).
 - **Every feature, by hand:** `TEST_SCENARIOS.pdf` walks you through each one, step by step, with
   what you should see and a box to tick.
 

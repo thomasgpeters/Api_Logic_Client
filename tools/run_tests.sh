@@ -27,6 +27,8 @@ Runs, in order:
     5. the FB test project assembles and lints clean (tools/make_logic_test.py)
     6. the generated App Pages.incl lints with the runtime and templates (tools/check_app_pages.py)
        and the generated web app, Lite and Professional (tools/check_web_app.py, tools/web_app_reference.py)
+       and the generated tests: the test run on Northwind, the plan (tools/app_tests_reference.py), the test project
+       lints, Lite and Professional (tools/check_app_tests.py)
     7. the model diagram page: filled as ERD Generator.incl fills it, drawn in headless Chromium
        when node + Playwright are installed (tools/check_erd_page.py)
 
@@ -203,6 +205,8 @@ for sample in Telecom Customs FlightPlanner; do
     run "$sample sample: Rules.incl lints with the runtime" sample_lint "$sample"
 done
 run "generated pages: App Pages.incl, as AppPagesSource writes it, lints with the runtime and templates" python3 "$here/tools/check_app_pages.py" "$docs"
+run "generated tests: every entity listed, added, read back, changed, deleted, each sum and count checked; a rule left out is caught (Northwind copy)" python3 "$here/tools/app_tests_reference.py" --test "$db"
+run "generated tests: the test project (App Tests Generator.incl), Lite and Professional, lints; the plan has the reference's wording" python3 "$here/tools/check_app_tests.py" "$docs"
 run "web app: Web Pages.json from the model (Lite) and the designed pages (Professional), the parts' records (Northwind fixture)" python3 "$here/tools/web_app_reference.py" --test
 run "web app: Generate Web App's project, Lite and Professional, lints with the runtime and templates" python3 "$here/tools/check_web_app.py" "$docs"
 run "Studio XIBs: responsive window design - buttons float right, fields scale, the logo floats left; every XIB in src, each id once" python3 "$here/tools/check_xib_layout.py"

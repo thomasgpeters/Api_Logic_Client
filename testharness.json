@@ -59,6 +59,17 @@
       "timeout": 900
     },
     {
+      "name": "Generated tests: the test run, the plan, the test project lints",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "generated tests"
+      ],
+      "category": "Integration",
+      "timeout": 600
+    },
+    {
       "name": "Web: the FastCGI core",
       "command": [
         "sh",
