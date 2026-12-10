@@ -203,4 +203,4 @@ four tiles wide".
   shown fields that are not keys. `App Pages.incl` calls `RecordTilesBuild` after each List is placed,
   `RecordTilesShow` with each page's records, `RecordTilesPageShown` when a page is shown, `RecordTilesClicked` in
   its dialog handler.
-- Tags: 700000 + page x 2000 (the switch, the area, four per tile).
+- Tags: 1100000 + page x 2000 (the switch, the area, four per tile), clear of the cards (500000), titles (600000) and footers (700000) + a part's tag. A page without tiles has no entry, so its tiles are never hidden or shown.

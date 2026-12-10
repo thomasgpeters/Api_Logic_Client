@@ -283,6 +283,29 @@ EDITIONS={
   'Professional':(['Data Model.incl','Display Formats.incl','ALS Client.incl','Page Edits.incl','App Data Professional.incl']+COMMON+['App Sign In.incl','App Settings Server.incl','App Settings.incl'], False),
 }
 failed=0
+# the runtime's tag ranges stay apart (2026-12-10: the tiles at 700000 + page x 2000 met the card footers at 700000 +
+# a part's tag, and a page with no tiles hid "Control 700000"): every footer, title and card below the tiles, the
+# tiles (100 pages) below the Row Editor's tags or above them
+def const(f,name):
+    t=open(R+'Runtime/'+f,newline='').read().replace('\r','\n')
+    return int(re.search(r'^'+name+r'\s*=\s*(\d+)',t,re.M).group(1))
+def aconst(f,name):
+    t=open(R+'../src/AppBuilder/'+f,newline='').read().replace('\r','\n')
+    return int(re.search(r'^'+name+r'\s*=\s*(\d+)',t,re.M).group(1))
+maxPart=aconst('Page Parts.incl','_pagePartTagLast')+aconst('Page Parts.incl','_pagePartListOffset')+99
+footerTop=const('App Shell.incl','_shellCardFooterOffset')+maxPart
+tilesLow=const('Record Tiles.incl','_tilesTagBase')
+tilesHigh=tilesLow+100*const('Record Tiles.incl','_tilesTagsPerPage')
+rowEd=const('Row Editor.incl','_appRowEditorSave')
+ok= footerTop<tilesLow and not( tilesLow<=rowEd<tilesHigh )
+print(('PASS' if ok else 'FAIL')+'  the tiles\' tags (%d-%d) are clear of the cards\' footers (to %d) and the Row Editor (%d)'%(tilesLow,tilesHigh,footerTop,rowEd))
+if not ok: failed+=1
+# a page with no tiles is never registered: reading its tiles makes no entry, and only made tiles are hidden
+rt=open(R+'Runtime/Record Tiles.incl',newline='').read().replace('\r','\n')
+body=rt[rt.index('local fn TilesPageLong'):rt.index('end fn',rt.index('local fn TilesPageLong'))]
+ok='fn TilesPage(' not in body and 'TilesPageLong( other, @"list" ) != 0' in rt
+print(('PASS' if ok else 'FAIL')+'  a page without tiles gets no tiles entry, so no missing tiles view is hidden')
+if not ok: failed+=1
 # Lite: a page per entity; Professional: a page per entity (no pages designed yet), and the pages designed
 RUNS=[('Lite','entities',entity_specs()),('Professional','entities',entity_specs()),('Professional','pages',designed_specs())]
 for edition,mode,specs in RUNS:
