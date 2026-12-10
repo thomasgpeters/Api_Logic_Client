@@ -197,20 +197,36 @@ EDITION_FEATURES = [
         ('The record navigator: first, previous, next, last, "Customer 3 of 91"', True, True, 'In testing'),
         ('A toolbar: New, Save and Delete when they apply; Search by any field, by value or by date', True, True, 'In testing'),
         ('Related records: dropdowns, auto-complete, the details in a popover', True, True, 'In testing'),
+        ('Related records shown by name in lists, and found by name when you type one in a grid', True, True, 'In testing'),
+        ('Lists a page at a time (Max rows); long text wraps and the row grows', True, True, 'In testing'),
+        ('Dates, times, money and percentages in the Mac\'s own style; a Format choice per field', True, True, 'In testing'),
+        ('An action bar on every page: New, Delete, Refresh, Cancel Changes, Save', True, True, 'In testing'),
+        ('Fields a rule computes are read-only; fields in the order you give them', True, True, 'In testing'),
+        ('Settings in every app: where its database is kept', True, False, 'In testing'),
+        ('Generate Web App: the same project in a browser (Web Toolkit for FutureBasic)', True, True, 'In testing'),
+        ('The app\'s tests: a test plan, a test app for every table and rule, a Testing Harness suite', True, True, 'In testing'),
         ('The page designer: pages built from several entities (an order with its customer and its lines), linked by their relationships', False, True, 'In testing'),
+        ('Pages edited as a whole: a page\'s parts saved in one transaction, rows edited in the grid or the Row Editor', False, True, 'In testing'),
+        ('Section headers and footers, labels and paragraphs on a page', False, True, 'In testing'),
+        ('The web app from the pages designed', False, True, 'In testing'),
         ('Links between pages, and the page flow diagram', False, True, 'In development'),
+        ('Mobile: the pages as a storyboard on a phone, in an app with location, camera and files', False, True, 'Planned'),
+        ('Print and Export on every page: a PDF, Mail, Messages', False, True, 'Planned'),
+        ('Map view: records with a location on a map, moving points from a live feed', False, True, 'Planned'),
     ]),
     ('Data', [
         ('The app and its SQLite database, on the Mac (two tiers)', True, True, 'Available'),
         ('Three tiers: the app, API Logic Server, the database; many users, sign-in', False, True, 'In testing'),
+        ('A sign-in window with your logo; the password remembered in the Keychain', False, True, 'In testing'),
         ('Settings in every app: point it at another API Logic Server with the same model', False, True, 'In testing'),
     ]),
     ('Business rules', [
         ('LogicBank for FutureBasic in every app: formulas, constraints, sums, counts, copies, parent checks, delete actions, events', True, True, 'Available'),
-        ('The Rules page: write, check and explain rules', True, True, 'Planned'),
-        ('Rules as plain sentences, translated by AI with your own key', True, True, 'Planned'),
-        ('Rules exchanged with API Logic Server (declare_logic.py, both ways)', False, True, 'In development'),
-        ('Rules enforced on the server for every user', False, True, 'Planned'),
+        ('The Rules page: write and check rules', True, True, 'In testing'),
+        ('Rules as plain sentences, translated by AI with your own key', True, True, 'In testing'),
+        ('A rule explained in plain words', True, True, 'Planned'),
+        ('Rules exchanged with API Logic Server (declare_logic.py, both ways)', False, True, 'Planned'),
+        ('Rules enforced on the server for every user (API Logic Server\'s own rules)', False, True, 'In testing'),
         ('Integration and scheduled rules: web services, mail, messaging', False, True, 'Planned'),
         ('Authorization: row-level security, grants by role', False, True, 'Planned'),
         ('Rule governance: versions, sign-off, an audit trail', False, True, 'Planned'),
@@ -772,15 +788,15 @@ the data binding and the business rules, ready for you to open in the FutureBasi
 <tr><td>Licence</td><td>free, no licence needed</td><td>paid</td></tr>
 <tr><td>Start from</td><td>a SQLite database</td><td>a SQLite database, or an API Logic Server project</td></tr>
 <tr><td>The app</td><td>runs on your Mac, its rules with it (LogicBank for FutureBasic)</td><td>three tiers: many users, the rules enforced on the server, sign-in and security</td></tr>
-<tr><td>Rules</td><td>LogicBank for FutureBasic in every app; a Rules page to write, check and test them (coming)</td><td>the same, and shared with your Python project (declare_logic.py, coming)</td></tr>
-<tr><td>AI assistant (coming)</td><td>rules from sentences in your model's names, with your own key</td><td>also through API Logic Server's genai-logic</td></tr>
+<tr><td>Rules</td><td>LogicBank for FutureBasic in every app; a Rules page to write and check them (in testing)</td><td>the same, and API Logic Server's rules on the server; shared with your Python project (declare_logic.py, planned)</td></tr>
+<tr><td>AI assistant (in testing)</td><td>rules from sentences in your model's names, with your own key</td><td>also through API Logic Server's genai-logic (planned)</td></tr>
 </tbody></table>
 <p>Every feature, edition by edition, with where each one stands: <a href="editions.html">Lite and Professional compared</a>.</p>
 <p>App Builder stands on the free modules, and every app it builds carries the SQL Generator and LogicBank for FutureBasic.
-With the modules on their own, you write your rules by hand. App Builder builds the app around them, and the Rules page we're
-building will write them for you from plain sentences, check them against your model and test every rule.</p>
-<p>We're working on the same for the web, though it isn't ready yet. With the Web Toolkit on its own you write each page yourself;
-App Builder will build the pages from your model (forms, lists, bindings and rules) for a web app beside the Mac app, or in its place.</p>
+With the modules on their own, you write your rules by hand. App Builder builds the app around them, and its Rules page (in testing)
+writes them for you from plain sentences and checks them against your model; Generate App writes a test for every sum and count rule.</p>
+<p>The same works for the web (in testing). With the Web Toolkit on its own you write each page yourself; Generate Web App builds the
+pages from your model (lists, forms, bindings and rules) for a web app beside the Mac app, or in its place.</p>
 <h2>Test it yourself</h2>
 <p>The test scenario guide walks you through every feature of App Builder, the apps it builds and the free modules, one
 step at a time: what to do, what you should see, and a box to tick. It's how we check a release, and you're welcome to use it.</p>

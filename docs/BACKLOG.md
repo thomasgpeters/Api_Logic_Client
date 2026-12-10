@@ -153,6 +153,8 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       (the License Server, the site, imagery-business-systems, Test_Xib_View, Studio) when wanted.
 - [ ] **Planning** - `DOC_ONE_PAGER.html` / `.pdf`: bring them in step with `DOC_ONE_PAGER.md` (editions, grid or tiles,
       App Builder naming), or build them from the Markdown with a tool.
+      2026-12-10: the HTML's two overclaims fixed (rules imported; declare_logic.py both ways); the PDF still has them -
+      print it again from the HTML on the Mac (Safari, two pages; a headless print here made six).
 - [x] **Complete** - The brief for Brian and Bernie, "FutureBASIC for Everyone" (6 pages, `docs/brief/`, on the site
       unlinked) (2026-11-29).
 - [x] **Complete** - `docs/LESSONS_LEARNED.md` and the hand-over checklist (2026-11-29).

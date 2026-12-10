@@ -217,6 +217,12 @@ What the docs record as waiting on the author for Professional:
 
 ## Announced vs built
 
+*2026-12-10, after this review: the site's labels (`tools/make_site.py` EDITION_FEATURES and the App Builder page), the
+one-pager (Markdown and HTML) were corrected - the Rules page and AI rules In testing, declare_logic.py exchange Planned,
+server-side rules In testing, Generate Web App In testing, three tiers In testing; the built-but-unannounced features
+added as rows. The tables below are the state before that correction. Still open: the one-pager's PDF (printed again
+on the Mac), the first FB list post and the LinkedIn post (already sent).*
+
 Announcements read: the site (`tools/make_site.py`: `EDITION_FEATURES`, and the App Builder, Lite and Professional
 pages' text), `docs/FB List Post - App Builder Lite.txt`, `docs/posts/LinkedIn Post - Professional.md`,
 `docs/DOC_ONE_PAGER.md`, `docs/FB List Post.md` (the free modules only; its one App Builder-adjacent claim, the Web

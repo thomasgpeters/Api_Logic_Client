@@ -16,7 +16,10 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   page from `docs/RELEASE_NOTES.md` (one home for the news); `check_site.py` checks both.
 - Posts in `docs/posts/Release 1.0/`: the FB list, and for readers outside it (Show HN, r/macapps, r/sqlite, LinkedIn,
   the API Logic Server community, an article outline). Drafts; the author posts them.
-- The DMG is made on the Mac (below, the steps); the site's feature labels wait on the announced-vs-built review.
+- The DMG is made on the Mac. The announced-vs-built review (`docs/PROFESSIONAL_FEATURES.md`) corrected the site's
+  labels and the one-pager: the Rules page and AI rules In testing (they were Planned), declare_logic.py exchange
+  Planned (it was In development, and the one-pager said it worked), server-side rules In testing, Generate Web App In
+  testing (the App Builder page said "isn't ready yet"); the features built since the first download added as rows.
 
 ---
 
