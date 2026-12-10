@@ -13,7 +13,7 @@
 #   2. signs it: with your Developer ID when SIGN_ID is set ("Developer ID Application: Imagery Business Systems,
 #      LLC (TEAMID)"), else ad hoc (an Apple silicon Mac needs at least that). Without a Developer ID, macOS asks
 #      once, the first time it is opened: the DMG's "Read Me First.txt" says how (Open Anyway)
-#   3. makes dist/App-Builder-for-FutureBasic-Lite-<date>.dmg: the app, a link to Applications, the Read Me
+#   3. makes dist/App-Builder-for-FutureBasic-Lite-<version>-<date>.dmg (the version: VERSION, also stamped in the app): the app, a link to Applications, the Read Me
 #   4. with SIGN_ID and NOTARY_PROFILE (a notarytool keychain profile) also notarizes and staples it, so it opens
 #      with no question at all
 #   5. when the site's clone (../imagery-fb-site) is beside this repository, rebuilds it with the Lite button on this DMG
@@ -34,9 +34,10 @@ done
 app="${app:-$root/src/AppBuilder/Studio for FB.app}"
 product="App Builder for FutureBasic"
 day="$(date +%Y-%m-%d)"
+version="$(tr -d '[:space:]' < "$root/VERSION")"   # App Builder's version (VERSION at the repository's root)
 out="$root/dist"
-dmg="$out/App-Builder-for-FutureBasic-Lite-$day.dmg"
-[ "$test_build" = yes ] && dmg="$out/App-Builder-for-FutureBasic-Lite-$day-TEST.dmg"
+dmg="$out/App-Builder-for-FutureBasic-Lite-$version-$day.dmg"
+[ "$test_build" = yes ] && dmg="$out/App-Builder-for-FutureBasic-Lite-$version-$day-TEST.dmg"
 
 fail() { echo "make_dmg: $*" >&2; exit 1; }
 
@@ -67,6 +68,11 @@ ditto "$root/src/Runtime" "$library/Runtime"
 ditto "$root/src/Templates" "$library/Templates"
 find "$library" -name ".DS_Store" -delete
 
+# the version in the app (About App Builder for FutureBasic, Finder's Get Info): FB writes a generic Info.plist
+echo "make_dmg: version $version"
+plutil -replace CFBundleShortVersionString -string "$version" "$stage/$name/Contents/Info.plist"
+plutil -replace CFBundleVersion -string "$version" "$stage/$name/Contents/Info.plist"
+
 if [ -n "${SIGN_ID:-}" ]; then
     echo "make_dmg: signing with $SIGN_ID"
     codesign --force --deep --options runtime --timestamp --sign "$SIGN_ID" "$stage/$name"
@@ -77,7 +83,7 @@ fi
 codesign --verify --deep --strict "$stage/$name"
 
 cat > "$stage/Read Me First.txt" <<EOF
-$product - Lite edition ($day)
+$product - Lite edition, version $version ($day)
 
 1. Drag "$name" onto Applications.
 2. Open it. The first time, macOS may say it cannot check the app for malicious software. Then:
@@ -107,7 +113,7 @@ site="$(cd "$root/.." && pwd)/imagery-fb-site"
 if [ "$test_build" = no ] && [ -f "$dmg" ] && [ -d "$site/.git" ] && command -v python3 >/dev/null; then
     echo "make_dmg: the site, its Lite button downloading the DMG ($site)"
     python3 "$root/tools/make_site.py" "$site" >/dev/null
-    echo "  to publish it:  cd \"$site\" && git add -A && git commit -m \"App Builder for FutureBasic Lite, $day\" && git push"
+    echo "  to publish it:  cd \"$site\" && git add -A && git commit -m \"App Builder for FutureBasic Lite $version\" && git push"
     echo "  then merge on GitHub; the page: https://thomasgpeters.github.io/imagery-fb-site/app-builder/lite.html"
 fi
 

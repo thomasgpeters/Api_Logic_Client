@@ -6,6 +6,57 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-10 - Release 1.0 (Lite): the version, the release notes, the posts (branch `claude/web-paging-grids`)
+
+- Author: "let's get a DMG of a new light edition and let's see if we can get some marketing out there and release
+  version one. I'm hoping that other people will grab it not just the FutureBASIC guys on the list."
+- `VERSION` (1.0) at the root: `make_dmg.sh` stamps it into the app's Info.plist (CFBundleShortVersionString,
+  CFBundleVersion: FB writes a generic one) and names the DMG `App-Builder-for-FutureBasic-Lite-1.0-<date>.dmg`;
+  `make_site.py` takes the newest by date (old date-only names too), shows *Version 1.0* and *New in 1.0* on the Lite
+  page from `docs/RELEASE_NOTES.md` (one home for the news); `check_site.py` checks both.
+- Posts in `docs/posts/Release 1.0/`: the FB list, and for readers outside it (Show HN, r/macapps, r/sqlite, LinkedIn,
+  the API Logic Server community, an article outline). Drafts; the author posts them.
+- The DMG is made on the Mac. The announced-vs-built review (`docs/PROFESSIONAL_FEATURES.md`) corrected the site's
+  labels and the one-pager: the Rules page and AI rules In testing (they were Planned), declare_logic.py exchange
+  Planned (it was In development, and the one-pager said it worked), server-side rules In testing, Generate Web App In
+  testing (the App Builder page said "isn't ready yet"); the features built since the first download added as rows.
+
+---
+
+## 2026-12-10 - Display formats: dates, times, money, percentages (branch `claude/web-paging-grids`)
+
+- Author: "figure out when a value is Date, Time, Date-Time, Currency, Percentage and make sure the data is displayed
+  correctly in the generated apps, in both the forms, tiles & lists" (`docs/features/DISPLAY_FORMATS_FEATURE.md`).
+- App Builder recommends a format from the column's type and name (`TypeMapRecommendedFormat`); the Format popup
+  (tag 88, `ProjectDetailView.xib`) overrides it in `Design.json`; Model.json carries `"format"`.
+- Runtime `Display Formats.incl` (`DisplayText`, `DisplayValue`); editable Currency / Percentage fields get AppKit's
+  number formatter in the XIB; read-only fields, List cells, tiles, grid cells typed back and the web app's tables use
+  the runtime.
+- Reference and test: `tools/display_formats_reference.py --test` (run_tests.sh, testharness.json: 22 cases); G-32.
+- Backlogged the same day (author): Print and Export on every Professional page; the Map view's moving points (a live
+  feed from a phone in a plane or a car); offline mode for the hybrid app.
+
+---
+
+## 2026-12-10 - The generated app's tests: <project>/Tests/ (branch `claude/web-paging-grids`)
+
+- Author: "Application is smoke tested, we'll need to see about generating test cases for the generated app, making
+  that available in the folder so a user can test the app functions" - all three kinds: a test plan, automated tests
+  in FB, a Testing Harness suite (`docs/features/APP_TESTS_FEATURE.md`).
+- `src/Runtime/App Tests.incl`: one model-driven test runner, through the app's own data interface (the same calls
+  as its pages), a step at a time on a timer so Lite (synchronous) and Professional (asynchronous) run alike;
+  `App Tests Lite.incl` (a copy of the database, the rules) and `App Tests Professional.incl` (the server, sign-in).
+- `src/AppBuilder/App Tests Generator.incl`: Generate App's tenth step - the plan (Markdown, HTML), the test project
+  and its five-line main, `testharness.json`; templates in `src/Templates/Tests/` (globals, `run_tests.sh`, README).
+- Reference and checks: `tools/app_tests_reference.py --test` (Northwind copy: 122 passed, 0 failed, 2 skipped; a sum
+  rule left out is caught; tables left as found), `tools/check_app_tests.py` (the project assembled from the
+  generator's lists lints, Lite and Professional; the plan's wording is the reference's). In `run_tests.sh` and
+  `testharness.json` (21 cases).
+- The folder is the project's, `<project>/Tests/`, beside `FBapp/` and `WebApp/` (author: "They belong in the applications test folder not in the FB app test folder").
+- Learned: `fblint` reads `textField` and `searchField` as FB keywords (a `...Field` name), as it does `cls` and `record`.
+
+---
+
 ## 2026-12-10 - Build fix: App Shell.incl read a field off a fn's result (branch `claude/web-paging-grids`)
 
 - Author's build of MyNW: "Comma expected; too few items in line 745 of App Shell.incl" - `ShellFitPage` read

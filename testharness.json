@@ -59,6 +59,17 @@
       "timeout": 900
     },
     {
+      "name": "Generated tests: the test run, the plan, the test project lints",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "generated tests"
+      ],
+      "category": "Integration",
+      "timeout": 600
+    },
+    {
       "name": "Web: the FastCGI core",
       "command": [
         "sh",
@@ -189,6 +200,17 @@
       ],
       "category": "Database",
       "timeout": 1800
+    },
+    {
+      "name": "Display formats: date, time, currency, percentage",
+      "command": [
+        "sh",
+        "tools/run_tests.sh",
+        "--only",
+        "display formats"
+      ],
+      "category": "Unit",
+      "timeout": 300
     },
     {
       "name": "Professional: page designer, ALS contract and models",

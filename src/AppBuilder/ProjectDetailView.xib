@@ -82,6 +82,19 @@
                                                 </menu>
                                             </popUpButtonCell>
                                         </popUpButton>
+                                        <popUpButton verticalHuggingPriority="750" fixedFrame="YES" tag="88" translatesAutoresizingMaskIntoConstraints="NO" id="pd-fmt-pop">
+                                            <rect key="frame" x="700" y="9" width="145" height="25" />
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                            <popUpButtonCell key="cell" type="push" title="Format" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="pd-fmt-pop-i0" id="pd-fmt-pop-cel">
+                                                <behavior key="behavior" lightByBackground="YES" lightByGray="YES" />
+                                                <font key="font" metaFont="system" />
+                                                <menu key="menu" id="pd-fmt-pop-men">
+                                                    <items>
+                                                        <menuItem title="Format" state="on" id="pd-fmt-pop-i0" />
+                                                    </items>
+                                                </menu>
+                                            </popUpButtonCell>
+                                        </popUpButton>
                                     </subviews>
                                 </view>
                             </box>

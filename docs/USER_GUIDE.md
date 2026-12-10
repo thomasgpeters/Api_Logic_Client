@@ -229,6 +229,13 @@ and used on the next Generate.
 Dates are stored as `1996-07-04`, times as `14:30:00`, and dates with times as
 `1996-07-04 14:30:00`: the forms SQLite's date and time functions read.
 
+- **Format** (the popup at the right of the row): how a value is shown - **Date**, **Time**, **Date and time**,
+  **Currency**, **Percentage**, **Number** or **Text**. App Builder recommends one from the column's type and name
+  (*Format: Currency* for a REAL `UnitPrice` or `Freight`, *Format: Percentage* for `Discount`, *Format: Date* for a DATE
+  column); choose another to override it. The app shows the value in the Mac's own style (`$1,234.50`, `15%`,
+  `Dec 10, 2026`) in forms, lists, tiles and the web app; a Currency or Percentage field also takes `$12.50` or `15%` typed.
+  The database keeps the plain value (`12.5`, `0.15`, `2026-12-10`). Generate to apply.
+
 ## 7. Project settings
 
 *Project → Project Settings…* (⌘;) holds what goes into the generated app beyond the model:
@@ -308,6 +315,14 @@ is marked, in the files that are yours - what a control or a menu does (`EventHa
 lists them, and `App Pages.incl` says where each thing it holds is changed instead (most in the Studio). The files
 that are yours are written only when missing: an app generated before 2026-11-28 gets the markers when you delete a
 file and generate again.
+
+**The app's tests.** *Generate App* also writes **`<project>/Tests/`**, the project's test folder beside `FBapp/` and `WebApp/`: `Test Plan.html` (and `.md`), the test plan - the
+app, each page, each business rule, step by step, with what you should see and Pass / Fail; print it or save it as a
+PDF. **`<name> Tests.fbeproj`**: build and run it in FutureBasic and it tests the app's data for you - every entity's
+list read, a record added to each table, read back, changed and deleted, each sum and count rule's total checked -
+PASS / FAIL in its window and in `Results.txt`. A Lite app's tests work on a copy of its database; a Professional
+app's on its API Logic Server (use a test server: they add and delete records). `run_tests.sh` runs it from Terminal,
+and `testharness.json` makes the folder a suite of the Imagery Testing Harness. The folder's `README.md` says more.
 
 ### 8.0 The web app
 
@@ -780,6 +795,7 @@ newer runtimes are in App Builder's `workspace/Runtime` folder if you want to br
 - **On a Mac:** `python3 tools/make_logic_test.py <db.sqlite> ~/Desktop/LogicTest`, then build and
   run `~/Desktop/LogicTest/Logic Test.fbeproj`: the same scenarios, in FutureBasic.
 - **XIBs:** `xcrun ibtool --errors --warnings --notices --output-format human-readable-text File.xib`.
+- **A generated app:** `<project>/Tests/` - its test plan and its test app (§8).
 - **Every feature, by hand:** `TEST_SCENARIOS.pdf` walks you through each one, step by step, with
   what you should see and a box to tick.
 

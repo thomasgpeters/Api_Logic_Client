@@ -197,20 +197,36 @@ EDITION_FEATURES = [
         ('The record navigator: first, previous, next, last, "Customer 3 of 91"', True, True, 'In testing'),
         ('A toolbar: New, Save and Delete when they apply; Search by any field, by value or by date', True, True, 'In testing'),
         ('Related records: dropdowns, auto-complete, the details in a popover', True, True, 'In testing'),
+        ('Related records shown by name in lists, and found by name when you type one in a grid', True, True, 'In testing'),
+        ('Lists a page at a time (Max rows); long text wraps and the row grows', True, True, 'In testing'),
+        ('Dates, times, money and percentages in the Mac\'s own style; a Format choice per field', True, True, 'In testing'),
+        ('An action bar on every page: New, Delete, Refresh, Cancel Changes, Save', True, True, 'In testing'),
+        ('Fields a rule computes are read-only; fields in the order you give them', True, True, 'In testing'),
+        ('Settings in every app: where its database is kept', True, False, 'In testing'),
+        ('Generate Web App: the same project in a browser (Web Toolkit for FutureBasic)', True, True, 'In testing'),
+        ('The app\'s tests: a test plan, a test app for every table and rule, a Testing Harness suite', True, True, 'In testing'),
         ('The page designer: pages built from several entities (an order with its customer and its lines), linked by their relationships', False, True, 'In testing'),
+        ('Pages edited as a whole: a page\'s parts saved in one transaction, rows edited in the grid or the Row Editor', False, True, 'In testing'),
+        ('Section headers and footers, labels and paragraphs on a page', False, True, 'In testing'),
+        ('The web app from the pages designed', False, True, 'In testing'),
         ('Links between pages, and the page flow diagram', False, True, 'In development'),
+        ('Mobile: the pages as a storyboard on a phone, in an app with location, camera and files', False, True, 'Planned'),
+        ('Print and Export on every page: a PDF, Mail, Messages', False, True, 'Planned'),
+        ('Map view: records with a location on a map, moving points from a live feed', False, True, 'Planned'),
     ]),
     ('Data', [
         ('The app and its SQLite database, on the Mac (two tiers)', True, True, 'Available'),
         ('Three tiers: the app, API Logic Server, the database; many users, sign-in', False, True, 'In testing'),
+        ('A sign-in window with your logo; the password remembered in the Keychain', False, True, 'In testing'),
         ('Settings in every app: point it at another API Logic Server with the same model', False, True, 'In testing'),
     ]),
     ('Business rules', [
         ('LogicBank for FutureBasic in every app: formulas, constraints, sums, counts, copies, parent checks, delete actions, events', True, True, 'Available'),
-        ('The Rules page: write, check and explain rules', True, True, 'Planned'),
-        ('Rules as plain sentences, translated by AI with your own key', True, True, 'Planned'),
-        ('Rules exchanged with API Logic Server (declare_logic.py, both ways)', False, True, 'In development'),
-        ('Rules enforced on the server for every user', False, True, 'Planned'),
+        ('The Rules page: write and check rules', True, True, 'In testing'),
+        ('Rules as plain sentences, translated by AI with your own key', True, True, 'In testing'),
+        ('A rule explained in plain words', True, True, 'Planned'),
+        ('Rules exchanged with API Logic Server (declare_logic.py, both ways)', False, True, 'Planned'),
+        ('Rules enforced on the server for every user (API Logic Server\'s own rules)', False, True, 'In testing'),
         ('Integration and scheduled rules: web services, mail, messaging', False, True, 'Planned'),
         ('Authorization: row-level security, grants by role', False, True, 'Planned'),
         ('Rule governance: versions, sign-off, an audit trail', False, True, 'Planned'),
@@ -534,6 +550,26 @@ EXAMPLE_PAGES = {
 }
 
 
+VERSION = open(os.path.join(ROOT, 'VERSION')).read().strip()   # App Builder's version (VERSION; make_dmg.sh stamps it in the app)
+
+
+def release_news(version=VERSION):
+    """the bullets of docs/RELEASE_NOTES.md's 'New since ...' for this version, as plain text (the site's 'New in')"""
+    text = open(os.path.join(ROOT, 'docs', 'RELEASE_NOTES.md')).read()
+    section = re.search(r'^## ' + re.escape(version) + r'\b.*?(?=^## |\Z)', text, re.M | re.S)
+    news = re.search(r'^### New since.*?(?=^### |\Z)', section.group(0), re.M | re.S) if section else None
+    if news is None:
+        return []
+    items, current = [], None
+    for line in news.group(0).splitlines()[1:]:
+        if line.startswith('- '):
+            current = line[2:]
+            items.append(current)
+        elif line.startswith('  ') and items:
+            items[-1] += ' ' + line.strip()
+    return [re.sub(r'[*`]', '', item) for item in items]
+
+
 LITE_DMG = 'App Builder Lite'   # example_dmgs' key for App Builder's own Lite DMG
 
 
@@ -543,9 +579,10 @@ def example_dmgs(out):
     found = {}
     # App Builder's Lite DMG (tools/make_dmg.sh) too, under LITE_DMG: never a -TEST one (it carries the TEST licence key)
     for name, pattern in [(n, re.escape(n) + r'-Example-\d{4}-\d{2}-\d{2}\.dmg') for n, _ in EXAMPLES] + \
-            [(LITE_DMG, r'App-Builder-for-FutureBasic-Lite-\d{4}-\d{2}-\d{2}\.dmg')]:
+            [(LITE_DMG, r'App-Builder-for-FutureBasic-Lite-(?:\d+(?:\.\d+)*-)?\d{4}-\d{2}-\d{2}\.dmg')]:
         for folder in (os.path.join(ROOT, 'dist'), os.path.join(out, 'downloads')):
-            dmgs = sorted(f for f in os.listdir(folder) if re.fullmatch(pattern, f)) \
+            # the newest by its date (a release DMG carries its version before the date: -Lite-1.0-2026-12-10.dmg)
+            dmgs = sorted((f for f in os.listdir(folder) if re.fullmatch(pattern, f)), key=lambda f: f[-14:]) \
                 if os.path.isdir(folder) else []
             if dmgs:
                 found[name] = os.path.join(folder, dmgs[-1])
@@ -751,15 +788,15 @@ the data binding and the business rules, ready for you to open in the FutureBasi
 <tr><td>Licence</td><td>free, no licence needed</td><td>paid</td></tr>
 <tr><td>Start from</td><td>a SQLite database</td><td>a SQLite database, or an API Logic Server project</td></tr>
 <tr><td>The app</td><td>runs on your Mac, its rules with it (LogicBank for FutureBasic)</td><td>three tiers: many users, the rules enforced on the server, sign-in and security</td></tr>
-<tr><td>Rules</td><td>LogicBank for FutureBasic in every app; a Rules page to write, check and test them (coming)</td><td>the same, and shared with your Python project (declare_logic.py, coming)</td></tr>
-<tr><td>AI assistant (coming)</td><td>rules from sentences in your model's names, with your own key</td><td>also through API Logic Server's genai-logic</td></tr>
+<tr><td>Rules</td><td>LogicBank for FutureBasic in every app; a Rules page to write and check them (in testing)</td><td>the same, and API Logic Server's rules on the server; shared with your Python project (declare_logic.py, planned)</td></tr>
+<tr><td>AI assistant (in testing)</td><td>rules from sentences in your model's names, with your own key</td><td>also through API Logic Server's genai-logic (planned)</td></tr>
 </tbody></table>
 <p>Every feature, edition by edition, with where each one stands: <a href="editions.html">Lite and Professional compared</a>.</p>
 <p>App Builder stands on the free modules, and every app it builds carries the SQL Generator and LogicBank for FutureBasic.
-With the modules on their own, you write your rules by hand. App Builder builds the app around them, and the Rules page we're
-building will write them for you from plain sentences, check them against your model and test every rule.</p>
-<p>We're working on the same for the web, though it isn't ready yet. With the Web Toolkit on its own you write each page yourself;
-App Builder will build the pages from your model (forms, lists, bindings and rules) for a web app beside the Mac app, or in its place.</p>
+With the modules on their own, you write your rules by hand. App Builder builds the app around them, and its Rules page (in testing)
+writes them for you from plain sentences and checks them against your model; Generate App writes a test for every sum and count rule.</p>
+<p>The same works for the web (in testing). With the Web Toolkit on its own you write each page yourself; Generate Web App builds the
+pages from your model (lists, forms, bindings and rules) for a web app beside the Mac app, or in its place.</p>
 <h2>Test it yourself</h2>
 <p>The test scenario guide walks you through every feature of App Builder, the apps it builds and the free modules, one
 step at a time: what to do, what you should see, and a box to tick. It's how we check a release, and you're welcome to use it.</p>
@@ -800,6 +837,7 @@ designed, not yet built. A Lite project moves to Professional with its rules unc
     write(out, 'app-builder/lite.html', page('App Builder for FutureBasic, Lite', f"""<img class="splash" src="LinkedIn-Lite.png" width="1200" height="627"
 alt="App Builder for FutureBasic, Lite Edition, free: the Imagery and FutureBasic logos beside the Northwind app App Builder built">
 <h1>App Builder for FutureBasic, Lite Edition</h1>
+<p><span class="tag">Version {VERSION}</span></p>
 <p class="lead">Free, with no licence needed. Point App Builder at a SQLite database and it builds a complete, native Mac app in
 FutureBasic: a list and a form for every table, the data binding, and the business rules, with LogicBank for FutureBasic built in.
 The app runs on your Mac with its database, in plain FutureBasic you can read, change and keep.</p>
@@ -807,6 +845,8 @@ The app runs on your Mac with its database, in plain FutureBasic you can read, c
 <h2>See one it built</h2>
 <p>The Northwind example is a Lite app: the classic Northwind database as a native Mac app, with its full source and its database.
 It is free to download now: <a href="../examples/northwind/index.html">the Northwind example</a>.</p>
+<h2>New in {VERSION}</h2>
+{bullets(esc(t) for t in release_news())}
 <h2>What Lite includes</h2>
 <table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody>
 {lite_rows}

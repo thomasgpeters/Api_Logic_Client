@@ -42,8 +42,8 @@ Also as a designed page and a PDF to share: [`DOC_ONE_PAGER.html`](DOC_ONE_PAGER
 1. **Open a model.** Choose a SQLite file, or point at an API Logic Server project (its folder,
    its model file, or its GitHub repository). App Builder reads every table, column, key and
    relationship, and draws the model as an interactive diagram.
-2. **Shape the app.** Review each entity's fields, adjust titles and widths, import or write the
-   business rules, and add your logo, tag-line and copyright.
+2. **Shape the app.** Review each entity's fields, adjust titles, widths and formats, write the
+   business rules (as plain sentences on the Rules page, in testing), and add your logo, tag-line and copyright.
 3. **Generate and build.** Generate App writes a FutureBasic project: screens, bindings, the data
    runtime, the rules engine and a start-up program. Open it in FB and build.
 
@@ -52,7 +52,8 @@ Also as a designed page and a PDF to share: [`DOC_ONE_PAGER.html`](DOC_ONE_PAGER
 | | |
 |---|---|
 | **A common look** | A dark blue navigation bar with an icon per entity, a header with your logo, app name, tag-line, theme menu and Log In, and a footer. Light and dark mode come for free. |
-| **Grid or tiles** | Each List shows its records as a grid, or as tiles three or four across, with the record's name as a heading and its details underneath. |
+| **Grid or tiles** | Each List shows its records as a grid, or as tiles three or four across, with the record's name as a heading and its details underneath (in testing). |
+| **Lists that scale** | A page of rows at a time, related records by name, dates and money in the Mac's own style, an action bar on every page (new in 1.0, in testing). |
 | **Screens as XIBs** | A List and a Form for every entity, loaded with FB's own `nibview`. Open any of them in Xcode's Interface Builder and change it. |
 | **Data, done properly** | Reads and writes the SQLite database through Imagery's SQL Generator: parameterized queries, joins, parent and child lookups and real transactions. |
 | **LogicBank for FutureBasic** | The rules engine: formulas, sums, counts, copies, constraints, parent checks, delete actions and events, run in dependency order on every save. |
@@ -157,8 +158,8 @@ SELECT "o"."Id" AS "Order",
 | You need | Editions | Where it stands |
 |---|---|---|
 | A Mac with FutureBasic 7 | **Lite**, free, no licence needed: apps on your Mac, from a SQLite database | Generated apps build and run on the Mac |
-| Xcode's command-line tools (FB needs them anyway) | **Professional**: API Logic Server projects, rules shared with `declare_logic.py` | Rules engine checked against 70 scenarios; every rule proven needed |
-| A SQLite database, or an API Logic Server project | Three-tier Professional apps that talk to the server's JSON:API | In development |
+| Xcode's command-line tools (FB needs them anyway) | **Professional**: API Logic Server projects, pages designed from several entities, three tiers with sign-in | Rules engine checked against 70 scenarios; every rule proven needed |
+| A SQLite database, or an API Logic Server project | Three-tier Professional apps that talk to the server's JSON:API; `declare_logic.py` exchange planned | In testing; not on sale yet |
 
 ---
 

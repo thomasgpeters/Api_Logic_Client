@@ -10,6 +10,7 @@ Builds the site twice into a temporary folder:
      each video VIDEOS names, near the top, before the free modules, with its title.
 Standard library only. Prints PASS / FAIL per check; exits 1 if any failed.
 """
+import html
 import os
 import sys
 import tempfile
@@ -49,6 +50,10 @@ with tempfile.TemporaryDirectory() as tmp:
     check('the Lite page shows its splash first, links Northwind and Professional',
           lite.index('class="splash" src="LinkedIn-Lite.png"') < lite.index('<h1>') and 'examples/northwind/index.html' in lite
           and 'href="professional.html"' in lite and os.path.isfile(os.path.join(empty, 'app-builder', 'LinkedIn-Lite.png')))
+
+    check(f'the Lite page shows the version ({make_site.VERSION}) and what is new in it (docs/RELEASE_NOTES.md)',
+          f'Version {make_site.VERSION}</span>' in lite and f'<h2>New in {make_site.VERSION}</h2>' in lite
+          and len(make_site.release_news()) > 0 and html.escape(make_site.release_news()[0], quote=False)[:30] in lite)
     check('the App Builder page and the editions page link the Lite page',
           all('href="lite.html"' in read(os.path.join(empty, 'app-builder', f)) for f in ('index.html', 'editions.html')))
     check('the App Builder page and the editions page link the Professional page',
@@ -65,8 +70,8 @@ with tempfile.TemporaryDirectory() as tmp:
         f.write(b'\0' * 1024)
     # a Lite release DMG already on the site, and a TEST one beside it (never published)
     os.makedirs(os.path.join(clone, 'downloads'))
-    lite_dmg = 'App-Builder-for-FutureBasic-Lite-2026-12-07.dmg'
-    for dmg in (lite_dmg, 'App-Builder-for-FutureBasic-Lite-2026-12-07-TEST.dmg'):
+    lite_dmg = 'App-Builder-for-FutureBasic-Lite-1.0-2026-12-07.dmg'
+    for dmg in (lite_dmg, 'App-Builder-for-FutureBasic-Lite-1.0-2026-12-07-TEST.dmg'):
         with open(os.path.join(clone, 'downloads', dmg), 'wb') as f:
             f.write(b'\0' * 2048)
     with open(os.path.join(clone, 'stale.html'), 'w') as f:

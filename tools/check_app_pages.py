@@ -36,7 +36,7 @@ LIT=re.compile(r'@"((?:[^"\\]|\\.)*)"')
 def unesc(t): return t.replace('\\n','\n').replace('\\"','"').replace('\\\\','\\')
 def pre(n): return n[0].lower()+n[1:]
 SEARCH='@{ @"name":@"Name", @"title":@"Name", @"kind":@"text" }, @{ @"name":@"Since", @"title":@"Since", @"kind":@"date" }, @{ @"name":@"Id", @"title":@"Id", @"kind":@"key" }'
-def tiles(i): return f'fn RecordTilesShow( {i}, records, @"Name", @[ @"City", @"Phone" ], @[ @"City", @"Phone" ] )'
+def tiles(i): return f'fn RecordTilesShow( {i}, records, @"Name", @[ @"City", @"Phone" ], @[ @"City", @"Phone" ], @[ @"", @"currency" ] )'
 LIST_MASK,TOP_MASK,BOTTOM_MASK='NSViewWidthSizable + NSViewHeightSizable','NSViewWidthSizable + NSViewMinYMargin','NSViewWidthSizable + NSViewMaxYMargin'
 def card(kind,prefix,nib,title,mask,footer='',headerLook='',footerLook='NULL'):
     extra={'footer':footer,'headerLook':headerLook,'footerLook':footerLook}
@@ -279,8 +279,8 @@ R=os.path.join(ROOT,'src')+'/'
 COMMON=['Pill Buttons.incl','App Shell.incl','Binding Support.incl','List Lookups.incl','List Paging.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl','Record Search.incl','App Toolbar.incl','Page Links.incl','Row Editor.incl']
 # the two editions' runtime, as Edition.incl lists it: the data layer, the shared files, the Settings part, the window
 EDITIONS={
-  'Lite':(['Data SQLite.incl','DataObject.glbl','DataObject_Super.incl','DataObject.incl','Data Model.incl','Data Records.incl','Logic Rules.incl','Logic Row.incl','Logic Engine.incl','Page Edits.incl','App Data Lite.incl']+COMMON+['App Settings Database.incl','App Settings.incl'], True),
-  'Professional':(['Data Model.incl','ALS Client.incl','Page Edits.incl','App Data Professional.incl']+COMMON+['App Sign In.incl','App Settings Server.incl','App Settings.incl'], False),
+  'Lite':(['Data SQLite.incl','DataObject.glbl','DataObject_Super.incl','DataObject.incl','Data Model.incl','Display Formats.incl','Data Records.incl','Logic Rules.incl','Logic Row.incl','Logic Engine.incl','Page Edits.incl','App Data Lite.incl']+COMMON+['App Settings Database.incl','App Settings.incl'], True),
+  'Professional':(['Data Model.incl','Display Formats.incl','ALS Client.incl','Page Edits.incl','App Data Professional.incl']+COMMON+['App Sign In.incl','App Settings Server.incl','App Settings.incl'], False),
 }
 failed=0
 # Lite: a page per entity; Professional: a page per entity (no pages designed yet), and the pages designed
