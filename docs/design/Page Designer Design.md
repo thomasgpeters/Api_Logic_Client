@@ -100,8 +100,11 @@ One sheet, **Add Entity to Page**, does every addition:
   user sees and opens **only the pages**: an entity with no page has no navigation-bar item and no screen of its own
   (author, 2026-12-06: "although Professional generated apps have the entire model, the users only see the pages in
   their left hand navigation, not like the lite edition"). The pages' order in the bar is the Pages list's; a page
-  opened from another (not a start page) is in the bar too only when the designer marks it so (phase 4 decides the
-  default: start pages only). A Professional project with no pages yet keeps the Lite navigation (one item per
+  opened from another (not a start page) is in the bar too only when the designer marks it so (`"inNavigation": true`,
+  Page Details' *Also in the app's navigation bar*; decided 2026-12-10: start pages only by default). The page is
+  reached by an **Open <Page>** button on the card of the part it is opened from (the row chosen gives the record),
+  and a **Back** button returns, on the record left (built 2026-12-10, `app_links` / `open_link` / `trail_back` in
+  `tools/pages_reference.py`). A Professional project with no pages yet keeps the Lite navigation (one item per
   entity), so a new project still runs before it is designed.
 
 In `Pages.json` a part gains `"attributes"` (the checked names, in the model's order; absent: all, as before) and
