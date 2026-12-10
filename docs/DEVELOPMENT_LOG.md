@@ -6,6 +6,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-10 - Build fix: fabs is C, not FB (branch `claude/web-paging-grids`)
+
+- The author's build of a Professional app: "Bad factor in expression in line 126 of Display Formats.incl: 'fabs'".
+  `fabs` -> FB's `abs` there and in three lines of App Tests.incl (the generated test app would have stopped the same
+  way). `fblint` reports C math functions in FB code (LESSONS, the build). It found the same in the FlightPlanner
+  sample's `Rules.incl` (never built on a Mac yet): `fn fabs` -> `abs`, four `fn fmod( x, 360.0 )` -> `FlightWrap360`.
+
+---
+
 ## 2026-12-10 - Release 1.0 (Lite): the version, the release notes, the posts (branch `claude/web-paging-grids`)
 
 - Author: "let's get a DMG of a new light edition and let's see if we can get some marketing out there and release

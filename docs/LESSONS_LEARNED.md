@@ -247,6 +247,11 @@ Generator.incl). `MutableDictionarySetObjectForKey( field, @YES, @"derived" )`: 
 inside a literal (`@{ @"a":@YES }`) it is fine. **Guard:** `fn NumberWithBool( YES )`; `fblint` reports `@YES` / `@NO`
 outside a literal.
 
+**"Bad factor in expression ... 'fabs'"** (2026-12-10, the author's build of MyNW: Display Formats.incl). C's math library
+is not FB: `fabs( n )` in FB code stops the translator, and fblint (which checks toolbox names, not C's) let it through;
+App Tests.incl had three more, the FlightPlanner sample's rules one `fabs` and four `fmod`. **Guard:** FB's own `abs` (integer or floating point); C's only inside a
+`BeginCFunction`. `fblint` now reports `fabs`, `fmin`, `fmax`, `fmod` and the like outside C.
+
 **The same record in two layouts, saved as two records** (2026-12-08, found by reading the Save before the author met it:
 an Invoice header and footer, the Order twice on one page). Each editable Form was its own operation: the footer an
 update of the record the header had just updated - a second call, refused on the server for its stale S_CheckSum - and
