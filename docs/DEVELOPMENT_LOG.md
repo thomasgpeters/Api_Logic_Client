@@ -11,6 +11,8 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 - Author's build of MyNW: "Comma expected; too few items in line 745 of App Shell.incl" - `ShellFitPage` read
   `fn WindowContentRectForFrameRect( ... ).size.height`; FB needs the CGRect in a variable first. Fixed; `fblint` now
   reports the shape (LESSONS_LEARNED, entry 12).
+- From pull request #114 (another session's fix of the same line, closed): the stricter check - the call's parentheses
+  matched, however deeply its arguments nest (`fn_result_member`) - and FB Coding Rules 30.
 
 ---
 

@@ -210,6 +210,10 @@ python3 tools/fblint.py ~/Library/Application\ Support/Api_Logic_Client/workspac
     edge), and the file name of `include` / `library`. Anywhere else the line says why: `// a Pascal string: <why>`.
     `fblint` reports a literal without `@`, a `Str` type outside a record, and a `$` name.
 
+30. **No member read straight off a fn's result** (2026-12-10). `fn WindowContentRectForFrameRect( w, frame ).size.height`
+    stops the translator: "Comma expected; too few items in line". Assign the result to a local, then read the local:
+    `CGRect contentFrame = fn WindowContentRectForFrameRect( w, frame )`, `contentFrame.size.height`. `fblint` reports it.
+
 - **`@YES` / `@NO` only inside a literal** (`@{ @"a":@YES }`, `@[ @NO ]`). Passed on its own to a function
   (`MutableDictionarySetObjectForKey( d, @YES, @"key" )`) FB writes `&YES`, and clang stops: "cannot take the address of
   an rvalue of type 'BOOL'" (2026-12-08). Write `fn NumberWithBool( YES )`. `fblint` reports it.

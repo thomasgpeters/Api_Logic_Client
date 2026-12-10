@@ -83,7 +83,8 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    When something is added inside a card, add its height to that card's least.
 12. **"Comma expected; too few items in line 745 of App Shell.incl"** (2026-12-10). `CGFloat h = fn
    WindowContentRectForFrameRect( _shellWindow, frame ).size.height`: FB cannot read a field straight off a fn's result
-   (it can off a variable). fblint saw nothing. **Guard:** `fblint` reports `fn X( ... ).field`; put the result in a
+   (it can off a variable). fblint saw nothing. **Guard:** `fblint` reports `fn X( ... ).field`, the call's parentheses
+   matched however deeply its arguments nest (FB Coding Rules 30); put the result in a
    variable (`CGRect r = fn X( ... )`, then `r.size.height`).
 
 ## Run time
