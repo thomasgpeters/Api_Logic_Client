@@ -534,6 +534,26 @@ EXAMPLE_PAGES = {
 }
 
 
+VERSION = open(os.path.join(ROOT, 'VERSION')).read().strip()   # App Builder's version (VERSION; make_dmg.sh stamps it in the app)
+
+
+def release_news(version=VERSION):
+    """the bullets of docs/RELEASE_NOTES.md's 'New since ...' for this version, as plain text (the site's 'New in')"""
+    text = open(os.path.join(ROOT, 'docs', 'RELEASE_NOTES.md')).read()
+    section = re.search(r'^## ' + re.escape(version) + r'\b.*?(?=^## |\Z)', text, re.M | re.S)
+    news = re.search(r'^### New since.*?(?=^### |\Z)', section.group(0), re.M | re.S) if section else None
+    if news is None:
+        return []
+    items, current = [], None
+    for line in news.group(0).splitlines()[1:]:
+        if line.startswith('- '):
+            current = line[2:]
+            items.append(current)
+        elif line.startswith('  ') and items:
+            items[-1] += ' ' + line.strip()
+    return [re.sub(r'[*`]', '', item) for item in items]
+
+
 LITE_DMG = 'App Builder Lite'   # example_dmgs' key for App Builder's own Lite DMG
 
 
@@ -543,9 +563,10 @@ def example_dmgs(out):
     found = {}
     # App Builder's Lite DMG (tools/make_dmg.sh) too, under LITE_DMG: never a -TEST one (it carries the TEST licence key)
     for name, pattern in [(n, re.escape(n) + r'-Example-\d{4}-\d{2}-\d{2}\.dmg') for n, _ in EXAMPLES] + \
-            [(LITE_DMG, r'App-Builder-for-FutureBasic-Lite-\d{4}-\d{2}-\d{2}\.dmg')]:
+            [(LITE_DMG, r'App-Builder-for-FutureBasic-Lite-(?:\d+(?:\.\d+)*-)?\d{4}-\d{2}-\d{2}\.dmg')]:
         for folder in (os.path.join(ROOT, 'dist'), os.path.join(out, 'downloads')):
-            dmgs = sorted(f for f in os.listdir(folder) if re.fullmatch(pattern, f)) \
+            # the newest by its date (a release DMG carries its version before the date: -Lite-1.0-2026-12-10.dmg)
+            dmgs = sorted((f for f in os.listdir(folder) if re.fullmatch(pattern, f)), key=lambda f: f[-14:]) \
                 if os.path.isdir(folder) else []
             if dmgs:
                 found[name] = os.path.join(folder, dmgs[-1])
@@ -800,6 +821,7 @@ designed, not yet built. A Lite project moves to Professional with its rules unc
     write(out, 'app-builder/lite.html', page('App Builder for FutureBasic, Lite', f"""<img class="splash" src="LinkedIn-Lite.png" width="1200" height="627"
 alt="App Builder for FutureBasic, Lite Edition, free: the Imagery and FutureBasic logos beside the Northwind app App Builder built">
 <h1>App Builder for FutureBasic, Lite Edition</h1>
+<p><span class="tag">Version {VERSION}</span></p>
 <p class="lead">Free, with no licence needed. Point App Builder at a SQLite database and it builds a complete, native Mac app in
 FutureBasic: a list and a form for every table, the data binding, and the business rules, with LogicBank for FutureBasic built in.
 The app runs on your Mac with its database, in plain FutureBasic you can read, change and keep.</p>
@@ -807,6 +829,8 @@ The app runs on your Mac with its database, in plain FutureBasic you can read, c
 <h2>See one it built</h2>
 <p>The Northwind example is a Lite app: the classic Northwind database as a native Mac app, with its full source and its database.
 It is free to download now: <a href="../examples/northwind/index.html">the Northwind example</a>.</p>
+<h2>New in {VERSION}</h2>
+{bullets(esc(t) for t in release_news())}
 <h2>What Lite includes</h2>
 <table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody>
 {lite_rows}

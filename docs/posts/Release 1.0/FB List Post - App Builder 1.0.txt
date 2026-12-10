@@ -1,0 +1,36 @@
+Subject: App Builder for FutureBasic 1.0 (Lite, free): lists by the page, dates and money formatted, a web app, tests
+
+Hi all,
+
+App Builder for FutureBasic is at version 1.0. The Lite edition stays free, with no licence and no registration.
+Point it at a SQLite database and it writes a complete FutureBasic project: a native Mac app with a list and a form
+for every table, laid out in XIB files, its data binding, and its business rules (LogicBank for FutureBasic).
+
+Download (one DMG):
+https://thomasgpeters.github.io/imagery-fb-site/app-builder/lite.html
+
+New since the first download, in the apps it builds:
+- an action bar on every page: New, Delete, Refresh, Cancel Changes, Save;
+- lists a page at a time (First / Previous / Next / Last, "Rows 1-50 of 830", a Max rows field); long text wraps;
+- related records shown by name in lists, and found by name when you type one in a grid;
+- dates, times, money and percentages in the Mac's own style ($1,234.50, 15%, Jul 4, 1996): App Builder picks the
+  format from the column, and a Format popup changes it;
+- fields a rule computes are read-only; the fields follow the order you give them.
+
+And in App Builder itself (both still being tried on more Macs than mine):
+- Generate Web App: the same project as a web app, on the Web Toolkit for FutureBasic, the same database and rules;
+- the app's tests: a test plan to tick through, and a test app that adds, reads back, changes and deletes a record in
+  every table and checks the sum and count rules, on a copy of your database.
+
+Everything it writes is plain, commented FB, and none of FutureBasic's own files are copied into your project.
+
+Before you start: macOS 15 or later; built and tested with FutureBasic 7.1.6. The app isn't notarized yet, so the
+first time macOS stops it: System Settings > Privacy & Security > Open Anyway (once).
+
+What's in each edition, and where each feature stands:
+https://thomasgpeters.github.io/imagery-fb-site/app-builder/editions.html
+
+As before, I'd like to hear what works, what breaks, and what you'd want next.
+
+Thomas Peters
+Imagery Business Systems, LLC

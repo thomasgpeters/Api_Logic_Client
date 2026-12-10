@@ -6,6 +6,20 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-10 - Release 1.0 (Lite): the version, the release notes, the posts (branch `claude/web-paging-grids`)
+
+- Author: "let's get a DMG of a new light edition and let's see if we can get some marketing out there and release
+  version one. I'm hoping that other people will grab it not just the FutureBASIC guys on the list."
+- `VERSION` (1.0) at the root: `make_dmg.sh` stamps it into the app's Info.plist (CFBundleShortVersionString,
+  CFBundleVersion: FB writes a generic one) and names the DMG `App-Builder-for-FutureBasic-Lite-1.0-<date>.dmg`;
+  `make_site.py` takes the newest by date (old date-only names too), shows *Version 1.0* and *New in 1.0* on the Lite
+  page from `docs/RELEASE_NOTES.md` (one home for the news); `check_site.py` checks both.
+- Posts in `docs/posts/Release 1.0/`: the FB list, and for readers outside it (Show HN, r/macapps, r/sqlite, LinkedIn,
+  the API Logic Server community, an article outline). Drafts; the author posts them.
+- The DMG is made on the Mac (below, the steps); the site's feature labels wait on the announced-vs-built review.
+
+---
+
 ## 2026-12-10 - Display formats: dates, times, money, percentages (branch `claude/web-paging-grids`)
 
 - Author: "figure out when a value is Date, Time, Date-Time, Currency, Percentage and make sure the data is displayed
