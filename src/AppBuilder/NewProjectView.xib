@@ -22,7 +22,7 @@
                             <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="np-ttl">
                                 <rect key="frame" x="24" y="206" width="400" height="26" />
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
-                                <textFieldCell key="cell" lineBreakMode="clipping" title="New Lite Project" id="np-ttl-c">
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="New Project" id="np-ttl-c">
                                     <font key="font" textStyle="title1" name=".SFNS-Regular" />
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
@@ -31,7 +31,7 @@
                             <textField tag="407" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="np-sub">
                                 <rect key="frame" x="26" y="184" width="590" height="16" />
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" />
-                                <textFieldCell key="cell" lineBreakMode="clipping" title="Start from a SQLite database: its tables, columns, keys and relationships become the model." id="np-sub-c">
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="From a SQLite database (Lite): its tables, columns, keys and relationships become the model." id="np-sub-c">
                                     <font key="font" metaFont="smallSystem" />
                                     <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog" />
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
@@ -106,7 +106,7 @@
                 <button tag="406" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="np-als">
                     <rect key="frame" x="210" y="16" width="250" height="32" />
                     <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES" />
-                    <buttonCell key="cell" type="push" title="New Professional Project…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="np-als-c">
+                    <buttonCell key="cell" type="push" title="From an API Logic Server Project…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="np-als-c">
                         <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
                         <font key="font" metaFont="system" />
                     </buttonCell>

@@ -31,6 +31,14 @@ with the same capabilities as the other as a desktop."
     refused save shows the rule's message. When the ALS project has security on, each visitor signs in on a Sign In
     card first; the token is kept in their session, and a token that ends brings the card back.
   - Tiles are shown as a List on the web; a part linked "through" a join table shows every record of its entity.
+  - **The Form looks like the desktop's** (author, 2026-12-11: "needs tightening-up and not just single column form
+    elements, but 2 column and 3 column as well"): 1, 2 or 3 columns as the desktop Form (Model.json `formColumns`:
+    the designer's choice, else 1 up to 10 fields, 2 up to 24, then 3), the fields down the first column, then the
+    next; each label beside its field, right-aligned, with a colon; numbers to the right; a read-only value as plain
+    text; closer rows. Three columns become two on a narrow window, one on a phone (labels above). The navigator reads
+    "Invoice 8 of 830" (the page's title). An edited grid's cells show their values plain until pointed at or typed in.
+  - A Form's drop-downs of parent records (Customer ID, Employee ID) are read again when the page loads, until they
+    have records: the page is built before a visitor signs in, when the server gives nothing.
   - **Every List a page at a time** (author, 2026-12-08: "We should be able to page longer lists of data within a list
     ... enable paging, exposes a field called max rows"): under it the rows shown ("Rows 1-50 of 830"; "12 rows" when
     they fit), First / Previous / Next / Last (dimmed when they do not apply) and **Max rows** (50 at first; a number and
@@ -160,6 +168,11 @@ Logic Server. Nothing in `web.js` knows the data.
 
 ## Not yet
 
+- Still unlike the desktop app (the author's two screenshots, 2026-12-11; backlog): an amount or percentage being
+  typed shows the stored number ("148.33", not "$32.38"); the lookup's (i) record popover; the sidebar of pages and
+  the window's toolbar (Search, New, Save, Delete, Refresh, Cancel Changes) - the web has page buttons and the Form's
+  buttons under it; the navigator's icon buttons at the foot; the grid's Open <Page> button on the card, + / - under it
+  and the pager on one line; numeric column titles to the right.
 - Cascade deletes, the looks of headers and texts, links between pages ("opened from"), the record popover, Auto
   Complete, record tiles, a grid's row opened on its own (the desktop's Row Editor): the desktop app has them; the web
   app has the List (paged; foreign keys shown by the parent's name), the Form (drop-downs for lookups), edited grids

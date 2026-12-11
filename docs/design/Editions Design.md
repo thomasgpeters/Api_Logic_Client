@@ -26,11 +26,14 @@ comes later (`BACKLOG.md`).
 Recorded as the author gave them; the backlog holds them as items, in priority order (`BACKLOG.md`, Professional
 edition). P-numbers are used in both places.
 
-- **P1 - A project is Lite or Professional, chosen when it is made.** The Project menu has *New Lite Project...* and *New
-  Professional Project...*. The choice is the project's `edition` in `Project.json`; the Studio then shows that
-  edition's menus, screens and views - a Professional project its Professional ones, a Lite project the Lite ones -
-  and moving between projects of the two editions is seamless. The New Project window differs: Lite points at a SQLite
-  database, Professional at an API Logic Server project. Commands follow too: *Generate* knows the open project's edition
+- **P1 - A project is Lite or Professional, decided by its model's source.** The Project menu has one *New Project...*
+  (author, 2026-12-11: "is it really necessary have two menu items under create? ... we should just have a single create
+  project"). Its page starts from a SQLite database - a Lite project ("SQLlite database is naturally a lite edition
+  project and does not have Page Designer feature") - or, with a Professional licence, from an API Logic Server project
+  (*From an API Logic Server Project...*): a Professional project. The source is kept as the project's `edition` in
+  `Project.json`; the Studio then shows that edition's menus, screens and views - a Professional project its
+  Professional ones, a Lite project the Lite ones - and moving between projects of the two editions is seamless.
+  Without a Professional licence there is one edition and the Generate items say just *Generate App*. Commands follow too: *Generate* knows the open project's edition
   and says so - **Generate Lite App** or **Generate Professional App** (author: "the generate app menu item should be
   smart enough to know if the project is a light edition or professional edition project"). The rule for every
   Professional command: shown with the licence, and only while no project or a Professional project is open.

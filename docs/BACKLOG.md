@@ -193,6 +193,15 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       2026-12-11: crash after the unstyled page; "we need to not crash, if the ALS is not running"): the request's
       answer released once (no ARC in FB); the page says the server did not answer. To confirm on the Mac: Run with ALS
       stopped (the message), then started (the records, styled).
+- [x] **Complete** - **The web Form as the desktop's** (author, 2026-12-11: "not just single column form elements,
+      but 2 column and 3 column as well"): 1-3 columns as the desktop Form, labels beside fields, closer rows; the
+      lookups' drop-downs filled after sign-in; "Invoice 8 of 830". To confirm on the Mac: Generate Web App, Run.
+- [ ] **To do** - **The web app's other differences from the desktop app** (author, 2026-12-11: "review the screen shots
+      for other differences ... similar or identical look and feel as the desktop app"): amounts and percentages
+      formatted while typed in ($32.38, 15%); the lookup's (i) record popover; a sidebar of pages and a toolbar (Search,
+      New, Save, Delete, Refresh, Cancel Changes) as the desktop window's; the navigator's icon buttons at the foot;
+      the grid's Open <Page> button on its card, + / - under it, the pager on one line at the right; numeric column
+      titles to the right.
       Before sending: merge, a new Lite DMG (Start / Stop and the app's own server are not in 1.0's), the site's Lite
       page saying so.
 - [x] **Complete** - **XIB files as page templates** (2026-11-26): `WebLoadLayout` (`Web Layout.incl`), the rules in
@@ -327,6 +336,24 @@ FB cannot build iOS apps (its runtime is AppKit); the model and the rules carry 
 Done: menus, toolbar, crumb trail, shortcuts; Edit menu; product name and Application Support folder; workspace,
 `Project.json`, the project's database copy; Project Settings and branding; Open Project (⌘O) and Recent Projects; New
 Project from SQLite; API Logic Server Project; runtime and templates in the workspace.
+
+- [ ] **Doing** - **One New Project** (author, 2026-12-11: "is it really necessary have two menu items under create? ...
+      we should just have a single create project"; "SQLlite database is naturally a lite edition project and does not
+      have Page Designer feature"): *Project > New Project...* (⌘N) replaces the Create submenu; the page starts from a
+      SQLite database (Lite) or, with the licence, *From an API Logic Server Project...* (Professional); Model's Open
+      SQLite Database... and Open API Logic Server Metadata... removed; *Generate App* plainly named without a
+      Professional licence. On the branch; S-29, A-02 on a Mac.
+- [ ] **Doing** - **The menus in the User Guide** (author, 2026-12-11: "a User Documentation that describes all the menus
+      and their functions"): USER_GUIDE section 16, every menu, item and key, what it does and when, the right-click
+      menus, the toolbar, the keys at a glance. Keep it true when a menu changes.
+- [ ] **Doing** - **include= (Professional only)** (author, 2026-12-11: "optimize the API calls using this in both the
+      desktop ... as well as Web apps"; "Lite does not need the join"): a list read brings its parents' names and the
+      driver's children in one request (`tools/als_include_reference.py`). Web app written (9a02df6), taken out of Professional 1.0
+      by a revert (author: "yes, undo it"). **Parked for 1.0** (author, 2026-12-11: "this is a big change, but I need v1.0 out the door"): the desktop Professional half,
+      half done, is `docs/parked/desktop-include.patch` (to resume: `git revert` the revert of 9a02df6, then `git apply` the patch; still to fix: AppPageChildren lives in
+      App Associations.incl, before App Pages' globals, so it takes the driver's entity; a `for ... in` over an
+      expression). The patch also holds a fix the web half needs: an edited child part is not included (included
+      records carry no S_CheckSum, so a save would not be checked against another user's).
 
 - [ ] **Doing** - **The Welcome page as tiles** (2026-11-29): three across, the target's icon, the name large and bold,
       the description edited in place with the pencil, created and author; the fill a step lighter than the window;

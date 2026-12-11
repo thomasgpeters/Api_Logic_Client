@@ -6,6 +6,58 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - One New Project; the edition follows the model's source
+- The author: "is it really necessary have two menu items under create? It seems to me that we should just have a
+  single create project ... Pro has the Page Designer, and Lite doesn't. When there is no Professional license, then
+  it is just Generate Project." Then: "SQLlite database is naturally a lite edition project and does not have Page
+  Designer feature."
+- *Project > New Project...* (⌘N) replaces the Create submenu (`_mCreate`, New Lite Project / New Professional
+  Project). The page is headed New Project: from a SQLite database (Lite), or **From an API Logic Server Project...**
+  (shown with the licence) to the ALS page, also headed New Project (Professional). The crumbs say New Project.
+- Model > Open SQLite Database... (a second way to start a project from SQLite) and the hidden Open API Logic Server
+  Metadata... are gone, with `OpenSQLiteDatabase` / `OpenMetadataFile`; the Model menu starts at Show Model Diagram.
+- The edition already followed the source (`Project.json` `edition`, set by an ALS project, cleared by a SQLite
+  one); unchanged. Without a Professional licence Generate says *Generate App* / *Generate Web App*; with one, it names
+  the open project's edition as before.
+- USER_GUIDE section 4 and the menu table, TEST_SCENARIOS (S-29, S-30, S-31, A-02, the page scenarios), Editions
+  Design P1. Not yet on a Mac.
+
+## 2026-12-11 - include= parked for Professional 1.0
+- The author: "this is a big change, but I need v1.0 out the door", then "yes, undo it - Professional 1.0". The web
+  half (9a02df6, below) is reverted; the desktop half, unfinished, is `docs/parked/desktop-include.patch`. BACKLOG says
+  how to resume. `run_tests.sh` keeps naming the check that failed.
+
+## 2026-12-11 - include= for the Professional web app (in progress, 9a02df6; reverted for 1.0)
+- The author: "ALS API let you specify what relationships you want returned in a single response ... optimize the API
+  calls ... in both the desktop (lite & pro) as well as Web apps"; then "Lite does not need the join, let's keep
+  advanced features in the professional edition".
+- Studied on a real ApiLogicServer Northwind here (SAFRS): `include=` puts to-one parents and to-many children in
+  `included`; a to-many is cut to `page[limit]` unless `page[<rel>][limit]` is set (`meta.total` tells); `fields[T]`
+  trims that type everywhere, so never for the entity asked or a child taken whole; a bad relationship fails the whole
+  request (400), so the apps fall back to a plain read; included records carry no S_CheckSum. Northwind's designed pages:
+  5 requests with include=, 17 apart (`tools/als_include_reference.py --test`).
+- Web Data Professional.incl `DataFetchWith`; ALS Client.incl `ALSIncludeQuery` / `ALSIncludedRead`; Data Model.incl
+  `DataRelationshipNamed` / `DataChildrenWith`; Web App Pages.incl reads the driver with its children and keeps the
+  parents' names per session. Lite's `DataFetchWith` is a plain `DataFetch`. The desktop Professional app is next.
+
+## 2026-12-11 - The web app's Form as the desktop's: columns, labels beside fields; the lookups filled
+- The author, with screenshots of both apps: "needs tightening-up and not just single column form elements, but 2
+  column and 3 column as well. also please review the screen shots for other differences between the WebApp and the
+  Desktop professional app."
+- Web Toolkit: `WebSetFormColumns( session, form, columns, labelChars )` - `data-fb-columns` / `data-fb-labels` on the
+  form; web.css lays it out with CSS columns (filled down, as the desktop's XIB), each field a grid of label and input,
+  the label right-aligned with a colon; numbers to the right; a read-only value plain; 3 -> 2 columns under 900 px, 1 on
+  a phone. No inline style (the toolkit's Content-Security-Policy allows none). Grid cells plain until hovered. All four
+  copies identical.
+- Model.json carries `formColumns` (XIB Generator.incl); `WebAppFormColumns` (Web App Pages.incl) uses it, else the
+  desktop's rule by field count (reference `web_app_reference.form_columns`).
+- Customer ID and Employee ID were empty: a Form's lookup choices were read once, when the page was built - before
+  sign-in, so ALS gave none (the grid's product names are read with its rows). `WebAppFillLookups` reads them again
+  when the page loads until they have records.
+- The navigator: "Invoice 8 of 830" (the page's title), as the desktop's.
+- Checked: the layout rendered in headless Chromium (3 and 2 columns, a phone); `check_web_app.py`, `web_app_reference.py`.
+  The other differences found are in the backlog.
+
 ## 2026-12-11 - The generated web app runs from the FB editor ("Could not launch")
 - The author (Web App Professional generated, Run in the FB editor): the build succeeded, then `Could not launch
   "MyNW.app" at this path: .../WebApp Professional/MyNW.app`. FB builds `<project>.app/Contents/MacOS/<project>`;
