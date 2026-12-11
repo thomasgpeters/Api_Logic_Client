@@ -418,7 +418,8 @@ Before: A Professional project with the pages Invoice (Orders, then Order Detail
 2. Invoice: the Order Details card. -> An "Open Product" button with an arrow at the card's top right.
 3. Click it with no line chosen. -> "Choose a row first: Product opens on it."
 4. Choose a line, click Open Product. -> The Product page, on that line's product; a "‹ Invoice" button at the left of the toolbar row, New and Delete moved right of it; no navigation item highlighted.
-5. Click ‹ Invoice. -> The Invoice page on the same order, its lines read again; the Back button gone.
+5. Click ‹ Invoice. -> The Invoice page on the same order, the same line chosen; the server's log shows no request (the page is shown from what was read); the Back button gone.
+5a. On an Invoice line, click the small arrow right after the Product column (no line chosen first). -> That line is chosen and the Product page opens on its product, with ‹ Invoice; Back returns to that line.
 6. Change a quantity on Invoice (not saved), click Open Product. -> "Save or cancel this page's changes first."
 7. In the Studio, Page Details of Product: tick Also in the app's navigation bar (it is dimmed while Opened from is none), OK, Generate App, build, run. -> Product is in the navigation bar too; chosen there, it starts on the first product with no Back button.
 

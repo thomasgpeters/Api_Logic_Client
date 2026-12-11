@@ -211,6 +211,15 @@ four tiles wide".
   `ShellAddPage( ..., YES )`.
 - `ShellCardLink( partTag, linkTag, pageTitle, slot, mask )`: an "Open <Page>" button (arrow.forward.circle) at a card's
   title row, right; `slot` counts the buttons already there (the Grid / Tiles switch is one). Tags 65000 + page x 10 + n.
+- `ShellRowLink( tableTag, identifier, linkTag )` (PD-1b, 2026-12-11): the List's column `identifier` ("linkProductID",
+  written by `XIB Generator.incl` right after the key's column: a 24-point column, a borderless
+  `NSFollowLinkFreestandingTemplate` button) opens `linkTag`'s page from its row. `ShellRowLinkCell`, the table's custom
+  cell callback, tags each row's button as it is drawn: 2000000 + (link tag - 65000) x 10000 + the table row (the app's
+  DoDialog is given no sender); `ShellRowLinkTag` / `ShellRowLinkRow` read it back. FB's toolbox has no ViewSetTag: the
+  tag is set in Cocoa.
 - `ShellSetBack( fromTitle )`: the Back button (62032, "‹ Invoice") at the toolbar row's left, New and Delete moved right
-  of it; NULL hides it. The trail of pages is the generated `App Pages.incl`'s (`AppPageLinkClicked`, `AppPageBack`);
+  of it, enabled and brought to the front of the bar (2026-12-11: `ShellActionButton` makes the page actions off until
+  `ShellSetActions`, and Back is not one of them); NULL hides it. Back shows the page again from the records already
+  read when the driver's and every part's entity have theirs (`AppPageAllRead`), with no lookups asked for, and chooses
+  the row the link was followed from again (`AppPageReturnRow`). The trail of pages is the generated `App Pages.incl`'s (`AppPageLinkClicked`, `AppPageBack`);
   the rules are `app_links` / `open_link` / `trail_back` in `tools/pages_reference.py`.

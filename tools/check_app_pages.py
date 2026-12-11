@@ -82,9 +82,13 @@ def designed_specs():
                  card('form','orderEntryOrder3','Order Entry - Order 3 Form','Orders Details','NSViewWidthSizable + NSViewMinYMargin + NSViewMaxYMargin',footer='Saved with the order'),
                  text_card(400001,'Thank you for your order.\\nPrices include \\"tax\\".','paragraph',BOTTOM_MASK)]},
         # PD-1 (2026-12-10): the Customer part's link to the Customers page (AppDesignedLinks): its button, its literal
-        links='@{ @"tag":@"65000", @"fromPart":@"1", @"page":@"1", @"title":@"Customers", @"how":@"same", @"fks":@[  ], @"parentKeys":@[  ] }',
-        linkButtons='fn ShellCardLink( _orderEntryCustomerList, 65000, @"Customers", 0, '+LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin )   // its link: Open Customers (Back returns here)\n',
-        linkViews=', fn NumberWithInteger( 65000 )')
+        links='@{ @"tag":@"65000", @"fromPart":@"1", @"page":@"1", @"title":@"Customers", @"how":@"same", @"fks":@[  ], @"parentKeys":@[  ] }'
+              ', @{ @"tag":@"65001", @"fromPart":@"2", @"page":@"1", @"title":@"Customers", @"how":@"parent", @"fks":@[ @"CustomerID" ], @"parentKeys":@[ @"CustomerID" ] }',
+        linkButtons='fn ShellCardLink( _orderEntryCustomerList, 65000, @"Customers", 0, '+LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin )   // its link: Open Customers (Back returns here)\n'
+                    # PD-1b (2026-12-11): a parent link through one key - its button on the card and in the List's rows
+                    'fn ShellCardLink( _orderEntryOrder2List, 65001, @"Customers", 0, '+LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin )   // its link: Open Customers (Back returns here)\n'
+                    'fn ShellRowLink( _orderEntryOrder2ListTable, @"linkCustomerID", 65001 )   // and in its rows, beside CustomerID\n',
+        linkViews=', fn NumberWithInteger( 65000 ), fn NumberWithInteger( 65001 )')
     cust=finish({'title':'Customers','icon':'person.2','entity':'Customer','search':SEARCH,'associations':'','tiles':tiles(1),'tilesList':'_customersCustomerList',
         'splitList':'_customersCustomerList','splitForm':'_customersCustomerView','parts':[part('Customer','_customersCustomerView','_customersCustomerListTable',0,'','')],
         'cards':[card('list','customersCustomer','Customers - Customer List','Customers List',LIST_MASK),card('form','customersCustomer','Customers - Customer Form','Customers Details',BOTTOM_MASK)]},inNav='NO')
@@ -359,11 +363,23 @@ for edition,mode,specs in RUNS:
         # PD-1: the link's Open button on the Customer card, among the page's views; followed and Back handled
         checks=[('the Open Customers button is made on its part\'s card, before the page lists its views',
                  0<=pages.find('fn ShellCardLink( _orderEntryCustomerList, 65000, @"Customers", 0,')<pages.find('fn ShellAddPage( @"Order Entry"')
-                 and 'fn NumberWithInteger( 65000 ) ], YES )' in pages),
+                 and 'fn NumberWithInteger( 65001 ) ], YES )' in pages),
                 ('AppPageLinks gives the page\'s links','if ( pageIndex == 0 ) then links = @[ @{ @"tag":@"65000"' in pages),
                 ('a link\'s button opens the page, the record on the trail','fn AppPageLinkClicked( tag ) ) then exit fn = YES' in pages and 'MutableArrayAddObject( gAppPageTrail,' in pages and 'fn ShellShowPage( fn StringIntegerValue( fn DictionaryObjectForKey( link, @"page" ) ) )' in pages),
                 ('the page opened shows the records the link gives','if ( gAppPageLink != NULL ) then records = fn PageLinkRecords( records,' in pages),
-                ('Back: the page and its record again; the navigation bar clears the trail','case _shellBackButton\nfn AppPageBack' in pages and 'gAppPageKeys = fn DataKept( gAppPageReturnKeys, gAppPageKeys )' in pages and 'if ( gAppPageTrail != NULL ) then MutableArrayRemoveAllObjects( gAppPageTrail )' in pages and 'fn ShellSetBack(' in pages)]
+                ('Back: the page and its record again; the navigation bar clears the trail','case _shellBackButton\nfn AppPageBack' in pages and 'gAppPageKeys = fn DataKept( gAppPageReturnKeys, gAppPageKeys )' in pages and 'if ( gAppPageTrail != NULL ) then MutableArrayRemoveAllObjects( gAppPageTrail )' in pages and 'fn ShellSetBack(' in pages),
+                # PD-1b (2026-12-11): a row's link button; Back from the records already read
+                ('b: a parent link has its button in the part\'s rows too, wired before the page lists its views',
+                 0<=pages.find('fn ShellRowLink( _orderEntryOrder2ListTable, @"linkCustomerID", 65001 )')<pages.find('fn ShellAddPage( @"Order Entry"')),
+                ('b: a row\'s button opens the link on its row, that row chosen first',
+                 'if ( fn ShellRowLinkTag( tag ) != 0 )\ntableRow = fn ShellRowLinkRow( tag )\ntag = fn ShellRowLinkTag( tag )' in pages
+                 and 'fn AppPartTableClicked( gShellCurrentPage, table )' in pages and '@"part":fn NumberWithLong( part ), @"row":fn NumberWithLong( recordRow )' in pages),
+                ('b: Back shows the page from the records already read: no list, no lookups, the row chosen again',
+                 'gAppPageReturnTo = fn DataKept( last, gAppPageReturnTo )' in pages and 'if ( backEntry != NULL ) then restored = fn AppPageAllRead( pageIndex, entity )' in pages
+                 and 'if ( restored == NO ) then fn AppPageRequestLookups( pageIndex )' in pages
+                 and 'if ( restored )\nfn AppPageReturnRow( pageIndex, backEntry )   // Back: the row the link was followed from, chosen again\nelse\nfn AppPartsRequest( pageIndex, entity )' in pages
+                 and 'local fn AppPageAllRead( pageIndex as long, entity as CFStringRef ) as BOOL' in associations
+                 and 'void local fn AppPageReturnRow( pageIndex as long, backEntry as CFDictionaryRef )' in associations)]
         for name,ok in checks:
             print(('PASS' if ok else 'FAIL')+'  PD-1: '+name)
             if not ok: failed+=1
@@ -410,7 +426,7 @@ for edition,mode,specs in RUNS:
                 # a page with the same top entity as the page left (Customer with Orders -> Customer with Service Requests)
                 ('a page with the same top entity keeps the record, from the records read, no read of its own',
                  'sameRecord = fn StringIsEqual( entity, gAppPageLastEntity )' in pages and 'fn AppPageChooseRow( cached, NULL )' in pages
-                 and pages.index('if ( sameRecord )\nfn AppPageFilterShown') < pages.index('else\nfn AppDataList( entity )\nend if\nfn AppPartsRequest( pageIndex, entity )')),
+                 and pages.index('if ( sameRecord )\nfn AppPageFilterShown') < pages.index('else\nfn AppDataList( entity )\nend if\nif ( restored )\n')),
                 # headers, footers and text blocks (2026-12-08)
                 ('text blocks: a label at the top and a paragraph at the foot, made before the heights are shared, with their looks',
                  'fixedH = fixedH + fn ShellTextBlock( 400000, @"Order Entry", @"label", @{ @"align":@"center", @"size":@"20" }, content.size.width )' in pages

@@ -905,8 +905,10 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   (a Customer with its Orders, then the Customer with its Service Requests) keeps the record: the second page opens
   on the same Customer, without reading the customers again. **A page opened from another** (Product, opened from an
   Invoice's Order Details by ProductID) is reached from that page: the part it is opened from gets an **Open Product**
-  button at its card's top right; choose a row and click it, and the Product page shows that row's product, with a
-  **Back** button ("‹ Invoice") at the left of the toolbar row that returns to the invoice, on the same record. Such a
+  button at its card's top right, and each of its rows a small arrow button right after the Product column; click a
+  row's arrow (or choose a row and click Open Product), and the Product page shows that row's product, with a
+  **Back** button ("‹ Invoice") at the left of the toolbar row that returns to the invoice as you left it: the same
+  order and the same line chosen, shown from what was already read (no new request to the server). Such a
   page is not in the navigation bar unless Page Details has **Also in the app's navigation bar** ticked (a start page
   always is). Not yet: a link through a join table, the link on a row's right-click, links in the web app, Save on a
   part other than the first.

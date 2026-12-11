@@ -87,6 +87,11 @@ What this file is the reference for (the FB port lives in the Studio and the gen
                                              target's app page number (links through a join table and to a page
                                              that is not there are left out)
     open_link( trail, page, keys, link, ... ) / trail_back( trail )   following a link and Back (below)
+    part_row_links( page, index )            PD-1b: a part's row link columns ("link<Fk>"): its links to a parent's
+                                             page through one key, a small button in each row beside that key
+    row_link_tag( link_tag, row ) / row_link_decode( tag )   a row's button tag: 2000000 + (link - 65000) * 10000 + row
+    back_from_cache( records, driver, part_entities )   Back shows the page from the records already read when the
+                                             driver's and every part's entity have theirs (no request, no lookups)
     smart_anchors( a, b )                    where a connector meets two cards: the closest of 8 x 8 anchors (VCP's)
     canvas_hit( rects, x, y )                the card under a point (the last drawn is on top)
     relate( model, page, source, target )    a connector drawn from one part to another: the follows it gets
@@ -1179,14 +1184,63 @@ def app_links(pages):
     return out
 
 
-def open_link(trail, page, keys, current_link, link, records, current):
-    """The Open <Page> button: the page on screen (page, its driver's keys, the link that opened it) goes on the trail
-    for Back; the other page shows the records the link gives for the part's current record. current None (no row
-    chosen): nothing opens - (None, message)."""
+def open_link(trail, page, keys, current_link, link, records, current, part=0, row=-1):
+    """The Open <Page> button: the page on screen (page, its driver's keys, the link that opened it, the part the link
+    starts from and the record row chosen in it - PD-1b: Back chooses it again) goes on the trail for Back; the other
+    page shows the records the link gives for the part's current record. current None (no row chosen): nothing opens -
+    (None, message)."""
     if not current:
         return None, 'Choose a row first: the page opens on it.'
-    trail.append({'page': page, 'keys': keys, 'link': current_link})
+    trail.append({'page': page, 'keys': keys, 'link': current_link, 'part': part, 'row': row if part > 0 else -1})
     return page_link_records(records, current, link['how'], link['fks'], link['parentKeys']), None
+
+
+ROW_LINK_TAG_BASE = 2000000                             # App Shell.incl: _shellRowLinkBase
+ROW_LINK_ROWS = 10000                                   # _shellRowLinkRows
+
+
+def row_link_column(link, part):
+    """PD-1b (author, 2026-12-11: "a small button next to the product name"): the link's column in part's List - its one
+    foreign key - when the link starts from that part and opens the parent's page through one key; else None."""
+    if not isinstance(link, dict):
+        return None
+    from_part = link.get('fromPart', 0)
+    if not isinstance(from_part, int) or isinstance(from_part, bool):
+        from_part = 0
+    fks = link.get('fks')
+    if from_part != part or link.get('how') != 'parent' or not isinstance(fks, list) or len(fks) != 1 or not isinstance(fks[0], str):
+        return None
+    return fks[0]
+
+
+def part_row_links(page, index):
+    """The part's row link columns, in the page's link order, each key once (XIB Generator.incl puts "link<Fk>" right
+    after the key's column, at the end when the part does not show the key)."""
+    out = []
+    for link in page.get('links') or [] if isinstance(page.get('links'), list) else []:
+        column = row_link_column(link, index)
+        if column and column not in out:
+            out.append(column)
+    return out
+
+
+def row_link_tag(link_tag, row):
+    """A row's link button's tag, set as the row is drawn: the link's and the table row's (the app's DoDialog is
+    given no sender)."""
+    return ROW_LINK_TAG_BASE + (link_tag - LINK_TAG_BASE) * ROW_LINK_ROWS + row
+
+
+def row_link_decode(tag):
+    """(link tag, table row) of a row's link button; (0, -1) for any other tag."""
+    if tag < ROW_LINK_TAG_BASE or tag >= ROW_LINK_TAG_BASE + 1000 * ROW_LINK_ROWS:
+        return 0, -1
+    return LINK_TAG_BASE + (tag - ROW_LINK_TAG_BASE) // ROW_LINK_ROWS, (tag - ROW_LINK_TAG_BASE) % ROW_LINK_ROWS
+
+
+def back_from_cache(records, driver, part_entities):
+    """PD-1b (author, 2026-12-11: "when going back, the system should not re-query the API, because the content is
+    already there"): Back shows the page from the records read when its driver's entity and every part's have them."""
+    return driver in records and all(e in records for e in part_entities)
 
 
 def trail_back(trail):
@@ -1983,11 +2037,27 @@ def run_tests():
     trail = []
     shown, msg = open_link(trail, 0, {'OrderID': 10248}, None, links[0][0], products, {'OrderID': 10248, 'ProductID': 11})
     check('Open Product on the row for product 11: that product; the Invoice and its order on the trail',
-          shown == [products[1]] and msg is None and trail == [{'page': 0, 'keys': {'OrderID': 10248}, 'link': None}])
+          shown == [products[1]] and msg is None and trail == [{'page': 0, 'keys': {'OrderID': 10248}, 'link': None, 'part': 0, 'row': -1}])
     none, msg = open_link(trail, 0, {}, None, links[0][0], products, None)
     check('no row chosen: nothing opens, and the trail is as it was', none is None and 'Choose a row' in msg and len(trail) == 1)
-    check('Back: the Invoice page, on its order; then no Back', trail_back(trail) == {'page': 0, 'keys': {'OrderID': 10248}, 'link': None}
+    check('Back: the Invoice page, on its order; then no Back', trail_back(trail) == {'page': 0, 'keys': {'OrderID': 10248}, 'link': None, 'part': 0, 'row': -1}
           and trail_back(trail) is None)
+    # PD-1b (2026-12-11): the link's button in the Order Details rows, beside ProductID; Back from the records read
+    inv['links'] = [dict(offer[0], page='Product')]
+    check('PD-1b: the Order Details List gets a link column beside ProductID; the driver none',
+          part_row_links(inv, 1) == ['ProductID'] and part_row_links(inv, 0) == [], part_row_links(inv, 1))
+    check('PD-1b: only to a parent\'s page through one key',
+          row_link_column({'fromPart': 1, 'how': 'children', 'fks': ['OrderID']}, 1) is None
+          and row_link_column({'fromPart': 1, 'how': 'parent', 'fks': ['A', 'B']}, 1) is None
+          and row_link_column({'how': 'parent', 'fks': ['CustomerID']}, 0) == 'CustomerID')
+    check('PD-1b: a row\'s button tag says its link and its row', row_link_tag(65012, 7) == 2120007
+          and row_link_decode(2120007) == (65012, 7) and row_link_decode(65000) == (0, -1) and row_link_decode(row_link_tag(65000, 0)) == (65000, 0))
+    shown, msg = open_link(trail, 0, {'OrderID': 10248}, None, links[0][0], products, {'OrderID': 10248, 'ProductID': 11}, part=1, row=2)
+    check('PD-1b: from a row, the trail keeps the part and its row for Back', trail[-1]['part'] == 1 and trail[-1]['row'] == 2, trail)
+    trail_back(trail)
+    read = {'Orders': [], 'Order Details': [], 'Products': products}
+    check('PD-1b: Back from the records read when the driver and every part have theirs; else the page reads again',
+          back_from_cache(read, 'Orders', ['Order Details']) and not back_from_cache(read, 'Orders', ['Order Details', 'Shippers']))
 
     print(f'pages_reference: {failed} failed')
     return failed
