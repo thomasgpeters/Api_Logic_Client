@@ -534,6 +534,24 @@ try:
               and open(opened).read().strip() == 'http://127.0.0.1:8090/', output)
         code, output = run_script('Start.command')
         check('scripts: Start again: the app already running, only the browser', code == 0 and 'already running' in output, output)
+        # author, 2026-12-11: "the generated Professional (Web app) still doesn't have the link to the Product page" -
+        # a build newer than the app running: Start stops the old one and starts the new (it no longer says "already running")
+        time.sleep(1.1)
+        resources = os.path.join(app, 'build', 'Northwind.app', 'Contents', 'Resources')
+        os.makedirs(resources)
+        open(os.path.join(resources, 'Web Pages.json'), 'w').write('{"pages": []}')
+        open(os.path.join(app, 'Web Pages.json'), 'w').write('{"pages": [{"title": "Invoice"}]}')
+        code, output = run_script('Start.command')
+        check('scripts: Start after a new build: the old app stopped, the new one started, the browser opened',
+              code == 0 and 'already running' not in output and 'Stopping' in output and 'Starting' in output and not site_free(), output)
+        check('scripts: Start says when the app was built before the last Generate Web App (its Web Pages.json differs)',
+              'build it again in FutureBasic (Command-B)' in output, output)
+        shutil.copy(os.path.join(app, 'Web Pages.json'), os.path.join(resources, 'Web Pages.json'))
+        time.sleep(1.1)
+        open(os.path.join(app, '.app.started'), 'a').close()
+        os.utime(os.path.join(app, '.app.started'))
+        code, output = run_script('Start.command')
+        check('scripts: Start again, nothing newer: already running, no note', code == 0 and 'already running' in output and 'Command-B' not in output, output)
         code, output = run_script('Stop.command')
         time.sleep(1)
         check('scripts: Stop stops the app and the server Start started', code == 0 and 'Stopping' in output

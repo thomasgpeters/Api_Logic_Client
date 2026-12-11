@@ -6,6 +6,18 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Web app: Start runs the newest build
+- The author: "the generated Professional (Web app) still doesn't have the link to the Product page in the Order Detail
+  list" (Product's Page Details: Opened from "Invoice · OrderDetail to Product (ProductId) (n : 1)").
+- Read through: the reference makes the link (`column` ProductID), and so do the FB generator (`WebGenLinks`,
+  `PageLinkRowColumn`) and the runtime (the part's Open Product button and the ↗ in each row). The screenshot had neither,
+  so the app serving had no link in its `Web Pages.json`: an older build.
+- Found: `Start.command` said "The web app is already running" whenever port 8090 answered, so after Generate Web App
+  and a new build the old app went on serving. Start now stops this folder's app when the build is newer than the one it
+  started (`.app.started`) or it was started by hand, starts the newest build, says when the build is older than the last
+  generation (the bundle's `Web Pages.json` differs), and stops with a message when another folder's app holds 8090.
+- Checked by `check_web_app.py` (a newer build restarts, the note, nothing newer: already running).
+
 ## 2026-12-11 - Where to customize, said in the generated code (desktop and web)
 - The author: "make sure the designer knows where to customize the app with COMMENTS in the CODE once they complete the
   initial design."

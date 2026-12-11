@@ -94,6 +94,10 @@ ones that are yours (`Web App.glbl`, `Web App.main`, `nginx.conf`, Lite's `Rules
      Mac, *Starting the API Logic Server in ... (its log: ALS Server.log)*.
    - *Starting .../\<project\>.app*, then *Opening http://127.0.0.1:8090/*.
    - Run it again while the app runs: *The web app is already running.*, and the browser opens.
+   - After you generate and build again, Start stops the app still running from the older build (*Stopping ...*) and
+     starts the new one, so the browser shows what you generated last. When the app was built before the last Generate
+     Web App, Start says *build it again in FutureBasic (Command-B)*. Another web app on port 8090 (the Lite one beside
+     a Professional one, say): Start asks you to run its Stop.command first.
 
 ![Terminal: Start.command starting the app and opening the browser](images/web/05-start-terminal.png)
 

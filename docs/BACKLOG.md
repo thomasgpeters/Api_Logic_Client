@@ -172,6 +172,12 @@ also sold on its own by the year, with a user guide, for developers' own apps.
 - [ ] **Doing** - **Start.command and Stop.command** in every generated web app, Lite and Professional (author,
       2026-12-11: "add the start and stop scripts so I can just run it"; "lite edition should also get the start cmd,
       and stop cmd"): run here with stand-ins (`check_web_app.py`); to try on a Mac (S-45 steps 2-10, S-46 steps 1, 7).
+- [ ] **Doing** - **Start runs the newest build** (author, 2026-12-11: "the generated Professional (Web app) still
+      doesn't have the link to the Product page in the Order Detail list" - the Product page opened from Invoice): the
+      generator and the runtime make the link (reference and FB read through); found that Start.command said "already
+      running" and kept the app from an older build serving. Now Start stops it and starts the newest build, notes when
+      the build is older than the last Generate Web App (its `Web Pages.json` differs: build again), and names another
+      web app holding port 8090. Checked here (`check_web_app.py`); to confirm on the Mac with the Invoice page.
 - [ ] **Doing** - **One folder per edition** (author, 2026-12-11: "the lite edition should not over right the
       Professional edition app ... they should be different names"): `FBapp Lite/`, `FBapp Professional/`, `WebApp
       Lite/`, `WebApp Professional/`, `Tests Lite/`, `Tests Professional/`; an earlier `FBapp/` moved to its edition's

@@ -184,7 +184,8 @@ associated with detail row item." As the desktop's PD-1 / PD-1b (`pages_referenc
 - `check_web_app.py` also plays `Start.command` and `Stop.command`: valid bash, shellcheck clean, then run here with
   stand-ins (a built app that serves port 8090, an ALS project whose server Start starts from the model file's
   folder, `open` and `osascript`): nothing built -> "build it first"; the server started, then the app, the browser on
-  8090; again -> "already running"; Stop -> the app and the server Start started both gone; Lite -> no server.
+  8090; again -> "already running"; a newer build -> the old app stopped and the new started, with a note when the build
+  is older than the last generation (its `Web Pages.json` differs); Stop -> the app and the server Start started both gone; Lite -> no server.
 - `python3 tools/check_http_core.py` - the app's own HTTP server (Web Server.incl's HTTP core).
 - On a Mac (not possible here): Generate Lite Web App on Northwind, build `WebApp Lite/Northwind.fbeproj`, double-click
   Start.command, see the site on 8090; Stop.command; nginx with the folder's `nginx.conf`; then a Professional project against a running API Logic Server, with

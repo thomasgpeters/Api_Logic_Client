@@ -385,7 +385,7 @@ Before: A Lite project from a SQLite database (Northwind). No nginx needed.
 5. Save a change a rule refuses (e.g. a negative quantity, if the rules say so). -> The rule's message in red; nothing saved.
 6. New, fill the fields, Save. -> "Added."; the row in the List. Delete, then Delete again ("Delete - Sure?"). -> "Deleted."
 7. Type in the search field. -> Only the rows with that text. Change the theme to Dark. -> The page follows.
-8. Double-click Start.command again. -> "The web app is already running."; only the browser opens.
+8. Double-click Start.command again. -> "The web app is already running."; only the browser opens. Build again in FutureBasic (Command-B) and Start. -> "Stopping ..." and "Starting ...": the new build runs.
 9. Double-click Stop.command. -> "Stopping ...", "Stopped."; the app has quit; http://127.0.0.1:8090/ no longer answers.
 10. (A server, optional) Start the app, then in Terminal, in WebApp Lite/: nginx -c "$PWD/nginx.conf" -p "$PWD" ; open http://127.0.0.1:8088/. -> The same pages through nginx. Stop.command stops nginx too.
 
