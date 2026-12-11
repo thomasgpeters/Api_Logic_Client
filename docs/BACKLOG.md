@@ -178,11 +178,16 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       folder. To try on a Mac (S-46 step 8).
 - [ ] **Doing** - **The Generate sheet's margins** (author, 2026-12-11: "the button and other controls hang over to the
       right too much"): the bar and Done span the sheet inside 24-point margins, a long message wraps. To see on a Mac.
-- [ ] **To do** - **The web app's user guide and UAT guide** (author, 2026-12-11: "we need a user's guide and UAT
+- [x] **Complete** - **The web app's user guide and UAT guide** (author, 2026-12-11: "we need a user's guide and UAT
       testing guide for users to begin testing and learning ... I can add the pics, and you just provide the
-      place-holders").
+      place-holders"): `docs/WEB_APP_GUIDE.md`, `docs/WEB_APP_UAT.md` -> `.pdf`; 17 screenshots as placeholders in
+      `docs/images/web/` (`tools/make_screenshot_placeholders.py`).
+- [ ] **To do** - **The author's screenshots** saved over the 17 placeholders in `docs/images/web/` (same names), then
+      `python3 tools/make_test_guide.py --source docs/WEB_APP_UAT.md` for the PDF.
 - [ ] **To do** - **Announce the web app generator on the FB list** (author, 2026-12-11: "maybe by tomorrow, I should
-      announce the web app generator and runtime ... a rich example of how [the Web Toolkit is] used").
+      announce the web app generator and runtime ... a rich example of how [the Web Toolkit is] used"): drafted, `docs/FB List Post - Web App.txt`.
+      Before sending: merge, a new Lite DMG (Start / Stop and the app's own server are not in 1.0's), the site's Lite
+      page saying so.
 - [x] **Complete** - **XIB files as page templates** (2026-11-26): `WebLoadLayout` (`Web Layout.incl`), the rules in
       `tools/web_layout_reference.py`; the Orders example's three `.webxib` ran on the Mac.
 - [x] **Complete** - **The layout tool** (2026-11-26): `src/WebToolkit/Layout Tool/Layout Tool.html` - design, web

@@ -365,7 +365,8 @@ how). Start and Stop are written again on every generation.
 Regenerated every time: `Pages.incl`, `Web Pages.json`, `Model.json`, the project file and the runtime. Yours, written
 only when missing: `Web App.glbl`, `Web App.main`, `nginx.conf` and, in Lite, `Rules.incl`. `Server Window.incl`, the
 app's own window, holds nothing of yours and is written again too.
-What the web app does not have yet: `docs/features/WEB_APP_FEATURE.md` → *Not yet*.
+What the web app does not have yet: `docs/features/WEB_APP_FEATURE.md` → *Not yet*. Step by step, with pictures:
+the web app's own guide, [`WEB_APP_GUIDE.md`](WEB_APP_GUIDE.md), and for testers [`WEB_APP_UAT.md`](WEB_APP_UAT.md).
 
 ### 8.1 The app's look
 

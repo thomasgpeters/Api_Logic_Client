@@ -159,6 +159,9 @@ The feature pages (`features/*_FEATURE.md`) each end with their own "Verify on a
 `docs/TEST_SCENARIOS.pdf`: every feature as a scenario with steps, what to expect, and Pass / Fail boxes, with a
 tester's record and a results summary. Its source is `docs/TEST_SCENARIOS.md`; rebuild the PDF after changing it:
 `python3 tools/make_test_guide.py` (needs reportlab). Keep it true when a feature changes.
+The web app's UAT guide is built the same way: `python3 tools/make_test_guide.py --source docs/WEB_APP_UAT.md`
+(its `Screen:` lines put the screenshots in); `tools/make_screenshot_placeholders.py --check` (in `run_tests.sh`)
+checks every picture the web app's guides show is there.
 
 ## Adding tests
 

@@ -6,6 +6,17 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The web app's user guide and UAT guide, screenshots to come
+- The author: "we need a user's guide and UAT testing guide for users to begin testing and learning. need screen
+  snippets (let me help is that makes sense, I can add the pics, and you just provide the place-holders."
+- `docs/WEB_APP_GUIDE.md`: generate, build, Start, the pages, paging, records, Professional's sign-in, designed pages,
+  edited grids and the one Save, Stop, a server, troubleshooting (the messages as the app and the scripts write them).
+- `docs/WEB_APP_UAT.md` -> `docs/WEB_APP_UAT.pdf`: twelve scenarios, W-01 to W-12, in the test guide's format.
+  `make_test_guide.py` takes `--source` and `Screen: images/x.png | caption` lines (the picture under the steps, or
+  "not taken yet").
+- `tools/make_screenshot_placeholders.py`: a grey placeholder for each of the 17 pictures, named for the screen; the
+  author saves the real screenshot over it. It never overwrites a file; `--check` (run_tests) fails on a missing one.
+
 ## 2026-12-11 - The web app runs on its own: Start / Stop, its own HTTP server; one folder per edition
 - The author: "is there a CLI?"; "the Web app should have all the content needed built into the app, so we can run it as
   a developer in dev mode (self-contained) no?"; "yes, add the start and stop scripts so I can just run it"; "lite

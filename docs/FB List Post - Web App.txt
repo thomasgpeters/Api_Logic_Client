@@ -1,0 +1,42 @@
+Subject: App Builder now generates web apps too - a full example of the Web Toolkit for FB
+
+Hi all,
+
+A few weeks ago I shared the Web Toolkit for FutureBasic: web apps written in FB, every click answered by your FB code,
+without reloading the page. Here is what it looks like with a real app behind it.
+
+App Builder for FutureBasic now has Generate > Generate Web App. From the same project it writes the Mac app from, it
+writes a second FB project: the same tables and the same business rules, in the browser. Build it in FB, double-click
+Start.command, and your browser opens on it.
+
+What you get:
+- a page for every table: search, a list a page at a time (First / Previous / Next / Last, "Rows 1-50 of 830", and a
+  Max rows field), and a form with New, Save and Delete;
+- the data in your SQLite database, through the SQL Generator, and the rules run by LogicBank for FutureBasic on every
+  save, in FB on the server. A save a rule refuses is not written, and its message is shown;
+- light, dark and colourful themes;
+- no web server to install while you develop. The app answers the browser itself on http://127.0.0.1:8090/.
+  Stop.command stops it. On a real server, nginx goes in front for HTTPS; the nginx.conf is generated with it.
+
+Why I think it is worth a look even if you never use App Builder: it is the Web Toolkit doing real work. The pages are
+built from a small JSON description by one FB file, the events are FB functions, and the browser side is one JavaScript
+file of about 400 lines that you never have to touch. Everything it writes is plain, commented FB, so you can read how a list pages,
+how a form saves through the rules, and how a click finds its way back to your code. Take the parts you need for your
+own web apps.
+
+The web app comes with the free Lite edition. The Professional edition goes further: pages you design from several
+tables (an order with its customer and its lines), the order's lines edited in a grid and saved with the order in one
+transaction, and the data through API Logic Server, with users signing in.
+
+Download (Lite, free, no registration):
+https://thomasgpeters.github.io/imagery-fb-site/app-builder/lite.html
+
+The Web Toolkit itself (MIT licence):
+https://thomasgpeters.github.io/imagery-fb-site/web-toolkit/
+
+There is a short guide with the steps, and a test guide if you'd like to try it methodically. As before: macOS 15 or
+later, FutureBasic 7.1.6. This part is new, so I'd like to hear what works, what breaks, and what you'd want on a web
+page next.
+
+Thomas Peters
+Imagery Business Systems, LLC

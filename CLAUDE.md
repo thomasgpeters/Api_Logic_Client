@@ -156,6 +156,9 @@ mode work without extra code).
 - `docs/FB List Post.md` — the one post to the FutureBasic list for all the free modules (author: one post, not one each).
 - `docs/USER_GUIDE.md` — the user guide (keep it true when what a user sees or can do changes).
 - `docs/TEST_SCENARIOS.md` → `docs/TEST_SCENARIOS.pdf` (`tools/make_test_guide.py`) — the test scenario guide for testers: every feature, step by step, Pass / Fail (keep it true with the features).
+- `docs/WEB_APP_GUIDE.md` (the web app for users: generate, start, use, stop) and `docs/WEB_APP_UAT.md` → `.pdf` (its
+  user acceptance tests, `make_test_guide.py --source`); their screenshots are `docs/images/web/NN-name.png`, grey
+  placeholders (`tools/make_screenshot_placeholders.py`) until the author saves real ones over them.
 - `docs/features/` — one `<NAME>_FEATURE.md` per feature (how it works, where, decisions, verification).
 - `docs/archive/` — kept for the record, not maintained (the first LinkedIn post, a dated summary report).
 - `docs/ROADMAP.md` (phases), `docs/BACKLOG.md` (open items), `docs/DEVELOPMENT_LOG.md`
