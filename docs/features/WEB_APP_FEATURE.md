@@ -8,8 +8,14 @@ with the same capabilities as the other as a desktop."
 
 - **In App Builder:** *Generate > Generate Web App* (shift-command-G; titled *Generate Lite Web App* or *Generate
   Professional Web App* by the project's edition). A progress sheet ticks the steps; the web app is written into
-  `<project>/WebApp/`, beside the desktop app's `FBapp/`. Open `WebApp/<project>.fbeproj` in FutureBasic and build it;
-  nginx in front of it (its `nginx.conf` is in the folder) serves the pages, as for any Web Toolkit app
+  `<project>/WebApp Lite/` or `WebApp Professional/` (each edition its own folder, beside `FBapp Lite/` /
+  `FBapp Professional/`: building one never overwrites the other - author, 2026-12-11). Open `<project>.fbeproj` there
+  in FutureBasic and build it, then double-click **`Start.command`**: it starts the app (Professional: the API Logic
+  Server first, when it does not answer and its project is on this Mac) and opens the browser on
+  `http://127.0.0.1:8090/` - the app answers browsers itself, nothing else to install (author, 2026-12-11: "the Web app
+  should have all the content needed built into the app, so we can run it as a developer in dev mode"; "add the start
+  and stop scripts so I can just run it" - Lite too). **`Stop.command`** quits the app and stops what Start started.
+  On a server nginx goes in front for HTTPS (its `nginx.conf` is in the folder), as for any Web Toolkit app
   (`docs/features/WEB_TOOLKIT_FEATURE.md`, `src/WebToolkit/README.md`).
 - **In the browser:**
   - The app's title, a row of page buttons, the theme (as the system, Light, Dark, Colourful, Base), the page shown.
@@ -44,14 +50,16 @@ with the same capabilities as the other as a desktop."
 
 ## The files
 
-| In `<project>/WebApp/` | From | When |
+| In `<project>/WebApp Lite/` (`WebApp Professional/`) | From | When |
 |---|---|---|
 | `<project>.fbeproj` | `Settings2.plist` (`src/Templates/Project`), `data.fbproj` generated | every time (Settings2 when missing) |
 | `Model.json` | the model (as the desktop app's) | every time |
 | `Web Pages.json` | the pages: one per entity (Lite) or the designed pages (Professional) | every time |
 | `Pages.incl` | generated: `AppTitle`, `AppStarting` (Lite: `DataOpen`, `DeclareStudioRules`, `DeclareRules`, `LogicActivate`; Professional: `WebDataServerUse( server, security )`), `BuildPage` -> `WebAppBuild` | every time |
 | the Web Toolkit, `web.js`, `web.css`, `Web App Pages.incl`, the data layer | `src/Runtime` (through the workspace) | every time |
-| `Web App.glbl`, `Web App.main`, `Server Window.incl`, `Info.plist`, `nginx.conf`, `fastcgi_params`, `com.example.webapp.plist` | `src/Templates/Web` | when missing |
+| `Web App.glbl`, `Web App.main`, `Info.plist`, `nginx.conf`, `fastcgi_params`, `com.example.webapp.plist` | `src/Templates/Web` | when missing |
+| `Server Window.incl` (the app's window: it serves browsers on 8090 and nginx on 9010) | `src/Templates/Web` | every time (nothing of the app's own in it) |
+| `Start.command`, `Stop.command` (shell scripts, executable) | generated (`WebGenStartScript`, `WebGenStopScript`) | every time |
 | `Rules.incl`, `Studio Rules.incl` (Lite) | `src/Templates/App`; the Studio's rules (Rules Bridge.incl) | when missing; Studio Rules every time |
 
 The data layers have the same function names, so `Web Binding.incl` and `Web App Pages.incl` are the same in both:
@@ -139,8 +147,13 @@ Logic Server. Nothing in `web.js` knows the data.
   each; checks the keys the generator writes are the reference's and the runtime reads them; the page's Save through
   `PageEditsOperations` to `WebDataSaveAll` (Lite: LogicBank in one transaction; Professional: save-all, else one
   request at a time), the pager and the grid's events wired.
-- On a Mac (not possible here): Generate Lite Web App on Northwind, build `WebApp/Northwind.fbeproj`, run nginx with
-  the folder's `nginx.conf`, open the site; then a Professional project against a running API Logic Server, with
+- `check_web_app.py` also plays `Start.command` and `Stop.command`: valid bash, shellcheck clean, then run here with
+  stand-ins (a built app that serves port 8090, an ALS project whose server Start starts from the model file's
+  folder, `open` and `osascript`): nothing built -> "build it first"; the server started, then the app, the browser on
+  8090; again -> "already running"; Stop -> the app and the server Start started both gone; Lite -> no server.
+- `python3 tools/check_http_core.py` - the app's own HTTP server (Web Server.incl's HTTP core).
+- On a Mac (not possible here): Generate Lite Web App on Northwind, build `WebApp Lite/Northwind.fbeproj`, double-click
+  Start.command, see the site on 8090; Stop.command; nginx with the folder's `nginx.conf`; then a Professional project against a running API Logic Server, with
   security on and off. Test scenarios S-45, S-46 and S-47 (`docs/TEST_SCENARIOS.md`).
 
 ## Not yet

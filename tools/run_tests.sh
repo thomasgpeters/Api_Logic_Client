@@ -102,6 +102,8 @@ logicbank_same() {
 }
 run "LogicBank for FutureBasic: the module, identical in the runtime and the example project" logicbank_same
 run "web: the FastCGI core (compiled here; behind nginx when it is installed)" python3 "$here/tools/check_fastcgi_core.py"
+run "docs: every screenshot the web app guides show is there (a placeholder until taken)" python3 "$here/tools/make_screenshot_placeholders.py" --check
+run "web: the HTTP core - the app answering browsers itself (compiled here, asked by an HTTP client)" python3 "$here/tools/check_http_core.py"
 if command -v nginx >/dev/null 2>&1; then
     for d in "$here/src/WebToolkit/Template" "$here/src/WebToolkitExample"; do
         t=$(mktemp -d); cp "$d/nginx.conf" "$d/fastcgi_params" "$t/"

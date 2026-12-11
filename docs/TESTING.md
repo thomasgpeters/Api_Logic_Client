@@ -146,7 +146,7 @@ lines of details and an (i) button; paste the `MapTest:` lines from the log
 | Project Settings | ⌘; → About text | counter, 250 limit, saved in `Project.json` |
 | Recent Projects | quit, relaunch | the project is listed; double-click opens it |
 | Resizing | drag the window | minimum 1000 × 620; list and pages stretch |
-| Generate App | ⌘G, open `FBapp/<project>.fbeproj`, build | builds; NSLog shows `Data: opened …` and `Logic: rules active` |
+| Generate App | ⌘G, open `FBapp Lite/<project>.fbeproj` (`FBapp Professional/`), build | builds; NSLog shows `Data: opened …` and `Logic: rules active` |
 | About box | run the generated app, About | the About text under name and version |
 | Model diagram | Model → Show Model Diagram (⇧⌘D) | the ERD opens in the browser; `features/MODEL_DIAGRAM_FEATURE.md` → Verify |
 | Test_Xib_View | build and run | persons list, add, save, delete (the shared query builder) |
@@ -159,6 +159,9 @@ The feature pages (`features/*_FEATURE.md`) each end with their own "Verify on a
 `docs/TEST_SCENARIOS.pdf`: every feature as a scenario with steps, what to expect, and Pass / Fail boxes, with a
 tester's record and a results summary. Its source is `docs/TEST_SCENARIOS.md`; rebuild the PDF after changing it:
 `python3 tools/make_test_guide.py` (needs reportlab). Keep it true when a feature changes.
+The web app's UAT guide is built the same way: `python3 tools/make_test_guide.py --source docs/WEB_APP_UAT.md`
+(its `Screen:` lines put the screenshots in); `tools/make_screenshot_placeholders.py --check` (in `run_tests.sh`)
+checks every picture the web app's guides show is there.
 
 ## Adding tests
 

@@ -36,6 +36,7 @@ application menu). The template's `Pages.incl` gained three small functions for 
 
 ```
 Browser ──HTTPS──> nginx ──FastCGI──> the FB app (long-running, 127.0.0.1:9010)
+Browser ──HTTP───────────────────────> the FB app itself (development: 127.0.0.1:8090, WebServeBrowsers)
   web.js: sends events (fetch, JSON),    Web Events.incl: the page, or an event -> the app's FB function
   applies the updates in place           Web Widgets / Render: what changed, as updates (or HTML)
                                          Web Binding.incl (optional): forms and tables <-> LogicBank <-> data
@@ -55,7 +56,7 @@ Browser ──HTTPS──> nginx ──FastCGI──> the FB app (long-running, 
 
 | File | Holds | Depends on |
 |---|---|---|
-| `Web Server.incl` | the FastCGI server: C (sockets, records, GCD on the main queue) + ObjC glue; `FastCGIServerStart` | - |
+| `Web Server.incl` | the FastCGI server: C (sockets, records, GCD on the main queue) + ObjC glue; `FastCGIServerStart`. And the app's own HTTP server, `HTTPServerStart`: each HTTP/1.x request made into the parameters nginx would pass (`REQUEST_METHOD`, `DOCUMENT_URI` decoded, `QUERY_STRING`, `HTTP_COOKIE`, ...), so the same FB function answers it; one request per connection, no chunked bodies, 1 MB | - |
 | `Web Session.incl` | sessions: id, token, widgets, updates, the app's data (`WebSessionData`); `@fn` callers | Server |
 | `Web Widgets.incl` | the widgets, their properties, reading values, removing, focus, navigation, theme; `WebOn`, `WebFire` | Session |
 | `Web Render.incl` | HTML for every widget (escaped), the page, the updates of an answer | Widgets |
@@ -268,6 +269,11 @@ table beside a form, bound in `Pages.incl`.
 
 - **Here** (`tools/run_tests.sh`):
   - fblint on every file (CR line endings, typed fns, keywords, gated NSLog, the toolbox names);
+  - the HTTP core - the app answering browsers itself (author, 2026-12-11: "the Web app should have all the content
+    needed built into the app, so we can run it as a developer in dev mode (self-contained)") - compiled with
+    `-Wall -Werror`, 28 checks by hand (parameters, a request split across reads, refused requests, CGI answers into
+    HTTP responses) and 7 with a real HTTP client against a server built from the same core
+    (`tools/check_http_core.py`);
   - the FastCGI core, compiled and run behind nginx (`tools/check_fastcgi_core.py`, which also checks that the
     module's core is the tested one);
   - the copies identical in the module, the template and the example;

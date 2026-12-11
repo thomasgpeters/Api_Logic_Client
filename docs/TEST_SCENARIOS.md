@@ -88,13 +88,13 @@ Purpose: Codes stored, words shown (Q stored, "Quoted" shown).
 ### S-09 Generate App
 Purpose: The progress sheet and the app's icon.
 1. Generate menu, Generate App. -> A sheet lists nine steps, ticked in turn as the bar fills; at the end "Generated" and Done.
-2. Generate menu, Show Generated App in Finder. -> FBapp/ holds the .fbeproj, the XIBs, Rules.incl, Studio Rules.incl, AppIcon.icns and the runtime files.
+2. Generate menu, Show Generated App in Finder. -> FBapp Lite/ holds the .fbeproj, the XIBs, Rules.incl, Studio Rules.incl, AppIcon.icns and the runtime files.
 
 ### S-10 Put the sample's rules into the app
 Purpose: The Telecom rules in the generated app (the step a plain app does not have).
-1. In Finder, copy samples/Telecom/Rules.incl from the repository over FBapp/Rules.incl (Replace). -> FBapp/Rules.incl now begins with the Telecom sample's header (travel plans, credit limit).
-2. Open FBapp/<name>.fbeproj in FutureBasic and build. -> It builds; the app opens on its first page, with the ib icon in the Dock.
-3. Generate App again in the Studio, then look at FBapp/Rules.incl. -> Still the Telecom rules: Generate App never overwrites Rules.incl.
+1. In Finder, copy samples/Telecom/Rules.incl from the repository over FBapp Lite/Rules.incl (Replace). -> FBapp Lite/Rules.incl now begins with the Telecom sample's header (travel plans, credit limit).
+2. Open FBapp Lite/<name>.fbeproj in FutureBasic and build. -> It builds; the app opens on its first page, with the ib icon in the Dock.
+3. Generate App again in the Studio, then look at FBapp Lite/Rules.incl. -> Still the Telecom rules: Generate App never overwrites Rules.incl.
 
 ### S-11 A rule: buying a trip charges the account
 Purpose: Sums and a formula follow a change.
@@ -179,7 +179,7 @@ Purpose: A sentence becomes a rule (E-02 to E-05 in detail).
 Before: The Telecom project; an API key from console.anthropic.com (each translation costs a few cents).
 1. Project menu, Customize, Business Rules (Command-4); AI Key..., paste the key. -> The status shows the key's last four characters.
 2. Type: A TravelPlan's Price is the sum of its TravelPlanCountry Amount. Translate. -> Within two minutes, a sheet with a sum rule on TravelPlan.Price; Approve: it is in the list.
-3. Generate App. -> FBapp/Studio Rules.incl has the rule; the app builds.
+3. Generate App. -> FBapp Lite/Studio Rules.incl has the rule; the app builds.
 
 ### S-25 Lite and the Licence page
 Purpose: Nothing Professional shows without a licence (A-02, A-03 in detail).
@@ -204,7 +204,7 @@ Before: S-25 step 3; the Telecom project open, with no Pages.json in it (delete 
 12. Right-click the Plan row on Accounts. -> Remove Entity enabled; on the Account row (the primary entity) it is not. Remove Entity. -> The row is gone. Right-click a card, Remove Page.... -> Asked first; Remove. -> The card and its name in the list are gone, with the connectors to it.
 13. Switch the Mac to dark mode. -> The canvas and the cards turn black, their text and borders follow.
 14. Right-click an empty place, Start from the Model's Pages. -> Asked first (pages exist); Replace. -> A page per entity (List with detail), three cards across, in the list too.
-15. Generate App (Command-G). -> No alert about the pages. FBapp/ holds "<page> - <Entity> Form.xib" and "... List.xib" for each part; Model Tags.incl has a block per part; the project builds in FutureBasic (the app shows the pages designed: S-34). The unchecked attributes of step 3 are hidden in the Account part's Form XIB, every field still at its tag.
+15. Generate App (Command-G). -> No alert about the pages. FBapp Professional/ holds "<page> - <Entity> Form.xib" and "... List.xib" for each part; Model Tags.incl has a block per part; the project builds in FutureBasic (the app shows the pages designed: S-34). The unchecked attributes of step 3 are hidden in the Account part's Form XIB, every field still at its tag.
 16. Give two pages titles that differ only in punctuation ("Plans" and "Plans!") with the same entity, then Generate App. -> An alert: the pages are left out, naming the two parts; the app is generated.
 
 ### S-27 Right-click menus
@@ -239,7 +239,7 @@ Before: S-31 steps 1-3 (a Professional app generated, built and running); a seco
 ### S-31 A Professional app: everything through the server
 Purpose: A Professional app lists, adds, changes and deletes through API Logic Server, with every Lite screen (P2, P3, P4).
 Before: A test Professional licence; the Northwind ALS project running (ApiLogicServer run, http://localhost:5656, security off); a Professional project from it (New Professional Project, API Server http://localhost:5656).
-1. Generate Professional App. -> The progress sheet ends Done. FBapp/ has App Data Professional.incl, ALS Client.incl, App Settings Server.incl; no Data SQLite.incl, Logic *.incl, Rules.incl or Studio Rules.incl. The .main calls AppDataServerUse( @"http://localhost:5656", NO ).
+1. Generate Professional App. -> The progress sheet ends Done. FBapp Professional/ has App Data Professional.incl, ALS Client.incl, App Settings Server.incl; no Data SQLite.incl, Logic *.incl, Rules.incl or Studio Rules.incl. The .main calls AppDataServerUse( @"http://localhost:5656", NO ).
 2. Clear the API Server field, Project Settings saved, Generate Professional App. -> An alert: the project names no server; nothing generated. Put the address back.
 3. Build the app in FutureBasic and run it. -> The Build Log has no errors; the window as a Lite app's: navigation, the Customer page lists the server's customers (all of them, more than one page's worth for Order).
 4. Choose a Customer, change its City, Save. -> "Saved."; the list shows the new City; the ALS Admin app (http://localhost:5656) shows it too.
@@ -254,7 +254,7 @@ Before: A test Professional licence; the Northwind ALS project running (ApiLogic
 Purpose: A secured ALS project's app signs in with the server's login, sends the token, and asks again when it expires; the sign-in window is branded; a remembered password is in the Keychain (P6).
 Before: A test Professional licence; the Northwind ALS project with security on (SECURITY_ENABLED=true in its .env, a user in its app_user table), running at http://localhost:5656; a second copy of the project with security off.
 1. New Professional Project from the secured project's folder. -> The summary says "Security on: the app will sign in"; from the other copy, "Security off". Create the secured one.
-2. Project Settings: the Sign-in logo well is shown (it is hidden for a Lite project). Leave it empty; a copyright "© 2026 Example Co". Done. Generate Professional App. -> FBapp/ has App Sign In.incl, SignInLogo.png, SignInLogoDark.png; the .main calls AppDataServerUse( @"http://localhost:5656", YES ) and then fn AppDataSignIn( APP_COPYRIGHT ).
+2. Project Settings: the Sign-in logo well is shown (it is hidden for a Lite project). Leave it empty; a copyright "© 2026 Example Co". Done. Generate Professional App. -> FBapp Lite/ has App Sign In.incl, SignInLogo.png, SignInLogoDark.png; the .main calls AppDataServerUse( @"http://localhost:5656", YES ) and then fn AppDataSignIn( APP_COPYRIGHT ).
 3. Build and run. -> The Sign In window opens before any list: the Imagery logo at the top, "Sign in to http://localhost:5656", User name, Password, "Remember the password (in the Keychain)" off, Cancel / Sign In, "© 2026 Example Co" small at the bottom. Switch the Mac to dark mode: the white Imagery logo.
 4. Cancel. -> The window closes; the pages say "Sign in first (Log In)."; no request reached the server (its log).
 5. Log In; a wrong password; Sign In. -> "Sign-in failed. Check the user name and password."
@@ -282,7 +282,7 @@ Before: A project open (Northwind).
 ### S-34 A Professional app shows the pages designed
 Purpose: The generated app's navigation bar lists only the pages designed (author, 2026-12-06: "they only need to see the Pages in the left hand navigation, not like the lite edition"); each page stacks its parts, those that follow the driver filled from its record (PD-1, phase 4).
 Before: S-31's Professional project (Northwind on API Logic Server); in its Pages view one page, Order Entry: Order (Detail, with navigation), then Add Entity... Order Detail (List, follows Order: the order's lines) and Add Entity... Customer (Detail, follows Order: the order's customer).
-1. Generate Professional App; build and run the app. -> The Build Log has no errors. The navigation bar has one item, Order Entry (no Category, Customer, ... items); the app's model is whole (Model.json lists every entity). FBapp/'s project lists only the parts' XIBs ("Order Entry - Order Form.xib", ...): no <Entity>Form.xib or <Entity>List.xib, and none left in FBapp/ from an earlier Generate App.
+1. Generate Professional App; build and run the app. -> The Build Log has no errors. The navigation bar has one item, Order Entry (no Category, Customer, ... items); the app's model is whole (Model.json lists every entity). FBapp Professional/'s project lists only the parts' XIBs ("Order Entry - Order Form.xib", ...): no <Entity>Form.xib or <Entity>List.xib, and none left in FBapp Professional/ from an earlier Generate App.
 2. Look at the page. -> Three cards, top to bottom: the Order's Details, the Order Detail List filling the space between, the Customer's Details at the bottom. The footer: "Order Entry 1 of 830" (the orders the server has).
 3. Click Next in the footer. -> The next order in its card; the List shows that order's lines only; the Customer card shows that order's customer.
 4. Click a line in the Order Detail List. -> The line is chosen; nothing else changes (no part follows the lines).
@@ -377,24 +377,29 @@ Before: S-43's page.
 
 ### S-45 Generate a Lite web app
 Purpose: The same project as a web app, Lite (author, 2026-12-08: "a simple web application with the same capabilities as ... a desktop").
-Before: A Lite project from a SQLite database (Northwind); nginx installed (Homebrew).
-1. Generate > Generate Lite Web App (shift-command-G). -> The progress sheet ticks every step and says Generated; <project>/WebApp/ holds Northwind.fbeproj, Pages.incl, Web Pages.json, Model.json, nginx.conf.
-2. Open WebApp/Northwind.fbeproj in FutureBasic and build it. -> The Build Log ends without errors; the server window says it is serving.
-3. In Terminal, in WebApp/: nginx -c nginx.conf -p . ; open http://localhost:8088. -> The app's title, a button per table, the theme menu, the first table's page: search, the List, the Form.
+Before: A Lite project from a SQLite database (Northwind). No nginx needed.
+1. Generate > Generate Lite Web App (shift-command-G). -> The progress sheet ticks every step and says Generated; Done sits inside the sheet, 24 points from its right edge, as the bar does. <project>/WebApp Lite/ holds Northwind.fbeproj, Pages.incl, Web Pages.json, Model.json, nginx.conf, Start.command, Stop.command.
+2. Double-click Start.command before building. -> Terminal says "The web app is not built yet: open Northwind.fbeproj in FutureBasic, build it (Command-B), then run Start again."
+3. Open WebApp Lite/Northwind.fbeproj in FutureBasic and build it (Command-B); quit the app if FB runs it. Double-click Start.command. -> Terminal says "Starting ..." and "Opening http://127.0.0.1:8090/"; the browser shows the app's title, a button per table, the theme menu, the first table's page: search, the List, the Form. The app's window says "Serving http://127.0.0.1:8090/ - and nginx on 127.0.0.1:9010".
 4. Click a row. -> Its fields in the Form. Change one, Save. -> "Saved."; the List shows the change.
 5. Save a change a rule refuses (e.g. a negative quantity, if the rules say so). -> The rule's message in red; nothing saved.
 6. New, fill the fields, Save. -> "Added."; the row in the List. Delete, then Delete again ("Delete - Sure?"). -> "Deleted."
 7. Type in the search field. -> Only the rows with that text. Change the theme to Dark. -> The page follows.
+8. Double-click Start.command again. -> "The web app is already running."; only the browser opens.
+9. Double-click Stop.command. -> "Stopping ...", "Stopped."; the app has quit; http://127.0.0.1:8090/ no longer answers.
+10. (A server, optional) Start the app, then in Terminal, in WebApp Lite/: nginx -c "$PWD/nginx.conf" -p "$PWD" ; open http://127.0.0.1:8088/. -> The same pages through nginx. Stop.command stops nginx too.
 
 ### S-46 Generate a Professional web app
 Purpose: The pages designed, on the web, with the data through the API Logic Server.
-Before: A Professional project with S-43 / S-44's page (Orders, Customers, Order Details, Products; a header, a footer, a label, a paragraph); its API Logic Server running.
-1. Generate > Generate Professional Web App; build WebApp/<project>.fbeproj; start nginx; open the site. -> With security on: a Sign In card first. Sign in with a wrong password -> "The user name or password is not right."; with the right one -> the pages.
+Before: A Professional project with S-43 / S-44's page (Orders, Customers, Order Details, Products; a header, a footer, a label, a paragraph), opened from its ALS project folder (Open ALS Project, Folder or File); the server not running.
+1. Generate > Generate Professional Web App; build WebApp Professional/<project>.fbeproj; double-click Start.command. -> Terminal says "Starting the API Logic Server in ..." (its log: ALS Server.log), then starts the app and opens http://127.0.0.1:8090/. With security on: a Sign In card first. Sign in with a wrong password -> "The user name or password is not right."; with the right one -> the pages.
 2. The Order Entry page. -> The label at the top; the order's card titled by its header; the record navigator "1 of N"; the customer, the lines and the first line's product under it; the footer under the lines; the paragraph at the foot.
 3. Next. -> The next order, its customer and lines. Click a line. -> Its product.
 4. In the lines, New, fill a product and quantity, Save. -> "Added."; the line has the order's key; the order's total (a rule on the server) changes when the page is read again.
 5. Stop the server's token (wait for it to end, or restart ALS with a new key) and click Next. -> The Sign In card again.
 6. A second browser changes the same order first; Save in the first. -> The server's message ("row altered by another user"); nothing overwritten.
+7. Double-click Stop.command. -> The app quits and the API Logic Server Start started stops. (A server you started yourself is left running.)
+8. With the Professional licence, switch the project to Lite and Generate Lite Web App, then Generate App. -> WebApp Lite/ and FBapp Lite/ are written; WebApp Professional/ and FBapp Professional/ are untouched.
 
 ### S-47 The web app: Lists a page at a time; edited grids and the page's one Save
 Purpose: Paging and editable grids on the web, as on the desktop (author, 2026-12-08: "go ahead with the web app paging and editable grids"; "for Lite, all transactions go through FB and fire rules. For Professional all transactions go through ALS and fire rules").
@@ -623,7 +628,7 @@ Before: E-02.
 ### E-04 The approved rules in the app
 Purpose: Generate App writes the approved rules, and the app enforces them.
 Before: E-03, with a few rules from samples/Telecom/Rule Sentences.md approved (the app's own Rules.incl left as the template).
-1. Generate App. -> FBapp/Studio Rules.incl holds the helpers (StudioDays, ...), a function per rule and DeclareStudioRules.
+1. Generate App. -> FBapp Lite/Studio Rules.incl holds the helpers (StudioDays, ...), a function per rule and DeclareStudioRules.
 2. Build the app in FutureBasic. -> It builds.
 3. In the app, change a value a rule reads (a TravelPlanCountry's dates). -> The values the rules keep follow (Days, Amount, the plan's Price).
 
@@ -639,11 +644,11 @@ Purpose: The generated project.
 Before: A project open.
 1. Generate menu, Generate App. -> A sheet, "Generating <name>", lists nine steps; each is ticked in turn as the bar moves forward; Done is dimmed meanwhile.
 2. Wait for the end. -> Every step ticked, the bar full, the message "Generated"; Done is on; Return or a click on Done closes the sheet.
-3. Generate menu, Show Generated App in Finder. -> FBapp/ holds <name>.fbeproj, the XIBs, the bindings, App Pages.incl, Model.json, README.md and the runtime files, Record Tiles.incl among them.
+3. Generate menu, Show Generated App in Finder. -> FBapp Lite/ holds <name>.fbeproj, the XIBs, the bindings, App Pages.incl, Model.json, README.md and the runtime files, Record Tiles.incl among them.
 
 ### F-02 Build the generated app
 Purpose: The generated app builds and runs.
-1. Open FBapp/<name>.fbeproj in FutureBasic and build it. -> The Build Log ends without errors and the app opens on its first page.
+1. Open FBapp Lite/<name>.fbeproj in FutureBasic and build it. -> The Build Log ends without errors and the app opens on its first page.
 
 ### F-03 Your files are kept
 Purpose: Regenerating never overwrites the files that are yours.
@@ -791,7 +796,7 @@ Before: Quit FutureBasic, run `tools/update.sh`, start App Builder, open Northwi
 Purpose: Generate App writes a test plan, a test app and a Testing Harness suite beside the app.
 Before: Quit FutureBasic, run `tools/update.sh`, start App Builder, open Northwind, Generate App (Command-G).
 1. Watch the progress sheet. -> A tenth step, "Tests: the test plan and the test app", is ticked; Generated.
-2. In Finder, open the project's Tests folder (workspace/Northwind/Tests, beside FBapp). -> Test Plan.md, Test Plan.html, Northwind Tests.fbeproj, Northwind Tests.main, Model.json, Rules.json, testharness.json, run_tests.sh, README.md, App Tests Globals.glbl and the runtime files.
+2. In Finder, open the project's Tests folder (workspace/Northwind/Tests Lite, beside FBapp Lite; a Professional project's: Tests Professional). -> Test Plan.md, Test Plan.html, Northwind Tests.fbeproj, Northwind Tests.main, Model.json, Rules.json, testharness.json, run_tests.sh, README.md, App Tests Globals.glbl and the runtime files.
 3. Open Test Plan.html in Safari. -> The app's cases (A1 to A5), a section per page (the list, paging, Grid and Tiles, search, details, new, change, each lookup, delete), the business rules (a case each), a Pass / Fail box on every row; readable in Light and Dark; File > Print shows it on pages.
 4. Open Northwind Tests.fbeproj in FutureBasic, build and run. -> A window lists the steps: each entity's list, a record added, read back, changed and deleted, the totals of the sum and count rules; it ends "Done: N passed, 0 failed, N skipped". Results.txt beside the app holds the same.
 5. Check the app's own database (run the app). -> Nothing the tests added is in it (Lite: the tests used Test Database.sqlite).

@@ -48,8 +48,10 @@ else
         if [ "$lower" = "$want" ] || [ "$lower" = "$want project" ]; then folder="$candidate"; break; fi
     done
     [ -n "$folder" ] || fail "no project \"$project\" in $workspace - its projects: $(ls "$workspace" | tr '\n' ',' | sed 's/,$//')"
-    source_dir="$folder/FBapp"
-    [ -d "$source_dir" ] || fail "$folder has no FBapp folder - Generate App in App Builder first"
+    # the Lite app (an example ships with its database): "FBapp Lite" since 2026-12-11, "FBapp" before
+    source_dir="$folder/FBapp Lite"
+    [ -d "$source_dir" ] || source_dir="$folder/FBapp"
+    [ -d "$source_dir" ] || fail "$folder has no FBapp Lite folder - Generate App (Lite) in App Builder first"
     # the database: Project.json's "source"
     [ -f "$folder/Project.json" ] || fail "no Project.json in $folder"
     database="$(plutil -extract source raw -o - "$folder/Project.json" 2>/dev/null || true)"

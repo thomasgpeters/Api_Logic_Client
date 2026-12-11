@@ -6,6 +6,41 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The web app's user guide and UAT guide, screenshots to come
+- The author: "we need a user's guide and UAT testing guide for users to begin testing and learning. need screen
+  snippets (let me help is that makes sense, I can add the pics, and you just provide the place-holders."
+- `docs/WEB_APP_GUIDE.md`: generate, build, Start, the pages, paging, records, Professional's sign-in, designed pages,
+  edited grids and the one Save, Stop, a server, troubleshooting (the messages as the app and the scripts write them).
+- `docs/WEB_APP_UAT.md` -> `docs/WEB_APP_UAT.pdf`: twelve scenarios, W-01 to W-12, in the test guide's format.
+  `make_test_guide.py` takes `--source` and `Screen: images/x.png | caption` lines (the picture under the steps, or
+  "not taken yet").
+- `tools/make_screenshot_placeholders.py`: a grey placeholder for each of the 17 pictures, named for the screen; the
+  author saves the real screenshot over it. It never overwrites a file; `--check` (run_tests) fails on a missing one.
+
+## 2026-12-11 - The web app runs on its own: Start / Stop, its own HTTP server; one folder per edition
+- The author: "is there a CLI?"; "the Web app should have all the content needed built into the app, so we can run it as
+  a developer in dev mode (self-contained) no?"; "yes, add the start and stop scripts so I can just run it"; "lite
+  edition should also get the start cmd, and stop cmd"; "the lite edition should not over right the Professional
+  edition app ... they should be different names"; "fix the margin in the generate Web app dialog".
+- **The app answers browsers itself.** Its pages, `web.js` and `web.css` were already inside it; only HTTP came from
+  nginx. `Web Server.incl` gains an HTTP core (portable C between markers): a request becomes the parameters nginx would
+  pass, so `WebRequestArrived` answers it unchanged; `HTTPServerStart`, `WebServeBrowsers( port )`. The template's server
+  window serves browsers on 127.0.0.1:8090 and nginx on 9010; Open in Browser opens 8090. Every copy of the toolkit
+  updated (toolkit, template, runtime, the Orders example). `tools/check_http_core.py` (in run_tests): 35 checks.
+- **Start.command / Stop.command**, generated in every web app folder: Professional's API Logic Server started from its
+  project when it does not answer (looked for from Project.json `alsSource`, up four folders; its venv's python), the
+  newest built `.app`, the browser on 8090; Stop quits the app and stops what Start started (and nginx when its pid file
+  is there). `check_web_app.py` runs both here with stand-ins; caught three slips on the way (LESSONS 15-17: `&&` with
+  `&`, GNU xargs, a proxy on curl).
+- **One folder per edition** (`Edition.incl` `EditionFolderName`, `EditionFolderURL`): `FBapp Lite/` / `FBapp
+  Professional/`, `WebApp ...`, `Tests ...`; a project's earlier single folder is moved to the edition that built it
+  (known by `App Data Professional.incl`, `Web Data Professional.incl`, `App Tests Professional.incl`).
+  `make_example_dmg.sh` looks in `FBapp Lite`.
+- **The Generate sheet:** the bar and Done span the sheet inside its margins (constraints to the stack's width, not a
+  fixed 400); a long message wraps; the sheet grows to fit at the end.
+- `Server Window.incl` is now written on every generation (nothing of the app's own in it), so existing web apps get
+  the 8090 server.
+
 ## 2026-12-11 - PD-1b: a link's button in the rows; Back shown, and from what was read
 - The author (Invoice -> Product): "the product page should link from the invoice row, a small button next to the
   product name would be good. the back button on the transition page is missing, and when going back, the system should

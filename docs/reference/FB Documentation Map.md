@@ -14,11 +14,28 @@ git clone --depth 1 https://github.com/thomasgpeters/FutureBasic_Documentation
 
 Files use CR line endings; read them with `tr '\r' '\n' < file`.
 
-## `FBHelp/` — the language reference (358 pages)
+## `FBHelp/` — the language reference (351 pages)
 
-`FBHelp/Resources/English.lproj/pgs/<page>.html`. These are the same pages as
-the online manual, so `docs/reference/FB Reference Index.md` (keyword → page) works
-here too: use the page name from its links.
+`FBHelp/Resources/English.lproj/pgs/<page>.html`: the latest help, from the author's FB
+(added 2026-12-11, FutureBasic_Documentation 0672e81). The previous set (358 pages) is
+kept in `FBHelp/Resources/Old English.lproj/`. These are the same pages as the online
+manual, so `docs/reference/FB Reference Index.md` (keyword → page) works here too: use
+the page name from its links.
+
+What the latest help changes, against `Old English.lproj`:
+- **Removed:** the `index$` family (`index_function`, `index_statement`, `index_d`,
+  `index_i`, `indexf`, `clear_index`, `cfindex`, `cfindexsort`). Our code uses none of
+  them (the coding rules already ban `index$`).
+- **New:** `aa_poundimport.html` - `#import` / `#include` of a C header directly in FB
+  code; before, only inside `BeginCDeclaration ... EndC`. Our 29 C blocks keep the old
+  form until the author confirms that their FB has it.
+- **Renamed:** `STRLeadingSpace` is `STRSetLeadingSpace` (`str.html`); the `bit` page no
+  longer documents the `_constant%` shorthand. Our code uses neither.
+- **New on `filemanager.html`:** `FileManagerSetDelegateCallback` (the delegate events
+  through a callback).
+- **Wording:** the pages now write the toolbox's short type names (`StringRef`,
+  `DictionaryRef`, `URLRef`) where they wrote `CFStringRef`, `CFDictionaryRef`, `CFURLRef`;
+  both spellings name the same types, and our code keeps the CF names.
 
 | Need | Page |
 |---|---|

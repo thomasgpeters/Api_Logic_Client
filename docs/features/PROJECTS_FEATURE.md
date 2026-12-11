@@ -13,7 +13,9 @@ A project is its folder, `workspace/<project>/`:
 |---|---|
 | `Project.json` | `name`, `source` (the SQLite database or metadata JSON), `baseURL`, `userName` — never passwords |
 | `Design.json` | the designer's adjustments |
-| `FBapp/` | the generated FutureBasic app |
+| `FBapp Lite/`, `FBapp Professional/` | the generated FutureBasic app, one folder per edition (Edition.incl `EditionFolderURL`; a project's earlier `FBapp/` is moved to the folder of the edition that built it, author 2026-12-11) |
+| `WebApp Lite/`, `WebApp Professional/` | the web app (Web Generator.incl) |
+| `Tests Lite/`, `Tests Professional/` | the app's tests (App Tests Generator.incl) |
 
 **Opening a project** reads `Project.json`, sets the project name, clears the
 connection fields, then reopens the model from `source`. Loading a model (from

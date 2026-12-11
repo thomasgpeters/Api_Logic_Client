@@ -2,10 +2,13 @@
 """make_test_guide.py - docs/TEST_SCENARIOS.pdf, the test scenario guide, from docs/TEST_SCENARIOS.md.
 
     python3 tools/make_test_guide.py [out.pdf]
+    python3 tools/make_test_guide.py --source docs/WEB_APP_UAT.md docs/WEB_APP_UAT.pdf
+
 
 The Markdown is the source: areas (##), scenarios (### ID Title), Purpose: and Before: lines, numbered steps written
 "action -> expected". The PDF adds a cover, a tester's record, a results summary and, for each scenario, a table of
-its steps with a Pass / Fail column. Needs reportlab (pip install reportlab).
+its steps with a Pass / Fail column; a scenario's "Screen: images/x.png | caption" lines show that picture (relative to
+the Markdown's folder) under its steps, as the screen should look. Needs reportlab (pip install reportlab).
 """
 import datetime
 import os
@@ -104,10 +107,13 @@ def parse(path):
             scen = None
         elif line.startswith('### '):
             sid, name = line[4:].split(' ', 1)
-            scen = {'id': sid, 'title': name, 'purpose': '', 'before': '', 'steps': []}
+            scen = {'id': sid, 'title': name, 'purpose': '', 'before': '', 'steps': [], 'screens': []}
             area['scenarios'].append(scen)
         elif scen is not None and line.startswith('Purpose:'):
             scen['purpose'] = line[8:].strip()
+        elif scen is not None and line.startswith('Screen:'):
+            rel, _, caption = line[7:].partition('|')
+            scen['screens'].append((rel.strip(), caption.strip()))
         elif scen is not None and line.startswith('Before:'):
             scen['before'] = line[7:].strip()
         elif scen is not None and re.match(r'\d+\. ', line):
@@ -129,8 +135,8 @@ def version():
     return datetime.date.today().strftime('%B %-d, %Y'), commit
 
 
-def build(out):
-    title, subtitle, areas = parse(SOURCE)
+def build(out, source=SOURCE):
+    title, subtitle, areas = parse(source)
     today, commit = version()
     scenario_areas = [a for a in areas if a['scenarios']]
     note_areas = [a for a in areas if not a['scenarios']]
@@ -242,13 +248,28 @@ def build(out):
             for i in range(2, len(rows), 2):
                 style.append(('BACKGROUND', (0, i), (-1, i), ZEBRA))
             t.setStyle(TableStyle(style))
-            parts += [t, Spacer(1, 4), Paragraph('Notes: ' + '_' * 96, SMALL), Spacer(1, 16)]
+            parts.append(t)
+            for rel, caption in s['screens']:
+                path = os.path.join(os.path.dirname(source), rel)
+                if os.path.exists(path):
+                    img = Image(path)
+                    scale = min(4.6 * inch / img.imageWidth, 2.9 * inch / img.imageHeight)
+                    img.drawWidth, img.drawHeight = img.imageWidth * scale, img.imageHeight * scale
+                    img.hAlign = 'LEFT'
+                    parts += [Spacer(1, 6), img]
+                parts.append(Paragraph(f'<i>Screen: {esc(caption or os.path.basename(rel))}</i>' +
+                                       ('' if os.path.exists(path) else f' ({esc(rel)} - not taken yet)'), SMALL))
+            parts += [Spacer(1, 4), Paragraph('Notes: ' + '_' * 96, SMALL), Spacer(1, 16)]
             story.append(KeepTogether(parts))
     doc.build(story)
     return count, steps
 
 
 if __name__ == '__main__':
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'docs', 'TEST_SCENARIOS.pdf')
-    n, s = build(out)
+    args, source = sys.argv[1:], SOURCE
+    if args[:1] == ['--source']:
+        source, args = os.path.abspath(args[1]), args[2:]
+    default = os.path.join(ROOT, 'docs', 'TEST_SCENARIOS.pdf') if source == SOURCE else os.path.splitext(source)[0] + '.pdf'
+    out = args[0] if args else default
+    n, s = build(out, source)
     print(f'{out}: {n} scenarios, {s} steps')
