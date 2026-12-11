@@ -346,6 +346,9 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
 - [ ] **Doing** - **The menus in the User Guide** (author, 2026-12-11: "a User Documentation that describes all the menus
       and their functions"): USER_GUIDE section 16, every menu, item and key, what it does and when, the right-click
       menus, the toolbar, the keys at a glance. Keep it true when a menu changes.
+- [x] **Fixed, Mac test pending** - **The web app crashed on a page with a table** (author's crash report, 2026-12-11:
+      `-[__NSArrayM intValue]` in `WebCommonAttributes`): a table's column list was read as a form's column count;
+      now only a container's (`Web Render.incl`, every copy; `check_web_app.py`; LESSONS 31). S-46 again on the Mac.
 - [ ] **Doing** - **Professional 1.0: release notes and the site** (author, 2026-12-11: "yes, write the release notes and
       site page"): `docs/RELEASE_NOTES.md` "Professional 1.0" (what it adds, each feature *verified on a Mac* or *in
       testing*, what is not in 1.0); the site's Professional page shows it (`professional_news`), the editions table
