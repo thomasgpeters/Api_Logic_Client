@@ -14,6 +14,7 @@ import html
 import os
 import sys
 import tempfile
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -83,6 +84,11 @@ with tempfile.TemporaryDirectory() as tmp:
             f.write(b'\0' * 2048)
     with open(os.path.join(clone, 'stale.html'), 'w') as f:
         f.write('old')
+    # the DMG the build publishes: a release DMG in dist/ (on the Mac, after tools/make_dmg.sh) wins over the site's own,
+    # so the checks below expect whichever one the build chooses, not always the one planted here
+    lite_chosen = os.path.basename(make_site.example_dmgs(os.path.abspath(clone))[make_site.LITE_DMG])
+    lite_planted = lite_chosen == lite_dmg
+    lite_dmg = lite_chosen
     make_site.build(clone)
     for kept_name, text in kept.items():
         path = os.path.join(clone, kept_name)
@@ -100,12 +106,26 @@ with tempfile.TemporaryDirectory() as tmp:
     pages = {f: read(os.path.join(clone, 'app-builder', f)) for f in ('index.html', 'lite.html', 'editions.html', 'professional.html')}
     check('with a Lite DMG: the Lite button downloads it, on every App Builder page',
           all(lite_on in html_ and 'Lite: Coming Soon' not in html_ for html_ in pages.values())
-          and os.path.getsize(os.path.join(clone, 'downloads', lite_dmg)) == 2048)
+          and (not lite_planted or os.path.getsize(os.path.join(clone, 'downloads', lite_dmg)) == 2048))
     check('with a Lite DMG: Professional is still Coming Soon', all('Professional: Coming Soon' in h for h in pages.values()))
     check('a TEST DMG is never published', not any('TEST' in f for f in os.listdir(os.path.join(clone, 'downloads'))))
     check('with a Lite DMG: the home page card downloads it', f'href="downloads/{lite_dmg}"' in home)
     if not os.path.isdir(os.path.join(make_site.ROOT, 'dist')):
         check('without a Lite DMG: Lite is Coming Soon', 'Lite: Coming Soon' in read(os.path.join(empty, 'app-builder', 'lite.html')))
+
+# FutureBasic's build output on the Mac never goes into a download (its translated runtime is FB-team code)
+with tempfile.TemporaryDirectory() as tmp:
+    example = os.path.join(tmp, 'Example')
+    for rel in ('Example.fb', 'build_temp_Example/ArmDir/_0_TranslatedRuntime.a', 'Example.app/Contents/MacOS/Example',
+                'Data/nginx.pid'):
+        os.makedirs(os.path.dirname(os.path.join(example, rel)), exist_ok=True)
+        with open(os.path.join(example, rel), 'w') as f:
+            f.write('x')
+    zip_path = os.path.join(tmp, 'Example.zip')
+    make_site.zip_folder(example, zip_path, 'Example')
+    with zipfile.ZipFile(zip_path) as z:
+        names = z.namelist()
+    check('a download leaves out FB\'s build output (build_temp_*, the built .app, nginx.pid)', names == ['Example/Example.fb'])
 
 print('check_site:', failed, 'failed')
 sys.exit(1 if failed else 0)
