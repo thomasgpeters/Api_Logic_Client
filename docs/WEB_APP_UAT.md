@@ -46,14 +46,14 @@ Purpose: The pages, the theme and the search work as the guide says.
 Before: W-02, the app open in the browser.
 Screen: images/web/07-lite-page.png | The Lite web app: page buttons, search, List, Form
 Screen: images/web/08-themes.png | The Dark theme
-1. Look at the page. -> The whole width of the window. A header at the top: the logo (Imagery's, or the project's), the app's title and tag-line on the left, the Theme on the right. Down the left, in deep blue, a button per table; beside them the first table's page: a search field, the List, the Form. A footer at the bottom: the project's copyright on the left, "© <year> Imagery Business Systems, LLC." on the right.
+1. Look at the page. -> The whole width of the window. A header at the top: the logo (Imagery's, or the project's), the app's title and tag-line on the left, the Theme on the right. Down the left, in deep blue, a button per table; beside them the first table's page: a search field, the List, the Form. A black footer at the bottom: the project's copyright and "© <year> Imagery Business Systems, LLC.", centred.
 2. Click another table's button. -> Its page: its List and Form.
 3. Choose each theme: Light, Dark, Colourful, Base, As the system. -> The page follows each at once; the text stays readable.
 4. Type part of a name in the search field and press Return. -> Only the rows that match; the first is chosen and fills the Form.
 5. Look at a List with a foreign key (Orders: its customer). -> The customer's name, not a number.
 6. Scroll down a long List. -> The header stays at the top and the footer at the bottom.
 7. Make the window narrower, then as narrow as a phone. -> The page follows: the navigation narrows, the Form's columns drop to two then one, a wide List scrolls inside its card, never the page sideways; as a phone, the page buttons move above the page.
-8. Choose Dark. -> The navigation and footer a darker blue; the logo white.
+8. Choose Dark. -> The navigation and footer a darker blue; the logo white. Choose Light again. -> The footer black.
 
 ### W-04 Lists a page at a time
 Purpose: Long Lists page; Max rows sets how many rows a page holds.

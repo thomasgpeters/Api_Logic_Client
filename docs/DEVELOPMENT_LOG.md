@@ -6,6 +6,22 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The web app's footer: black, the copyright centred
+- The author: "can you make the footer black in light mode and center the copyright text." `web.css` (every copy): a
+  `--fb-footer-bg` token, black in the light themes and the navigation's #071024 in dark; the footer's texts centred
+  (`justify-content: center`, wrapping centred on a phone; Imagery's no longer pushed right). `check_web_app.py`
+  checks the token and the centring; WEB_APP_GUIDE, WEB_APP_UAT W-03, WEB_APP_FEATURE follow.
+
+## 2026-12-11 - Milestone posts; the navigation column reaches the footer
+- The author: "the screen from top to bottom looks very professional and We have reached a milestone ... can you
+  combine these two into a single image (merge at the break between parts) so I can post to the FB list, and to
+  LinkedIn. Draft both pieces for me please."
+- `docs/posts/Web App Invoice Page.png`: the two screenshots merged where they overlap (606 px, found by comparing the
+  rows); `docs/posts/Web App Professional - Milestone.md`: the FB list post and the LinkedIn post.
+- Seen in the second screenshot: at the foot of a long page the blue column stopped short of the footer (the page's
+  bottom padding sat outside the shell). The room under the fixed footer is now the shell's own padding (`web.css`,
+  every copy); the merged image leaves that strip out.
+
 ## 2026-12-11 - The web app's cards: actions in the title row, icons, no redundant Open button
 - The author: "webapp Invoice Details, has buttons: at bottom, these should be above the grid, and float right.  Title: Invoice Details needs an ICON (recommended), and title : Invoice need an icon as well (recommended).  We do not also need the Open Product button as a separate button, because it's redundant."
 - `Web App Pages.incl`: a card's title row (`cardtitle`): `WebAppTitled` (icon + heading) on the left, an edited grid's

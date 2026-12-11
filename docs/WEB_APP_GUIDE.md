@@ -143,7 +143,7 @@ become two and then one, a wide List scrolls inside its card, and on a phone the
 - **Titles with icons:** the page's title and each card's title carry an icon chosen from the entity's name (an invoice
   or order a receipt, a customer or employee a person, a product a box, a supplier or shipper a truck, a category a tag,
   a region a pin; otherwise a form for a Detail, a list for a List), in the theme's colour.
-- **The footer, at the bottom** (always in view): your copyright (Project Settings) on the left, Imagery's on the right.
+- **The footer, at the bottom** (always in view; black, or dark blue in the dark theme): your copyright (Project Settings) and Imagery's, centred.
 
 ![The same page in the Dark theme](images/web/08-themes.png)
 

@@ -425,9 +425,9 @@ check('the user in the header: Professional\'s name, initial and Sign Out (signe
 check('the logos: HeaderLogo (and SignInLogo, Professional) written by AppWriteLogoPair - Project Settings\' logo, else Imagery\'s - and listed as resources',
       'local fn AppWriteLogoPair(' in app_gen and all(x in gen for x in ('@"HeaderLogo.png", @"HeaderLogoDark.png"', '@"SignInLogo.png", @"SignInLogoDark.png"', 'resources \\"HeaderLogo.png\\"', 'resources \\"SignInLogo.png\\"'))
       and 'fn WebResourceImage( @"SignInLogo", @"png" )' in prof_rt)
-check('responsive: the frame\'s CSS - full width, deep-blue navigation, sticky header, fixed footer, the logo for dark, one column on a phone',
+check('responsive: the frame\'s CSS - full width, deep-blue navigation, sticky header, fixed footer (black in light, its copyright centred), the logo for dark, one column on a phone',
       all(x in css_rt for x in ('.fb-page.container:has(> .fb-appheader) { max-width: none;', '--fb-nav-bg: #112854', '.fb-appheader { position: sticky; top: 0;',
-                                '.fb-appfooter { position: fixed;', ':root[data-fb-theme="dark"] .fb-logodark { display: block; }',
+                                '.fb-appfooter { position: fixed;', '--fb-footer-bg: #000000;', 'background: var(--fb-footer-bg);', 'justify-content: center;', ':root[data-fb-theme="dark"] .fb-logodark { display: block; }',
                                 '.fb-appheader ~ .fb-shell { grid-template-columns: minmax(0, 1fr); }', '--fb-nav-width: clamp(160px, 18vw, 240px); grid-template-columns: var(--fb-nav-width) minmax(0, 1fr)')))
 check('both: the page is Web Pages.json\'s', 'fn WebAppBuild( session, fn AppTitle )' in lite_pages and 'fn WebAppBuild( session, fn AppTitle )' in pro_pages)
 # where to customize (author, 2026-12-11: "make sure the designer knows where to customize the app with COMMENTS in the

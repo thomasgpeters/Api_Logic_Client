@@ -178,6 +178,10 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       the navigation stays in view while the page scrolls (its buttons had scrolled away in the screenshot). Checked
       here (`check_web_app.py`, `web_app_reference.py --test`, headless Chromium); to try on the Mac (W-10, W-12).
       Not changed: the Form's New / Save / Delete stay under the Form; the desktop app keeps its Open <Page> button.
+- [ ] **Doing** - **The web app's footer** (author, 2026-12-11: "can you make the footer black in light mode and center
+      the copyright text."): black in the light themes (colourful and base too), the navigation's dark blue in dark;
+      the project's copyright and Imagery's centred, wrapping centred on a phone. Also: the navigation column reaches
+      the footer (no gap under it). Checked here (`check_web_app.py`); to try on the Mac (W-03 steps 1, 8).
 - [ ] **Doing** - **The web app's frame** (author, 2026-12-11: "Do not constrain the page with, let it be full width,
       and make the stile of the navigation be deep blue like the Professional app and let there be a stationary page
       header and put logout button, user profile (float right) and theme in the header, also put a stationary footer

@@ -23,7 +23,9 @@ with the same capabilities as the other as a desktop."
     the dark theme: Project Settings' logo for both, else Imagery's), the title and tag-line; on the right the theme
     (as the system, Light, Dark, Colourful, Base) and, Professional with sign-in, the user signed in (initial and
     name) and **Sign Out**. The pages down the left in deep blue (the desktop app's `#112854`; `#071024` in dark). A
-    footer that stays at the bottom: the project's copyright and "© <year> Imagery Business Systems, LLC.". The Sign
+    footer that stays at the bottom: the project's copyright and "© <year> Imagery Business Systems, LLC.", centred; black in the
+    light themes, the navigation's dark blue in dark (`--fb-footer-bg`; author, 2026-12-11: "can you make the footer black in
+    light mode and center the copyright text"). The Sign
     In card carries the sign-in logo (`SignInLogo.png`: Project Settings' sign-in logo, else its logo, else Imagery's).
     The page follows the window: the navigation narrows (`clamp(160px, 18vw, 240px)`), a Form's three columns become
     two under 1280 px and one under 960 px, a wide List scrolls inside its card, and under 600 px the page buttons sit
