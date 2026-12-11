@@ -78,7 +78,7 @@ have no results recorded yet, so each feature is marked pending until its scenar
 | Sections of the same record apart on a page | 2026-12-08 | **Built, Mac test pending** (S-42) | `features/LIST_PAGING_FEATURE.md` |
 | A section's header and footer; labels and paragraphs on a page | 2026-12-08 ("A section on a page needs a Header and footer ... static label and paragraph") | **Built, Mac test pending** (S-43, S-44) | `features/PAGE_TEXTS_FEATURE.md` |
 | The Page editor in dependency order, in sections (Entity, Display, Card, Attributes); Shown as proposed from the association | 2026-12-08 | **Built, Mac test pending** | DEVELOPMENT_LOG 2026-12-08 |
-| PD-1 next: Go to / Back between pages, the crumb trail, links through a join table | 2026-11-27 ("drag and drop a relationship or an association between pages") | **Planned** (the designer's navigations are built; the generated app's Go to is not) | BACKLOG Priority PD-1; Page Designer Design "Links between pages" |
+| PD-1: Open <Page> from a row (a button on the card and in the row), Back to where you were, the navigation bar listing the start pages; links through a join table | 2026-11-27 ("drag and drop a relationship or an association between pages") | **Built, Mac test pending** (S-48; the crumb trail and join-table links planned) | BACKLOG PD-1; DEVELOPMENT_LOG 2026-12-10, 2026-12-11 |
 | Show Page Flow Diagram in the Studio | 2026-11-27 ("they should see the application's logical flow between the pages") | **Planned** (Python reference and example SVG only) | Page Designer Design "The page flow diagram" |
 | PD-2 canvas follow-ups: parts' order follows the cards, page links on All Pages, stale part XIBs removed | 2026-12-05 | **Planned** | BACKLOG Priority PD-2 |
 | PD-3 filtering on pages: fixed filters on parts and links, the user's filter at run time | 2026-12-05 ("we'll work on filtering at a later step") | **Planned** | BACKLOG Waiting on the author |
@@ -88,7 +88,7 @@ have no results recorded yet, so each feature is marked pending until its scenar
 
 | Feature | Asked | Status | Where |
 |---|---|---|---|
-| P1: New Lite Project / New Professional Project; menus, views and *Generate Lite App* / *Generate Professional App* follow the open project's edition | 2026-12-05 ("smart enough to know") | **Built, Mac test pending** (S-29; the author generates MyNW as Professional, but the scenario is not reported) | BACKLOG Professional edition P1 |
+| P1, simplified (author, 2026-12-11): one Project > New Project…; a SQLite database makes a Lite project, an ALS project a Professional one; *Generate App* named by the project's edition | 2026-12-05, 2026-12-11 ("we should just have a single create project") | **Built, Mac test pending** (S-29) | `design/Editions Design.md` P1; USER_GUIDE 4, 16 |
 | A Professional app has no SQLite and no rule files; its runtime is Data Model, Display Formats, ALS Client, Page Edits, App Data Professional | 2026-12-05 | **Built, verified on a Mac** (MyNW builds and runs) | `Edition.incl` `EditionRuntimeFiles` |
 | Derived attributes read-only in Forms and grids, from the ALS project's logic (`Rule.sum/count/formula/copy`), never sent on a save | 2026-12-08 | **Built, Mac test pending** | `Derived Attributes.incl`; BACKLOG "In testing" |
 | The app's tests in `<project>/Tests/`: Professional runs them against its server, with sign-in | 2026-12-10 ("generating test cases for the generated app") | **Built, Mac test pending** (G-31) | `features/APP_TESTS_FEATURE.md` |
@@ -155,7 +155,7 @@ display formats, record tiles, auto-complete, record popover) are listed in the 
 
 | Feature | Asked | Status | Where |
 |---|---|---|---|
-| Map view (MapKit decided): any result set with latitude / longitude on a map, List / Map, a pin opens the row's Form (both editions) | 2026-11-25 | **Planned** | `design/Map View Design.md`; BACKLOG Modern look |
+| Map view (MapKit decided): a page's Map part (Professional) - a List's records with latitude / longitude as pins, a pin chooses the record, the record chosen selects its pin; List / Map in Lite apps planned | 2026-11-25 | **Built, Mac test pending** (Professional Map part); Lite **Planned** | `features/MAP_VIEW_FEATURE.md`; DEVELOPMENT_LOG 2026-12-11 |
 | The MapKit Mac test (`src/MacTests/MapKit Points Test.fb`): which mode shows coloured markers and bubbles | 2026-11-25 | **Built, Mac test pending** | BACKLOG Modern look 0b |
 | Interactive points: an icon per row, a bubble with details, a menu of actions; layers per entity; clustering, directions later | 2026-11-25 | **Planned** | Map View Design |
 | Add Location Columns (Professional: instructions for the server's database) and Locate (geocoding) | 2026-11-25 | **Planned** | Map View Design |
@@ -271,7 +271,7 @@ announced anywhere).
 | A project from an ALS project: its folder, its model file, a public GitHub repository | site; one-pager | In testing | built, BACKLOG Doing | none |
 | (also: from another Git server, and from a running server with its admin.yaml) | nowhere | - | built 2026-12-05 / 06, Mac test pending | missing |
 | The page designer: pages from several entities, linked by their relationships | site (In testing); LinkedIn post; Professional page with the MyNW Invoice screenshot | In testing | Pages view and designed pages running on the author's Mac (2026-12-07) | none |
-| Links between pages, and the page flow diagram | site | In development | designer's navigations built; Go to / Back in the app and the Studio's flow diagram not built (Python reference only); next on PD-1 | none (label fair) |
+| Links between pages, and the page flow diagram | site | In testing / Planned | Open <Page> and Back built (PD-1, S-48); the Studio's flow diagram not built | split on the site (2026-12-11) |
 | Three tiers: the app, ALS, the database; many users, sign-in | site (In testing); LinkedIn post; App Builder page (no label) | In testing | data layer and sign-in running on the author's Mac; a stale checksum is not yet explained to the user | none (multi-user messaging still Planned) |
 | "Three-tier Professional apps that talk to the server's JSON:API" | one-pager, At a glance | In development | built and running on the Mac | label wrong (stale; should be In testing) |
 | "Professional: API Logic Server projects, rules shared with declare_logic.py" | one-pager, At a glance (no label on the row) | implied present | Import / Export Rules are stubs in FB; Python reference only | overclaimed |

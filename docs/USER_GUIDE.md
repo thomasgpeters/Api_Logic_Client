@@ -999,7 +999,7 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   part other than the first.
   A Professional project with no pages yet gets a page per entity, as a Lite app does. Pages with a problem in the
   designer are left out, and you are told.
-  The Pages view lists the pages on the left; the rest is a white canvas where each page is a card, the same pages
+  The Pages view lists the pages on the left; the rest is a canvas (in light mode a very light grey, the cards white with a soft grey border) where each page is a card, the same pages
   (the entity list steps aside while it shows). Click a page, in the list or on the canvas: it is picked in both and
   the canvas shows only that page and the pages it navigates with; **Show All** brings every page back.
   **Add Page...** (the button puts the card at the first free place: from the top left, down the first column, then
