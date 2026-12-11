@@ -6,6 +6,17 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Release 1.1 prepared; signing and the Mac App Store assessed
+- The author: "let's build the DMG once more... then we need to figure out how to get it into the AppStore, and get
+  it signed as well."
+- `VERSION` 1.1; `docs/RELEASE_NOTES.md` 1.1 (the web app on its own, Start / Stop, one folder per edition, the
+  progress sheet, the web app guides). `make_dmg.sh`: the DMG's Read Me says "notarized by Apple" when it was, and the
+  Open Anyway steps only when it was not.
+- `docs/design/Distribution Design.md`: the one-time Developer ID and notary profile steps, the release command, the
+  checks; the Mac App Store from Apple's App Review Guidelines (2.4.5 read word for word): sandbox, no licence keys
+  (Professional as an in-app purchase - FB's toolbox has StoreKit), git, quarantine, packaging. Apple's App Sandbox and
+  notarization pages could not be read here (JavaScript): those points are marked to check on the Mac.
+
 ## 2026-12-11 - Fix: Edition.incl did not translate ("= EDITION_LITE")
 - The author's Build Log: "Unknown variable, command or Toolbox name in line 63 of Edition.incl" and "Returned value of
   EditionOfProject () is always 0" nine times; "please be more careful, even if it takes longer".

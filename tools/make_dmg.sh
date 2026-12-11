@@ -82,13 +82,18 @@ else
 fi
 codesign --verify --deep --strict "$stage/$name"
 
+if [ -n "${SIGN_ID:-}" ] && [ -n "${NOTARY_PROFILE:-}" ]; then
+    first_open="2. Open it. It is signed by Imagery Business Systems and notarized by Apple, so macOS opens it."
+else
+    first_open="2. Open it. The first time, macOS may say it cannot check the app for malicious software. Then:
+   open System Settings, Privacy & Security, scroll to the message about \"$name\", and click Open Anyway.
+   macOS asks once; after that the app opens as any other."
+fi
 cat > "$stage/Read Me First.txt" <<EOF
 $product - Lite edition, version $version ($day)
 
 1. Drag "$name" onto Applications.
-2. Open it. The first time, macOS may say it cannot check the app for malicious software. Then:
-   open System Settings, Privacy & Security, scroll to the message about "$name", and click Open Anyway.
-   macOS asks once; after that the app opens as any other.
+$first_open
 3. The Lite edition is free and needs no licence. Help, Upgrade to Professional... says what Professional adds.
 
 You need FutureBasic to build the apps App Builder makes.
