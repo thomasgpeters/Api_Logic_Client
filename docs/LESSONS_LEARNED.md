@@ -91,6 +91,13 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    a cast, so the PD-1 links code passed here and stopped the Studio's build. **Guard:** the cast goes into a
    `CFArrayRef` local first; `fblint` now reports `for x in (Type)y` (Coding Rules 22).
 
+13b. **"Unknown variable ... in line 63 of Edition.incl: = EDITION_LITE"** (2026-12-11), and nine warnings "Returned value
+   of EditionOfProject () is always 0". Two new fns were inserted after an `end fn` that was matched as text without
+   the rest of its line: `end fn = EDITION_LITE` became `end fn`, then the new fns, then a stray `= EDITION_LITE`. The
+   linter passed it; nothing here builds FB. **Guard:** `fblint` now reports a typed fn whose closing `end fn` gives no
+   value, and a line that starts with `=` or an operator (the rest of a split statement). An edit's anchor ends at the
+   end of a line, never in the middle of one; read the lines around every insertion before handing over.
+
 ## Run time
 
 6z. **"Control 700000 does not exist in window 2 (ViewSetHidden)"** (2026-12-10, a designed page after one with no
