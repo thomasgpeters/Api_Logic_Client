@@ -348,8 +348,12 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       menus, the toolbar, the keys at a glance. Keep it true when a menu changes.
 - [ ] **Doing** - **include= (Professional only)** (author, 2026-12-11: "optimize the API calls using this in both the
       desktop ... as well as Web apps"; "Lite does not need the join"): a list read brings its parents' names and the
-      driver's children in one request (`tools/als_include_reference.py`). Web app done on the branch; the desktop
-      Professional app next. Lite reads as before.
+      driver's children in one request (`tools/als_include_reference.py`). Web app on the branch (9a02df6). **Parked for
+      1.0** (author, 2026-12-11: "this is a big change, but I need v1.0 out the door"): the desktop Professional half,
+      half done, is `docs/parked/desktop-include.patch` (`git apply` it to resume; still to fix: AppPageChildren lives in
+      App Associations.incl, before App Pages' globals, so it takes the driver's entity; a `for ... in` over an
+      expression). The patch also holds a fix the web half needs: an edited child part is not included (included
+      records carry no S_CheckSum, so a save would not be checked against another user's).
 
 - [ ] **Doing** - **The Welcome page as tiles** (2026-11-29): three across, the target's icon, the name large and bold,
       the description edited in place with the pencil, created and author; the fill a step lighter than the window;
