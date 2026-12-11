@@ -6,6 +6,12 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Build fix: for ... in over a cast (branch `claude/web-paging-grids`)
+- The author's build of the Studio after #118: "Arithmetic variable expected in line 551 of App Generator.incl: for link in
+  (CFArrayRef)links" (and 615, with the `next` that follows each). FB's `for ... in` takes an array variable only; the
+  cast now goes into a `CFArrayRef` local first (`AppPageIsLinked`, `AppDesignedLinks`). `fblint` reports the pattern
+  (Coding Rules 22, LESSONS build 13).
+
 ## 2026-12-10 - PD-1: Open <Page> from a row, and Back (branch `claude/web-paging-grids`)
 - The author: "yes, build the Open Product link and Back" (Invoice -> Order Details -> Product, opened from ProductID).
 - Reference first: `tools/pages_reference.py` `in_navigation`, `app_page_order`, `app_links`, `open_link`, `trail_back`

@@ -86,6 +86,10 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
    (it can off a variable). fblint saw nothing. **Guard:** `fblint` reports `fn X( ... ).field`, the call's parentheses
    matched however deeply its arguments nest (FB Coding Rules 30); put the result in a
    variable (`CGRect r = fn X( ... )`, then `r.size.height`).
+13. **"Arithmetic variable expected in line 551 of App Generator.incl: for link in (CFArrayRef)links"** (2026-12-11).
+   A `for ... in` over a cast; FB takes only an array variable there. fblint knew `fn ...` and `@[ ... ]` after `in`, not
+   a cast, so the PD-1 links code passed here and stopped the Studio's build. **Guard:** the cast goes into a
+   `CFArrayRef` local first; `fblint` now reports `for x in (Type)y` (Coding Rules 22).
 
 ## Run time
 
