@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - A person's title beside their name (desktop and web)
+- The author: "Employee should have title or role that says who that person is."; "go ahead with the title beside the name".
+- A lookup's name now carries a person's role: "Fuller - Vice President, Sales". A person: the parent row has a first or
+  last name; the role: Title, then JobTitle, Role, Position (any case, "_" or not), not the display column itself, with
+  a value. A product, a customer (ContactTitle is not Title) show their name alone.
+- One function, `Display Formats.incl` `DisplayLookupName` (in both editions' runtimes and the web's), reference
+  `pages_reference.py lookup_name`. Used by List Lookups (a List's cell, the matches, the exact name, the names in a
+  message), Binding Support (a Dropdown's items, so the info popover's title too), Auto Complete (its records carry the
+  shown name as "~name") and Web App Pages (its own lookup choices now, the name alone kept beside them).
+- Typed back as shown, or the name alone, finds the record; the start of it or a part of it (the title too) as before.
+- Checks: `pages_reference.py --test` (Fuller, not a product, the display column or an empty title, job_title, typed
+  back), `check_app_pages.py` (the port's keys and every place that shows a lookup's name).
+
 ## 2026-12-11 - Web app: Start runs the newest build
 - The author: "the generated Professional (Web app) still doesn't have the link to the Product page in the Order Detail
   list" (Product's Page Details: Opened from "Invoice · OrderDetail to Product (ProductId) (n : 1)").

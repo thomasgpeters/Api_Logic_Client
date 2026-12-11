@@ -883,13 +883,42 @@ def _text(value):
     return str(value)
 
 
+PERSON_KEYS = ('firstname', 'lastname', 'givenname', 'surname', 'familyname')
+ROLE_KEYS = ('title', 'jobtitle', 'role', 'position')
+
+
+def _name_key(key):
+    return str(key).replace('_', '').lower()
+
+
+def lookup_name(row, display):
+    """a parent's name as a lookup shows it (author, 2026-12-11: "Employee should have title or role that says who that
+    person is"): the display column, and a person's title or role beside it - "Fuller - Vice President, Sales". A
+    person: the row has a first or last name; the role: Title, JobTitle, Role or Position (any case, "_" or not; that
+    order), when it is not the display column itself and has a value (Display Formats.incl DisplayLookupName)"""
+    name = _text(row.get(display))
+    if name == '':
+        return name
+    if not any(_name_key(k) in PERSON_KEYS for k in row):
+        return name
+    role_key = None
+    for candidate in ROLE_KEYS:
+        for k in row:
+            if role_key is None and _name_key(k) == candidate:
+                role_key = k
+    if role_key is None or role_key == display:
+        return name
+    role = _text(row.get(role_key)).strip()
+    return '%s - %s' % (name, role) if role else name
+
+
 def lookup_text(rows, key, display, value):
     """a foreign key as a List shows it (author, 2026-12-08: "related Foreign key references should some-how display a
     value from the related record"): the parent's display column (Order Detail's ProductID 11 -> "Queso Cabrales"); the
     key itself while the parent's rows are not there, or when no parent has it"""
     for row in rows or []:
         if _text(row.get(key)) == _text(value) and _text(value) != '':
-            shown = _text(row.get(display))
+            shown = lookup_name(row, display)
             return shown if shown else _text(value)
     return _text(value)
 
@@ -904,8 +933,9 @@ def lookup_find(rows, key, display, typed, entity='record'):
         return {'key': None, 'cleared': True, 'message': None}
     low = t.lower()
     rows = rows or []
-    for test in (lambda n: n.lower() == low,):
-        hits = [r for r in rows if test(_text(r.get(display)))]
+    # the name as shown (with a person's title: what the cell showed, typed back) or the name alone
+    for test in (lambda r: lookup_name(r, display).lower() == low or _text(r.get(display)).lower() == low,):
+        hits = [r for r in rows if test(r)]
         if len(hits) == 1:
             return {'key': _text(hits[0].get(key)), 'cleared': False, 'message': None}
     for r in rows:
@@ -913,14 +943,14 @@ def lookup_find(rows, key, display, typed, entity='record'):
             return {'key': t, 'cleared': False, 'message': None}
     hits = []
     for test in (lambda n: n.lower().startswith(low), lambda n: low in n.lower()):
-        hits = [r for r in rows if test(_text(r.get(display)))]
+        hits = [r for r in rows if test(lookup_name(r, display))]
         if len(hits) == 1:
             return {'key': _text(hits[0].get(key)), 'cleared': False, 'message': None}
         if len(hits) > 1:
             break
     if not hits:
         return {'key': None, 'cleared': False, 'message': 'No %s matches "%s".' % (entity, t)}
-    names = ', '.join(_text(r.get(display)) for r in hits[:5]) + (', ...' if len(hits) > 5 else '')
+    names = ', '.join(lookup_name(r, display) for r in hits[:5]) + (', ...' if len(hits) > 5 else '')
     return {'key': None, 'cleared': False, 'message': '"%s" matches %s: type more of the name.' % (t, names)}
 
 
@@ -2008,6 +2038,17 @@ def run_tests():
           and 'type more' in f('a')['message'], f('a'))
     check('...none: no key, "No Products matches"', f('zzz') == {'key': None, 'cleared': False, 'message': 'No Products matches "zzz".'})
     check('...empty: the key cleared', f('  ')['cleared'] is True)
+    # a person's title beside the name (author, 2026-12-11: "Employee should have title or role that says who that person is")
+    employees = _rows(db, 'SELECT * FROM Employees', ())
+    check('a person\'s title beside the name (EmployeeID 2 -> "Fuller - Vice President, Sales")',
+          lookup_text(employees, 'EmployeeID', 'LastName', 2) == 'Fuller - Vice President, Sales')
+    check('...not for what is not a person (a product has no first or last name)', lookup_name({'ProductName': 'Chai', 'Title': 'x'}, 'ProductName') == 'Chai')
+    check('...not when the title is the display column, or empty; JobTitle, role, position too (that order)',
+          lookup_name({'LastName': 'Ann', 'Title': 'Boss'}, 'Title') == 'Boss' and lookup_name({'LastName': 'Ann', 'Title': ' '}, 'LastName') == 'Ann'
+          and lookup_name({'last_name': 'Ann', 'job_title': 'Chef', 'Role': 'Owner'}, 'last_name') == 'Ann - Chef')
+    g = lambda typed: lookup_find(employees, 'EmployeeID', 'LastName', typed, 'Employees')
+    check('...typed back as shown, or the name alone, finds the person', g('Fuller - Vice President, Sales')['key'] == '2'
+          and g('fuller')['key'] == '2' and g('Vice President')['key'] == '2')
     e2 = edits_new('Order Details', [], ['OrderID', 'ProductID'])
     check('a new order (no key yet) cannot give its key: none without the header\'s operation',
           add_row(e2, 'children', ['OrderID'], ['OrderID'], {'CustomerID': 'VINET'}) is None)

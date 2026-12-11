@@ -108,6 +108,7 @@ Screen: images/web/13-pro-page.png | Order Entry: the order, its customer, its l
 2. Look at the order's card. -> The record navigator: First, Previous, "1 of N", Next, Last.
 3. Click Next. -> The next order; its customer and lines change with it.
 4. Click a line. -> Its product shows in the part that follows the lines.
+5. Look at the order's Employee. -> The person with their title beside the name: "Fuller - Vice President, Sales" (the select's items too); a customer or product shows its name alone.
 
 ### W-10 Edit the lines and save the page
 Purpose: An editable grid; the page's one Save in one transaction, through the server's rules.

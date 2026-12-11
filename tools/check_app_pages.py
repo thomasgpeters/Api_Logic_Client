@@ -539,6 +539,19 @@ yours['Windows.incl']=gen[gen.index('local fn AppWindowsSource'):gen.index('end 
 unmarked=[f for f,s in yours.items() if not ('created once, then' in s.replace('\n *  ',' ').replace('  ',' ') or 'created once, then yours' in s) or s.count('CUSTOMIZE:')<2]
 print(('PASS' if not unmarked else 'FAIL')+'  customize: every file that is yours says so and marks its places (CUSTOMIZE:) '+str(unmarked))
 if unmarked: failed+=1
+# a person's title beside the name (author, 2026-12-11: "Employee should have title or role that says who that person
+# is"): one function, Display Formats.incl DisplayLookupName (pages_reference.py lookup_name), wherever a lookup shows a name
+rt=lambda f:open(os.path.join(ROOT,'src','Runtime',f),newline='').read().replace('\r','\n')
+df=rt('Display Formats.incl')
+port=df[df.index('local fn DisplayLookupName'):] if 'local fn DisplayLookupName' in df else ''
+ok=all(k in port for k in ('@"firstname"','@"lastname"','@"givenname"','@"surname"','@"familyname"','@[ @"title", @"jobtitle", @"role", @"position" ]','@"%@ - %@"'))
+used={'List Lookups.incl (cell, matches, exact, names)':rt('List Lookups.incl').count('fn DisplayLookupName(')>=4,
+      'Binding Support.incl (popup items)':'title = fn DisplayLookupName( aRecord, displayName )' in rt('Binding Support.incl'),
+      'Auto Complete.incl (~name)':'fn DisplayLookupName( aRecord, displayName ), @"~name"' in rt('Auto Complete.incl') and 'keyName, @"~name" )' in rt('Auto Complete.incl'),
+      'Web App Pages.incl (choices, name alone found)':'@"title" : fn DisplayLookupName( aRecord, display )' in rt('Web App Pages.incl') and 'DictionaryObjectForKey( choice, @"name" )' in rt('Web App Pages.incl')}
+bad=[k for k,v in used.items() if not v]
+print(('PASS' if ok and not bad else 'FAIL')+'  a person\'s title beside the name: DisplayLookupName as the reference, used by every lookup '+str(bad))
+if not ok or bad: failed+=1
 print('check_app_pages: %d failed' % failed)
 shutil.rmtree(D)
 sys.exit(0 if failed==0 else 1)

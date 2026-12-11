@@ -394,11 +394,13 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       Model Tags and the main program now point to the files that are yours. Web: `EventHandlers.incl` (yours, new:
       AppOwnStarting, AppPageBuilt, menus, windows, SessionEnded) - `Pages.incl`, regenerated, held them before, so a
       change there was lost; `Web App.glbl` marked; `README.md` written. Checked by check_web_app / check_app_pages.
-- [ ] **Next** - **A person's title or role beside their name** (author, 2026-12-11: "Employee should have title or role that
-      says who that person is."): a lookup's name (the Employee dropdown, the grid's name, the link) shows a role column
-      when the parent has one (Title, Role, JobTitle, Position): "Fuller - Vice President, Sales"; typing the name alone
-      still finds the record. Both apps (List Lookups.incl, Web App Pages.incl), the reference first. The Employee page's
-      Form already shows Title.
+- [ ] **Doing** - **A person's title or role beside their name** (author, 2026-12-11: "Employee should have title or role
+      that says who that person is."; "go ahead with the title beside the name"): a lookup's name shows the person's
+      role when the parent is a person (a first or last name) with Title, JobTitle, Role or Position: "Fuller - Vice
+      President, Sales" - in a List's cell, a Dropdown, the auto-complete, the info popover's title, the web app's select
+      and table. Typed back as shown, or the name alone (or part of it, or of the title), finds the record. One function,
+      `Display Formats.incl` `DisplayLookupName`, reference `pages_reference.py lookup_name`; checked here; to see on the
+      Mac (S-39 step 7, W-09 step 4).
 - [x] **Done** - **A simplified architecture diagram of the Professional web app** (author, 2026-12-11: "need an
       architecture (simplified) diagram for Web App (professional)"): `docs/design/Web App Professional.svg` / `.png`,
       drawn by `tools/make_web_app_svg.py`; linked from WEB_APP_GUIDE section 1.

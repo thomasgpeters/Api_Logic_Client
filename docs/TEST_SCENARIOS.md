@@ -335,6 +335,7 @@ Before: S-34's Order Entry page; Order Details editable.
 4. Type "zzz". -> "No Products matches "zzz"."; nothing changes.
 5. Type a product's number (e.g. 72). -> The cell shows Mozzarella di Giovanni.
 6. Double-click a line (with nothing pending). -> The Row Editor's Product field shows the name; type "chai", Save -> the line's product is Chai.
+7. On a page with Orders, look at an order's Employee (the Form's Dropdown or auto-complete, and an Orders List's Employee column). -> The person with their title: "Fuller - Vice President, Sales". Type "fuller" (or "Vice President") in an Employee cell of an edited grid. -> Fuller is chosen. A product's or customer's name shows no title.
 
 ### S-40 A List a page at a time, with Max rows
 Purpose: Lists page their rows; Max rows sets how many (author, 2026-12-08).

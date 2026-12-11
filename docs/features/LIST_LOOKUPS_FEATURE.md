@@ -16,6 +16,14 @@ intelligent way."
   ("hokkien" -> Singaporean Hokkien Fried Mee). The cell then shows the parent's name, and Save sends the key.
   None, or more than one: nothing changes, and the status line says why ("No Products matches "zzz"." / ""a" matches
   Chai, Queso Cabrales, ...: type more of the name."). An empty cell clears the key.
+- **A person's title beside the name** (author, 2026-12-11: "Employee should have title or role that says who that
+  person is"): when the parent is a person (a first or last name: FirstName, LastName, GivenName, Surname, FamilyName,
+  any case, "_" or not) with a role (Title, then JobTitle, Role, Position) that is not the display column itself and
+  has a value, the name shows it: "Fuller - Vice President, Sales" - a List's cell, a Dropdown's items, the
+  auto-complete's list (its records carry the name as shown under "~name"), the info popover's title, the web app's
+  select and table. Typed back as shown, or the name alone, or a part of either, finds the record. One function:
+  `Display Formats.incl` `DisplayLookupName` (reference `pages_reference.py lookup_name`; `check_app_pages.py` checks
+  every place uses it).
 - **In the Row Editor** (a grid's row double-clicked) the field shows the parent's name and takes a name the same way;
   a name that finds no single parent is answered with an alert, and the window stays open.
 
