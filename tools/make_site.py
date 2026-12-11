@@ -945,11 +945,7 @@ in several fields: transportation fleet management, education, and service cente
 found myself reaching for FutureBasic more often than not.</p>
 <p>These are the tools that came out of it: three free modules for your own FB apps, each with a sample app that shows it at work,
 and the sample applications we built to prove them on real problems.</p>
-{videos}<h2>Free modules</h2>
-<div class="cards">{module_cards}</div>
-<h2>Small examples</h2>
-<div class="cards">{''.join(small_cards)}</div>
-<h2>App Builder for FutureBasic</h2>
+{videos}<h2>App Builder for FutureBasic</h2>
 <div class="cards"><div class="card"><span class="tag">{"Lite free &middot; Professional licensed" if APP_BUILDER_RELEASED else "Lite free &middot; Professional coming soon" if lite_path else "Coming Soon"}</span><h3><a href="app-builder/index.html">App Builder</a></h3>
 <p>Windows, forms, lists, data binding and business rules (LogicBank for FutureBasic), generated from your database.</p>
 <p>{f'<a href="{register}">Download Lite (free)</a> &middot; ' if APP_BUILDER_RELEASED else f'<a href="downloads/{lite_dmg}">Download Lite (free)</a> &middot; ' if lite_path else ''}<a href="app-builder/index.html">Lite and Professional</a></p></div>
@@ -957,7 +953,14 @@ and the sample applications we built to prove them on real problems.</p>
 <p>{", ".join(esc(n) for n, _ in SAMPLES)}: real problems, each with its database, rules and tests.</p></div>
 <div class="card"><span class="tag">PDF</span><h3><a href="downloads/Test-Scenario-Guide.pdf">Test scenario guide</a></h3>
 <p>Every feature, step by step: what to do, what you should see, and a box to tick. Use it to try things out, or to check a release.</p>
-<p><a href="downloads/Test-Scenario-Guide.pdf">Download the PDF</a></p></div></div>""", 0,
+<p><a href="downloads/Test-Scenario-Guide.pdf">Download the PDF</a></p></div>
+<div class="card"><span class="tag">PDF</span><h3><a href="downloads/{BROCHURE_NAME}">One Design, Three Apps</a></h3>
+<p>App Builder Professional in two pages: the pages you design become a Mac app, a web app and a Lite app.</p>
+<p><a href="downloads/{BROCHURE_NAME}">Download the PDF</a></p></div></div>
+<h2>Free modules</h2>
+<div class="cards">{module_cards}</div>
+<h2>Small examples</h2>
+<div class="cards">{''.join(small_cards)}</div>""", 0,
         'Free FutureBasic modules (the SQL Generator, LogicBank for FutureBasic and the Web Toolkit) and App Builder for FutureBasic.'))
     return out
 

@@ -43,6 +43,9 @@ with tempfile.TemporaryDirectory() as tmp:
                  'responsive-window/index.html', 'samples/index.html'):
         check(f'an empty folder: {page} written', os.path.isfile(os.path.join(empty, page)))
     check('an empty folder: no video on the home page (none there)', '<video' not in home)
+    check('the home page shows App Builder above the free modules, and offers One Design, Three Apps',
+          home.index('<h2>App Builder for FutureBasic</h2>') < home.index('<h2>Free modules</h2>')
+          and f'href="downloads/{make_site.BROCHURE_NAME}"' in home)
     pro = read(os.path.join(empty, 'app-builder', 'professional.html'))
     check('the Professional page shows its splash first, and the Invoice page',
           pro.index('class="splash" src="LinkedIn-Professional.png"') < pro.index('<h1>') and 'src="MyNW-Invoice-Page.png"' in pro
