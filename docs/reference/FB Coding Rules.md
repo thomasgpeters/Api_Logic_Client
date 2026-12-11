@@ -121,7 +121,9 @@ python3 tools/fblint.py ~/Library/Application\ Support/Api_Logic_Client/workspac
     in expression" or "Bad name" wherever FB parses them. Use `aRecord`, `textValue`,
     `resourceDict`.
 22. **`for x in` needs an array variable.** `for word in fn Split(…)` and
-    `for key in @[ … ]` fail ("Arithmetic variable expected"); assign the array first.
+    `for key in @[ … ]` fail ("Arithmetic variable expected"); assign the array first. A cast is an expression too:
+    `for link in (CFArrayRef)links` fails the same way (2026-12-11) - `CFArrayRef linkList = (CFArrayRef)links`, then
+    `for link in linkList`. `fblint` reports each.
 23. **Toolbox overloads: use the active declaration.** Headers keep planned
     signatures inside `#if 0` blocks (e.g. `ERROR_PARAM` versions with `@err`);
     only the `#else` branch is compiled. `FileManagerRemoveItemAtURL( url )` and

@@ -331,6 +331,9 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
             blocks = []
         if re.match(r'\s*for\s+\w+\s+in\s+(\(\s*\w+\s*\)\s*)?(fn\b|@\[)', code_only):
             report(no, 'for ... in needs an array variable, not an expression - assign it first')
+        if re.match(r'\s*for\s+\w+\s+in\s+\(\s*\w+\s*\)\s*\w', code_only):
+            report(no, 'for ... in over a cast ("(CFArrayRef)x"): FB wants an array variable ("Arithmetic variable expected") - '
+                       'assign the cast to a CFArrayRef local first')
         if re.match(r'\s*for\s+\w+\s+in\s+[A-Z][A-Z0-9_]+\s*$', code_only):
             report(no, 'for ... in over a #define: FB wants an array variable ("Arithmetic variable expected") - assign it first')
         for lm in re.finditer(r'@"((?:[^"\\]|\\.)*)"', line):
