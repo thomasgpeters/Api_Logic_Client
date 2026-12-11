@@ -396,6 +396,13 @@ def lint_file(path, is_project_file, known_toolbox, local_fns, fb_keywords=froze
             if not returns:
                 report(no, f'fn {name} (line {def_no}) returns a value but declares no return type '
                            f'(FB 7.1.4+: add "as Type" or make it void)')
+        if current and current[1] and re.match(r'\s*end\s+fn\s*(//.*)?$', line):
+            report(no, f'fn {current[0]} (line {current[2]}) declares a return type but its "end fn" gives no value - '
+                       f'FB returns 0 there ("Returned value of {current[0]} () is always 0"): end fn = value')
+        # a line that starts with "=" or an operator belongs to the line before: an edit split a statement
+        # ("Unknown variable, command or Toolbox name ... = EDITION_LITE", Edition.incl, 2026-12-11)
+        if re.match(r'\s*(=|\+|\*|/(?![/*])|&&|\|\|)', strip_strings_and_comments(line)) and strip_strings_and_comments(line).strip():
+            report(no, 'the line starts with "=" or an operator: it is the rest of a statement split from the line before')
         if current and re.match(r'\s*end\s+fn\b', line):
             current = None
         elif re.match(r'\s*end\s+fn\b', line):

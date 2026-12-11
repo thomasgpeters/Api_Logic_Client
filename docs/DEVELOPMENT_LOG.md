@@ -6,6 +6,12 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Fix: Edition.incl did not translate ("= EDITION_LITE")
+- The author's Build Log: "Unknown variable, command or Toolbox name in line 63 of Edition.incl" and "Returned value of
+  EditionOfProject () is always 0" nine times; "please be more careful, even if it takes longer".
+- Cause: the folder-per-edition fns were inserted inside `EditionOfProject`'s last line (`end fn` | ` = EDITION_LITE`).
+  Fixed; `fblint` now catches both halves of such a split (LESSONS 13b), run over every FB file: no other case.
+
 ## 2026-12-11 - The web app's user guide and UAT guide, screenshots to come
 - The author: "we need a user's guide and UAT testing guide for users to begin testing and learning. need screen
   snippets (let me help is that makes sense, I can add the pics, and you just provide the place-holders."
