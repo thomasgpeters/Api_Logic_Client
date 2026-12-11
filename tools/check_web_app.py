@@ -214,6 +214,20 @@ templates = re.findall(r'@"([^"]*)"', templates)
 templates += re.findall(r'AppCopyTemplateFile\( @"Web", @"([^"]+)", folderURL \)', gen)   # copied on every generation
 missing = [f for f in templates if not os.path.exists(os.path.join(ROOT, 'src', 'Templates', 'Web', f))]
 check('every starting file is in src/Templates/Web', not missing, missing)
+# the Info.plist names the executable FB builds, <project>.app/Contents/MacOS/<project> (author's Build Log, 2026-12-11:
+# built, then "Could not launch "MyNW.app"": the template named it WebApp): the template for its own project (Web
+# App.fbeproj), the generated app's set to the project's name on every generation, after the templates are copied
+import plistlib
+tpl = plistlib.load(open(os.path.join(ROOT, 'src', 'WebToolkit', 'Template', 'Info.plist'), 'rb'))
+launchd = plistlib.load(open(os.path.join(ROOT, 'src', 'WebToolkit', 'Template', 'com.example.webapp.plist'), 'rb'))
+check('the template\'s Info.plist and LaunchAgent name the executable its project builds (Web App)',
+      os.path.isdir(os.path.join(ROOT, 'src', 'WebToolkit', 'Template', 'Web App.fbeproj')) and tpl['CFBundleExecutable'] == 'Web App'
+      and '/Web App.app/Contents/MacOS/Web App' in ' '.join(launchd.get('ProgramArguments', [launchd.get('Program', '')])), (tpl['CFBundleExecutable'], launchd))
+name_fn = '\n'.join( fn_body('WebGenNameInfoPlist') )
+loop_at = gen.index('for fileName in templates\nif ( fn AppCopyTemplateFile( @"Web", fileName, folderURL ) == NO ) then ok = NO\nnext\n')
+check('the generated app\'s Info.plist: CFBundleExecutable and CFBundleName set to the project\'s name, after the templates are copied, as XML',
+      'MutableDictionarySetObjectForKey( info, projectLabel, @"CFBundleExecutable" )' in name_fn and 'MutableDictionarySetObjectForKey( info, projectLabel, @"CFBundleName" )' in name_fn
+      and 'NSPropertyListXMLFormat_v1_0' in name_fn and gen.index('fn WebGenNameInfoPlist( projectLabel, folderURL )', loop_at) > loop_at)
 same = [f for f in toolkit + ['Web Binding.incl'] if open(os.path.join(ROOT, 'src', 'Runtime', f), 'rb').read() != open(os.path.join(ROOT, 'src', 'WebToolkit', f), 'rb').read()]
 same += [f for f in ('web.js', 'web.css') if open(os.path.join(ROOT, 'src', 'Runtime', f), 'rb').read() != open(os.path.join(ROOT, 'src', 'WebToolkit', 'Resources', f), 'rb').read()]
 same += [f for f in templates if open(os.path.join(ROOT, 'src', 'Templates', 'Web', f), 'rb').read() != open(os.path.join(ROOT, 'src', 'WebToolkit', 'Template', f), 'rb').read()]
@@ -282,6 +296,10 @@ for edition in ('lite', 'professional'):
         shutil.copy(os.path.join(ROOT, 'src', 'Runtime', f), E)
     for f in templates:
         shutil.copy(os.path.join(ROOT, 'src', 'Templates', 'Web', f), E)
+    info = plistlib.load(open(os.path.join(E, 'Info.plist'), 'rb'))         # WebGenNameInfoPlist
+    info['CFBundleExecutable'] = info['CFBundleName'] = 'Northwind'
+    plistlib.dump(info, open(os.path.join(E, 'Info.plist'), 'wb'))
+    check(f'{edition}: Info.plist names the executable Northwind.fbeproj builds', plistlib.load(open(os.path.join(E, 'Info.plist'), 'rb'))['CFBundleExecutable'] == 'Northwind')
     if edition == 'lite':
         shutil.copy(os.path.join(ROOT, 'src', 'Templates', 'App', 'Rules.incl'), E)
         open(os.path.join(E, 'Studio Rules.incl'), 'w', newline='').write('// Studio Rules.incl - generated from the project\'s Rules.json\r\rvoid local fn DeclareStudioRules\rend fn\r')

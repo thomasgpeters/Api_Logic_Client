@@ -186,6 +186,9 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       `python3 tools/make_test_guide.py --source docs/WEB_APP_UAT.md` for the PDF.
 - [ ] **To do** - **Announce the web app generator on the FB list** (author, 2026-12-11: "maybe by tomorrow, I should
       announce the web app generator and runtime ... a rich example of how [the Web Toolkit is] used"): drafted, `docs/FB List Post - Web App.txt`.
+- [x] **Complete** - **The generated web app runs from the FB editor** (author, 2026-12-11: Web App Professional
+      generated, Run: "Could not launch "MyNW.app""): Info.plist named the executable `WebApp`; Generate Web App now
+      names it after the project every time (`check_web_app.py`). To confirm on the Mac: Generate Web App, Run.
       Before sending: merge, a new Lite DMG (Start / Stop and the app's own server are not in 1.0's), the site's Lite
       page saying so.
 - [x] **Complete** - **XIB files as page templates** (2026-11-26): `WebLoadLayout` (`Web Layout.incl`), the rules in
