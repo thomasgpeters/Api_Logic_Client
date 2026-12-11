@@ -6,6 +6,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Northwind with the keys ALS's copy leaves out
+
+- The author dropped Supplier on the Product page and the link list held only "Not linked". Cause: API Logic Server's
+  Northwind declares no foreign key for `Product.SupplierId` (nor `Territory.RegionId`), so its model has no such
+  relationship; App Builder proposes only what the model declares (the reference proposes "Products to Suppliers" on a
+  Northwind that declares it). `samples/Northwind/add_missing_keys.py` writes `NW_with_keys.sqlite`: both keys added,
+  integrity_check ok, no row breaking a key. `genai-logic create` on it gives `Product.Supplier` / `Supplier.ProductList`
+  and `Territory.Region`, and `tools/models_py_reference.py` reads both relationships.
+
 ## 2026-12-11 - The Professional page: the brochure's screenshots, the PDF up top, licences soon
 
 - The author: "add the new images to the Professional edition webpage, and allow people to grab the PDF. License for
