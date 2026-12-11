@@ -90,6 +90,9 @@ its own way leaves the file out.
 - **Set:** `WebSetText`, `WebSetValue`, `WebSetChecked`, `WebSetEnabled`, `WebSetVisible`, `WebSetToolTip` (hover text and screen-reader name: `title`, `aria-label`), `WebSetMessage`,
   `WebSetOptions`, `WebSetRows`, `WebSetSelectedRow`, `WebSetProperty`, `WebRemove`, `WebClear`, `WebFocus`,
   `WebNavigate`, `WebSetTheme`.
+- **A List beside a map** (author, 2026-12-11: "the scroll should be on the list embedded into the page, not the whole
+  page"): a table after a map in the same container, or in another card of a map's page, scrolls in its own box, its
+  header kept in view (web.css); drawn again it keeps its place, then shows the row chosen (web.js `listInView`).
 - **The map** (author, 2026-12-11: "web app, add the map with Leaflet and OpenStreetMap"): web.js loads `fbweb/leaflet.js`
   and `leaflet.css` (the app answers them from its Resources: Leaflet 1.9.4, BSD-2-Clause, `Leaflet LICENSE.txt` beside
   it) when a page first has a map, and draws it once it has a size (a page not shown yet waits). Pins are circle markers

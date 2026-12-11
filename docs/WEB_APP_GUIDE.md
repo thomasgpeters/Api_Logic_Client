@@ -222,13 +222,15 @@ your labels and paragraphs between them.
 
 ![A designed page: Order Entry, the order's Detail with its navigator and its lines below](images/web/13-pro-page.png)
 
-**Maps.** A part shown as *Map* (an entity with a latitude and a longitude: Supplier, Customer) is a map above its List,
-with a pin for every row of the List (all its pages; a row without a location has none):
+**Maps.** A part shown as *Map* (an entity with a latitude and a longitude: Supplier, Customer) is a map, as in the
+desktop app: a pin for every record (a record without a location has none). Its records are chosen on the map, and the
+parts that follow it show the record chosen - a Supplier Detail under it shows one supplier. Want a List as well? Add
+one to the page in App Builder; on a page with a map, a List scrolls in its own box, so the map stays on screen.
 
-- Point at a pin: its name, and the next field under it. Click it: its row is chosen, as a click on the row would be -
-  the List turns to its page, and the parts that follow show that record.
-- Choose a row in the List: its pin is drawn larger, in the theme's colour for the chosen one, and the map moves to it
-  when it is out of view.
+- Point at a pin: its name, and the next field under it. Click it: that record is chosen, and the parts that follow
+  show it.
+- The record chosen is its pin drawn larger, in the theme's colour for the chosen one; the map moves to it when it is
+  out of view.
 - Drag to move the map, the + and - buttons to zoom (the mouse wheel scrolls the page, not the map).
 - The map is OpenStreetMap's (its credit at the bottom right); the browser needs the Internet to show it. The pins
   and the List work without it.

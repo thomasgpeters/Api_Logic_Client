@@ -63,7 +63,9 @@ with the same capabilities as the other as a desktop."
     refused save shows the rule's message. When the ALS project has security on, each visitor signs in on a Sign In
     card first; the token is kept in their session, and a token that ends brings the card back.
   - Tiles are shown as a List on the web; a part linked "through" a join table shows every record of its entity.
-  - **A Map part** (author, 2026-12-11: "web app, add the map with Leaflet and OpenStreetMap"): a map above its List
+  - **A Map part** (author, 2026-12-11: "web app, add the map with Leaflet and OpenStreetMap"): the map alone, as on the desktop,
+    its List and pager hidden (author, 2026-12-11: a Map and a Supplier Detail "linked 1 to 1": the Detail shows the one
+    record; a List the designer adds as a part of its own, scrolled in its own box on a map's page)
     (`WebMap`: Leaflet, OpenStreetMap's tiles), a pin per row of the List (`WebAppMapPoints`: the location found by name
     as the designer's `PagesLocationKeys`; the label the first shown field that is not a key or the location, and the
     next); a pin clicked chooses its row (`WebAppMapClicked`: the List turns to its page, the followers are read), the

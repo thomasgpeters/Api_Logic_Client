@@ -296,7 +296,13 @@ fieldset.fb-radio { border: 0; padding: 0; margin: 0 0 1rem; }
   background: var(--fb-secondary); z-index: 0; }
 .fb-map .leaflet-tooltip { font-family: var(--fb-font); }
 .fb-map-missing { margin: 0; padding: 16px; color: var(--fb-muted); }
-@media (max-width: 600px) { .fb-map { height: 260px; } }
+/* a List beside a map (under it, or in another card of the map's page) scrolls in its own box, its header kept in view,
+   so the map stays on screen while the rows scroll (author, 2026-12-11: "the scroll should be on the list embedded into
+   the page, not the whole page") */
+.fb-map ~ .fb-table, :has(> .fb-card > .fb-map) > .fb-card > .fb-table { max-height: clamp(220px, calc(100vh - var(--fb-bar-height) - var(--fb-footer-height) - 540px), 640px);
+  overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; }
+.fb-map ~ .fb-table thead th, :has(> .fb-card > .fb-map) > .fb-card > .fb-table thead th { position: sticky; top: 0; z-index: 1; background: var(--fb-surface); box-shadow: inset 0 -1px 0 var(--fb-border); }
+@media (max-width: 600px) { .fb-map { height: 260px; }  .fb-map ~ .fb-table, :has(> .fb-card > .fb-map) > .fb-card > .fb-table { max-height: 60vh; } }
 .alert-info { background: var(--fb-info-soft); color: var(--fb-info); }
 .alert-success { background: var(--fb-success-soft); color: var(--fb-success); }
 .alert-warning { background: var(--fb-warning-soft); color: var(--fb-warning); }

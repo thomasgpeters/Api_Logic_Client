@@ -711,6 +711,14 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
     ways (`WebMap`, `WebAppMapPoints`). Mac test: WEB_APP_UAT W-14. Still to do: a Map following a List of the same
     entity showing all its records (as the desktop's); a paid tile provider named in App Builder for apps with many
     visitors (`WebUseMapTiles` today, in EventHandlers.incl).
+    Then (author, 2026-12-11): "the scroll should be on the list embedded into the page, not the whole page" - a List on
+    a map's page scrolls in its own box; and a Map and a Supplier Detail "linked 1 to 1, but the bottom is not a single
+    page and should be because that's what I set" - a Map is now the map alone, as on the desktop (its List hidden,
+    still choosing), so the Detail under it shows one record; "that does not mean the designer wouldn't choose a list":
+    a List is a part of its own.
+  - [ ] **Fixed, to test on a Mac** - "Constant can't be redefined in line 410 of Model Tags.incl: productSupplierId"
+    (author, 2026-12-11, a Professional desktop app): a page part's field constants are `_<part>_<Field>`; a name made
+    twice is written as a comment.
   - [ ] **Planning** - 5. The points: each row an icon, a bubble with more details, a menu of actions.
   - [ ] **Planning** - 6. Later: clustering; directions between rows; a small map on the Form.
   - [ ] **Planning** - 7. **Moving points** (author, 2026-12-10: "an entity on the map linked to an external feed from an

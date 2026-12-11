@@ -271,6 +271,9 @@ def build_test_page(s):
         {'lat': '51.5072', 'lng': '-0.1276', 'title': '<b>Exotic Liquids</b>', 'detail': 'London', 'row': 0},
         {'lat': '', 'lng': '', 'title': 'New Orleans Cajun Delights', 'detail': 'New Orleans', 'row': 1},
         {'lat': 42.28, 'lng': -83.74, 'title': "Grandma Kelly's Homestead", 'detail': 'Ann Arbor', 'row': 2}])
+    # the List under the map: forty rows, scrolled in its own box so the map stays in view
+    s.add('page', 'suppliers', 'table', columns=['Company', 'City'],
+          rows=[{'Company': f'Supplier {i + 1}', 'City': 'Town'} for i in range(40)], selected=-1)
 
     def add(s, w, v):
         n = int(s.widgets['count']['props']['text']) + 1
@@ -314,6 +317,7 @@ def build_test_page(s):
     def pin(s, w, v):
         record(s, w, v)
         s.set_property('where', 'selected', int(v))
+        s.set_property('suppliers', 'selected', 35)   # its row, far down the List
     s.on('where', 'selected', pin)
     def captured(s, w, v):
         EVENTS.append((w, 'captured', v))
@@ -451,13 +455,34 @@ const setVisibility = (page, v) => page.evaluate((v) => { Object.defineProperty(
   await page.waitForSelector('#fb-where .leaflet-tooltip');
   check('map: a pin\'s label is text (a title that looks like HTML is shown as typed), its detail under it',
     await page.evaluate(() => { const t = document.querySelector('#fb-where .leaflet-tooltip'); return t.textContent.includes('<b>Exotic Liquids</b>') && !t.querySelector('b') && t.textContent.includes('London'); }));
+  await page.evaluate(() => document.querySelector('#fb-where').scrollIntoView({ block: 'center' }));   // Leaflet focuses its map on a click
+  await page.evaluate(() => { addEventListener('pointerdown', () => { window.__mapTop = document.querySelector('#fb-where').getBoundingClientRect().top; }, { capture: true, once: true }); });
   await page.locator('#fb-where path.leaflet-interactive').nth(1).click({ force: true });
   await page.waitForFunction(() => document.querySelector('#fb-echo').textContent === 'where:2');
+  await page.waitForFunction(() => !!document.querySelector('#fb-suppliers tr[data-fb-row="35"][aria-selected="true"]'));
+  check('map: the List under it scrolls in its own box (the page does not), its header kept in view', await page.evaluate(() => {
+    const box = document.querySelector('#fb-suppliers'), css = getComputedStyle(box);
+    return css.overflowY === 'auto' && box.scrollHeight > box.clientHeight
+      && getComputedStyle(box.querySelector('thead th')).position === 'sticky'
+      && getComputedStyle(document.querySelector('#fb-people')).maxHeight === 'none'; }));
+  check('map: the row chosen far down the List is scrolled into view inside its box, under the header; the map stays where it was on screen',
+    await page.evaluate(() => {
+      const box = document.querySelector('#fb-suppliers'), b = box.getBoundingClientRect();
+      const r = box.querySelector('tr[data-fb-row="35"]').getBoundingClientRect();
+      const under = b.top + box.querySelector('thead').offsetHeight;
+      return box.scrollTop > 0 && r.top >= under - 1 && r.bottom <= b.bottom + 1 && Math.abs(document.querySelector('#fb-where').getBoundingClientRect().top - window.__mapTop) < 1; }));
   check('map: a pin clicked sends "selected" with its row (2: the third point, the second pin)', has((await state()).events, ['where', '2']));
   await page.waitForFunction(() => document.querySelector('#fb-where').getAttribute('data-fb-selected') === '2');
   check('map: the app\'s choice drawn in place - the same map (not drawn again), still two pins',
     await page.evaluate(() => document.querySelector('#fb-where .leaflet-map-pane') === window.__pane
       && document.querySelectorAll('#fb-where path.leaflet-interactive').length === 2));
+  check('map: a List in another card of the map\'s page scrolls in its own box too (a List the designer added); not on a page without a map',
+    await page.evaluate(() => {
+      const make = (withMap) => { const p = document.createElement('div'); p.innerHTML = (withMap ? '<div class="fb-container fb-card"><div class="fb-map"></div></div>' : '')
+        + '<div class="fb-container fb-card"><div class="table-responsive fb-table"><table class="table"><thead><tr><th>A</th></tr></thead><tbody></tbody></table></div></div>';
+        document.body.appendChild(p); const t = p.querySelector('.fb-table'), css = getComputedStyle(t), out = [css.maxHeight, getComputedStyle(t.querySelector('th')).position]; p.remove(); return out; };
+      const [on, off] = [make(true), make(false)];
+      return on[0] !== 'none' && on[1] === 'sticky' && off[0] === 'none' && off[1] !== 'sticky'; }));
   check('map: the pin chosen in the theme\'s chosen colour, the other in its pin colour', await page.evaluate(() => {
     const fills = [...document.querySelectorAll('#fb-where path.leaflet-interactive')].map(p => p.getAttribute('fill'));
     const css = getComputedStyle(document.querySelector('#fb-where'));
