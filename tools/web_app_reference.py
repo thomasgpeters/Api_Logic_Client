@@ -38,6 +38,9 @@ What this file is the reference for (the FB port: Web App Pages.incl, Web Genera
     search_rows( rows, typed, names )              the driver's search: the rows with the text in a shown column
     part_header( part ) / part_footer( part )      a part's heading (its header, else "<Entity> Details" / "... List")
     grid_cell_input( field, part, keys )           an edited grid's cell: its input type, or None (not edited there)
+    form_columns( entity, field_count )            a Form's columns, as the desktop Form's: Model.json formColumns, else
+                                                   by the field count (1 up to 10, 2 up to 24, then 3); never more than
+                                                   there are fields
     pager( total, max_rows, page )                 a List a page at a time (pages_reference.list_page): the label, the
                                                    page's rows, which of First / Previous / Next / Last apply
     page_rows( rows, max_rows, page )              the rows the table shows on that page
@@ -162,6 +165,15 @@ def field_widget(field):
     if kind == KIND_READONLY or field.get('derived'):
         return ('field', 'readonly')
     return ('field', 'text')
+
+
+def form_columns(entity, field_count):
+    """the web Form's columns (Web App Pages.incl WebAppFormColumns; the desktop's: Type Mapping.incl TypeMapFormColumns)"""
+    columns = 3 if field_count > 24 else 2 if field_count > 10 else 1
+    chosen = (entity or {}).get('formColumns')
+    if isinstance(chosen, int) and 1 <= chosen <= 3:
+        columns = chosen
+    return max(1, min(columns, field_count))
 
 
 def shown(value):
@@ -322,6 +334,9 @@ def run_tests():
           and widget_part('p12_3_f_Unit_Price') == (12, 3, 'f_Unit_Price') and widget_part('nav3') is None
           and widget_part('p0_search') is None)
 
+    check('form columns: by the field count (10 -> 1, 11 -> 2, 24 -> 2, 25 -> 3), the designer\'s choice, never more than the fields',
+          [form_columns({}, n) for n in (10, 11, 24, 25)] == [1, 2, 2, 3] and form_columns({'formColumns': 3}, 8) == 3
+          and form_columns({'formColumns': 3}, 2) == 2 and form_columns({'formColumns': 9}, 30) == 3)
     checks = [({'kind': KIND_TEXT}, ('field', 'text')), ({'kind': KIND_TEXTAREA}, ('textarea', '')),
               ({'kind': KIND_INTEGER}, ('field', 'number')), ({'kind': KIND_DECIMAL}, ('field', 'number')),
               ({'kind': KIND_DATE}, ('field', 'date')), ({'kind': KIND_CHECKBOX}, ('checkbox', '')),

@@ -6,6 +6,24 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The web app's Form as the desktop's: columns, labels beside fields; the lookups filled
+- The author, with screenshots of both apps: "needs tightening-up and not just single column form elements, but 2
+  column and 3 column as well. also please review the screen shots for other differences between the WebApp and the
+  Desktop professional app."
+- Web Toolkit: `WebSetFormColumns( session, form, columns, labelChars )` - `data-fb-columns` / `data-fb-labels` on the
+  form; web.css lays it out with CSS columns (filled down, as the desktop's XIB), each field a grid of label and input,
+  the label right-aligned with a colon; numbers to the right; a read-only value plain; 3 -> 2 columns under 900 px, 1 on
+  a phone. No inline style (the toolkit's Content-Security-Policy allows none). Grid cells plain until hovered. All four
+  copies identical.
+- Model.json carries `formColumns` (XIB Generator.incl); `WebAppFormColumns` (Web App Pages.incl) uses it, else the
+  desktop's rule by field count (reference `web_app_reference.form_columns`).
+- Customer ID and Employee ID were empty: a Form's lookup choices were read once, when the page was built - before
+  sign-in, so ALS gave none (the grid's product names are read with its rows). `WebAppFillLookups` reads them again
+  when the page loads until they have records.
+- The navigator: "Invoice 8 of 830" (the page's title), as the desktop's.
+- Checked: the layout rendered in headless Chromium (3 and 2 columns, a phone); `check_web_app.py`, `web_app_reference.py`.
+  The other differences found are in the backlog.
+
 ## 2026-12-11 - The generated web app runs from the FB editor ("Could not launch")
 - The author (Web App Professional generated, Run in the FB editor): the build succeeded, then `Could not launch
   "MyNW.app" at this path: .../WebApp Professional/MyNW.app`. FB builds `<project>.app/Contents/MacOS/<project>`;

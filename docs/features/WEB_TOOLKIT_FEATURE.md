@@ -76,6 +76,7 @@ its own way leaves the file out.
 | Call | HTML | Events |
 |---|---|---|
 | `WebContainer( s, parent, id, layout )` | `div` / `form` / `section`; layout: row, column, card, form, section, toolbar | submitted (form) |
+| `WebSetFormColumns( s, form, columns, labelChars )` | a form as a desktop form: 1-3 columns filled down, labels beside fields (7, 9.5 or 12 em by the longest label); one column on a phone (author, 2026-12-11) | - |
 | `WebHeading( s, parent, id, text, level )`, `WebText( ..., look )`, `WebLabel`, `WebDivider`, `WebImage` | `h1`-`h6`, `p`, `label`, `hr`, `img` | clicked |
 | `WebLink( s, parent, id, text, address )` | `a`; address "" = an action link | clicked |
 | `WebMessage( s, parent, id, text, role )` | `.alert` band; empty hides it | - |

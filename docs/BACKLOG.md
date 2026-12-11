@@ -193,6 +193,15 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       2026-12-11: crash after the unstyled page; "we need to not crash, if the ALS is not running"): the request's
       answer released once (no ARC in FB); the page says the server did not answer. To confirm on the Mac: Run with ALS
       stopped (the message), then started (the records, styled).
+- [x] **Complete** - **The web Form as the desktop's** (author, 2026-12-11: "not just single column form elements,
+      but 2 column and 3 column as well"): 1-3 columns as the desktop Form, labels beside fields, closer rows; the
+      lookups' drop-downs filled after sign-in; "Invoice 8 of 830". To confirm on the Mac: Generate Web App, Run.
+- [ ] **To do** - **The web app's other differences from the desktop app** (author, 2026-12-11: "review the screen shots
+      for other differences ... similar or identical look and feel as the desktop app"): amounts and percentages
+      formatted while typed in ($32.38, 15%); the lookup's (i) record popover; a sidebar of pages and a toolbar (Search,
+      New, Save, Delete, Refresh, Cancel Changes) as the desktop window's; the navigator's icon buttons at the foot;
+      the grid's Open <Page> button on its card, + / - under it, the pager on one line at the right; numeric column
+      titles to the right.
       Before sending: merge, a new Lite DMG (Start / Stop and the app's own server are not in 1.0's), the site's Lite
       page saying so.
 - [x] **Complete** - **XIB files as page templates** (2026-11-26): `WebLoadLayout` (`Web Layout.incl`), the rules in

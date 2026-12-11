@@ -237,6 +237,17 @@ check('the request without ARC: no CFAutorelease or __bridge_retained; the handl
 check('no answer from the server: WebDataServerProblem in both data layers, said on the part\'s band after its records are read',
       'local fn WebDataServerProblem as CFStringRef' in pro and 'local fn WebDataServerProblem as CFStringRef' in lite
       and 'if ( status == 0 )' in pro and pages_rt.count('fn WebAppSayServerProblem( session, pageIndex,') == 2)
+# the Form laid out as the desktop's (author, 2026-12-11: "not just single column form elements, but 2 column and 3
+# column as well"): Model.json carries formColumns, the toolkit's WebSetFormColumns, web.css lays the columns out
+xib = read(os.path.join(ROOT, 'src', 'AppBuilder', 'XIB Generator.incl'))
+css = read(os.path.join(ROOT, 'src', 'WebToolkit', 'Resources', 'web.css'))
+check('Form columns: Model.json formColumns, WebAppFormColumns as web_app_reference.form_columns, the toolkit and web.css',
+      '@"formColumns" )' in xib and 'fn WebSetFormColumns( session, formId, fn WebAppFormColumns( entity, fn ArrayCount( fields ) ), labelChars )' in pages_rt
+      and 'if ( fieldCount <= 24 ) then columns = 2' in pages_rt and 'if ( fieldCount <= 10 ) then columns = 1' in pages_rt
+      and 'data-fb-columns' in read(os.path.join(ROOT, 'src', 'WebToolkit', 'Web Render.incl'))
+      and '.fb-form[data-fb-columns="3"] { column-count: 3;' in css and '.fb-form[data-fb-columns], .fb-form[data-fb-columns="3"] { column-count: 1; }' in css)
+check('a Form\'s drop-downs of parent records read again when the page loads, until they have records (signed in)',
+      'fn WebAppFillLookups( session, pageIndex )' in pages_rt and '@"lookupsFilled"' in pages_rt)
 check('the generated app\'s Info.plist: CFBundleExecutable and CFBundleName set to the project\'s name, after the templates are copied, as XML',
       'MutableDictionarySetObjectForKey( info, projectLabel, @"CFBundleExecutable" )' in name_fn and 'MutableDictionarySetObjectForKey( info, projectLabel, @"CFBundleName" )' in name_fn
       and 'NSPropertyListXMLFormat_v1_0' in name_fn and gen.index('fn WebGenNameInfoPlist( projectLabel, folderURL )', loop_at) > loop_at)
