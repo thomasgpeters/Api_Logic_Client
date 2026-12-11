@@ -326,7 +326,8 @@ is marked, in the files that are yours - what a control or a menu does (`EventHa
 (`Theme.incl`), your rules (`Rules.incl`), your own pages, menus and globals. The README's *Where to customize* table
 lists them, and `App Pages.incl` says where each thing it holds is changed instead (most in the Studio). The files
 that are yours are written only when missing: an app generated before 2026-11-28 gets the markers when you delete a
-file and generate again.
+file and generate again. The web app does the same (Generate Web App): its `EventHandlers.incl`, `Rules.incl` (Lite)
+and `Web App.glbl` are yours, marked `CUSTOMIZE:`, and its `README.md` lists them (`docs/WEB_APP_GUIDE.md`, section 4).
 
 **The app's tests.** *Generate App* also writes **`<project>/Tests Lite/`** (or `Tests Professional/`), the project's test folder beside `FBapp Lite/` and `WebApp Lite/`: `Test Plan.html` (and `.md`), the test plan - the
 app, each page, each business rule, step by step, with what you should see and Pass / Fail; print it or save it as a

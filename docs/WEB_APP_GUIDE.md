@@ -107,6 +107,21 @@ ones that are yours (`Web App.glbl`, `Web App.main`, `nginx.conf`, Lite's `Rules
 
 > macOS may ask before it runs a downloaded `.command` file the first time: Control-click it, choose Open, then Open.
 
+**Your own code.** In FutureBasic, search the project for **`CUSTOMIZE:`**: every place meant for your own code is
+marked, in the files that are yours - written once, never overwritten by Generate Web App:
+
+| To change | Where |
+|---|---|
+| the app's start (settings, a timer, another database) | `EventHandlers.incl`: `AppOwnStarting` |
+| the page: your own buttons, texts and fields, and what they do | `EventHandlers.incl`: `AppPageBuilt` (each page is a section `p0`, `p1` ...; the navigation is `nav`) |
+| the server app's menus and windows; a visitor's session ending | `EventHandlers.incl`: `AppMenusBuild`, `AppMenu`, `AppDialog`, `SessionEnded` |
+| the business rules | Lite: `Rules.incl` (`DeclareRules`); Professional: the API Logic Server's logic; both: App Builder's Rules page |
+| the ports, your globals, logging | `Web App.glbl` |
+| the pages, their parts, fields and links | App Builder, then Generate Web App |
+
+Everything else - `Pages.incl`, `Web Pages.json`, the runtime - is written again each time, and says so at its top.
+`README.md` in the folder lists every file.
+
 ## 5. Find your way around
 
 ![The Lite web app: the title, page buttons, theme, search, List and Form](images/web/07-lite-page.png)

@@ -261,7 +261,7 @@ check('the generated app\'s Info.plist: CFBundleExecutable and CFBundleName set 
       and 'NSPropertyListXMLFormat_v1_0' in name_fn and gen.index('fn WebGenNameInfoPlist( projectLabel, folderURL )', loop_at) > loop_at)
 same = [f for f in toolkit + ['Web Binding.incl'] if open(os.path.join(ROOT, 'src', 'Runtime', f), 'rb').read() != open(os.path.join(ROOT, 'src', 'WebToolkit', f), 'rb').read()]
 same += [f for f in ('web.js', 'web.css') if open(os.path.join(ROOT, 'src', 'Runtime', f), 'rb').read() != open(os.path.join(ROOT, 'src', 'WebToolkit', 'Resources', f), 'rb').read()]
-same += [f for f in templates if open(os.path.join(ROOT, 'src', 'Templates', 'Web', f), 'rb').read() != open(os.path.join(ROOT, 'src', 'WebToolkit', 'Template', f), 'rb').read()]
+same += [f for f in templates if f != 'EventHandlers.incl' and open(os.path.join(ROOT, 'src', 'Templates', 'Web', f), 'rb').read() != open(os.path.join(ROOT, 'src', 'WebToolkit', 'Template', f), 'rb').read()]
 check('the runtime\'s and the templates\' copies of the Web Toolkit are the toolkit\'s', not same, same)
 
 # Web Pages.json: the generator writes the reference's keys, the runtime reads them
@@ -386,6 +386,28 @@ check('Lite: opens the database, declares the Studio\'s rules and yours, activat
 check('...the title quoted', 'end fn = @"Northwind \\"Traders\\""' in lite_pages)
 check('Professional: the server it was generated for, signing in', 'fn WebDataServerUse( @"http://localhost:5656", YES )' in pro_pages and 'DataOpen' not in pro_pages)
 check('both: the page is Web Pages.json\'s', 'fn WebAppBuild( session, fn AppTitle )' in lite_pages and 'fn WebAppBuild( session, fn AppTitle )' in pro_pages)
+# where to customize (author, 2026-12-11: "make sure the designer knows where to customize the app with COMMENTS in the
+# CODE"): Pages.incl is regenerated and holds nothing of the developer's; EventHandlers.incl is theirs, written once
+handlers = read(os.path.join(ROOT, 'src', 'Templates', 'Web', 'EventHandlers.incl'))
+hooks = ['local fn AppOwnStarting as BOOL', 'void local fn AppPageBuilt( session as WebSessionRef )', 'void local fn AppMenusBuild',
+         'void local fn AppMenu( menuID as long, itemID as long )', 'local fn AppDialog( ev as long, tag as long, wnd as long ) as BOOL',
+         'void local fn SessionEnded( session as WebSessionRef )']
+check('customize: EventHandlers.incl (yours) has every hook, each with a CUSTOMIZE: comment in it',
+      all(h in handlers and '// CUSTOMIZE:' in handlers[handlers.index(h):].split('\nend fn', 1)[0] for h in hooks), [h for h in hooks if h not in handlers])
+check('customize: ...copied only when missing (a starting template), and says so',
+      'created once, then yours' in handlers and '"EventHandlers.incl"' in gen[gen.index('CFArrayRef        templates = @['):].split('\n', 1)[0])
+check('customize: Pages.incl says it is regenerated and where your code goes, and defines no hook of yours',
+      all('regenerating overwrites this file - do not edit it' in s and 'EventHandlers.incl' in s and 'CUSTOMIZE:' in s
+          and not any(h in s for h in hooks) for s in (lite_pages, pro_pages)))
+readme_fn = gen[gen.index('local fn WebGenReadme('):gen.index('end fn = s', gen.index('local fn WebGenReadme('))]
+check('customize: README.md says which files are yours and where to customize, written on every generation',
+      all(w in readme_fn for w in ('## Where to customize', 'Search the project for `CUSTOMIZE:`', '`EventHandlers.incl`: `AppPageBuilt`',
+                                   '`EventHandlers.incl`: `AppOwnStarting`', '| `Web App.glbl`, `Web App.main` | **yours** |', '`Rules.incl`: `DeclareRules`'))
+      and 'fn StringWriteToURL( fn WebGenReadme( projectLabel, edition ), fn URLByAppendingPathComponent( folderURL, @"README.md" )' in gen)
+check('customize: Web App.glbl marks the ports, your windows\' tags and your globals',
+      read(os.path.join(ROOT, 'src', 'WebToolkit', 'Template', 'Web App.glbl')).count('// CUSTOMIZE:') == 3)
+check('customize: your start after the generated one, your additions after the pages are built',
+      all('end fn = fn AppOwnStarting' in s and 'fn WebAppBuild( session, fn AppTitle )\nfn AppPageBuilt( session )\nend fn' in s for s in (lite_pages, pro_pages)))
 
 model = read_model(pr.northwind_db())
 designed = {'pages': [{'title': 'Order Entry', 'icon': 'doc.text', 'parts': []}]}
@@ -419,8 +441,8 @@ for edition in ('lite', 'professional'):
     listed = re.findall(r'^(?:include|resources) "([^"]+)"', project, re.M)
     missing = [f for f in listed if not os.path.exists(os.path.join(E, f))]
     check(f'{edition}: every file data.fbproj lists is in the project', not missing, missing)
-    check(f'{edition}: Page Edits.incl, the data layer, Web Binding.incl, Web App Pages.incl, Pages.incl after that',
-          listed.index('Page Edits.incl') < listed.index(data_layer(edition)) < listed.index('Web Binding.incl') < listed.index('Web App Pages.incl') < listed.index('Pages.incl') < listed.index('Server Window.incl'))
+    check(f'{edition}: Page Edits.incl, the data layer, Web Binding.incl, Web App Pages.incl, EventHandlers.incl (yours), Pages.incl after that',
+          listed.index('Page Edits.incl') < listed.index(data_layer(edition)) < listed.index('Web Binding.incl') < listed.index('Web App Pages.incl') < listed.index('EventHandlers.incl') < listed.index('Pages.incl') < listed.index('Server Window.incl'))
     r = subprocess.run([sys.executable, os.path.join(HERE, 'fblint.py'), '--headers', os.path.join(DOCS, 'Toolboxes', 'Headers'), E], capture_output=True, text=True)
     out = r.stdout.strip()
     check(f'{edition}: the generated web project lints clean', r.returncode == 0 and ' 0 problems' in out, out[-3000:])

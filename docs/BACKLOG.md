@@ -378,12 +378,16 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       is an example of Self relationship. When a Person (Employee) has no manager, he is the Leader (CEO) maybe."): Open
       Manager from Fuller (ReportsTo empty) says "No Manager: its ReportsTo is empty - it is at the top (the leader)." and
       opens nothing; any other parent link with an empty key says which key is empty (pages_reference empty_key_message).
-- [ ] **Next** - **Where to customize, said in the generated code** (author, 2026-12-11: "make sure the designer knows where
+- [x] **Done** - **Where to customize, said in the generated code** (author, 2026-12-11: "make sure the designer knows where
       to customize the app with COMMENTS in the CODE once they complete the initial design."): every generated file says
       at its top whether it is regenerated (do not edit: change the design and Generate again) or the developer's (written
       once, kept: EventHandlers.incl, Menus.incl, Theme.incl, Rules.incl, Windows.incl), and the developer's files carry
       "CUSTOMIZE HERE" comments at each place meant for their code (a button's action, a rule, a page shown, a record
       saved), both apps (desktop and web: Pages.incl). A README in the generated project lists the places.
+      Desktop: already so (the templates, Windows.incl, README's *Where to customize*); the bindings, App Associations,
+      Model Tags and the main program now point to the files that are yours. Web: `EventHandlers.incl` (yours, new:
+      AppOwnStarting, AppPageBuilt, menus, windows, SessionEnded) - `Pages.incl`, regenerated, held them before, so a
+      change there was lost; `Web App.glbl` marked; `README.md` written. Checked by check_web_app / check_app_pages.
 - [ ] **Next** - **A person's title or role beside their name** (author, 2026-12-11: "Employee should have title or role that
       says who that person is."): a lookup's name (the Employee dropdown, the grid's name, the link) shows a role column
       when the parent has one (Title, Role, JobTitle, Position): "Fuller - Vice President, Sales"; typing the name alone

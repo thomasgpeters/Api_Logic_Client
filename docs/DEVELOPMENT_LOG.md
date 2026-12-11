@@ -6,6 +6,22 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Where to customize, said in the generated code (desktop and web)
+- The author: "make sure the designer knows where to customize the app with COMMENTS in the CODE once they complete the
+  initial design."
+- Desktop: the starting files (EventHandlers, Menus, Theme, Rules, App Globals, Windows) already marked each place with
+  `CUSTOMIZE:` and README.md had *Where to customize*. The regenerated files that did not say where your code goes now do:
+  the bindings (they spoke of "a hooks file" that does not exist), App Associations, Model Tags, the main program.
+- Web: found that every hook the developer has (`AppMenusBuild`, `AppMenu`, `AppDialog`, `SessionEnded`) was in
+  `Pages.incl`, which Generate Web App writes again - a change there was lost. They move to a new starting file,
+  `EventHandlers.incl` (written once, never overwritten), with two new ones: `AppOwnStarting` (after the generated start)
+  and `AppPageBuilt` (after the pages are built: add your own widgets and `fn WebOn`). `Pages.incl` calls both and says at
+  its top that it is regenerated. `Web App.glbl` marked (every copy); `README.md` written with *Where to customize*.
+- An existing web app: Generate Web App again; `EventHandlers.incl` appears beside it (the old `Pages.incl`'s empty hooks
+  go with the regenerated one).
+- Checks: `check_web_app.py` (every hook in EventHandlers with a CUSTOMIZE: comment; Pages.incl defines none; the build
+  order; README), `check_app_pages.py` (every regenerated file points to yours; every file of yours is marked).
+
 ## 2026-12-11 - Links that work generically (the web app and the desktop app)
 - The author: "We need to try everything with different scenario. Supplier, Shipper, Order and Employee"; "generically,
   the links in a app should work"; "if many to may target is a form, then have navigation over record set of targer
