@@ -183,8 +183,9 @@ SKIP = {'__pycache__', '.DS_Store', 'ANNOUNCEMENT.md'}   # the draft list posts 
 # Mac), In testing (built, being tried on a Mac), In development, Planned. No prices here.
 EDITION_FEATURES = [
     ('Projects', [
+        ('One New Project: a SQLite database makes a Lite project, an API Logic Server project a Professional one', True, True, 'In testing'),
         ('A project from a SQLite database', True, True, 'Available'),
-        ('A project from an API Logic Server project: its folder, its model file, or a public GitHub repository', False, True, 'In testing'),
+        ('A project from an API Logic Server project: its folder, its model file, a GitHub repository, another Git server or a running server', False, True, 'In testing'),
         ('Entity definitions: titles, controls, widths, form columns, icons; your changes kept', True, True, 'Available'),
         ('The model diagram: entities, relationships and rules', True, True, 'Available'),
         ('Generate App, with its steps shown as it works', True, True, 'Available'),
@@ -209,10 +210,12 @@ EDITION_FEATURES = [
         ('Pages edited as a whole: a page\'s parts saved in one transaction, rows edited in the grid or the Row Editor', False, True, 'In testing'),
         ('Section headers and footers, labels and paragraphs on a page', False, True, 'In testing'),
         ('The web app from the pages designed', False, True, 'In testing'),
-        ('Links between pages, and the page flow diagram', False, True, 'In development'),
+        ('Links between pages: Open a page from a row, Back to where you were', False, True, 'In testing'),
+        ('The page flow diagram', False, True, 'Planned'),
         ('Mobile: the pages as a storyboard on a phone, in an app with location, camera and files', False, True, 'Planned'),
         ('Print and Export on every page: a PDF, Mail, Messages', False, True, 'Planned'),
-        ('Map view: records with a location on a map, moving points from a live feed', False, True, 'Planned'),
+        ('A Map part: a List\'s records with a location as pins on Apple\'s map, a pin chooses the record', False, True, 'In testing'),
+        ('Moving points on the map from a live feed', False, True, 'Planned'),
     ]),
     ('Data', [
         ('The app and its SQLite database, on the Mac (two tiers)', True, True, 'Available'),
@@ -570,6 +573,22 @@ def release_news(version=VERSION):
     return [re.sub(r'[*`]', '', item) for item in items]
 
 
+def professional_news():
+    """the bullets of docs/RELEASE_NOTES.md's 'What Professional 1.0 adds', as plain text (the Professional page)"""
+    text = open(os.path.join(ROOT, 'docs', 'RELEASE_NOTES.md')).read()
+    section = re.search(r'^## Professional (\S+).*?(?=^## |\Z)', text, re.M | re.S)
+    news = re.search(r'^### What Professional.*?(?=^### |\Z)', section.group(0), re.M | re.S) if section else None
+    if news is None:
+        return None, []
+    items = []
+    for line in news.group(0).splitlines()[1:]:
+        if line.startswith('- '):
+            items.append(line[2:])
+        elif line.startswith('  ') and items:
+            items[-1] += ' ' + line.strip()
+    return section.group(1), [re.sub(r'[*`]', '', item) for item in items]
+
+
 LITE_DMG = 'App Builder Lite'   # example_dmgs' key for App Builder's own Lite DMG
 
 
@@ -786,7 +805,7 @@ the data binding and the business rules, ready for you to open in the FutureBasi
 {get_it}<a class="button secondary" href="lite.html">The Lite edition</a><a class="button secondary" href="professional.html">The Professional edition</a><a class="button secondary" href="editions.html">Compare the editions</a></p>
 <table><thead><tr><th></th><th>Lite</th><th>Professional</th></tr></thead><tbody>
 <tr><td>Licence</td><td>free, no licence needed</td><td>paid</td></tr>
-<tr><td>Start from</td><td>a SQLite database</td><td>a SQLite database, or an API Logic Server project</td></tr>
+<tr><td>Start from</td><td>a SQLite database</td><td>an API Logic Server project (a SQLite project stays Lite)</td></tr>
 <tr><td>The app</td><td>runs on your Mac, its rules with it (LogicBank for FutureBasic)</td><td>three tiers: many users, the rules enforced on the server, sign-in and security</td></tr>
 <tr><td>Rules</td><td>LogicBank for FutureBasic in every app; a Rules page to write and check them (in testing)</td><td>the same, and API Logic Server's rules on the server; shared with your Python project (declare_logic.py, planned)</td></tr>
 <tr><td>AI assistant (in testing)</td><td>rules from sentences in your model's names, with your own key</td><td>also through API Logic Server's genai-logic (planned)</td></tr>
@@ -864,6 +883,13 @@ tried on a Mac before release &middot; <span class="status">Planned</span> desig
     pro_rows = ''.join(f'<tr><td>{esc(name)}</td><td><span class="status {"available" if status == "Available" else "testing" if status == "In testing" else ""}">{esc(status)}</span></td></tr>'
                        for group, features in EDITION_FEATURES for name, lite, pro, status in features
                        if lite is False and pro is True)
+    # the release's news, from docs/RELEASE_NOTES.md (author, 2026-12-11: "write the release notes and site page");
+    # Professional is not on sale until the Mac test pass and the licence sales are done, so the page says so
+    pro_version, pro_news = professional_news()
+    pro_news_html = (f'<h2>Professional {esc(pro_version)}</h2>\n<p><span class="tag">Version {esc(pro_version)}</span></p>\n'
+                     '<p>Built and checked; being tried on a Mac before it goes on sale. <em>Verified on a Mac</em>: the author '
+                     'has built and used it; <em>in testing</em>: built, its Mac scenario not reported yet.</p>\n'
+                     f'{bullets(esc(t) for t in pro_news)}') if pro_version else ''
     write(out, 'app-builder/professional.html', page('App Builder for FutureBasic, Professional', f"""<img class="splash" src="LinkedIn-Professional.png" width="1200" height="627"
 alt="App Builder for FutureBasic, Professional Edition: the Imagery and FutureBasic logos beside an invoice page App Builder built">
 <h1>App Builder for FutureBasic, Professional Edition</h1>
@@ -875,7 +901,7 @@ Professional adds pages designed from several entities, and three tiers with API
 <p>Compose each page from your entities. The Invoice page below was designed in App Builder: an order and its lines on one page,
 the lines following the record browser as you move from order to order, the customer and employee chosen by name.</p>
 <p><img class="figure" src="MyNW-Invoice-Page.png" alt="The Invoice page of an app App Builder built: an order's details above its order lines"></p>
-<h2>What Professional adds</h2>
+{pro_news_html}<h2>What Professional adds</h2>
 <table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody>
 {pro_rows}
 </tbody></table>

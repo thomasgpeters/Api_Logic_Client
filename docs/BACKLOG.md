@@ -346,6 +346,11 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
 - [ ] **Doing** - **The menus in the User Guide** (author, 2026-12-11: "a User Documentation that describes all the menus
       and their functions"): USER_GUIDE section 16, every menu, item and key, what it does and when, the right-click
       menus, the toolbar, the keys at a glance. Keep it true when a menu changes.
+- [ ] **Doing** - **Professional 1.0: release notes and the site** (author, 2026-12-11: "yes, write the release notes and
+      site page"): `docs/RELEASE_NOTES.md` "Professional 1.0" (what it adds, each feature *verified on a Mac* or *in
+      testing*, what is not in 1.0); the site's Professional page shows it (`professional_news`), the editions table
+      updated (links between pages and the Map part in testing, the flow diagram planned, One New Project). Still Coming
+      Soon on the site until the Mac test pass (S-29 to S-48) and the licence sales are done; then `APP_BUILDER_RELEASED`.
 - [ ] **Doing** - **include= (Professional only)** (author, 2026-12-11: "optimize the API calls using this in both the
       desktop ... as well as Web apps"; "Lite does not need the join"): a list read brings its parents' names and the
       driver's children in one request (`tools/als_include_reference.py`). Web app written (9a02df6), taken out of Professional 1.0

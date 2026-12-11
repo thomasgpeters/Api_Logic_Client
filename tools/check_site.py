@@ -54,6 +54,11 @@ with tempfile.TemporaryDirectory() as tmp:
     check(f'the Lite page shows the version ({make_site.VERSION}) and what is new in it (docs/RELEASE_NOTES.md)',
           f'Version {make_site.VERSION}</span>' in lite and f'<h2>New in {make_site.VERSION}</h2>' in lite
           and len(make_site.release_news()) > 0 and html.escape(make_site.release_news()[0], quote=False)[:30] in lite)
+    pro_version, pro_news = make_site.professional_news()
+    check(f'the Professional page shows Professional {pro_version} and what it adds (docs/RELEASE_NOTES.md), still not on sale',
+          pro_version == '1.0' and f'<h2>Professional {pro_version}</h2>' in pro and len(pro_news) > 5
+          and all(html.escape(t, quote=False)[:30] in pro for t in pro_news) and 'Professional: Coming Soon' in pro
+          and pro.index(f'<h2>Professional {pro_version}</h2>') < pro.index('<h2>What Professional adds</h2>'))
     check('the App Builder page and the editions page link the Lite page',
           all('href="lite.html"' in read(os.path.join(empty, 'app-builder', f)) for f in ('index.html', 'editions.html')))
     check('the App Builder page and the editions page link the Professional page',

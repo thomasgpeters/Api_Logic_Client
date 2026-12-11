@@ -6,6 +6,25 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The Pages canvas a step darker than its cards (light mode)
+- The author: "in light mode, the canvan should be slightly darker than the cards, and the border on the cards slightly
+  darker than the background canvas. not too dark, please". `Branding.incl`: `StudioCanvasColor` (light: sRGB
+  0.955 / 0.958 / 0.965; dark: the content black, unchanged), `StudioOutlineColor`'s light value an opaque soft grey
+  (0.83 / 0.835 / 0.85, was the system separator). `Page Designer Canvas.incl`: `PagesCanvasBackground` fills the canvas
+  and the scroll view; the cards keep `PagesCanvasPaper` (white). Dark mode as before. Not yet seen on a Mac.
+
+## 2026-12-11 - Professional 1.0: release notes and the site's Professional page
+- The author: "yes, write the release notes and site page". `docs/RELEASE_NOTES.md` opens with "Professional 1.0": what
+  Professional adds over Lite, each feature labelled from `docs/PROFESSIONAL_FEATURES.md` (*verified on a Mac*: the
+  data layer, sign-in, the page designer's Invoice page; everything else *in testing*), what is not in 1.0 (`include=`,
+  the stale-record message, rules exchange, flow diagram, PDF, mobile, roles).
+- `tools/make_site.py`: `professional_news()` reads that section; the Professional page shows "Professional 1.0" above
+  "What Professional adds". The editions table: links between pages and the Map part *In testing*, the page flow
+  diagram *Planned* (was one row "In development"), One New Project added, the ALS sources widened; the App Builder
+  page's "Start from" says a SQLite project stays Lite. Professional stays "Coming Soon" (`APP_BUILDER_RELEASED` False).
+- `docs/PROFESSIONAL_FEATURES.md`: PD-1 links, the Map part and the simplified P1 brought up to date.
+- Checks: `check_site.py` (the Professional page shows the release and every bullet, still not on sale); `run_tests.sh`.
+
 ## 2026-12-11 - One New Project; the edition follows the model's source
 - The author: "is it really necessary have two menu items under create? It seems to me that we should just have a
   single create project ... Pro has the Page Designer, and Lite doesn't. When there is no Professional license, then
