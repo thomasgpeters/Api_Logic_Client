@@ -172,6 +172,15 @@ also sold on its own by the year, with a user guide, for developers' own apps.
 - [ ] **Doing** - **Start.command and Stop.command** in every generated web app, Lite and Professional (author,
       2026-12-11: "add the start and stop scripts so I can just run it"; "lite edition should also get the start cmd,
       and stop cmd"): run here with stand-ins (`check_web_app.py`); to try on a Mac (S-45 steps 2-10, S-46 steps 1, 7).
+- [ ] **Doing** - **The web app's frame** (author, 2026-12-11: "Do not constrain the page with, let it be full width,
+      and make the stile of the navigation be deep blue like the Professional app and let there be a stationary page
+      header and put logout button, user profile (float right) and theme in the header, also put a stationary footer
+      with Imagery copyright. We need a customized logo for the page header (left)"; "also put the customization logo
+      (default to Imagery logo) into the login screen."; "page content should be responsive as well, and resize to the
+      constraints of the container (window)"): full width; a sticky header (logo, title, tag-line; theme, user, Sign
+      Out); the navigation in deep blue; a fixed footer (the project's copyright, Imagery's); the sign-in card's logo;
+      the page follows the window (navigation, Form columns, Lists, phone). Checked here (`check_web_app.py`, the CSS in
+      headless Chromium at 1400, 820 and 390 px: no sideways scroll); to try on the Mac (W-03, W-08; S-46 step 9).
 - [ ] **Doing** - **Start runs the newest build** (author, 2026-12-11: "the generated Professional (Web app) still
       doesn't have the link to the Product page in the Order Detail list" - the Product page opened from Invoice): the
       generator and the runtime make the link (reference and FB read through); found that Start.command said "already

@@ -385,6 +385,31 @@ check('Lite: opens the database, declares the Studio\'s rules and yours, activat
       and 'WebDataServerUse' not in lite_pages)
 check('...the title quoted', 'end fn = @"Northwind \\"Traders\\""' in lite_pages)
 check('Professional: the server it was generated for, signing in', 'fn WebDataServerUse( @"http://localhost:5656", YES )' in pro_pages and 'DataOpen' not in pro_pages)
+# the app's frame (author, 2026-12-11: full width, deep-blue navigation, a header that stays at the top with the logo,
+# the theme, the user and Sign Out; a footer that stays at the bottom with Imagery's copyright; the sign-in's logo;
+# "page content should be responsive as well, and resize to the constraints of the container (window)")
+prof_rt = read(os.path.join(ROOT, 'src', 'Runtime', 'Web Data Professional.incl'))
+lite_rt = read(os.path.join(ROOT, 'src', 'Runtime', 'Web Data Lite.incl'))
+app_gen = read(os.path.join(ROOT, 'src', 'AppBuilder', 'App Generator.incl'))
+build = fb_fn_void(pages_rt, 'WebAppBuild')
+check('the frame: the header first (logo, name, tag-line; theme and user on the right), the footer last',
+      build.index('fn WebAppBuildHeader( session, appTitle )') < build.index('fn WebDataBuildSignIn') and build.rstrip().split('\n')[-2:][0].strip() == 'fn WebAppBuildFooter( session )'
+      and all(x in fb_fn_void(pages_rt, 'WebAppBuildHeader') for x in ('@"appheader"', '@"HeaderLogo", @"png"', '@"HeaderLogoDark", @"png"', '@"theme"', 'fn WebDataBuildUser( session, @"headerEnd" )'))
+      and '@"theme"' not in build, build[-300:])
+check('the footer: your copyright and Imagery\'s, from Web Pages.json "brand" (WebGenBrand as web_app_reference.brand)',
+      all(x in fb_fn_void(pages_rt, 'WebAppBuildFooter') for x in ('WebAppBrand( @"copyright" )', 'WebAppBrand( @"imagery" )'))
+      and all(f'@"{k}"' in gen[gen.index('local fn WebGenBrand('):] for k in war.brand())
+      and 'Imagery Business Systems, LLC.' in gen and '"brand" : fn WebGenBrand( projectDict )' in gen)
+check('the user in the header: Professional\'s name, initial and Sign Out (signed out: the Sign In card); Lite has none',
+      all(x in prof_rt for x in ('void local fn WebDataBuildUser(', '@fn WebDataSignOutClicked', 'void local fn WebDataShowUser(', '@"userName"'))
+      and 'void local fn WebDataBuildUser(' in lite_rt)
+check('the logos: HeaderLogo (and SignInLogo, Professional) written by AppWriteLogoPair - Project Settings\' logo, else Imagery\'s - and listed as resources',
+      'local fn AppWriteLogoPair(' in app_gen and all(x in gen for x in ('@"HeaderLogo.png", @"HeaderLogoDark.png"', '@"SignInLogo.png", @"SignInLogoDark.png"', 'resources \\"HeaderLogo.png\\"', 'resources \\"SignInLogo.png\\"'))
+      and 'fn WebResourceImage( @"SignInLogo", @"png" )' in prof_rt)
+check('responsive: the frame\'s CSS - full width, deep-blue navigation, sticky header, fixed footer, the logo for dark, one column on a phone',
+      all(x in css_rt for x in ('.fb-page.container:has(> .fb-appheader) { max-width: none;', '--fb-nav-bg: #112854', '.fb-appheader { position: sticky; top: 0;',
+                                '.fb-appfooter { position: fixed;', ':root[data-fb-theme="dark"] .fb-logodark { display: block; }',
+                                '.fb-appheader ~ .fb-shell { grid-template-columns: minmax(0, 1fr); }', 'grid-template-columns: clamp(160px, 18vw, 240px) minmax(0, 1fr)')))
 check('both: the page is Web Pages.json\'s', 'fn WebAppBuild( session, fn AppTitle )' in lite_pages and 'fn WebAppBuild( session, fn AppTitle )' in pro_pages)
 # where to customize (author, 2026-12-11: "make sure the designer knows where to customize the app with COMMENTS in the
 # CODE"): Pages.incl is regenerated and holds nothing of the developer's; EventHandlers.incl is theirs, written once
@@ -438,6 +463,11 @@ for edition in ('lite', 'professional'):
     source = lite_pages if edition == 'lite' else pro_pages
     open(os.path.join(E, 'Pages.incl'), 'w', newline='').write(source.replace('\n', '\r'))
     json.dump(war.web_pages(model, designed if edition == 'professional' else None, edition, 'Northwind'), open(os.path.join(E, 'Web Pages.json'), 'w'), indent=2)
+    # the logos Generate Web App writes (AppWriteLogoPair): Imagery's when the project has none
+    logos = ['HeaderLogo', 'SignInLogo'] if edition == 'professional' else ['HeaderLogo']
+    for name in logos:
+        shutil.copy(os.path.join(ROOT, 'src', 'Templates', 'App', 'SignInLogo.png'), os.path.join(E, name + '.png'))
+        shutil.copy(os.path.join(ROOT, 'src', 'Templates', 'App', 'SignInLogoDark.png'), os.path.join(E, name + 'Dark.png'))
     listed = re.findall(r'^(?:include|resources) "([^"]+)"', project, re.M)
     missing = [f for f in listed if not os.path.exists(os.path.join(E, f))]
     check(f'{edition}: every file data.fbproj lists is in the project', not missing, missing)

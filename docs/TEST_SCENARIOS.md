@@ -401,6 +401,7 @@ Before: A Professional project with S-43 / S-44's page (Orders, Customers, Order
 6. A second browser changes the same order first; Save in the first. -> The server's message ("row altered by another user"); nothing overwritten.
 7. Double-click Stop.command. -> The app quits and the API Logic Server Start started stops. (A server you started yourself is left running.)
 8. With the Professional licence, switch the project to Lite and Generate Lite Web App, then Generate App. -> WebApp Lite/ and FBapp Lite/ are written; WebApp Professional/ and FBapp Professional/ are untouched.
+9. The frame. -> The page fills the window; a header that stays at the top (the project's logo, else Imagery's; title, tag-line; on the right the Theme, your initial and name, Sign Out); the pages down the left in deep blue; a footer that stays at the bottom with the project's copyright and Imagery's. The Sign In card shows the sign-in logo. Sign Out -> the Sign In card. Narrow the window to a phone's width -> the Form's columns drop to one, the page buttons move above the page, nothing scrolls sideways.
 
 ### S-47 The web app: Lists a page at a time; edited grids and the page's one Save
 Purpose: Paging and editable grids on the web, as on the desktop (author, 2026-12-08: "go ahead with the web app paging and editable grids"; "for Lite, all transactions go through FB and fire rules. For Professional all transactions go through ALS and fire rules").

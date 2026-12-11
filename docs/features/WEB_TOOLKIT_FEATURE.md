@@ -60,7 +60,7 @@ Browser ──HTTP────────────────────�
 | `Web Session.incl` | sessions: id, token, widgets, updates, the app's data (`WebSessionData`); `@fn` callers | Server |
 | `Web Widgets.incl` | the widgets, their properties, reading values, removing, focus, navigation, theme; `WebOn`, `WebFire` | Session |
 | `Web Render.incl` | HTML for every widget (escaped), the page, the updates of an answer | Widgets |
-| `Web Events.incl` | requests in, answers out (CGI), the lifecycle, `WebStart`, `WebUseStylesheet`, `WebOnSessionEnd` | Render |
+| `Web Events.incl` | requests in, answers out (CGI), the lifecycle, `WebStart`, `WebUseStylesheet`, `WebOnSessionEnd`; `WebResourceImage( name, ext )`: an image in the app's bundle as a `data:` URI for `WebImage` (the answers are text; 2026-12-11) | Render |
 | `Web Layout.incl` | pages laid out in XIB files: `WebLoadLayout` (Objective-C reads the XIB; FB makes the widgets) | Widgets |
 | `Web Binding.incl` | **optional**: forms and tables bound to Model.json entities through LogicBank for FutureBasic | Events + LogicBank's Data / Logic |
 | `Resources/web.js` | the browser's half: AJAX events, updates, the lifecycle, unsaved-changes guard | - |

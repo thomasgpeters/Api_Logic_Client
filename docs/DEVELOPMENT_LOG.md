@@ -6,6 +6,30 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The web app's frame: full width, header, deep-blue navigation, footer, logos, responsive
+- The author: "Do not constrain the page with, let it be full width, and make the stile of the navigation be deep blue
+  like the Professional app and let there be a stationary page header and put logout button, user profile (float
+  right) and theme in the header, also put a stationary footer with Imagery copyright. We need a customized logo for the
+  page header (left)"; "also put the customization logo (default to Imagery logo) into the login screen."; "page content
+  should be responsive as well, and resize to the constraints of the container (window)".
+- `Web App Pages.incl`: `WebAppBuildHeader` (logo light and dark, title, tag-line; the theme moved here; the user),
+  `WebAppBuildFooter` (the project's copyright, Imagery's), `WebAppBrand` (Web Pages.json `"brand"`).
+- `Web Data Professional.incl`: `WebDataBuildUser` (initial, name, Sign Out), `WebDataShowUser`,
+  `WebDataSignOutClicked`; the user name kept in the session on sign-in; the Sign In card's logo. Lite: an empty
+  `WebDataBuildUser`.
+- The toolkit's `WebResourceImage` (every copy): a bundle image as a `data:` URI - the app answers with text only and the
+  page's CSP allows `data:` images.
+- `web.css` (every copy): `--fb-nav-*` tokens (the desktop's `#112854`, `#071024` dark; a purple for Colourful, grey for
+  Base), the frame's rules scoped to a page with `.fb-appheader` (the toolkit's own example keeps its look), the logo
+  for dark, and the page following the window (navigation width, Form columns at 1280 / 960 px, one column on a phone).
+- Generator: `AppWriteLogoPair` (App Generator.incl; `AppWriteSignInLogo` now calls it) writes `HeaderLogo.png` /
+  `HeaderLogoDark.png` (and Professional's `SignInLogo.png` / `SignInLogoDark.png`: the sign-in logo, else the logo,
+  else Imagery's), listed as resources; `WebGenBrand` writes `"brand"` (reference `web_app_reference.brand`).
+- Learned: a rule scoped with `.fb-appheader ~ .fb-shell` outranks the phone's one-column `.fb-shell` rule - the phone
+  media query needs its own scoped rule (caught in the 390 px screenshot).
+- Checks: `check_web_app.py` (the header and footer, the brand, the user, the logos and resources, the CSS); the
+  generated projects lint with the logo files beside them.
+
 ## 2026-12-11 - A person's title beside their name (desktop and web)
 - The author: "Employee should have title or role that says who that person is."; "go ahead with the title beside the name".
 - A lookup's name now carries a person's role: "Fuller - Vice President, Sales". A person: the parent row has a first or
