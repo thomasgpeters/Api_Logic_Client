@@ -6,6 +6,7 @@ Imagery License Server do. Design: docs/design/Licensing Design.md.
     python3 tools/licence_reference.py --issue lite jane@example.com "Jane Outerbridge" [--expires 2027-11-30]
     python3 tools/licence_reference.py --issue professional ...    a licence signed with the TEST key (for a Mac test)
     python3 tools/licence_reference.py --public-key              the TEST public key as App Builder embeds it
+    python3 tools/licence_reference.py --verify LICENCE [--today yyyy-mm-dd]   check a licence as App Builder does (TEST key)
     python3 tools/licence_reference.py --new-key PATH            make the PRODUCTION key pair (on the Mac, outside the
                                                                  repository): the private key into PATH, the public key printed
     python3 tools/licence_reference.py --set-public-key BASE64   put that public key in Licence.incl (in place of the TEST key)
@@ -262,6 +263,13 @@ def main(argv):
         lic = ('L-' + date.today().strftime('%Y%m%d') + '-' + edition.upper()) if '--key' in argv else 'L-TEST-' + edition.upper()
         print(issue(private, lic, edition, account, name, date.today().isoformat(), expires))
         return 0
+    if '--verify' in argv:
+        # a licence issued elsewhere (the Imagery License Server's LicenceSigner) checked as App Builder checks it
+        text = argv[argv.index('--verify') + 1]
+        today = argv[argv.index('--today') + 1] if '--today' in argv else date.today().isoformat()
+        payload, reason = verify(text, public, today)
+        print(json.dumps(payload, separators=(',', ':')) if payload is not None else reason)
+        return 0 if payload is not None else 1
     if '--mac-test-check' in argv:
         current = open(MAC_TEST, newline='').read()
         program = mac_test_source(private, public)

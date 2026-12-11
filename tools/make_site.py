@@ -45,6 +45,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
 BROCHURE = os.path.join(ROOT, 'docs', 'brochure', 'App Builder Professional - One Design, Three Apps.pdf')
 BROCHURE_NAME = 'App-Builder-Professional-One-Design-Three-Apps.pdf'
+# the brochure's screenshots on the Professional page, in the order the story goes
+PRO_GALLERY = (
+    ('page-designer.png', 'The Page Designer: the Invoice page (an order and its lines) and the Product page it opens'),
+    ('pro-desktop-invoice.png', 'The Mac app: the Invoice page App Builder generated from that design'),
+    ('generate-web.png', 'Generate Web App: the same design, generated for the web'),
+    ('pro-web-invoice.png', 'The web app: the same Invoice page in a browser, signed in through API Logic Server'),
+    ('lite-desktop-northwind.png', 'Lite: a Mac app from a SQLite database, free'),
+)
 SITE_URL = 'https://thomasgpeters.github.io/imagery-fb-site/'   # fb.imagery-business-systems.com once its name points there
 # App Builder is not released until it can be paid for (author, 2026-11-28): its pages say so and offer no registration.
 APP_BUILDER_RELEASED = False
@@ -273,6 +281,10 @@ pre { background:var(--code); border:1px solid var(--line); border-radius:10px; 
 code { font-family: ui-monospace, Menlo, monospace; font-size:0.92em; } p code, li code, td code { background:var(--code); padding:1px 4px; border-radius:4px; }
 table { border-collapse:collapse; margin:16px 0; width:100%; font-size:15px; display:block; overflow-x:auto; } th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; } th { background:var(--card); }
 img.figure { max-width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; }
+.gallery { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px; margin:12px 0 18px; }
+.gallery figure { margin:0; }
+.gallery figcaption { font-size:.9em; color:var(--soft); margin-top:6px; }
+p.note { border-left:4px solid var(--accent); padding:8px 12px; background:var(--card); border-radius:6px; }
 img.splash { width:100%; height:auto; border-radius:14px; margin:4px 0 20px; display:block; }
 .editions td:nth-child(2), .editions td:nth-child(3), .editions th:nth-child(2), .editions th:nth-child(3) { text-align:center; width:110px; }
 .editions td.group { background:var(--card); font-weight:700; } .yes { color:var(--accent); font-weight:700; } .no { color:var(--soft); }
@@ -811,7 +823,7 @@ def build(out):
     else:
         # not shipping: the same buttons, disabled, saying so (author, 2026-11-28)
         get_it = (f'<p>{lite_button}'
-                  '<span class="button disabled" aria-disabled="true">Professional: Coming Soon</span>')
+                  '<span class="button disabled" aria-disabled="true">Professional licence: available soon</span>')
     write(out, 'app-builder/index.html', page('App Builder for FutureBasic', f"""<h1>App Builder for FutureBasic</h1>
 <p class="lead">A Mac app that builds a complete FutureBasic application from your database: the windows and forms, the lists,
 the data binding and the business rules, ready for you to open in the FutureBasic editor and build.</p>
@@ -893,6 +905,12 @@ tried on a Mac before release &middot; <span class="status">Planned</span> desig
     # LinkedIn post introduced it with) and what Professional adds, from EDITION_FEATURES (author, 2026-12-07)
     for picture in ('LinkedIn Professional.png', 'MyNW Invoice Page.png'):
         shutil.copy(os.path.join(ROOT, 'docs', 'posts', picture), os.path.join(out, 'app-builder', picture.replace(' ', '-')))
+    # the brochure's screenshots (docs/brochure/images), shown on the page (author, 2026-12-11: "add the new images to the
+    # Professional edition webpage, and allow people to grab the PDF")
+    for picture, _ in PRO_GALLERY:
+        shutil.copy(os.path.join(ROOT, 'docs', 'brochure', 'images', picture), os.path.join(out, 'app-builder', picture))
+    gallery = ''.join(f'<figure><img class="figure" src="{picture}" alt="{esc(caption)}" loading="lazy"><figcaption>{esc(caption)}</figcaption></figure>\n'
+                      for picture, caption in PRO_GALLERY)
     pro_rows = ''.join(f'<tr><td>{esc(name)}</td><td><span class="status {"available" if status == "Available" else "testing" if status == "In testing" else ""}">{esc(status)}</span></td></tr>'
                        for group, features in EDITION_FEATURES for name, lite, pro, status in features
                        if lite is False and pro is True)
@@ -909,7 +927,9 @@ alt="App Builder for FutureBasic, Professional Edition: the Imagery and FutureBa
 <p class="lead">Rapid application development for the Mac, on Apple's Cocoa library, without having to learn Objective-C. App Builder
 builds complete, business-friendly Mac apps modeled straight from your database, in plain FutureBasic you can read, change and keep.
 Professional adds pages designed from several entities, and three tiers with API Logic Server.</p>
-{get_it}<a class="button secondary" href="editions.html">Compare the editions</a></p>
+{get_it}<a class="button" href="../downloads/{BROCHURE_NAME}">Download the PDF: One Design, Three Apps</a><a class="button secondary" href="editions.html">Compare the editions</a></p>
+<p class="note">Licences for Professional will be available soon. Lite is free to download now, and everything you build in it
+carries over.</p>
 <h2>Pages designed from your model</h2>
 <p>Compose each page from your entities. The Invoice page below was designed in App Builder: an order and its lines on one page,
 the lines following the record browser as you move from order to order, the customer and employee chosen by name.</p>
@@ -917,6 +937,8 @@ the lines following the record browser as you move from order to order, the cust
 <h2>One design, three apps</h2>
 <p>The pages you design become the Mac app and the web app, and Lite builds both from a SQLite database: the same model, fields,
 rules and branding. Two pages on the Professional web app, for reading or passing on:</p>
+<div class="gallery">
+{gallery}</div>
 <p><a class="button" href="../downloads/{BROCHURE_NAME}">Download: One Design, Three Apps (PDF, 2 pages)</a></p>
 {pro_news_html}<h2>What Professional adds</h2>
 <table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody>

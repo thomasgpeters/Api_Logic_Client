@@ -6,6 +6,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The Professional page: the brochure's screenshots, the PDF up top, licences soon
+
+- The author: "add the new images to the Professional edition webpage, and allow people to grab the PDF. License for
+  Professional available soon." `tools/make_site.py` shows the five screenshots from `docs/brochure/images` (`PRO_GALLERY`:
+  the Page Designer, the Mac app, Generate Web App, the web app, Lite) under One design, three apps; the PDF's button is
+  beside the edition buttons at the top as well as under the pictures; a note says Professional licences will be available
+  soon, and the disabled button reads "Professional licence: available soon" on every App Builder page.
+  `tools/check_site.py` checks the pictures, the PDF before the first heading and the note.
+
 ## 2026-12-11 - The site's home page: App Builder first, the two-page PDF beside the test guide
 
 - The author: "we need to move App Builder up in the front page above the Free modules". The home page now shows

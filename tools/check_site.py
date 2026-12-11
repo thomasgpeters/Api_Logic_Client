@@ -52,6 +52,10 @@ with tempfile.TemporaryDirectory() as tmp:
           and all(os.path.isfile(os.path.join(empty, 'app-builder', f)) for f in ('LinkedIn-Professional.png', 'MyNW-Invoice-Page.png')))
     check('the Professional page offers the two-page PDF (One Design, Three Apps), copied to the downloads',
           f'href="../downloads/{make_site.BROCHURE_NAME}"' in pro and os.path.isfile(os.path.join(empty, 'downloads', make_site.BROCHURE_NAME)))
+    check('the Professional page shows the brochure\'s screenshots, the PDF near the top and that licences come soon',
+          all(f'src="{f}"' in pro and os.path.isfile(os.path.join(empty, 'app-builder', f)) for f, _ in make_site.PRO_GALLERY)
+          and pro.index(f'href="../downloads/{make_site.BROCHURE_NAME}"') < pro.index('<h2>')
+          and 'Licences for Professional will be available soon' in pro)
     lite = read(os.path.join(empty, 'app-builder', 'lite.html'))
     check('the Lite page shows its splash first, links Northwind and Professional',
           lite.index('class="splash" src="LinkedIn-Lite.png"') < lite.index('<h1>') and 'examples/northwind/index.html' in lite
@@ -63,7 +67,7 @@ with tempfile.TemporaryDirectory() as tmp:
     pro_version, pro_news = make_site.professional_news()
     check(f'the Professional page shows Professional {pro_version} and what it adds (docs/RELEASE_NOTES.md), still not on sale',
           pro_version == '1.0' and f'<h2>Professional {pro_version}</h2>' in pro and len(pro_news) > 5
-          and all(html.escape(t, quote=False)[:30] in pro for t in pro_news) and 'Professional: Coming Soon' in pro
+          and all(html.escape(t, quote=False)[:30] in pro for t in pro_news) and 'Professional licence: available soon' in pro
           and pro.index(f'<h2>Professional {pro_version}</h2>') < pro.index('<h2>What Professional adds</h2>'))
     check('the App Builder page and the editions page link the Lite page',
           all('href="lite.html"' in read(os.path.join(empty, 'app-builder', f)) for f in ('index.html', 'editions.html')))
@@ -110,7 +114,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check('with a Lite DMG: the Lite button downloads it, on every App Builder page',
           all(lite_on in html_ and 'Lite: Coming Soon' not in html_ for html_ in pages.values())
           and (not lite_planted or os.path.getsize(os.path.join(clone, 'downloads', lite_dmg)) == 2048))
-    check('with a Lite DMG: Professional is still Coming Soon', all('Professional: Coming Soon' in h for h in pages.values()))
+    check('with a Lite DMG: the Professional licence is still to come', all('Professional licence: available soon' in h for h in pages.values()))
     check('a TEST DMG is never published', not any('TEST' in f for f in os.listdir(os.path.join(clone, 'downloads'))))
     check('with a Lite DMG: the home page card downloads it', f'href="downloads/{lite_dmg}"' in home)
     if not os.path.isdir(os.path.join(make_site.ROOT, 'dist')):
