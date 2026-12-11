@@ -46,11 +46,14 @@ Purpose: The pages, the theme and the search work as the guide says.
 Before: W-02, the app open in the browser.
 Screen: images/web/07-lite-page.png | The Lite web app: page buttons, search, List, Form
 Screen: images/web/08-themes.png | The Dark theme
-1. Look at the page. -> The app's title; down the left a button per table and the theme menu under them; beside them the first table's page: a search field, the List, the Form.
+1. Look at the page. -> The whole width of the window. A header at the top: the logo (Imagery's, or the project's), the app's title and tag-line on the left, the Theme on the right. Down the left, in deep blue, a button per table; beside them the first table's page: a search field, the List, the Form. A footer at the bottom: the project's copyright on the left, "© <year> Imagery Business Systems, LLC." on the right.
 2. Click another table's button. -> Its page: its List and Form.
 3. Choose each theme: Light, Dark, Colourful, Base, As the system. -> The page follows each at once; the text stays readable.
 4. Type part of a name in the search field and press Return. -> Only the rows that match; the first is chosen and fills the Form.
 5. Look at a List with a foreign key (Orders: its customer). -> The customer's name, not a number.
+6. Scroll down a long List. -> The header stays at the top and the footer at the bottom.
+7. Make the window narrower, then as narrow as a phone. -> The page follows: the navigation narrows, the Form's columns drop to two then one, a wide List scrolls inside its card, never the page sideways; as a phone, the page buttons move above the page.
+8. Choose Dark. -> The navigation and footer a darker blue; the logo white.
 
 ### W-04 Lists a page at a time
 Purpose: Long Lists page; Max rows sets how many rows a page holds.
@@ -95,10 +98,11 @@ Screen: images/web/03-webapp-folder.png | The project folder: WebApp Lite and We
 Purpose: Each visitor signs in with the API Logic Server's users (when its security is on; otherwise skip to W-09).
 Before: W-07, security on.
 Screen: images/web/12-sign-in.png | The Sign In card
-1. Look at the page. -> The Sign In card, nothing else.
+1. Look at the page. -> The header (logo, title, Theme) and footer, and the Sign In card with the logo at its top (the sign-in logo of Project Settings, else the app's logo, else Imagery's); no pages.
 2. Sign in with a wrong password. -> "The user name or password is not right."
-3. Sign in with the right one. -> The pages.
-4. Open the site in a private window. -> The Sign In card again: each visitor signs in for themselves.
+3. Sign in with the right one. -> The pages; in the header on the right, your initial in a circle, your user name and Sign Out.
+4. Click Sign Out. -> "Signed out." and the Sign In card; the name and Sign Out leave the header.
+5. Sign in again, then open the site in a private window. -> The Sign In card again: each visitor signs in for themselves.
 
 ### W-09 A designed page
 Purpose: The page you designed, its parts following each other.
@@ -108,6 +112,7 @@ Screen: images/web/13-pro-page.png | Order Entry: the order, its customer, its l
 2. Look at the order's card. -> The record navigator: First, Previous, "1 of N", Next, Last.
 3. Click Next. -> The next order; its customer and lines change with it.
 4. Click a line. -> Its product shows in the part that follows the lines.
+5. Look at the order's Employee. -> The person with their title beside the name: "Fuller - Vice President, Sales" (the select's items too); a customer or product shows its name alone.
 
 ### W-10 Edit the lines and save the page
 Purpose: An editable grid; the page's one Save in one transaction, through the server's rules.

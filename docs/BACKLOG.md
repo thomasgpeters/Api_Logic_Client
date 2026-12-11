@@ -172,6 +172,15 @@ also sold on its own by the year, with a user guide, for developers' own apps.
 - [ ] **Doing** - **Start.command and Stop.command** in every generated web app, Lite and Professional (author,
       2026-12-11: "add the start and stop scripts so I can just run it"; "lite edition should also get the start cmd,
       and stop cmd"): run here with stand-ins (`check_web_app.py`); to try on a Mac (S-45 steps 2-10, S-46 steps 1, 7).
+- [ ] **Doing** - **The web app's frame** (author, 2026-12-11: "Do not constrain the page with, let it be full width,
+      and make the stile of the navigation be deep blue like the Professional app and let there be a stationary page
+      header and put logout button, user profile (float right) and theme in the header, also put a stationary footer
+      with Imagery copyright. We need a customized logo for the page header (left)"; "also put the customization logo
+      (default to Imagery logo) into the login screen."; "page content should be responsive as well, and resize to the
+      constraints of the container (window)"): full width; a sticky header (logo, title, tag-line; theme, user, Sign
+      Out); the navigation in deep blue; a fixed footer (the project's copyright, Imagery's); the sign-in card's logo;
+      the page follows the window (navigation, Form columns, Lists, phone). Checked here (`check_web_app.py`, the CSS in
+      headless Chromium at 1400, 820 and 390 px: no sideways scroll); to try on the Mac (W-03, W-08; S-46 step 9).
 - [ ] **Doing** - **Start runs the newest build** (author, 2026-12-11: "the generated Professional (Web app) still
       doesn't have the link to the Product page in the Order Detail list" - the Product page opened from Invoice): the
       generator and the runtime make the link (reference and FB read through); found that Start.command said "already
@@ -394,11 +403,13 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       Model Tags and the main program now point to the files that are yours. Web: `EventHandlers.incl` (yours, new:
       AppOwnStarting, AppPageBuilt, menus, windows, SessionEnded) - `Pages.incl`, regenerated, held them before, so a
       change there was lost; `Web App.glbl` marked; `README.md` written. Checked by check_web_app / check_app_pages.
-- [ ] **Next** - **A person's title or role beside their name** (author, 2026-12-11: "Employee should have title or role that
-      says who that person is."): a lookup's name (the Employee dropdown, the grid's name, the link) shows a role column
-      when the parent has one (Title, Role, JobTitle, Position): "Fuller - Vice President, Sales"; typing the name alone
-      still finds the record. Both apps (List Lookups.incl, Web App Pages.incl), the reference first. The Employee page's
-      Form already shows Title.
+- [ ] **Doing** - **A person's title or role beside their name** (author, 2026-12-11: "Employee should have title or role
+      that says who that person is."; "go ahead with the title beside the name"): a lookup's name shows the person's
+      role when the parent is a person (a first or last name) with Title, JobTitle, Role or Position: "Fuller - Vice
+      President, Sales" - in a List's cell, a Dropdown, the auto-complete, the info popover's title, the web app's select
+      and table. Typed back as shown, or the name alone (or part of it, or of the title), finds the record. One function,
+      `Display Formats.incl` `DisplayLookupName`, reference `pages_reference.py lookup_name`; checked here; to see on the
+      Mac (S-39 step 7, W-09 step 4).
 - [x] **Done** - **A simplified architecture diagram of the Professional web app** (author, 2026-12-11: "need an
       architecture (simplified) diagram for Web App (professional)"): `docs/design/Web App Professional.svg` / `.png`,
       drawn by `tools/make_web_app_svg.py`; linked from WEB_APP_GUIDE section 1.

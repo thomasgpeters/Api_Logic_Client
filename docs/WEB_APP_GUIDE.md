@@ -130,11 +130,17 @@ Everything else - `Pages.incl`, `Web Pages.json`, the runtime - is written again
 
 ![The Lite web app: the title, page buttons, theme, search, List and Form](images/web/07-lite-page.png)
 
-- **At the top:** the app's title.
-- **Down the left:** a button for each page (Lite: each table; Professional: the pages you start from - a page that
-  another page opens, such as Product from an order's line, has no button of its own: you reach it through its link).
-  The page shown is marked. On a phone the buttons wrap above the page.
-- **Theme**, under the page buttons: *As the system*, *Light*, *Dark*, *Colourful*, *Base*. The page follows at once.
+The app fills the whole window and follows it as it changes size: the navigation narrows, a Form's three columns
+become two and then one, a wide List scrolls inside its card, and on a phone the page buttons move above the page.
+
+- **The header, at the top** (it stays there while the page scrolls): on the left the logo (the one chosen in App
+  Builder's Project Settings, else Imagery's; a white one in the dark theme), the app's title and its tag-line; on the
+  right the **Theme** (*As the system*, *Light*, *Dark*, *Colourful*, *Base* - the page follows at once) and,
+  Professional with sign-in, the user signed in (their initial in a circle and their name) and **Sign Out**.
+- **Down the left, in deep blue** (as the desktop app's): a button for each page (Lite: each table; Professional: the
+  pages you start from - a page that another page opens, such as Product from an order's line, has no button of its
+  own: you reach it through its link). The page shown is marked.
+- **The footer, at the bottom** (always in view): your copyright (Project Settings) on the left, Imagery's on the right.
 
 ![The same page in the Dark theme](images/web/08-themes.png)
 

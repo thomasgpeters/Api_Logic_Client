@@ -136,9 +136,18 @@ def web_page(page):
     return out
 
 
-def web_pages(model, designed, edition, title):
+def brand(tagline='', copyright='', year=None):
+    """the header's and footer's words (Web Generator.incl WebGenBrand): Project Settings' tag-line and copyright,
+    and Imagery's line in the footer"""
+    import datetime
+    year = year or datetime.date.today().year
+    return {'tagline': tagline or '', 'copyright': copyright or '', 'imagery': f'\u00a9 {year} Imagery Business Systems, LLC.'}
+
+
+def web_pages(model, designed, edition, title, branding=None):
     """Lite: one page per table. Professional: the designed pages when they pass the designer's check (all of them:
-    the Studio checks Pages.json as a whole, Project Actions.incl ProjectPagesIntoDictionary), else Lite's"""
+    the Studio checks Pages.json as a whole, Project Actions.incl ProjectPagesIntoDictionary), else Lite's. "brand":
+    the header's and footer's words (brand())"""
     pages = []
     if edition == 'professional' and designed and pr.check_pages(model, designed) == []:
         made = [(i, page) for i, page in enumerate(designed.get('pages', [])) if page.get('parts')]
@@ -154,7 +163,7 @@ def web_pages(model, designed, edition, title):
         pages = [web_page(p) for p in pr.default_pages(model)['pages']]
         for p in pages:
             p['inNav'], p['links'] = True, []
-    return {'title': title, 'edition': edition, 'pages': pages}
+    return {'title': title, 'edition': edition, 'pages': pages, 'brand': branding or brand()}
 
 
 def navigation(spec):

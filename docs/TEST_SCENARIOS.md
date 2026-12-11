@@ -335,6 +335,7 @@ Before: S-34's Order Entry page; Order Details editable.
 4. Type "zzz". -> "No Products matches "zzz"."; nothing changes.
 5. Type a product's number (e.g. 72). -> The cell shows Mozzarella di Giovanni.
 6. Double-click a line (with nothing pending). -> The Row Editor's Product field shows the name; type "chai", Save -> the line's product is Chai.
+7. On a page with Orders, look at an order's Employee (the Form's Dropdown or auto-complete, and an Orders List's Employee column). -> The person with their title: "Fuller - Vice President, Sales". Type "fuller" (or "Vice President") in an Employee cell of an edited grid. -> Fuller is chosen. A product's or customer's name shows no title.
 
 ### S-40 A List a page at a time, with Max rows
 Purpose: Lists page their rows; Max rows sets how many (author, 2026-12-08).
@@ -400,6 +401,7 @@ Before: A Professional project with S-43 / S-44's page (Orders, Customers, Order
 6. A second browser changes the same order first; Save in the first. -> The server's message ("row altered by another user"); nothing overwritten.
 7. Double-click Stop.command. -> The app quits and the API Logic Server Start started stops. (A server you started yourself is left running.)
 8. With the Professional licence, switch the project to Lite and Generate Lite Web App, then Generate App. -> WebApp Lite/ and FBapp Lite/ are written; WebApp Professional/ and FBapp Professional/ are untouched.
+9. The frame. -> The page fills the window; a header that stays at the top (the project's logo, else Imagery's; title, tag-line; on the right the Theme, your initial and name, Sign Out); the pages down the left in deep blue; a footer that stays at the bottom with the project's copyright and Imagery's. The Sign In card shows the sign-in logo. Sign Out -> the Sign In card. Narrow the window to a phone's width -> the Form's columns drop to one, the page buttons move above the page, nothing scrolls sideways.
 
 ### S-47 The web app: Lists a page at a time; edited grids and the page's one Save
 Purpose: Paging and editable grids on the web, as on the desktop (author, 2026-12-08: "go ahead with the web app paging and editable grids"; "for Lite, all transactions go through FB and fire rules. For Professional all transactions go through ALS and fire rules").

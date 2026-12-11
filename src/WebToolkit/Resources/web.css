@@ -24,6 +24,9 @@
   --fb-radius: 10px;  --fb-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 4px 14px rgba(0, 0, 0, .05);
   --fb-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --fb-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* the app's frame: the navigation's deep blue (the desktop app's), the fixed header's and footer's heights */
+  --fb-nav-bg: #112854;  --fb-nav-text: #ffffff;  --fb-nav-chosen: rgba(255, 255, 255, .16);  --fb-nav-hover: rgba(255, 255, 255, .08);
+  --fb-bar-height: 60px;  --fb-footer-height: 36px;
   color-scheme: light;
 }
 
@@ -36,9 +39,11 @@
     --fb-success-soft: #173322;  --fb-warning-soft: #3a2c12;  --fb-danger-soft: #3d1a1a;  --fb-info-soft: #172a45;
     --fb-row-hover: rgba(76, 155, 255, .08);  --fb-row-active: rgba(76, 155, 255, .2);  --fb-focus: rgba(76, 155, 255, .45);
     --fb-shadow: none;  color-scheme: dark;
+    --fb-nav-bg: #071024;
   }
 }
 :root[data-fb-theme="dark"] {
+  --fb-nav-bg: #071024;
   --fb-bg: #161618;  --fb-surface: #1f1f22;  --fb-text: #f2f2f4;  --fb-muted: #a1a1a6;  --fb-border: #3a3a3f;
   --fb-primary: #4c9bff;  --fb-on-primary: #0b1320;  --fb-secondary: #2c2c30;  --fb-on-secondary: #f2f2f4;
   --fb-success: #5cc77a;  --fb-warning: #f0b45a;  --fb-danger: #ff6b6b;  --fb-info: #4c9bff;
@@ -52,7 +57,7 @@
   --fb-success: #0f9d76;  --fb-warning: #d9730d;  --fb-danger: #e0245e;  --fb-info: #1d8fe1;
   --fb-success-soft: #dcf7ee;  --fb-warning-soft: #ffeedb;  --fb-danger-soft: #ffe0ea;  --fb-info-soft: #def0fd;
   --fb-row-hover: rgba(123, 47, 247, .06);  --fb-row-active: rgba(123, 47, 247, .14);  --fb-focus: rgba(123, 47, 247, .35);
-  --fb-radius: 14px;
+  --fb-radius: 14px;  --fb-nav-bg: #3d1680;
 }
 :root[data-fb-theme="base"] {
   --fb-bg: #ffffff;  --fb-surface: #ffffff;  --fb-text: #000000;  --fb-muted: #555555;  --fb-border: #999999;
@@ -60,7 +65,7 @@
   --fb-success: #2e7d32;  --fb-warning: #8a5a00;  --fb-danger: #b00020;  --fb-info: #333333;
   --fb-success-soft: #eeeeee;  --fb-warning-soft: #eeeeee;  --fb-danger-soft: #eeeeee;  --fb-info-soft: #eeeeee;
   --fb-row-hover: #f2f2f2;  --fb-row-active: #e0e0e0;  --fb-focus: rgba(0, 0, 0, .3);
-  --fb-radius: 3px;  --fb-shadow: none;  --fb-font: system-ui, sans-serif;
+  --fb-radius: 3px;  --fb-shadow: none;  --fb-font: system-ui, sans-serif;  --fb-nav-bg: #333333;
 }
 
 /* --- the page --- */
@@ -96,6 +101,62 @@ a { color: var(--fb-primary); }
 .fb-sidebar { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 16px; }
 .fb-sidebar > .btn { width: 100%; text-align: left; }
 .fb-sidebar > .fb-field, .fb-sidebar > select { margin-top: 12px; }
+/* the generated web app's frame (Web App Pages.incl): the whole width; a header that stays at the top (logo, name,
+   tag-line; the theme, the user and Sign Out on the right); the pages down the left in deep blue; a footer that stays
+   at the bottom (your copyright, Imagery's) */
+.fb-page.container:has(> .fb-appheader) { max-width: none; padding: 0 0 calc(var(--fb-footer-height) + 16px); }
+.fb-appheader { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; gap: 16px; min-height: var(--fb-bar-height);
+                padding: 8px 24px; background: var(--fb-surface); border-bottom: 1px solid var(--fb-border); box-shadow: var(--fb-shadow); }
+.fb-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.fb-brand .fb-image { height: 40px; width: auto; max-width: 220px; object-fit: contain; display: block; }
+.fb-brandtext { min-width: 0; }
+.fb-brandtext .fb-heading { font-size: 1.25rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fb-tagline { margin: 0; font-size: .85em; color: var(--fb-muted); }
+.fb-headerend { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.fb-headerend > .fb-field { display: flex; align-items: center; gap: 8px; margin: 0; }
+.fb-headerend > .fb-field > .form-label { margin: 0; font-size: .85em; color: var(--fb-muted); }
+.fb-headerend .form-select { width: auto; padding: 4px 28px 4px 10px; }
+.fb-user { display: flex; align-items: center; gap: 10px; }
+.fb-user > .fb-text { margin: 0; }
+.fb-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+             background: var(--fb-primary); color: var(--fb-on-primary); font-weight: 600; font-size: .9em; }
+.fb-profile { font-weight: 600; }
+.fb-appheader ~ .fb-shell { gap: 0; }
+.fb-appheader ~ .fb-shell > .fb-sidebar { top: var(--fb-bar-height); align-self: stretch; min-height: calc(100vh - var(--fb-bar-height) - var(--fb-footer-height));
+                                     padding: 16px 10px; gap: 4px; background: var(--fb-nav-bg); }
+.fb-appheader ~ .fb-shell > .fb-sidebar > .btn { background: transparent; border-color: transparent; color: var(--fb-nav-text); }
+.fb-appheader ~ .fb-shell > .fb-sidebar > .btn:hover { background: var(--fb-nav-hover); }
+.fb-appheader ~ .fb-shell > .fb-sidebar > .btn-primary { background: var(--fb-nav-chosen); font-weight: 600; }
+.fb-appheader ~ .fb-shell > .fb-column { padding: 20px 24px; }
+.fb-appheader ~ .fb-card { max-width: 420px; margin: 48px auto; }
+.fb-appfooter { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; align-items: center; gap: 16px;
+                min-height: var(--fb-footer-height); padding: 4px 24px calc(4px + env(safe-area-inset-bottom, 0px));
+                background: var(--fb-nav-bg); color: rgba(255, 255, 255, .8); font-size: .8em; }
+.fb-appfooter > .fb-text { margin: 0; }
+.fb-appfooter > .fb-imagery { margin-left: auto; }
+/* a logo in two colours: the dark theme's (or the system's, with no theme chosen) shows the one for dark */
+.fb-logodark { display: none; }
+:root[data-fb-theme="dark"] .fb-logolight { display: none; }
+:root[data-fb-theme="dark"] .fb-logodark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-fb-theme]) .fb-logolight { display: none; }
+  :root:not([data-fb-theme]) .fb-logodark { display: block; }
+}
+.fb-signinlogo { display: flex; justify-content: center; margin: 0 0 16px; }
+.fb-signinlogo .fb-image { max-height: 72px; width: auto; }
+/* the page follows the window (author, 2026-12-11: "page content should be responsive as well, and resize to the
+   constraints of the container (window)"): the navigation narrows with the window, nothing in the page is wider than
+   its column (a wide table scrolls inside its card), a form's columns drop to two, then one, as the room goes */
+.fb-appheader ~ .fb-shell { grid-template-columns: clamp(160px, 18vw, 240px) minmax(0, 1fr); }
+.fb-appheader ~ .fb-shell > .fb-column > *, .fb-appheader ~ .fb-shell .fb-row > * { min-width: 0; max-width: 100%; }
+.fb-appheader ~ .fb-shell .fb-image { max-width: 100%; height: auto; }
+@media (max-width: 1280px) { .fb-appheader ~ .fb-shell .fb-form[data-fb-columns="3"] { column-count: 2; } }
+@media (max-width: 960px) {
+  .fb-appheader ~ .fb-shell .fb-form[data-fb-columns] { column-count: 1; }
+  .fb-appheader { flex-wrap: wrap; row-gap: 6px; }
+  .fb-headerend { gap: 10px; }
+  .fb-headerend > .fb-field > .form-label { display: none; }
+}
 /* a cell with a link: its value and a small button that opens another page on the row's record */
 .fb-cell-linked { display: flex; gap: 4px; align-items: center; }
 .fb-cell-linked > .fb-cell { flex: 1 1 auto; min-width: 0; }
@@ -231,6 +292,15 @@ fieldset.fb-radio { border: 0; padding: 0; margin: 0 0 1rem; }
   .fb-shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .fb-sidebar { position: static; flex-direction: row; flex-wrap: wrap; }
   .fb-sidebar > .btn { width: auto; flex: 1 1 auto; text-align: center; }
+  .fb-appheader ~ .fb-shell { grid-template-columns: minmax(0, 1fr); }
+  .fb-appheader ~ .fb-shell > .fb-sidebar { position: static; min-height: 0; flex-direction: row; flex-wrap: wrap; padding: 8px; }
+  .fb-appheader ~ .fb-shell > .fb-sidebar > .btn { min-height: 40px; }
+  .fb-page.container:has(> .fb-appheader) { padding-bottom: 64px; }
+  .fb-appfooter { flex-wrap: wrap; row-gap: 0; }
+  .fb-appheader ~ .fb-shell > .fb-column { padding: 16px; }
+  .fb-appheader { padding: 8px 16px; flex-wrap: wrap; }
+  .fb-tagline, .fb-profile { display: none; }
+  .fb-appfooter { padding-left: 16px; padding-right: 16px; }
   .fb-table { overflow-x: visible; }
   .fb-table .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .fb-table .table, .fb-table .table tbody, .fb-table .table tr, .fb-table .table td { display: block; width: 100%; }
