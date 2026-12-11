@@ -18,6 +18,7 @@ repository already holds, so the site and the apps never disagree:
                               named for what they are and dated: <what>-<purpose>-<YYYY-MM-DD>.zip, the date of the last
                               commit that changed its folder (released())
     /downloads/Test-Scenario-Guide.pdf   the test scenario guide (docs/TEST_SCENARIOS.pdf)
+    /downloads/App-Builder-Professional-One-Design-Three-Apps.pdf   the Professional web app in two pages (tools/make_pro_brochure.py)
     /videos/*.mp4             the videos (VIDEOS), played on the home page: they live only in the site's repository
                               (too big for this one), so a build keeps the folder and shows each video it finds there
     /examples/, /downloads/<Name>-Example-<date>.dmg   apps App Builder made, free and open source: the app, its source
@@ -41,6 +42,8 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
+BROCHURE = os.path.join(ROOT, 'docs', 'brochure', 'App Builder Professional - One Design, Three Apps.pdf')
+BROCHURE_NAME = 'App-Builder-Professional-One-Design-Three-Apps.pdf'
 SITE_URL = 'https://thomasgpeters.github.io/imagery-fb-site/'   # fb.imagery-business-systems.com once its name points there
 # App Builder is not released until it can be paid for (author, 2026-11-28): its pages say so and offer no registration.
 APP_BUILDER_RELEASED = False
@@ -734,6 +737,8 @@ def build(out):
     guide_pdf = os.path.join(ROOT, 'docs', 'TEST_SCENARIOS.pdf')
     if os.path.exists(guide_pdf):
         shutil.copy(guide_pdf, os.path.join(out, 'downloads', 'Test-Scenario-Guide.pdf'))
+    # the Professional web app in two pages (tools/make_pro_brochure.py): a download on the Professional page
+    shutil.copy(BROCHURE, os.path.join(out, 'downloads', BROCHURE_NAME))
 
     # the examples: apps App Builder made, each a DMG with the app, its source and its database
     example_cards = []
@@ -901,6 +906,10 @@ Professional adds pages designed from several entities, and three tiers with API
 <p>Compose each page from your entities. The Invoice page below was designed in App Builder: an order and its lines on one page,
 the lines following the record browser as you move from order to order, the customer and employee chosen by name.</p>
 <p><img class="figure" src="MyNW-Invoice-Page.png" alt="The Invoice page of an app App Builder built: an order's details above its order lines"></p>
+<h2>One design, three apps</h2>
+<p>The pages you design become the Mac app and the web app, and Lite builds both from a SQLite database: the same model, fields,
+rules and branding. Two pages on the Professional web app, for reading or passing on:</p>
+<p><a class="button" href="../downloads/{BROCHURE_NAME}">Download: One Design, Three Apps (PDF, 2 pages)</a></p>
 {pro_news_html}<h2>What Professional adds</h2>
 <table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody>
 {pro_rows}

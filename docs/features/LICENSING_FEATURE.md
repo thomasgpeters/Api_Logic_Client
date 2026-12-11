@@ -17,7 +17,7 @@ Status: built here (2026-11-26); not yet built on a Mac. The License Server's si
     | Edition | Bits | Features |
     |---|---|---|
     | Lite | `0x0003` | core, AI |
-    | Professional | `0x01FF` | Lite's, plus ALS projects, the Professional runtime, rules exchange, integration, authorization, governance, genai-logic |
+    | Professional | `0x07FF` | Lite's, plus ALS projects, the Professional runtime, rules exchange, integration, authorization, governance, genai-logic, the web target (bit 9), the PDF Designer (bit 10); every Professional feature (author, 2026-12-11) |
 - **The Licence page and menu** (author, 2026-11-28: simple, few menus, as little resistance as possible to getting a
   licence): `src/AppBuilder/Licence Window.incl`.
   - **Since 2026-11-28 (author): Lite needs no licence** - `LicenceAllows` always allows Lite's features

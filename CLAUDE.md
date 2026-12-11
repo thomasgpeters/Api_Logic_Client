@@ -170,6 +170,7 @@ mode work without extra code).
   `rules_bridge.py` (declare_logic.py import / export, Rules.json check, FB rule generation),
   `make_hybrid_svg.py` (draws the hybrid iOS app's diagrams: Lite, Professional, five boxes for a first conversation, and `Delivery Simple.svg`: standalone, Professional, mobile),
   `make_web_app_svg.py` (draws `docs/design/Web App Professional.svg`: the Professional web app simplified - browser, FB web app, API Logic Server, database, App Builder),
+  `make_pro_brochure.py` (One Design, Three Apps: the two-page PDF on the Professional web app, `docs/brochure/`, a download on the site's Professional page),
   `make_fb_brief.py` (the off-list brief for Brian and Bernie, `docs/brief/`: the opener, screenshots, the hybrid design; at most 5 pages),
   `rules_ai_reference.py` (rules as sentences: the AI request, its answer, the check; `--live` sends one with ANTHROPIC_API_KEY),
   `check_erd_page.py` (test: the model diagram page in headless Chromium),

@@ -6,6 +6,25 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Professional's terms: every feature, three tiers, paid yearly
+- The author: "Professional includes all Professional features, subscription (monthly) paid annual. three tiers."
+- `Licence.incl` names bits 9 (the web app from your pages) and 10 (PDF Designer, coming); `_licenceFeatureCount` 11;
+  the Licence page lists both. Professional is `0x07FF` (`licence_reference.py`, `Licensing Design.md`,
+  `LICENSING_FEATURE.md`), so a feature that ships later is already in the licences sold before it.
+- Pricing: one subscription, three tiers (Starter, Team, Unlimited, by seats), priced by the month, billed yearly
+  (`Licensing Design.md`, Pricing). The License Server mirrors the bits and the term (its L40).
+
+## 2026-12-11 - One Design, Three Apps: a two-page PDF on the Professional web app
+- The author: "let's put together 2 page PDF available for dowload to highlight Professional WebApp features - show that
+  these screens are share between multiple targets (Professional Desktop, WebApp and Lite)".
+- `tools/make_pro_brochure.py` writes `docs/brochure/App Builder Professional - One Design, Three Apps.pdf` (Letter, two
+  pages, printed by Chromium from HTML): page 1, one project -> Professional Mac, Professional web, Lite (a flow, the
+  Page Designer, a table of what every target shares); page 2, the same Invoice page on the Mac and in the browser, the
+  web app's features, Lite as the free start. Every claim carries its status (In testing, Available); Professional is
+  not on sale. The screenshots are the author's, in `docs/brochure/images/` (save a newer one over it and run again).
+- `tools/make_site.py` copies it to the site's downloads and the Professional page offers it (One design, three apps);
+  `check_site.py` checks both.
+
 ## 2026-12-11 - The web app's menu bar item
 - The author, with a screenshot of Imagery LogicBank Studio's menu bar item: "there is a menu added for Imagery Logic
   Bank Studio that shows how I want The WebApp to behave, and it should be added to the menu, with the favicon and
