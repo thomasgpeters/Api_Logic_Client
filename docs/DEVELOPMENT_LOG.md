@@ -6,6 +6,25 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Links that work generically (web first; the desktop next)
+- The author: "We need to try everything with different scenario. Supplier, Shipper, Order and Employee"; "generically,
+  the links in a app should work"; "if many to may target is a form, then have navigation over record set of targer
+  entity list, if target is a list or tiles, or mapView, then show thos target related items in that view"; "rules
+  should apply to both Professional (desktop) app, and Professional (web) app".
+- Reference: every pair of Northwind tables and every link the designer offers between them is made and followed (120
+  links, four kinds: parent, children, same, through), each against SQL (`web_app_reference.py`). A self-relationship is
+  offered (an employee's manager, their staff: "Employees to Employees (whose ReportsTo it is)"); through records
+  (`page_link_records`); `part_navigates` (a Detail of a set gets the navigator); `empty_key_message` (author: "When a
+  Person (Employee) has no manager, he is the Leader (CEO) maybe": Open Manager from Fuller says he is at the top).
+- Already so, now tested: a link only to a page designed; without one the key stays a Dropdown / Auto-complete.
+- Web: `Web Generator.incl` writes `through` (parts and links) and `navigator`; `Web App Pages.incl` reads every part's
+  records in one place (`WebAppPartRecords`: through a join table - its rows, then each target - or the filter); a page
+  opened through a join table keeps its source record (read again after a save); the record navigator on any Detail
+  of a set (`WebAppNavRead` / `NavGo`, ids `p<page>_<part>_first` ...). Designer (FB): self-relationships offered,
+  `PagePartNavigates` in Page Parts.incl.
+- Found: the reference's `same` filter compared whole records (NULLs never equal); the runtimes compare keys. Fixed in
+  the reference.
+
 ## 2026-12-11 - The web app: links between pages, the navigation down the left
 - The author, on the MyNW web app's Invoice page: "user can not navigate to Product from the Invoice Line. Navigation
   from page to Page should be a left hand navigation, not buttons along the top. The Product page navigation should not

@@ -331,9 +331,44 @@ back_fn = pages_rt[pages_rt.index('void local fn WebAppBackClicked('):]
 back_fn = back_fn[:back_fn.index('\nend fn')]
 check('Back: the trail popped, the page shown as it was left (not read again)',
       'MutableArrayRemoveLastObject( trail )' in back_fn and 'WebAppShowSection' in back_fn and 'WebAppLoadPage' not in back_fn)
-check('the driver of a page opened by a link reads the link\'s records (WebAppPageFilter in the List and the Detail)',
-      'fn DataFetch( entity, fn WebAppPageFilter( session, pageIndex ), NULL )' in pages_rt
-      and 'if ( partIndex == 0 ) then exit fn = fn WebAppPageFilter( session, pageIndex )' in pages_rt)
+def fb_fn_typed(source, name):
+    """a typed fn, to the end of its last line (end fn = value)"""
+    body = source[source.index(f'local fn {name}('):]
+    end = body.index('\nend fn')
+    return body[:body.index('\n', end + 1) if '\n' in body[end + 1:] else len(body)]
+
+
+part_records = fb_fn_typed(pages_rt, 'WebAppPartRecords')
+check('the driver of a page opened by a link reads the link\'s records (WebAppPageFilter, or the link through a join table)',
+      'if ( partIndex == 0 ) then exit fn = fn WebAppPageFilter( session, pageIndex )' in pages_rt
+      and '@"linkThrough" )' in part_records and 'fn DataFetch( entity, filter, NULL )' in part_records)
+check('every List and every Detail of a set reads its records in one place (WebAppPartRecords)',
+      'CFArrayRef        records = fn WebAppPartRecords( session, pageIndex, partIndex )' in fb_fn_void(pages_rt, 'WebAppFillTable')
+      and 'CFArrayRef        records = fn WebAppPartRecords( session, pageIndex, partIndex )' in fb_fn_void(pages_rt, 'WebAppNavRead'))
+through_fn = fb_fn_typed(pages_rt, 'WebAppThroughRecords')
+check('many to many: a part or a page through a join table - its rows for the source, then each target, once each (web_app_reference link_rows)',
+      'fn DataFetch( (CFStringRef)table, filter, NULL )' in through_fn and 'fn DataFetchOne( targetEntity, filter )' in through_fn
+      and 'fn WebSameValues( other, keyValues )' in through_fn
+      and 'WebAppThroughRecords( fn DictionaryObjectForKey( follows, @"through" ), source, entity )' in part_records
+      and 'if ( fn StringIsEqual( how, @"through" ) ) then exit fn = @{}' in pages_rt)
+open_fn2 = fb_fn_void(pages_rt, 'WebAppOpenLink')
+check('a link through a join table opens its page on the source record (kept, so a save reads the set again); a page in the navigation forgets it',
+      '@{ @"through" : fn DictionaryObjectForKey( link, @"through" ), @"source" : source }' in open_fn2
+      and '@"linkThrough" ) )' in fb_fn_void(pages_rt, 'WebAppNavClicked'))
+check('the generator writes a link\'s and a part\'s join table, and the navigator of a Detail of a set (Page Parts.incl PagePartNavigates)',
+      '@"through" : through' in gen and '@"through" )   // the join table and its keys' in gen
+      and 'fn PagePartNavigates( part, index ) ), @"navigator" )' in gen
+      and 'StringIsEqual( (CFStringRef)how, @"through" )' in open(os.path.join(ROOT, 'src/AppBuilder/Page Parts.incl'), newline='').read().replace('\r', '\n'))
+check('a parent link from a record with an empty key says why nothing opens; an employee with no manager is at the top, the leader'
+      ' (author: "When a Person (Employee) has no manager, he is the Leader (CEO) maybe"; pages_reference empty_key_message)',
+      '- it is at the top (the leader).' in fb_fn_typed(pages_rt, 'WebAppEmptyKeyMessage')
+      and 'emptyKey = fn WebAppEmptyKeyMessage( link, source, fn StringIsEqual( fn WebAppPartEntity( pageIndex, partIndex ), fn WebAppPartEntity( target, 0 ) ) )' in open_fn2)
+check('a Detail of a set has the record navigator (author: "navigation over record set of target entity list"): its own records, place and buttons',
+      '@"navigator" )' in fb_fn_typed(pages_rt, 'WebAppPartHasNavigator')
+      and 'fn WebAppNavRead( session, pageIndex, partIndex )' in fb_fn_void(pages_rt, 'WebAppLoadPart')
+      and 'long partIndex = fn WebAppIdNumber( widgetId, 1 )' in fb_fn_void(pages_rt, 'WebAppNavigate')
+      and 'fn WebAppLoadFollowers( session, pageIndex, partIndex )' in fb_fn_void(pages_rt, 'WebAppNavigate')
+      and 'if ( fn WebAppPartHasNavigator( pageIndex, k ) )' in fb_fn_void(pages_rt, 'WebAppRefreshPage'))
 check('a page in the navigation drops its link\'s filter and the trail', all(x in fb_fn_void(pages_rt, 'WebAppNavClicked') for x in ('MutableArrayRemoveAllObjects( fn WebAppTrail( session ) )', '@"linkFilter" ) )')))
 copies = [os.path.join('src', d, f) for d in ('WebToolkit', 'WebToolkit/Template', 'WebToolkitExample') for f in ('Web Render.incl', 'Web Widgets.incl')]
 copies += [os.path.join('src', d, f) for d in ('WebToolkit/Resources', 'WebToolkit/Template', 'WebToolkitExample') for f in ('web.js', 'web.css')]
