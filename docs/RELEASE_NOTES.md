@@ -1,5 +1,26 @@
 # App Builder for FutureBasic - release notes
 
+## 1.1 - Lite edition (December 2026)
+
+The web app runs on its own, and a project built in both editions keeps each.
+
+### New since 1.0
+
+- **Generate Web App needs nothing else to try it.** The web app answers your browser itself on
+  `http://127.0.0.1:8090/`: no nginx while you develop (nginx is only for a server, for HTTPS).
+- **Start.command and Stop.command** in the web app's folder: double-click Start to run the built app and open the
+  browser; Stop to quit it.
+- **One folder per edition.** The desktop app goes to `<project>/FBapp Lite/` (`FBapp Professional/`), the web app to
+  `WebApp Lite/`, the tests to `Tests Lite/`, so a project built in both editions never overwrites one with the
+  other. A folder from 1.0 (`FBapp/`) is moved to its edition's name the first time.
+- **The Generate progress sheet** keeps its bar and Done button inside its margins; a long message wraps.
+- **Guides for the web app**: a user's guide (`docs/WEB_APP_GUIDE.md`) and a test guide with Pass / Fail
+  (`docs/WEB_APP_UAT.pdf`).
+
+### Known limits
+- macOS 15 or later; built and tested with FutureBasic 7.1.6.
+- If you generated an app with 1.0, generate it again: its folder is now `FBapp Lite/`.
+
 ## 1.0 - Lite edition (December 2026)
 
 The first numbered release. The Lite edition is free and needs no licence or registration. The version is in the

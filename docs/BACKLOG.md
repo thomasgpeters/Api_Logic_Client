@@ -481,8 +481,9 @@ Shared modules
       the app (`Data Model.incl`: `DataDatabaseFound`), the MIT line on every runtime file (the author chose MIT for
       the whole source, runtime included). On the Mac: generate and build Northwind, run `tools/make_example_dmg.sh` (one command), try it on a Mac
       that never had the project (test G-30), publish the site, send the post.
-- [ ] **Planning** - A Developer ID and notarization for public downloads (`SIGN_ID`, `NOTARY_PROFILE` in both DMG
-      scripts), so the apps open with no Open Anyway step.
+- [ ] **Doing** - A Developer ID and notarization for public downloads (`SIGN_ID`, `NOTARY_PROFILE` in both DMG
+      scripts), so the apps open with no Open Anyway step (author, 2026-12-11: "get it signed"). The steps:
+      `docs/design/Distribution Design.md`, section 1; the DMG's Read Me follows whether it was notarized.
 
 ## The generated app (Lite)
 
@@ -813,8 +814,15 @@ events, upsert) - 70 scenarios and 20 rules proven in the Python reference; the 
 4b. [x] **Complete** - **1.0 released 2026-12-11** (`App-Builder-for-FutureBasic-Lite-1.0-2026-12-10.dmg`, 1.7 MB, ad hoc signed, on the site; tag `v1.0` on main 1a55e2a). **First released 2026-12-07** (imagery-fb-site cdd214e: `App-Builder-for-FutureBasic-Lite-2026-12-06.dmg`, 1.6 MB, ad hoc signed; the Lite button live). **Lite release, a DMG** (author, 2026-12-07: "let's generate the DMG and release it"): the site's Lite
        button downloads the newest release DMG by itself; `make_dmg.sh` rebuilds the site's clone. The script is built (Installing, above). Before, still: signed Lite licences from
        the License Server, the production key, payments; then post the DMG.
-4c. [ ] **Planning** - **Parked by the author (2026-11-28)**: the Apple Developer Program for the LLC (D-U-N-S,
-       Developer ID, notarization); the Mac App Store as a second channel; product images.
+4c. [ ] **Doing** - The Apple Developer Program for the LLC (D-U-N-S, Developer ID, notarization) - parked 2026-11-28,
+       taken up 2026-12-11 (author: "figure out how to get it into the AppStore, and get it signed as well"). 1.1's
+       DMG signed and notarized: `docs/design/Distribution Design.md`, section 1. Product images.
+4e. [ ] **Planning** - **The Mac App Store** (`docs/design/Distribution Design.md`, section 2): the App Sandbox
+       (workspace and chosen files through security-scoped bookmarks), Professional as an in-app purchase (StoreKit;
+       App Review 2.4.5 (vi): no licence keys), git in the sandbox, generated scripts and quarantine, packaging an
+       FB-built app for upload. Proposed: Lite alone first, free; the author decides.
+4f. [ ] **Planning** - Staple the app itself as well as the DMG (a second notarization), so its first launch needs no
+       network.
 4d. [ ] **Planning** - Licence bit 10, PDF Designer (with the module).
 5. [ ] **Planning** - The `appbuilderfb://` URL scheme and the `.fblicence` document type.
 6. [ ] **Doing** - License Server (its own repository): App Builder and the free modules in its catalog (its L39, done,
