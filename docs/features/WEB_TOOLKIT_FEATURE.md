@@ -86,7 +86,7 @@ its own way leaves the file out.
 | `WebTable( s, parent, id, columns )`, `WebList` | `table.table-hover` (columns `{ key, title, align }`), `ul.list-group` | selected (row number) |
 | `WebNativeButton( s, parent, id, title, role, service )` | `button[data-fb-native]`: location, photo, scan, faceid, share, haptic | captured (JSON), failed (reason) |
 
-- **Set:** `WebSetText`, `WebSetValue`, `WebSetChecked`, `WebSetEnabled`, `WebSetVisible`, `WebSetMessage`,
+- **Set:** `WebSetText`, `WebSetValue`, `WebSetChecked`, `WebSetEnabled`, `WebSetVisible`, `WebSetToolTip` (hover text and screen-reader name: `title`, `aria-label`), `WebSetMessage`,
   `WebSetOptions`, `WebSetRows`, `WebSetSelectedRow`, `WebSetProperty`, `WebRemove`, `WebClear`, `WebFocus`,
   `WebNavigate`, `WebSetTheme`.
 - **Read:** `WebValue`, `WebDoubleValue`, `WebChecked`, `WebSelectedRow`, `WebSelectedRecord`, `WebProperty`; a phone's

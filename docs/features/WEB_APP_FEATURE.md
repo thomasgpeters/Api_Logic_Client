@@ -54,7 +54,8 @@ with the same capabilities as the other as a desktop."
     (a List with the search above it, or a Detail with the record navigator First / Previous / n of N / Next / Last);
     a part that follows another shows the records of the current record (children, its parent, the same record). A
     page has one set of New / Save / Delete, on its first edited Form (author, 2026-12-11: a Product and its Supplier
-    "gives two (2) sets of buttons ... we only need, and only want one set of buttons"); Save saves every Form of the
+    "gives two (2) sets of buttons ... we only need, and only want one set of buttons"), in that card's title row on the
+    right ("These should be above the section but floating right. this will also save space"); Save saves every Form of the
     page that changed, more than one in one transaction (`WebAppButtonPart`, `WebAppPageSavesAsOne`; reference
     `button_part`, `saves_as_one`); a
     new record in a part of children takes the chosen record's key (a new line of the chosen order). A part that is not
@@ -182,7 +183,10 @@ associated with detail row item." As the desktop's PD-1 / PD-1b (`pages_referenc
 - Following a link: no record (or a key without a value) says *Choose a row first: the page opens on it.*; otherwise the
   page left goes on the session's trail, the target's filter (`p<n>_linkFilter`, `WebAppLinkFilter`) is kept, and the
   target's driver reads only those records (`WebAppPageFilter`: the List's and the Detail's fetch). **Back** (`p<n>_back`)
-  pops the trail and shows that page as it was left (its section shown, not read again). A page's button on the left
+  pops the trail and shows that page as it was left (its section shown, not read again). A left arrow ("Back" its
+  tool tip, `WebSetToolTip`: "rather than the word 'Back' can we use an icon Left facing arrow?"), first in the page's
+  title row, the icon and the title after it on the same line (author, 2026-12-11: "if the back button is visible, then
+  it should be first and the ICON and Title come after, not above to save space on the page"). A page's button on the left
   drops the trail and that page's filter.
 
 ## How it works

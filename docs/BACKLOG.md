@@ -164,6 +164,13 @@ also sold on its own by the year, with a user guide, for developers' own apps.
 - [x] **Complete** - The module: FastCGI server, sessions, widgets, rendering, events (AJAX), the page lifecycle,
       optional binding through LogicBank for FutureBasic, `web.js`, themes; the app template; the Orders example
       (2026-11-26; the Orders example ran on the author's Mac 2026-11-28).
+- [ ] **Open** - **SF Symbols for the desktop apps' icons** (author, 2026-12-11: "there is a FB Sample app available
+      called Symbols ... these should work for use within our Desktop and WebKit apps"): `ImageWithSystemSymbolName`,
+      `ImageSymbolConfigurationWithPaletteColors` (CocoaUI `Image.incl`) for the generated desktop app's page and card icons
+      and buttons (Back as `chevron.left`), and App Builder's. Not for the web app's pages: Apple's SF Symbols licence allows
+      them only in apps for Apple platforms, and a browser page can be opened anywhere - the web keeps its own SVG icons
+      (web.css). The Imagery Shell (iOS) may use them in its native screens. Where the categories come from: to find out
+      (the SF Symbols app's metadata, or the FB sample's own list).
 - [ ] **Doing** - **The generated web app runs in the background** (author, 2026-12-11: "A generated WebApp should be
       able to run in the background without the need to keep the window opened"): no window, no Dock icon at launch, the
       menu bar item only; Show Control Window brings both while open. Done here; to try on the Mac (UAT W-06b).
