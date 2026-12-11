@@ -15,7 +15,8 @@ A project's pages are kept in <project>/Pages.json:
                                 "fks": ["CustomerID"], "parentKeys": ["CustomerID"], "through": null } ] } ] }
 
     display   detail (one record: the author's "scalar") | list | tiles (the records as cards: the author's "grid",
-              2026-12-05) | listDetail (a List and the Form of its row)
+              2026-12-05) | listDetail (a List and the Form of its row) | map (the records as pins on a map, 2026-12-11:
+              an entity with location columns - location_keys; read-only, like tiles)
     attributes  (2026-12-05) the attributes the part shows, in the model's order; absent: all (the designer's hidden ones
               aside). The entity's key is always among them (the check reports it left out).
     navigator (2026-12-05) a Detail with the record navigator (first, previous, next, last); absent: false
@@ -152,9 +153,23 @@ import json, os, sqlite3, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sqlite_model import read_model, q   # noqa: E402
 
-DISPLAYS = ('detail', 'list', 'tiles', 'listDetail')
-LISTS = ('list', 'tiles', 'listDetail')                # the displays that list records
-EDITABLE_DISPLAYS = ('detail', 'list', 'listDetail')   # what can be editable (PD-5): not tiles
+DISPLAYS = ('detail', 'list', 'tiles', 'listDetail', 'map')
+LISTS = ('list', 'tiles', 'listDetail', 'map')         # the displays that list records
+EDITABLE_DISPLAYS = ('detail', 'list', 'listDetail')   # what can be editable (PD-5): not tiles, not a map
+
+
+def location_keys(attributes):
+    """An entity's location columns (author, 2026-12-11: the App Builder suggests Map "when it finds geolocation data in
+    that entity"), found by name: (latitude, longitude) - Latitude, Lat or a name ending in Latitude; Longitude, Long,
+    Lng, Lon or a name ending in Longitude - or None when either is missing. attributes: names, in the model's order."""
+    lat = next((a for a in attributes if a.lower() == 'lat' or a.lower().endswith('latitude')), None)
+    lon = next((a for a in attributes if a.lower() in ('long', 'lng', 'lon') or a.lower().endswith('longitude')), None)
+    return (lat, lon) if lat and lon else None
+
+
+def suggested_display(attributes, otherwise='list'):
+    """How a new part of the entity is first shown in the Page Editor: Map when it has a location, else otherwise"""
+    return 'map' if location_keys(attributes) else otherwise
 TAG_FIRST, TAG_LAST, TAG_STEP, LIST_OFFSET = 10000, 19900, 100, 20000
 
 
@@ -508,7 +523,7 @@ def part_cards(page, index, title):
     Title). The header, when there is one, is the first card's title, the footer the last card's caption."""
     part = page['parts'][index]
     display = part.get('display')
-    kinds = {'detail': ['form'], 'list': ['list'], 'tiles': ['list'], 'listDetail': ['list', 'form']}.get(display, ['form'])
+    kinds = {'detail': ['form'], 'list': ['list'], 'tiles': ['list'], 'listDetail': ['list', 'form'], 'map': ['list']}.get(display, ['form'])
     cards = [[k, f'{title} List' if k == 'list' else f'{title} Details', ''] for k in kinds]
     header, footer = _str(part.get('header')).strip(), _str(part.get('footer')).strip()
     if header:
@@ -541,6 +556,8 @@ def check_pages(model, pages):
                 continue
             if part.get('display') not in DISPLAYS:
                 problems.append(f'{at}: display {part.get("display")!r}')
+            elif part.get('display') == 'map' and not location_keys([a['name'] for a in model[entity]['attributes']]):
+                problems.append(f'{at}: Map needs a Latitude and a Longitude in {entity}')
             chosen = part.get('attributes')
             if chosen is not None:
                 attr_names = [a['name'] for a in model[entity]['attributes']]
@@ -569,7 +586,7 @@ def check_pages(model, pages):
             if editable is not None and not isinstance(editable, bool):
                 problems.append(f'{at}: editable is {editable!r}, not true or false')
             elif editable and part.get('display') not in EDITABLE_DISPLAYS:
-                problems.append(f'{at}: Tiles are read-only: it cannot be editable')
+                problems.append(f'{at}: ' + ('A Map is read-only' if part.get('display') == 'map' else 'Tiles are read-only') + ': it cannot be editable')
             follows = part.get('follows')
             if follows is None:
                 continue
@@ -705,6 +722,28 @@ def part_extends_driver(page, index):
             return False
         index = follows['part']
     return index == 0 and len(parts) > 0 and len(seen) > 0
+
+
+def part_mirrors_driver(page, index):
+    """is the part a Map of the driver's records (author, 2026-12-11: "a list and a map below. Map has all the points,
+    but highlights the selected item in the list - list or tiles linked with Map")? A Map of the driver's entity that
+    follows the driver by 'same': it shows every record the driver shows, not only the one chosen, and its selected pin
+    is the driver's record; a pin clicked chooses that record in the driver, as its row or tile would. Any other Map
+    following by 'same' shows the record chosen, as a List of one would."""
+    parts = page.get('parts', [])
+    if not 0 < index < len(parts):
+        return False
+    part, follows = parts[index], parts[index].get('follows')
+    return (part.get('display') == 'map' and part.get('entity') == parts[0].get('entity')
+            and isinstance(follows, dict) and follows.get('how') == 'same' and follows.get('part') == 0)
+
+
+def map_shown(page, index, driver_records, chosen, part_records):
+    """what a Map part shows: (its pins' records, the record selected). A Map of the driver's records: all of them, the
+    driver's chosen one selected; any other: the records its link gives, none selected until one is chosen there."""
+    if part_mirrors_driver(page, index):
+        return driver_records, chosen
+    return part_records, None
 
 
 def part_edit_mode(page, index):
@@ -963,7 +1002,7 @@ def drop(model, page, entity, display):
 # ------------------------------------------------------------------------------------------------- the page flow
 
 CARD_NOTATION = {'oneToMany': '1 : n', 'manyToOne': 'n : 1', 'oneToOne': '1 : 1', 'manyToMany': 'n : n'}
-DISPLAY_NAMES = {'detail': 'Detail', 'list': 'List', 'tiles': 'Tiles', 'listDetail': 'List with detail'}
+DISPLAY_NAMES = {'detail': 'Detail', 'list': 'List', 'tiles': 'Tiles', 'listDetail': 'List with detail', 'map': 'Map'}
 
 
 CARD_W, CARD_H, CANVAS_MARGIN, CARD_STEP_X, CARD_STEP_Y = 220, 72, 24, 260, 112
@@ -1736,6 +1775,38 @@ def run_tests():
     check('the check refuses editable Tiles and a value that is not true or false',
           any('Tiles are read-only' in p for p in got) and any("editable is 'yes'" in p for p in got), got)
     check('Tiles are never editable, not even as the driver', not part_editable({'parts': [{'display': 'tiles'}]}, 0))
+    # the Map section (2026-12-11): an entity with location columns, suggested for it; read-only; a List's cards
+    check('location columns are found by name: Latitude / Longitude, Lat / Lng, ShipLatitude / ShipLongitude',
+          location_keys(['Id', 'Latitude', 'Longitude']) == ('Latitude', 'Longitude')
+          and location_keys(['lat', 'lng']) == ('lat', 'lng')
+          and location_keys(['ShipLatitude', 'ShipLongitude']) == ('ShipLatitude', 'ShipLongitude')
+          and location_keys(['Latitude']) is None and location_keys(['Phone', 'Longitude']) is None)
+    check('Map is suggested for an entity with a location, List otherwise',
+          suggested_display(['Id', 'Latitude', 'Longitude']) == 'map' and suggested_display(['Id', 'City']) == 'list'
+          and suggested_display(['Id'], 'detail') == 'detail')
+    geo = json.loads(json.dumps(model))
+    geo['Customers']['attributes'] += [{'name': 'Latitude', 'type': 'REAL'}, {'name': 'Longitude', 'type': 'REAL'}]
+    mapped = {'title': 'Customer Map', 'parts': [{'entity': 'Customers', 'display': 'map', 'follows': None}]}
+    check('a Map of an entity with a location passes the check; its card is a List; it is read-only',
+          check_pages(geo, {'pages': [mapped]}) == [] and part_cards(mapped, 0, 'Customer')[0][0] == 'list'
+          and not part_editable(mapped, 0), check_pages(geo, {'pages': [mapped]}))
+    got = check_pages(model, {'pages': [dict(mapped, parts=[dict(mapped['parts'][0], editable=True)])]})
+    check('...without a location the check says Map needs them; made editable, that a Map is read-only',
+          any('Map needs a Latitude and a Longitude in Customers' in p for p in got) and any('A Map is read-only' in p for p in got), got)
+    # a List and a Map below it (author, 2026-12-11: "Map has all the points, but highlights the selected item in the list")
+    linked = {'title': 'Customers and Map', 'parts': [{'entity': 'Customers', 'display': 'list', 'follows': None}]}
+    links = drop(geo, linked, 'Customers', 'map')
+    check('a Map dropped under a List of the same entity follows it by same, and passes the check',
+          linked['parts'][1]['follows'] is not None and linked['parts'][1]['follows']['how'] == 'same'
+          and linked['parts'][1]['follows']['part'] == 0 and check_pages(geo, {'pages': [linked]}) == [], links)
+    check('...it shows the driver\'s records, all of them, the List\'s row selected; it does not extend the driver',
+          part_mirrors_driver(linked, 1) and not part_extends_driver(linked, 1)
+          and map_shown(linked, 1, ['ALFKI', 'ANATR', 'BERGS'], 'ANATR', ['ANATR']) == (['ALFKI', 'ANATR', 'BERGS'], 'ANATR'))
+    tiles_map = {'parts': [{'entity': 'Customers', 'display': 'tiles'}, {'entity': 'Customers', 'display': 'map', 'follows': {'part': 0, 'how': 'same'}}]}
+    check('...Tiles and a Map below them the same way', part_mirrors_driver(tiles_map, 1))
+    parent_map = {'parts': [{'entity': 'Orders', 'display': 'list'}, {'entity': 'Customers', 'display': 'map', 'follows': {'part': 0, 'how': 'parent'}}]}
+    check('...a Map of another entity shows the records its link gives (an order\'s customer), none selected',
+          not part_mirrors_driver(parent_map, 1) and map_shown(parent_map, 1, ['10248'], '10248', ['VINET']) == (['VINET'], None))
     order = {'OrderID': 10248, 'CustomerID': 'VINET'}
     shown = page_link_records(_rows(db, 'SELECT * FROM "Order Details"', ()), order, 'children', ['OrderID'], ['OrderID'])
     e = edits_new('Order Details', shown, ['OrderID', 'ProductID'])

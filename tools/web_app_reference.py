@@ -66,7 +66,7 @@ KIND_TEXT, KIND_TEXTAREA, KIND_INTEGER, KIND_DECIMAL, KIND_DATE, KIND_CHECKBOX, 
 def web_part(part):
     """a designed part as the web app needs it: Tiles shown as a List, "through" as not linked"""
     out = {k: part[k] for k in PART_KEYS if k in part and part[k] is not None}
-    if out.get('display') == 'tiles':
+    if out.get('display') in ('tiles', 'map'):          # the web app shows Tiles and a Map as a List (no map there yet)
         out['display'] = 'list'
     follows = part.get('follows')
     if follows and follows.get('how') in WEB_HOWS:

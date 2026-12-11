@@ -418,8 +418,9 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
 - [x] **Complete** - Studio review: the generated app's toolbar (Search, New, Save, Delete, Refresh, the theme menu;
       2026-11-27).
 - [ ] **Planning** - The Modern look: more controls and looks to add to the list.
-- [ ] **Planning** - Map view (MapKit decided): run `src/MacTests/MapKit Points Test.fb`; location columns for
-      Northwind's test data; layer colours; the bubble's details and menu actions (`design/Map View Design.md`).
+- [ ] **Planning** - Map view (MapKit decided): run `src/MacTests/MapKit Points Test.fb`; layer colours; the bubble's
+      details and menu actions (`design/Map View Design.md`). The Map part and Northwind's location columns: done
+      (2026-12-11, `features/MAP_VIEW_FEATURE.md`).
 - [x] **Complete** - Professional licensing option: decided (one app, signed licences, `Licensing Design.md`,
       2026-11-26).
 - [ ] **Planning** - Proposal to Val Huber: percentage offer + the name "LogicBank for FutureBasic".
@@ -546,12 +547,19 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
       longitude columns, on a map.
   - [x] **Complete** - 0. Decided: Apple's MapKit (author, 2026-11-25).
   - [ ] **Planning** - 0b. Run `src/MacTests/MapKit Points Test.fb` on a Mac; paste its "MapTest:" log lines.
-  - [ ] **Planning** - 1. One entity's result set: the location columns found; `App Map.incl`; List | Map; a pin opens
-    the row's Form.
+  - [x] **Complete** - 1. One entity's result set as a **Map part** (author, 2026-12-11: "the MapView should be a
+    first-class section and the App Builder should suggest Map-View when it finds geolocation data in that entity.
+    Professional edition only"): Shown as Map, suggested for an entity with Latitude / Longitude; `Record Map.incl`; a
+    pin chooses its record. **A List or Tiles with a Map below** (author: "Map has all the points, but highlights the
+    selected item in the list"; "selecting an item on the map should also highlite the same item in the list, and
+    scroll to it"): the Map following the driver by same shows all its records, linked both ways
+    (`features/MAP_VIEW_FEATURE.md`). Mac test: S-49.
   - [ ] **Planning** - 2. Several result sets on one map: layers, a colour each, show / hide.
   - [ ] **Planning** - 3. Any result set: a query's rows on the map.
   - [ ] **Planning** - 4. Filling the columns: *Add Location Columns* in the Studio; *Locate* in the app (Apple's
-    geocoder).
+    geocoder). Done for the test data (2026-12-11, the author: "we'll need geo-location data in the Customer, Shipper &
+    Supplier tables"): `tools/geo_locations.py`, `samples/Northwind/locations.sql`, `NW_with_geolocation.sqlite`.
+  - [ ] **Planning** - 4b. A Map on the web app (now shown as a List).
   - [ ] **Planning** - 5. The points: each row an icon, a bubble with more details, a menu of actions.
   - [ ] **Planning** - 6. Later: clustering; directions between rows; a small map on the Form.
   - [ ] **Planning** - 7. **Moving points** (author, 2026-12-10: "an entity on the map linked to an external feed from an

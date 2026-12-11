@@ -428,6 +428,19 @@ Before: A Professional project with the pages Invoice (Orders, then Order Detail
 6. Change a quantity on Invoice (not saved), click Open Product. -> "Save or cancel this page's changes first."
 7. In the Studio, Page Details of Product: tick Also in the app's navigation bar (it is dimmed while Opened from is none), OK, Generate App, build, run. -> Product is in the navigation bar too; chosen there, it starts on the first product with no Back button.
 
+### S-49 A Map part, and a List with a Map below it
+Purpose: Records with a location on Apple's map, linked both ways with a List or Tiles (author, 2026-12-11: "the MapView should be a first-class section and the App Builder should suggest Map-View when it finds geolocation data in that entity. Professional edition only"; "a list and a map below. Map has all the points, but highlights the selected item in the list"; "selecting an item on the map should also highlite the same item in the list, and scroll to it").
+Before: First run `src/MacTests/MapKit Points Test.fb` (Run, click each pin) and paste its "MapTest:" lines. A Professional project on an API Logic Server over `samples/Northwind/NW_with_geolocation.sqlite` (copy it over the ALS project's `database/db.sqlite`, then `ApiLogicServer rebuild-from-database`, start the server), its model loaded again in the Studio.
+1. Pages: Add Page..., entity Customer, open Shown as. -> The fifth item reads "Map (suggested: Latitude, Longitude)", and Map is chosen. Choose an entity with no location (Category). -> "Map (needs a Latitude and a Longitude)"; List or Detail is chosen.
+2. Choose Map for Category, OK. -> "Map needs a Latitude and a Longitude in Category." in red; the sheet stays. Choose Customer again; title "Customers and Map"; Shown as List; OK.
+3. Add Entity..., Customer, Association: the same record (Customers), Shown as Map, OK. -> The card lists the Map part (teal "Map"); the Editable box was dimmed.
+4. Generate App, build, run; Customers and Map. -> The List on top; below it Apple's map with a pin per customer (about 90, across Europe and the Americas), all in view. No "Control ... does not exist" alert.
+5. Click a row in the List. -> The same customer's pin is selected on the map (its bubble: the company and its city); if it was out of view, the map moves to it.
+6. Next, Previous, Last in the navigator; switch the List to Tiles and click a tile. -> The selected pin follows each time.
+7. Click a pin far from the selected one (choose a page of the List that does not hold it first: Max rows 10). -> The List turns to that customer's page, its row selected and scrolled into view; the navigator says its number; in Tiles, its tile is ringed and scrolled to.
+8. Add Page "Customer Map", Customer shown as Map (the first part), then Orders (children) shown as List. Generate, run. -> No Grid / Tiles switch; clicking a pin shows that customer's orders below.
+9. Lite: Customer in a Lite project. -> No Map (Lite has no page designer); the Lite app has no map.
+
 ### S-37 Two pages with the same top entity keep the record
 Purpose: Going between pages whose first entity is the same keeps the record (author, 2026-12-08: "a page that shows Customer with orders, and the other Page shows same Customer with Service Requests").
 Before: A Professional project with two pages whose driver is Customer (one with its Orders, one with another child list).
