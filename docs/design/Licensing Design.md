@@ -40,6 +40,12 @@ marketing repository keeps unpublished prices out.
 | Unlimited | no limit | $899 | $89.90 |
 | Added seat (Starter only) | +1 each | $59 | $5.90 |
 
+**App Builder's terms (author, 2026-12-11: "Professional includes all Professional features, subscription (monthly)
+paid annual. three tiers"):** Professional is one subscription in three tiers (Starter, Team, Unlimited, the seats above),
+priced by the month and paid a year at a time: annual billing only, no month-to-month plan. The order page shows the
+monthly figure and the yearly charge, from the annual column: Starter $24.92 a month ($299 a year), Team $41.58 ($499),
+Unlimited $74.92 ($899). Every Professional feature is in every tier (`0x07FF`, below); the tiers differ only in seats.
+
 - **Lite stays free** on registration. **Professional is sold on the tiers,** counted as developer seats: a desktop app
   has no concurrent sign-ins.
 - **The licence will carry `tier` and `seats`.** `Licence.incl` reads the payload as a dictionary, so the new claims
@@ -166,7 +172,8 @@ Fleet's `docs/LICENSING.md`).
 | 10 | PDF Designer: App Builder's Project > Reports and the module in generated apps (rendered by Imagery ECM), the template gallery; also sold on its own as a module subscription (`PDF Designer Design.md`) | Professional |
 | 11–15 | reserved | |
 
-- **Lite is `0x0003`.** **Professional is `0x01FF`** (bits 0-8); with the web target, `0x03FF`. `Licence.incl` already
+- **Lite is `0x0003`.** **Professional is `0x07FF`**: every Professional feature, the web target (bit 9) and the PDF Designer
+  (bit 10) included (author, 2026-12-11), so a feature that ships later is already in the licences sold before it. `Licence.incl` already
   treats unknown bits as features it does not offer yet, so a licence carrying bit 9 works today.
 - **Trials:** a trial is an Professional licence that expires, as the License Server's 30-day trials already work.
 - **The split between editions:** `Editions Design.md` → *Rules: where the line is*; this table is that

@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Professional's terms: every feature, three tiers, paid yearly
+- The author: "Professional includes all Professional features, subscription (monthly) paid annual. three tiers."
+- `Licence.incl` names bits 9 (the web app from your pages) and 10 (PDF Designer, coming); `_licenceFeatureCount` 11;
+  the Licence page lists both. Professional is `0x07FF` (`licence_reference.py`, `Licensing Design.md`,
+  `LICENSING_FEATURE.md`), so a feature that ships later is already in the licences sold before it.
+- Pricing: one subscription, three tiers (Starter, Team, Unlimited, by seats), priced by the month, billed yearly
+  (`Licensing Design.md`, Pricing). The License Server mirrors the bits and the term (its L40).
+
 ## 2026-12-11 - One Design, Three Apps: a two-page PDF on the Professional web app
 - The author: "let's put together 2 page PDF available for dowload to highlight Professional WebApp features - show that
   these screens are share between multiple targets (Professional Desktop, WebApp and Lite)".

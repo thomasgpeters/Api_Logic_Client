@@ -50,9 +50,11 @@ FEATURES = [
     ('authorization', 'Authorization rules'),
     ('governance', 'Rule governance'),
     ('genai_logic', 'AI through API Logic Server (genai-logic)'),
+    ('web_target', 'The web app from your pages (Generate Web App)'),
+    ('pdf_designer', 'PDF Designer (coming)'),
 ]
 LITE = 0x0003
-PROFESSIONAL = 0x01FF
+PROFESSIONAL = 0x07FF   # every Professional feature (author, 2026-12-11)
 
 
 def b64url(data):

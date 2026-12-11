@@ -978,6 +978,9 @@ events, upsert) - 70 scenarios and 20 rules proven in the Python reference; the 
        (`APP_BUILDER_RELEASED` in `tools/make_site.py`), and the posts' "coming" lines changed. Until then the FB list
        post (`docs/FB List Post - App Builder Professional.txt`) introduces Professional as not yet on sale.
        The License Server's plan (2026-12-11): its `docs/plans/APP_BUILDER_FB_SALES.md`, backlog L40.
+       Decided (author, 2026-12-11: "Professional includes all Professional features, subscription (monthly) paid
+       annual. three tiers"): Professional `0x07FF` (bits 0-10) in every tier; three tiers by seats; priced monthly,
+       billed yearly. Still open: tax, the grace days, a trial.
 
 ## Sample applications - the whole lifecycle, use case by use case (author, 2026-11-26)
 
