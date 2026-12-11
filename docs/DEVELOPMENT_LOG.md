@@ -22,7 +22,12 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 - USER_GUIDE section 4 and the menu table, TEST_SCENARIOS (S-29, S-30, S-31, A-02, the page scenarios), Editions
   Design P1. Not yet on a Mac.
 
-## 2026-12-11 - include= for the Professional web app (in progress, 9a02df6)
+## 2026-12-11 - include= parked for Professional 1.0
+- The author: "this is a big change, but I need v1.0 out the door", then "yes, undo it - Professional 1.0". The web
+  half (9a02df6, below) is reverted; the desktop half, unfinished, is `docs/parked/desktop-include.patch`. BACKLOG says
+  how to resume. `run_tests.sh` keeps naming the check that failed.
+
+## 2026-12-11 - include= for the Professional web app (in progress, 9a02df6; reverted for 1.0)
 - The author: "ALS API let you specify what relationships you want returned in a single response ... optimize the API
   calls ... in both the desktop (lite & pro) as well as Web apps"; then "Lite does not need the join, let's keep
   advanced features in the professional edition".

@@ -57,9 +57,9 @@ run() {
     case "$1" in *"$only"*) ;; *) return 0 ;; esac
     ran=$((ran + 1))
     echo
-    echo "== $1"
+    title="$1"; echo "== $1"
     shift
-    "$@" || status=1
+    "$@" || { status=1; echo "run_tests: FAILED: $title"; }
 }
 
 if [ ! -d "$headers" ] || [ ! -f "$db" ]; then
