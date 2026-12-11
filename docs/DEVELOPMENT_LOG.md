@@ -6,6 +6,11 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Pages canvas: card outlines visible in dark mode (branch `claude/web-paging-grids`)
+- The author: "the Page tiles have a border in dark mode they're not bright enough. The selected page is bright enough".
+  The cards were outlined with the system separator, white at about 10%, lost on the black paper. `StudioOutlineColor`
+  (Branding.incl): the separator in light mode, a mid grey (0.45) in dark mode; the cards and the connectors' labels use it.
+
 ## 2026-12-11 - Build fix: for ... in over a cast (branch `claude/web-paging-grids`)
 - The author's build of the Studio after #118: "Arithmetic variable expected in line 551 of App Generator.incl: for link in
   (CFArrayRef)links" (and 615, with the `next` that follows each). FB's `for ... in` takes an array variable only; the
