@@ -6,6 +6,25 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The web app: links between pages, the navigation down the left
+- The author, on the MyNW web app's Invoice page: "user can not navigate to Product from the Invoice Line. Navigation
+  from page to Page should be a left hand navigation, not buttons along the top. The Product page navigation should not
+  be visible when the link is associated with detail row item." The desktop's PD-1 / PD-1b, on the web.
+- `Web Pages.json`: `inNav` (`pages_reference.in_navigation`; page 0 when none is) and `links` (`{fromPart, page,
+  title, how, fks, parentKeys, column}`), from `web_app_reference.web_links` and the generator's `WebGenLinks`
+  (`AppPageInNavigation`, `PageLinkRowColumn`). Lite pages: all in the navigation, no links.
+- Web Toolkit (every copy): a table column's `"link"` draws a small button beside the cell's value (`data-fb-link`);
+  `web.js` sends `linked` `{row, column}` without choosing the row; containers `shell` and `sidebar` in `web.css` (one
+  column on a phone). `web_toolkit_reference.py` clicks the button in Chromium.
+- `Web App Pages.incl`: the frame is `nav` (sidebar, only the pages in the navigation, the theme under them) beside
+  `main`; a part with links gets Open <Page> buttons and its table the row button; following a link keeps the target's
+  filter (`WebAppLinkFilter`, read by the driver through `WebAppPageFilter`), pushes the page left on a trail and shows
+  Back; Back shows that page as it was left; a page's button drops the trail and the filter. No record: "Choose a row
+  first: the page opens on it."; changes not saved: "Save this page's changes first." (as the desktop's S-48).
+- The simplified diagram of the Professional web app: `docs/design/Web App Professional.svg` (`tools/make_web_app_svg.py`).
+- Checks: `check_web_app.py` (the keys written and read, the shell, the links, Back, the filter, every copy identical),
+  `web_app_reference.py --test`. Not yet run on a Mac: Generate Web App again (WEB_APP_UAT W-12).
+
 ## 2026-12-11 - The web app no longer crashes on a page with a table
 - The author's crash report (the generated Professional web app, MyNW): `-[__NSArrayM intValue]: unrecognized selector`
   in `NumberLongValue`, from `WebCommonAttributes` (`Web Render.incl`), rendering a page. A table's `columns` prop is

@@ -130,6 +130,27 @@ Logic Server. Nothing in `web.js` knows the data.
 - **Rules:** Lite runs them in the web app (the Studio's from `Rules.json`, then the developer's `Rules.incl`);
   Professional's run on the server.
 
+## Links between pages and the navigation
+
+The author, 2026-12-11: "user can not navigate to Product from the Invoice Line. Navigation from page to Page should be
+a left hand navigation, not buttons along the top. The Product page navigation should not be visible when the link is
+associated with detail row item." As the desktop's PD-1 / PD-1b (`pages_reference.py` `in_navigation`, `app_links`,
+`row_link_column`, `open_link`):
+
+- `Web Pages.json`: each page's `"inNav"` (a start page, or one marked to stay; page 0 when none is) and `"links"`
+  (`{fromPart, page, title, how, fks, parentKeys, column}`; `column`: the foreign key a row's button sits beside, for a
+  parent link through one key). `web_app_reference.web_links`; the generator's `WebGenLinks`.
+- The frame: the `app` container is a `shell` - `nav` (`sidebar`: a button `nav<i>` only for a page in the navigation,
+  the theme under them) beside `main` (the pages' sections). `web.css` `.fb-shell` / `.fb-sidebar`; one column on a phone.
+- A part with links: an **Open <Page>** button each (`p<n>_<k>_open_<j>`) on its card, and the link's column in its
+  table gets `"link"`: the toolkit draws a small button in each cell (`data-fb-link`), and `web.js` sends `linked`
+  `{row, column}`; the row is chosen and the link followed.
+- Following a link: no record (or a key without a value) says *Choose a row first: the page opens on it.*; otherwise the
+  page left goes on the session's trail, the target's filter (`p<n>_linkFilter`, `WebAppLinkFilter`) is kept, and the
+  target's driver reads only those records (`WebAppPageFilter`: the List's and the Detail's fetch). **Back** (`p<n>_back`)
+  pops the trail and shows that page as it was left (its section shown, not read again). A page's button on the left
+  drops the trail and that page's filter.
+
 ## How it works
 
 - Reference: `tools/web_app_reference.py` - `web_pages` (the file the generator writes), `part_filter`,
@@ -140,7 +161,7 @@ Logic Server. Nothing in `web.js` knows the data.
   copies of the Web Toolkit's files (kept identical to `src/WebToolkit`: `tools/check_web_app.py`).
 - Generator: `src/AppBuilder/Web Generator.incl` (`WebGenerate`, `WebGenPages`, `WebGenPagesSource`,
   `WebGenProjectFile`); the command: `GenerateWebApp` in `Project Actions.incl`; the menu item in `Menus.incl`.
-- Widget ids: `nav<n>`, `p<n>`, `p<n>_search`, `p<n>_<part>_table / _form / _f<field> / _msg / _new / _save /
+- Widget ids: `nav`, `main`, `nav<n>`, `p<n>`, `p<n>_back`, `p<n>_search`, `p<n>_<part>_links / _open_<j>`, `p<n>_<part>_table / _form / _f<field> / _msg / _new / _save /
   _delete / _first / _previous / _next / _last / _where`, the pager `_pager / _pfirst / _pprevious / _pnext / _plast /
   _rows / _max`, an edited grid's `_rowsbar / _addrow / _delrow`, `p<n>_t<k>`; the Sign In card: `signIn`, `signInUser`,
   `signInPassword`, `signInMsg`, `signInGo`.
@@ -151,7 +172,8 @@ Logic Server. Nothing in `web.js` knows the data.
   records as `pages_reference.resolve_page` gives them, the ids, the fields, the search.
 - `python3 tools/web_toolkit_reference.py --test` - an edited table in headless Chromium: a cell typed in and Return
   sends `edited` with its row, column and value; a check box cell 0 / 1; the table marked changed and the page asking
-  before it is left; a click in a cell chooses its row once.
+  before it is left; a click in a cell chooses its row once; a cell's link button sends `linked` with its row and
+  column, without choosing the row.
 - `python3 tools/check_web_app.py` - plays the generator's `Pages.incl` and `data.fbproj`, assembles a Lite and a
   Professional web project from the runtime and the templates (the lines edited in their grid), and runs `fblint` on
   each; checks the keys the generator writes are the reference's and the runtime reads them; the page's Save through
@@ -170,10 +192,10 @@ Logic Server. Nothing in `web.js` knows the data.
 
 - Still unlike the desktop app (the author's two screenshots, 2026-12-11; backlog): an amount or percentage being
   typed shows the stored number ("148.33", not "$32.38"); the lookup's (i) record popover; the sidebar of pages and
-  the window's toolbar (Search, New, Save, Delete, Refresh, Cancel Changes) - the web has page buttons and the Form's
-  buttons under it; the navigator's icon buttons at the foot; the grid's Open <Page> button on the card, + / - under it
+  the window's toolbar (Search, New, Save, Delete, Refresh, Cancel Changes) - the web has the Form's buttons under it;
+  the navigator's icon buttons at the foot; + / - under the grid
   and the pager on one line; numeric column titles to the right.
-- Cascade deletes, the looks of headers and texts, links between pages ("opened from"), the record popover, Auto
+- Cascade deletes, the looks of headers and texts, the record popover, Auto
   Complete, record tiles, a grid's row opened on its own (the desktop's Row Editor): the desktop app has them; the web
   app has the List (paged; foreign keys shown by the parent's name), the Form (drop-downs for lookups), edited grids
   with the page's one Save, and the Delete that asks twice.

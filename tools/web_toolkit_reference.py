@@ -146,6 +146,14 @@ class Session:
             edited = ' fb-edited' if any(col.get('input') for col in cols) else ''
 
             def cell(i, j, col, value):
+                content = cell_content(i, j, col, value)
+                if not col.get('link'):
+                    return content
+                t = esc(col['link'])
+                return (f'<span class="fb-cell-linked">{content}<button type="button" class="btn btn-sm fb-cell-link" '
+                        f'data-fb-link="{esc(col["key"])}" title="{t}" aria-label="{t}">&#8599;</button></span>')
+
+            def cell_content(i, j, col, value):
                 kind = col.get('input')
                 if not kind:
                     return esc(value)
@@ -241,7 +249,7 @@ def build_test_page(s):
     s.add('page', 'agree', 'checkbox', label='I agree', checked=False)
     s.add('page', 'colour', 'select', label='Colour', options=[{'code': '', 'title': 'None'}, {'code': 'r', 'title': 'Red'}, {'code': 'g', 'title': 'Green'}], value='')
     s.add('page', 'people', 'table', columns=['Name', 'Town'], rows=[{'Name': 'Alice', 'Town': 'Hamilton'}, {'Name': 'Bob', 'Town': "St. George's"}], selected=-1)
-    s.add('page', 'grid', 'table', columns=[{'key': 'Product', 'title': 'Product'}, {'key': 'Qty', 'title': 'Qty', 'input': 'number'},
+    s.add('page', 'grid', 'table', columns=[{'key': 'Product', 'title': 'Product', 'link': 'Open Product'}, {'key': 'Qty', 'title': 'Qty', 'input': 'number'},
                                             {'key': 'Ok', 'title': 'Ok', 'input': 'checkbox'}],
           rows=[{'Product': 'Chai', 'Qty': 12, 'Ok': 1}, {'Product': 'Tofu', 'Qty': 3, 'Ok': 0}], selected=-1)
     s.add('page', 'more', 'link', text='Add a line', href='')
@@ -291,6 +299,7 @@ def build_test_page(s):
     s.on('people', 'selected', record)
     s.on('grid', 'selected', record)
     s.on('grid', 'edited', record)
+    s.on('grid', 'linked', record)
     s.on('more', 'clicked', more)
     s.on('theme', 'changed', theme)
     def captured(s, w, v):
@@ -449,6 +458,11 @@ const setVisibility = (page, v) => page.evaluate((v) => { Object.defineProperty(
   await page.click('#fb-grid-0-1');
   await page.waitForTimeout(300);
   check('...once: another click in the row chosen sends nothing', (await state()).events.filter(e => e[0] === 'grid' && e[1] === '0').length === 1);
+  // a column with a link: a small button in each cell sends "linked" { row, column } (a row's way to another page)
+  await page.click('#fb-grid tr[data-fb-row="1"] [data-fb-link]');
+  await page.waitForFunction(() => document.querySelector('#fb-echo').textContent.includes('"Product"'));
+  check('linked: a cell\'s link button sends its row and column', (await page.textContent('#fb-echo')) === 'grid:' + JSON.stringify({ row: 1, column: 'Product', value: '' }));
+  check('linked: the button does not also choose the row', (await state()).events.filter(e => e[0] === 'grid' && e[1] === '1').length === 0);
   await page.evaluate(() => document.querySelector('#fb-grid').removeAttribute('data-fb-dirty'));
 
   await page.click('#fb-more');

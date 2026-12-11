@@ -349,6 +349,16 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
 - [x] **Fixed, Mac test pending** - **The web app crashed on a page with a table** (author's crash report, 2026-12-11:
       `-[__NSArrayM intValue]` in `WebCommonAttributes`): a table's column list was read as a form's column count;
       now only a container's (`Web Render.incl`, every copy; `check_web_app.py`; LESSONS 31). S-46 again on the Mac.
+- [x] **Built, Mac test pending** - **The web app: links between pages and the navigation down the left** (author,
+      2026-12-11: "user can not navigate to Product from the Invoice Line. Navigation from page to Page should be a left
+      hand navigation, not buttons along the top. The Product page navigation should not be visible when the link is
+      associated with detail row item."): page buttons down the left (start pages only); a small button beside a line's
+      product and Open <Page> on the card open the page on that record; Back returns as it was left; "Save this page's
+      changes first" with changes not saved. `Web Pages.json` `inNav` / `links`; the toolkit's cell link (`linked`),
+      every copy. WEB_APP_UAT W-12, S-48 step 8.
+- [x] **Done** - **A simplified architecture diagram of the Professional web app** (author, 2026-12-11: "need an
+      architecture (simplified) diagram for Web App (professional)"): `docs/design/Web App Professional.svg` / `.png`,
+      drawn by `tools/make_web_app_svg.py`; linked from WEB_APP_GUIDE section 1.
 - [ ] **Doing** - **Professional 1.0: release notes and the site** (author, 2026-12-11: "yes, write the release notes and
       site page"): `docs/RELEASE_NOTES.md` "Professional 1.0" (what it adds, each feature *verified on a Mac* or *in
       testing*, what is not in 1.0); the site's Professional page shows it (`professional_news`), the editions table

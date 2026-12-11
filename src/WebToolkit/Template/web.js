@@ -296,6 +296,14 @@
   document.addEventListener('click', (e) => {
     const nativeButton = e.target.closest('[data-fb-native]');
     if (nativeButton && !nativeButton.disabled) { nativeClick(nativeButton); return; }
+    // a cell's link button: "linked" with { row, column } (the row on the page shown, the column's key) - another page
+    const linkButton = e.target.closest('[data-fb-link]');
+    if (linkButton) {
+      const linkRow = linkButton.closest('[data-fb-row]');
+      const lw = widgetOf(linkButton);
+      if (linkRow && lw && listens(lw, 'linked')) send(lw.getAttribute('data-fb-id'), 'linked', JSON.stringify({ row: Number(linkRow.getAttribute('data-fb-row')), column: linkButton.getAttribute('data-fb-link'), value: '' }));
+      return;
+    }
     const row = e.target.closest('[data-fb-row]');
     if (row) {
       // a click in an edited cell chooses its row once (typing in the row chosen sends nothing until the change)

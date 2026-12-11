@@ -23,8 +23,18 @@ Web Pages.json:
                                                     "fks": [ ... ], "parentKeys": [ ... ] },
                                 "editable": true | false, "edit": "form" | "grid" | null,
                                 "header": "...", "footer": "..." } ],
-                   "texts": [ { "id": "t1", "style": "label" | "paragraph", "text": "...", "at": 0 } ] } ] }
+                   "texts": [ { "id": "t1", "style": "label" | "paragraph", "text": "...", "at": 0 } ],
+                   "inNav": true | false,
+                   "links": [ { "fromPart": 2, "page": 1, "title": "Products", "how": "parent", "fks": [ ... ],
+                                "parentKeys": [ ... ], "column": "ProductID" | null } ] } ] }
     Tiles are shown as a List on the web; a part linked "through" a join table, as one not linked (every record).
+    "inNav": the page is in the navigation down the left (a start page, or one marked to stay: pages_reference
+    in_navigation); a page another opens is reached through its link. "links": the page's ways to other pages (the
+    designer's, pages_reference app_links): an Open <Page> button on the card of the part it starts from, and - a link to
+    the parent's page through one key - a small button in that part's rows beside the key's column ("column"). The page
+    opened shows the records the link gives for the record chosen; Back returns (author, 2026-12-11: "user can not
+    navigate to Product from the Invoice Line. Navigation from page to Page should be a left hand navigation, not buttons
+    along the top. The Product page navigation should not be visible when the link is associated with detail row item").
 
 What this file is the reference for (the FB port: Web App Pages.incl, Web Generator.incl):
     web_pages( model, designed, edition, title )   the Web Pages.json the generator writes
@@ -46,6 +56,11 @@ What this file is the reference for (the FB port: Web App Pages.incl, Web Genera
     page_rows( rows, max_rows, page )              the rows the table shows on that page
     cell_edited( value )                           the toolkit's "edited" event value -> (row, column, text)
     page_save( header, forms, grids )              the operations the page's Save sends (pages_reference.save_operations)
+    navigation( spec )                             the pages in the left-hand navigation (their indices)
+    link_filter( link, source )                    the records an Open <Page> shows: the filter on the page's driver for
+                                                   the record chosen (None: no record chosen - "Choose a row first")
+    row_link( spec, page, part, column_key )       the link a row's button opens: its column's key (the table's, "~Fk"
+                                                   for a lookup shown by name) -> the link's index, or None
 
     python3 tools/web_app_reference.py --test     the tests (Northwind fixture)
 Standard library only.
@@ -80,6 +95,24 @@ def web_part(part):
     return out
 
 
+def web_links(page, numbers):
+    """the page's links as the web app needs them: to a page made (numbers: title -> web page index), parent, children
+    or same, at most ten (the desktop's app_links); with the row button's column (pages_reference row_link_column)"""
+    out = []
+    for link in page.get('links') or [] if isinstance(page.get('links'), list) else []:
+        if not isinstance(link, dict) or link.get('how') not in WEB_HOWS or link.get('page') not in numbers:
+            continue
+        if len(out) == 10:
+            break
+        from_part = link.get('fromPart', 0)
+        if not isinstance(from_part, int) or isinstance(from_part, bool):
+            from_part = 0
+        out.append({'fromPart': from_part, 'page': numbers[link['page']], 'title': link['page'], 'how': link['how'],
+                    'fks': list(link.get('fks') or []), 'parentKeys': list(link.get('parentKeys') or []),
+                    'column': pr.row_link_column(link, from_part)})
+    return out
+
+
 def web_page(page):
     parts = []
     for i, part in enumerate(page.get('parts', [])):
@@ -100,10 +133,38 @@ def web_pages(model, designed, edition, title):
     the Studio checks Pages.json as a whole, Project Actions.incl ProjectPagesIntoDictionary), else Lite's"""
     pages = []
     if edition == 'professional' and designed and pr.check_pages(model, designed) == []:
-        pages = [web_page(page) for page in designed.get('pages', []) if page.get('parts')]
+        made = [(i, page) for i, page in enumerate(designed.get('pages', [])) if page.get('parts')]
+        numbers = {page.get('title'): k for k, (i, page) in enumerate(made)}
+        for i, page in made:
+            out = web_page(page)
+            out['inNav'] = pr.in_navigation(designed, i)
+            out['links'] = web_links(page, numbers)
+            pages.append(out)
+        if pages and not any(p['inNav'] for p in pages):
+            pages[0]['inNav'] = True                  # a way in, whatever the links (a page left out had the start)
     if not pages:
         pages = [web_page(p) for p in pr.default_pages(model)['pages']]
+        for p in pages:
+            p['inNav'], p['links'] = True, []
     return {'title': title, 'edition': edition, 'pages': pages}
+
+
+def navigation(spec):
+    """the pages listed down the left"""
+    return [i for i, p in enumerate(spec['pages']) if p.get('inNav', True)]
+
+
+def link_filter(link, source):
+    """the filter on the opened page's driver for the record chosen in the part the link starts from"""
+    return part_filter({'follows': link}, source)
+
+
+def row_link(spec, page, part, column_key):
+    """the link whose button is in part's rows, in the column column_key ("~ProductID" when shown by name)"""
+    for k, link in enumerate(spec['pages'][page].get('links') or []):
+        if link['fromPart'] == part and link.get('column') and column_key in (link['column'], '~' + link['column']):
+            return k
+    return None
 
 
 def part_filter(part, source):
@@ -402,6 +463,34 @@ def run_tests():
           [(o['op'], o['key']) for o in ops] == [('upsert', {'OrderID': 10248, 'ProductID': 11}), ('upsert', None),
                                                   ('delete', {'OrderID': 10248, 'ProductID': 42})]
           and ops[1]['attributes'] == {'OrderID': 10248}, ops)
+
+    # links between pages (author, 2026-12-11): Order Entry's lines open the product's page; that page is not listed
+    linked = {'pages': [json.loads(json.dumps(page)), {'title': 'Product', 'parts': [{'entity': 'Products', 'display': 'listDetail', 'follows': None}]}]}
+    pr.set_opened_from(linked, 'Product', 'Order Entry', pr.next_page_offer(model, linked['pages'][0], 'Products', 'Product')[0])
+    spec = web_pages(model, linked, 'professional', 'Northwind')
+    check('links: the page a line opens is not in the navigation down the left; the page it is opened from is',
+          navigation(spec) == [0] and spec['pages'][1]['inNav'] is False, [p['inNav'] for p in spec['pages']])
+    check('links: Order Entry\'s link - from the lines (part 2) to page 1, its row button beside ProductID',
+          spec['pages'][0]['links'] == [{'fromPart': 2, 'page': 1, 'title': 'Product', 'how': 'parent', 'fks': ['ProductID'],
+                                         'parentKeys': ['ProductID'], 'column': 'ProductID'}] and spec['pages'][1]['links'] == [],
+          spec['pages'][0]['links'])
+    line = fetch(db, 'Order Details', {'OrderID': 10248})[0]
+    flt = link_filter(spec['pages'][0]['links'][0], line)
+    check('links: a line\'s button opens its product (one record); no row chosen - nothing opens',
+          flt == {'ProductID': line['ProductID']} and len(fetch(db, 'Products', flt)) == 1
+          and link_filter(spec['pages'][0]['links'][0], None) is None, flt)
+    check('links: the row button is found by its column, by name ("~ProductID") or by key; another column has none',
+          row_link(spec, 0, 2, '~ProductID') == 0 and row_link(spec, 0, 2, 'ProductID') == 0
+          and row_link(spec, 0, 2, '~OrderID') is None and row_link(spec, 0, 1, '~ProductID') is None)
+    to_child = {'pages': [{'title': 'Customers', 'parts': [{'entity': 'Customers', 'display': 'listDetail', 'follows': None}]},
+                          {'title': 'Their Orders', 'parts': [{'entity': 'Orders', 'display': 'listDetail', 'follows': None}]}]}
+    pr.set_opened_from(to_child, 'Their Orders', 'Customers', pr.next_page_offer(model, to_child['pages'][0], 'Orders', 'Their Orders')[0])
+    spec2 = web_pages(model, to_child, 'professional', 'Northwind')
+    check('links: to the children\'s page - a card button only (no row column), the customer\'s orders',
+          spec2['pages'][0]['links'][0]['column'] is None
+          and link_filter(spec2['pages'][0]['links'][0], {'CustomerID': 'VINET'}) == {'CustomerID': 'VINET'}
+          and len(fetch(db, 'Orders', {'CustomerID': 'VINET'})) > 0, spec2['pages'][0]['links'])
+    check('links: Lite - every page listed, no links', navigation(lite) == list(range(13)) and all(p['links'] == [] for p in lite['pages']))
 
     print(f'web_app_reference: {failed} failed')
     return failed

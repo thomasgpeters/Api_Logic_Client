@@ -91,6 +91,15 @@ a { color: var(--fb-primary); }
 .fb-row, .fb-toolbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
 .fb-row > * { flex: 1 1 260px; min-width: 0; }
 .fb-toolbar { align-items: center; gap: 8px; margin: 0 0 1rem; }
+/* the app's frame: the pages down the left (sidebar), the page shown beside them (one column on a phone) */
+.fb-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+.fb-sidebar { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 16px; }
+.fb-sidebar > .btn { width: 100%; text-align: left; }
+.fb-sidebar > .fb-field, .fb-sidebar > select { margin-top: 12px; }
+/* a cell with a link: its value and a small button that opens another page on the row's record */
+.fb-cell-linked { display: flex; gap: 4px; align-items: center; }
+.fb-cell-linked > .fb-cell { flex: 1 1 auto; min-width: 0; }
+.fb-cell-link { flex: 0 0 auto; padding: 0 6px; line-height: 1.4; border: 1px solid var(--fb-border); background: transparent; color: inherit; }
 .fb-toolbar-end { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; margin: 0 0 1rem; }
 /* a row from a layout: each widget its share of 12 columns (data-fb-span); one under the other on a phone */
 .fb-row > [data-fb-span] { flex: 0 0 calc((100% + 16px) * var(--fb-span) / 12 - 16px); }
@@ -219,6 +228,9 @@ fieldset.fb-radio { border: 0; padding: 0; margin: 0 0 1rem; }
   .fb-form[data-fb-columns] > .fb-check { margin-left: 0; }
   .fb-form[data-fb-columns] > fieldset.fb-radio { display: block; }
   .fb-toolbar > .btn, .fb-toolbar-end > .btn { flex: 1 1 auto; }
+  .fb-shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .fb-sidebar { position: static; flex-direction: row; flex-wrap: wrap; }
+  .fb-sidebar > .btn { width: auto; flex: 1 1 auto; text-align: center; }
   .fb-table { overflow-x: visible; }
   .fb-table .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .fb-table .table, .fb-table .table tbody, .fb-table .table tr, .fb-table .table td { display: block; width: 100%; }
