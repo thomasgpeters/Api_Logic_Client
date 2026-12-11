@@ -123,6 +123,14 @@
                             <font key="font" metaFont="system" />
                         </buttonCell>
                     </button>
+                    <button verticalHuggingPriority="750" fixedFrame="YES" tag="7849" translatesAutoresizingMaskIntoConstraints="NO" id="pe-innav" toolTip="A page opened from another is reached through its link in the app (an Open button on the part it is opened from, then Back). Checked: it has a button in the app's navigation bar too, where it shows all its records. A start page is always there.">
+                        <rect key="frame" x="136" y="500" width="424" height="18" />
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                        <buttonCell key="cell" type="check" title="Also in the app's navigation bar" bezelStyle="regularSquare" imagePosition="left" inset="2" id="pe-innav-cel">
+                            <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES" />
+                            <font key="font" metaFont="system" />
+                        </buttonCell>
+                    </button>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" tag="7831" translatesAutoresizingMaskIntoConstraints="NO" id="pe-fl">
                         <rect key="frame" x="20" y="472" width="110" height="17" />
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />

@@ -6,6 +6,35 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-10 - PD-1: Open <Page> from a row, and Back (branch `claude/web-paging-grids`)
+- The author: "yes, build the Open Product link and Back" (Invoice -> Order Details -> Product, opened from ProductID).
+- Reference first: `tools/pages_reference.py` `in_navigation`, `app_page_order`, `app_links`, `open_link`, `trail_back`
+  (tests: Invoice's Order Details opens Product on its ProductID; Back returns to the order).
+- App Shell: `ShellAddPage`'s nav flag (pages opened from another leave the bar unless `inNavigation`), `ShellCardLink`
+  (the button on the source part's card), `ShellSetBack` (the Back button; New / Delete move right).
+- Generator: the app's pages in bar order, then the links resolved (parent / children / same; through links not yet);
+  `App Pages.incl` gains `AppPageLinks`, `AppPageLinkClicked` (a row must be chosen, the page not changed), `AppPageBack`,
+  and `AppPageFilterShown` applies `PageLinkRecords` for the link followed.
+- Studio: Page Details' "Also in the app's navigation bar" (`_peInNavCheck`, dimmed while Opened from is none).
+- Checks: `check_app_pages.py` (the links, the bar, five PD-1 checks), lint of both generated modes; S-48 in the test
+  scenarios. Not yet: the row's right-click item, through links, the web app's links.
+- Learned: a fn's generated text must stay under FB's 2000-character line (split the appends); `@YES` is not FB
+  (`fn NumberWithBool( YES )`) - fblint caught both.
+
+## 2026-12-10 - "Control 700000 does not exist" on a designed page (branch `claude/web-paging-grids`)
+- Reported: a Professional app with pages Invoice, Place Order and Product (Product opened from Invoice's OrderDetail.ProductId,
+  one Detail part with a footer); choosing Product in the navigation bar: "Invalid tag. Control 700000 does not exist in
+  window 2. (ViewSetHidden)".
+- Cause: `Record Tiles.incl`'s `TilesPageLong` made an entry for any page it was asked about, so a page with no tiles
+  (Invoice, page 0) got one when it was shown; showing the next page hid "the other pages' tiles", among them page 0's at
+  `_tilesTagBase` = 700000, never made. And the tiles' range (700000 + page x 2000) overlapped the card footers'
+  (700000 + a part's tag, 710000-739999), so a footer and a tile could share a tag from the sixth page on.
+- Fix: a read makes no entry, and only pages whose tiles were made have theirs hidden; the tiles move to 1100000 (clear of
+  the cards, titles, footers and the Row Editor). `tools/check_app_pages.py` checks both: the ranges apart, and no entry
+  for a page without tiles.
+- Not built yet, backlogged under PD-1: the link from the OrderDetail row to the Product page, with Back; until then a
+  page opened from another stays in the navigation bar so it can be reached.
+
 ## 2026-12-10 - Build fix: fabs is C, not FB (branch `claude/web-paging-grids`)
 
 - The author's build of a Professional app: "Bad factor in expression in line 126 of Display Formats.incl: 'fabs'".

@@ -47,8 +47,9 @@ def text_card(tag,words,style,mask,look='NULL'):
     return {'kind':'text','tag':str(tag),'table':'','height':'','nib':'','title':'','mask':mask,'footer':'','headerLook':'','footerLook':'NULL',
             'text':words,'style':style,'look':look}
 def views(cards): return ', '.join(f'fn NumberWithInteger( {c["tag"]} ), fn NumberWithInteger( {c["tag"]} + _shellCardTagOffset )' for c in cards)
-def finish(spec):
-    spec['views']=views(spec['cards']); spec['gaps']=str(len(spec['cards'])-1)
+def finish(spec,links='',linkButtons='',linkViews='',inNav='YES'):
+    spec['views']=views(spec['cards'])+linkViews; spec['gaps']=str(len(spec['cards'])-1)
+    spec['links']=links; spec['linkButtons']=linkButtons; spec['inNav']=inNav
     spec['driverForm']=spec['parts'][0]['form']; spec['driverTable']=spec['parts'][0]['table']; spec['driverEditable']=spec['parts'][0]['editable']
     return spec
 # PD-5: editable ('1' or ''), edit ('form', 'grid' or '': read-only), rows (a grid's + and - control)
@@ -79,10 +80,14 @@ def designed_specs():
                  card('form','orderEntryCustomer','Order Entry - Customer Form','Customers Details','NSViewWidthSizable + NSViewMinYMargin + NSViewMaxYMargin'),
                  card('list','orderEntryOrder2','Order Entry - Order 2 List','Orders List',LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin'),
                  card('form','orderEntryOrder3','Order Entry - Order 3 Form','Orders Details','NSViewWidthSizable + NSViewMinYMargin + NSViewMaxYMargin',footer='Saved with the order'),
-                 text_card(400001,'Thank you for your order.\\nPrices include \\"tax\\".','paragraph',BOTTOM_MASK)]})
+                 text_card(400001,'Thank you for your order.\\nPrices include \\"tax\\".','paragraph',BOTTOM_MASK)]},
+        # PD-1 (2026-12-10): the Customer part's link to the Customers page (AppDesignedLinks): its button, its literal
+        links='@{ @"tag":@"65000", @"fromPart":@"1", @"page":@"1", @"title":@"Customers", @"how":@"same", @"fks":@[  ], @"parentKeys":@[  ] }',
+        linkButtons='fn ShellCardLink( _orderEntryCustomerList, 65000, @"Customers", 0, '+LIST_MASK+' + NSViewMinYMargin + NSViewMaxYMargin )   // its link: Open Customers (Back returns here)\n',
+        linkViews=', fn NumberWithInteger( 65000 )')
     cust=finish({'title':'Customers','icon':'person.2','entity':'Customer','search':SEARCH,'associations':'','tiles':tiles(1),'tilesList':'_customersCustomerList',
         'splitList':'_customersCustomerList','splitForm':'_customersCustomerView','parts':[part('Customer','_customersCustomerView','_customersCustomerListTable',0,'','')],
-        'cards':[card('list','customersCustomer','Customers - Customer List','Customers List',LIST_MASK),card('form','customersCustomer','Customers - Customer Form','Customers Details',BOTTOM_MASK)]})
+        'cards':[card('list','customersCustomer','Customers - Customer List','Customers List',LIST_MASK),card('form','customersCustomer','Customers - Customer Form','Customers Details',BOTTOM_MASK)]},inNav='NO')
     return [entry,cust]
 def ev(e,env):
     e=e.strip()
@@ -283,6 +288,29 @@ EDITIONS={
   'Professional':(['Data Model.incl','Display Formats.incl','ALS Client.incl','Page Edits.incl','App Data Professional.incl']+COMMON+['App Sign In.incl','App Settings Server.incl','App Settings.incl'], False),
 }
 failed=0
+# the runtime's tag ranges stay apart (2026-12-10: the tiles at 700000 + page x 2000 met the card footers at 700000 +
+# a part's tag, and a page with no tiles hid "Control 700000"): every footer, title and card below the tiles, the
+# tiles (100 pages) below the Row Editor's tags or above them
+def const(f,name):
+    t=open(R+'Runtime/'+f,newline='').read().replace('\r','\n')
+    return int(re.search(r'^'+name+r'\s*=\s*(\d+)',t,re.M).group(1))
+def aconst(f,name):
+    t=open(R+'../src/AppBuilder/'+f,newline='').read().replace('\r','\n')
+    return int(re.search(r'^'+name+r'\s*=\s*(\d+)',t,re.M).group(1))
+maxPart=aconst('Page Parts.incl','_pagePartTagLast')+aconst('Page Parts.incl','_pagePartListOffset')+99
+footerTop=const('App Shell.incl','_shellCardFooterOffset')+maxPart
+tilesLow=const('Record Tiles.incl','_tilesTagBase')
+tilesHigh=tilesLow+100*const('Record Tiles.incl','_tilesTagsPerPage')
+rowEd=const('Row Editor.incl','_appRowEditorSave')
+ok= footerTop<tilesLow and not( tilesLow<=rowEd<tilesHigh )
+print(('PASS' if ok else 'FAIL')+'  the tiles\' tags (%d-%d) are clear of the cards\' footers (to %d) and the Row Editor (%d)'%(tilesLow,tilesHigh,footerTop,rowEd))
+if not ok: failed+=1
+# a page with no tiles is never registered: reading its tiles makes no entry, and only made tiles are hidden
+rt=open(R+'Runtime/Record Tiles.incl',newline='').read().replace('\r','\n')
+body=rt[rt.index('local fn TilesPageLong'):rt.index('end fn',rt.index('local fn TilesPageLong'))]
+ok='fn TilesPage(' not in body and 'TilesPageLong( other, @"list" ) != 0' in rt
+print(('PASS' if ok else 'FAIL')+'  a page without tiles gets no tiles entry, so no missing tiles view is hidden')
+if not ok: failed+=1
 # Lite: a page per entity; Professional: a page per entity (no pages designed yet), and the pages designed
 RUNS=[('Lite','entities',entity_specs()),('Professional','entities',entity_specs()),('Professional','pages',designed_specs())]
 for edition,mode,specs in RUNS:
@@ -324,10 +352,21 @@ for edition,mode,specs in RUNS:
     if not ok: failed+=1
     if mode=='pages':
         # the navigation lists only the pages designed, not the entities
-        navs=re.findall(r'fn ShellAddNavItem\( @"([^"]*)"',pages)
-        ok=navs==['Order Entry','Customers']
-        print(('PASS' if ok else 'FAIL')+'  the navigation bar lists only the pages: '+', '.join(navs))
+        navs=re.findall(r'fn ShellAddPage\( @"([^"]*)", @"[^"]*", @\[.*?\], (YES|NO) \)',pages)
+        ok=navs==[('Order Entry','YES'),('Customers','NO')]
+        print(('PASS' if ok else 'FAIL')+'  the navigation bar lists only the pages, and of them the start pages: '+str(navs))
         if not ok: failed+=1
+        # PD-1: the link's Open button on the Customer card, among the page's views; followed and Back handled
+        checks=[('the Open Customers button is made on its part\'s card, before the page lists its views',
+                 0<=pages.find('fn ShellCardLink( _orderEntryCustomerList, 65000, @"Customers", 0,')<pages.find('fn ShellAddPage( @"Order Entry"')
+                 and 'fn NumberWithInteger( 65000 ) ], YES )' in pages),
+                ('AppPageLinks gives the page\'s links','if ( pageIndex == 0 ) then links = @[ @{ @"tag":@"65000"' in pages),
+                ('a link\'s button opens the page, the record on the trail','fn AppPageLinkClicked( tag ) ) then exit fn = YES' in pages and 'MutableArrayAddObject( gAppPageTrail,' in pages and 'fn ShellShowPage( fn StringIntegerValue( fn DictionaryObjectForKey( link, @"page" ) ) )' in pages),
+                ('the page opened shows the records the link gives','if ( gAppPageLink != NULL ) then records = fn PageLinkRecords( records,' in pages),
+                ('Back: the page and its record again; the navigation bar clears the trail','case _shellBackButton\nfn AppPageBack' in pages and 'gAppPageKeys = fn DataKept( gAppPageReturnKeys, gAppPageKeys )' in pages and 'if ( gAppPageTrail != NULL ) then MutableArrayRemoveAllObjects( gAppPageTrail )' in pages and 'fn ShellSetBack(' in pages)]
+        for name,ok in checks:
+            print(('PASS' if ok else 'FAIL')+'  PD-1: '+name)
+            if not ok: failed+=1
         ok='if ( pageIndex == 0 ) then associations = @[ @{ @"part":@"1"' in associations and 'fn CustomerRecordToFormAt( aRecord, _orderEntryCustomerView )' in associations
         print(('PASS' if ok else 'FAIL')+'  the parts associated with the driver are filled from it')
         if not ok: failed+=1

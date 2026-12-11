@@ -203,4 +203,14 @@ four tiles wide".
   shown fields that are not keys. `App Pages.incl` calls `RecordTilesBuild` after each List is placed,
   `RecordTilesShow` with each page's records, `RecordTilesPageShown` when a page is shown, `RecordTilesClicked` in
   its dialog handler.
-- Tags: 700000 + page x 2000 (the switch, the area, four per tile).
+- Tags: 1100000 + page x 2000 (the switch, the area, four per tile), clear of the cards (500000), titles (600000) and footers (700000) + a part's tag. A page without tiles has no entry, so its tiles are never hidden or shown.
+
+## Pages opened from another page (PD-1, 2026-12-10)
+- `ShellAddPage( title, symbol, viewTags, inNav )`: a page with `inNav` NO keeps its (hidden) nav button but is not in
+  the bar; the bar shows the first `gShellNavCount` pages (the generator puts them first). `ShellAddNavItem` is
+  `ShellAddPage( ..., YES )`.
+- `ShellCardLink( partTag, linkTag, pageTitle, slot, mask )`: an "Open <Page>" button (arrow.forward.circle) at a card's
+  title row, right; `slot` counts the buttons already there (the Grid / Tiles switch is one). Tags 65000 + page x 10 + n.
+- `ShellSetBack( fromTitle )`: the Back button (62032, "‹ Invoice") at the toolbar row's left, New and Delete moved right
+  of it; NULL hides it. The trail of pages is the generated `App Pages.incl`'s (`AppPageLinkClicked`, `AppPageBack`);
+  the rules are `app_links` / `open_link` / `trail_back` in `tools/pages_reference.py`.

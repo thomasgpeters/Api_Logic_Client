@@ -40,6 +40,8 @@ A project's pages are kept in <project>/Pages.json:
                 oneToOne    the same record, or a key that is the child's whole primary key
                 manyToMany  through a join table
 
+    inNavigation  (2026-12-10) a page opened from another is in the app's navigation bar too (true); absent: it is
+              reached only through its link, with Back (the design's default: the bar lists the start pages)
     links     (author, 2026-11-27) drill-in from this page to another: a page dragged onto another in the designer shows
               the relationships between the two pages' entities; the one chosen becomes a link. At run time the
               current record of the part fromPart opens the other page, whose driver shows, for it:
@@ -76,6 +78,15 @@ What this file is the reference for (the FB port lives in the Studio and the gen
     next_page_offer( model, source, entity, title )   how a new page could be opened from source (first = proposed)
     set_opened_from( pages, title, source, link )     the page opened from source along link (None: a start page)
     page_role( pages, index )                'start' (search, filter, navigation) or 'opened' (from another page)
+    in_navigation( pages, index )            is the page's button in the app's navigation bar (start pages; an opened
+                                             page only when marked "inNavigation"; the first page when none would be)
+    app_page_order( pages )                  the app's page numbers: the pages in the navigation bar first, then the
+                                             pages reached only through a link, each group in Pages.json's order
+    app_links( pages )                       per app page, its links as the generated app follows them: an Open
+                                             <Page> button on the card of part fromPart (65000 + page * 10 + n), the
+                                             target's app page number (links through a join table and to a page
+                                             that is not there are left out)
+    open_link( trail, page, keys, link, ... ) / trail_back( trail )   following a link and Back (below)
     smart_anchors( a, b )                    where a connector meets two cards: the closest of 8 x 8 anchors (VCP's)
     canvas_hit( rects, x, y )                the card under a point (the last drawn is on top)
     relate( model, page, source, target )    a connector drawn from one part to another: the follows it gets
@@ -1122,6 +1133,67 @@ def set_opened_from(pages, title, source, link):
             page['links'].append(chosen)
 
 
+# The links in the generated app (PD-1, author 2026-12-10: Invoice -> its Order Details -> the Product page "does not
+# have a link available to make the navigation"): the card of the part a link starts from gets an Open <Page> button;
+# it opens the other page on the records the link gives for that part's current record (open_link), and that page gets
+# Back, which returns to the page and the record it was opened from. The navigation bar lists the start pages; a page
+# opened from another only when it is marked to stay ("inNavigation"). The first page is always there, so a project whose
+# pages all open each other still has a way in.
+LINK_TAG_BASE = 65000                                   # App Shell.incl: _shellLinkBase + page * 10 + n
+
+
+def in_navigation(pages, index):
+    """Is page index's button in the app's navigation bar?"""
+    page = pages['pages'][index]
+    if page_role(pages, index) == 'start' or page.get('inNavigation') is True:
+        return True
+    if index == 0:
+        return not any(page_role(pages, i) == 'start' or p.get('inNavigation') is True
+                       for i, p in enumerate(pages['pages']))
+    return False
+
+
+def app_page_order(pages):
+    """The Pages.json indices in the app's page order: the navigation bar's pages first, then the linked-only ones."""
+    n = range(len(pages.get('pages', [])))
+    return [i for i in n if in_navigation(pages, i)] + [i for i in n if not in_navigation(pages, i)]
+
+
+def app_links(pages):
+    """Per app page (in app_page_order): [ { tag, fromPart, page (the target's app page number), title, how, fks,
+    parentKeys } ] - the Open <Page> buttons the generated app makes, at most ten a page."""
+    order = app_page_order(pages)
+    number = {pages['pages'][i]['title']: k for k, i in enumerate(order)}
+    out = []
+    for k, i in enumerate(order):
+        found = []
+        for link in pages['pages'][i].get('links') or []:
+            if link.get('how') not in ('parent', 'children', 'same') or link.get('page') not in number:
+                continue
+            if len(found) == 10:
+                break
+            found.append({'tag': LINK_TAG_BASE + k * 10 + len(found), 'fromPart': link.get('fromPart', 0),
+                          'page': number[link['page']], 'title': link['page'], 'how': link['how'],
+                          'fks': list(link.get('fks') or []), 'parentKeys': list(link.get('parentKeys') or [])})
+        out.append(found)
+    return out
+
+
+def open_link(trail, page, keys, current_link, link, records, current):
+    """The Open <Page> button: the page on screen (page, its driver's keys, the link that opened it) goes on the trail
+    for Back; the other page shows the records the link gives for the part's current record. current None (no row
+    chosen): nothing opens - (None, message)."""
+    if not current:
+        return None, 'Choose a row first: the page opens on it.'
+    trail.append({'page': page, 'keys': keys, 'link': current_link})
+    return page_link_records(records, current, link['how'], link['fks'], link['parentKeys']), None
+
+
+def trail_back(trail):
+    """Back: the page, the record and the link it was shown with (None: no Back - a page from the navigation bar)."""
+    return trail.pop() if trail else None
+
+
 def _anchors(r):
     x, y, w, h = r
     return [(x + w * f, y) for f in (0.5, 0.25, 0.75)] + [(x + w * f, y + h) for f in (0.5, 0.25, 0.75)] + \
@@ -1882,6 +1954,40 @@ def run_tests():
     check('... and the rows keep their order', page_rows(tp) == [('text', 0), ('text', 2), ('part', 0), ('text', 1)],
           page_rows(tp))
     check('a new block takes the lowest free id', new_text_id({'texts': [{'id': 't1'}, {'id': 't3'}]}) == 't2')
+
+    # PD-1 (2026-12-10): Invoice -> its Order Details -> the Product page; Back
+    inv = {'title': 'Invoice', 'parts': [{'entity': 'Orders', 'display': 'detail'},
+                                         {'entity': 'Order Details', 'display': 'list', 'follows': {'part': 0, 'how': 'children', 'fks': ['OrderID'], 'parentKeys': ['OrderID']}}]}
+    po = {'title': 'Place Order', 'parts': [{'entity': 'Orders', 'display': 'listDetail'}]}
+    prod = {'title': 'Product', 'parts': [{'entity': 'Products', 'display': 'detail'}]}
+    lp = {'pages': [inv, prod, po]}
+    offer = page_associations(model, inv, prod)
+    check('Invoice to Product: from the Order Details part, the product of its row (parent)', offer[0]['fromPart'] == 1
+          and offer[0]['how'] == 'parent' and offer[0]['fks'] == ['ProductID'], offer[:1])
+    set_opened_from(lp, 'Product', 'Invoice', offer[0])
+    check('the navigation bar: Invoice and Place Order; Product only through its link',
+          [in_navigation(lp, i) for i in range(3)] == [True, False, True])
+    check('the app\'s pages: the bar\'s first, then Product', app_page_order(lp) == [0, 2, 1], app_page_order(lp))
+    links = app_links(lp)
+    check('Invoice\'s Order Details card: Open Product (65000), to app page 2', links[0] == [{'tag': 65000, 'fromPart': 1,
+          'page': 2, 'title': 'Product', 'how': 'parent', 'fks': ['ProductID'], 'parentKeys': ['ProductID']}] and links[1] == []
+          and links[2] == [], links)
+    prod['inNavigation'] = True
+    check('marked to stay: Product in the bar too, in its own place', app_page_order(lp) == [0, 1, 2] and app_links(lp)[0][0]['page'] == 1)
+    del prod['inNavigation']
+    loop = {'pages': [{'title': 'A', 'parts': [], 'links': [{'page': 'B', 'how': 'same'}]}, {'title': 'B', 'parts': [], 'links': [{'page': 'A', 'how': 'same'}]}]}
+    check('pages that all open each other: the first stays in the bar', [in_navigation(loop, i) for i in range(2)] == [True, False])
+    thr = {'pages': [{'title': 'A', 'parts': [], 'links': [{'page': 'B', 'how': 'through'}, {'page': 'Gone', 'how': 'same'}]}, {'title': 'B', 'parts': []}]}
+    check('a link through a join table, or to a page not there: no button', app_links(thr) == [[], []], app_links(thr))
+    products = [{'ProductID': 1, 'ProductName': 'Chai'}, {'ProductID': 11, 'ProductName': 'Queso Cabrales'}]
+    trail = []
+    shown, msg = open_link(trail, 0, {'OrderID': 10248}, None, links[0][0], products, {'OrderID': 10248, 'ProductID': 11})
+    check('Open Product on the row for product 11: that product; the Invoice and its order on the trail',
+          shown == [products[1]] and msg is None and trail == [{'page': 0, 'keys': {'OrderID': 10248}, 'link': None}])
+    none, msg = open_link(trail, 0, {}, None, links[0][0], products, None)
+    check('no row chosen: nothing opens, and the trail is as it was', none is None and 'Choose a row' in msg and len(trail) == 1)
+    check('Back: the Invoice page, on its order; then no Back', trail_back(trail) == {'page': 0, 'keys': {'OrderID': 10248}, 'link': None}
+          and trail_back(trail) is None)
 
     print(f'pages_reference: {failed} failed')
     return failed

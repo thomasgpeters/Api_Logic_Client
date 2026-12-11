@@ -89,6 +89,11 @@ whenever a Build Log, a crash or a wrong result surprises us. The coding rules t
 
 ## Run time
 
+6z. **"Control 700000 does not exist in window 2 (ViewSetHidden)"** (2026-12-10, a designed page after one with no
+   tiles). A lookup that made an entry for any page it was asked about registered pages with no tiles, and the hide loop
+   then hid tiles that were never made; the tiles' tag range also overlapped the card footers' (both from 700000).
+   **Guard:** a read never creates state; hide only views that were made; every tag range (`base + offset`) is checked
+   apart from the others in `tools/check_app_pages.py` - add a new range there when one is added.
 6a. **Views made in code landed at the card's bottom; the tabs did not switch** (2026-12-05, New Professional Project).
    A view added to a XIB card after the page is laid out gets no autoresizing from the XIB size: its frame is taken
    in the card as it is now, grown with the window. And a transparent view (a drop zone) added after a control sits

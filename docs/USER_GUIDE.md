@@ -903,7 +903,13 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   (an order's lines), they are deleted with it, in one transaction ("Delete this record and its 3 related rows?"); a
   parent shown on the page (the order's customer) is not. Going from one page to another with the same first entity
   (a Customer with its Orders, then the Customer with its Service Requests) keeps the record: the second page opens
-  on the same Customer, without reading the customers again. Not yet: links between pages (Go to, Back), a link through a join table, Save on a part other than the first.
+  on the same Customer, without reading the customers again. **A page opened from another** (Product, opened from an
+  Invoice's Order Details by ProductID) is reached from that page: the part it is opened from gets an **Open Product**
+  button at its card's top right; choose a row and click it, and the Product page shows that row's product, with a
+  **Back** button ("‹ Invoice") at the left of the toolbar row that returns to the invoice, on the same record. Such a
+  page is not in the navigation bar unless Page Details has **Also in the app's navigation bar** ticked (a start page
+  always is). Not yet: a link through a join table, the link on a row's right-click, links in the web app, Save on a
+  part other than the first.
   A Professional project with no pages yet gets a page per entity, as a Lite app does. Pages with a problem in the
   designer are left out, and you are told.
   The Pages view lists the pages on the left; the rest is a white canvas where each page is a card, the same pages
@@ -913,7 +919,9 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   the next column; a right-click on the canvas puts it where you clicked) asks for the
   page's title, its primary entity, how it shows (Detail, List, Tiles, List with detail), whether a Detail has the
   record navigator, which attributes it shows (the key is always shown), and **Opened from**: the page it is opened
-  from, or none for a start page (in the generated app, a start page gets the search, the filter and the navigator).
+  from, or none for a start page (in the generated app, a start page gets the search, the filter and the navigator;
+  a page opened from another is reached by an Open <Page> button on that page, and is in the navigation bar too only
+  when **Also in the app's navigation bar** is ticked).
   **Add Entity...** adds the next entity to the page picked, its **Association** with a part above it proposed
   from the model's relationships (a relationship is the model's; an association is the page's, and the generated app
   fills the part from it). The sheet reads top to bottom in four sections, each depending on the ones above it:

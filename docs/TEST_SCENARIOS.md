@@ -411,6 +411,17 @@ Before: S-45's Lite web app; S-46's Professional web app with the Order Entry pa
 10. New order (New), Add Row in the lines, fill it, Save. -> The order and its line saved together; the line has the new order's key.
 11. Lite with a designed page is not possible (Lite has a page per table): its grids are the List with the Form, as in step 1.
 
+### S-48 Open a page from a row, and Back
+Purpose: A page opened from another is reached from its row, not the navigation bar (author, 2026-12-10: "It does not have a link available to make the navigation"; "yes, build the Open Product link and Back").
+Before: A Professional project with the pages Invoice (Orders, then Order Details), Place Order, and Product opened from Invoice's Order Details by ProductID.
+1. Generate App, build, run. -> The navigation bar lists Invoice and Place Order, not Product. No "Control ... does not exist" alert.
+2. Invoice: the Order Details card. -> An "Open Product" button with an arrow at the card's top right.
+3. Click it with no line chosen. -> "Choose a row first: Product opens on it."
+4. Choose a line, click Open Product. -> The Product page, on that line's product; a "‹ Invoice" button at the left of the toolbar row, New and Delete moved right of it; no navigation item highlighted.
+5. Click ‹ Invoice. -> The Invoice page on the same order, its lines read again; the Back button gone.
+6. Change a quantity on Invoice (not saved), click Open Product. -> "Save or cancel this page's changes first."
+7. In the Studio, Page Details of Product: tick Also in the app's navigation bar (it is dimmed while Opened from is none), OK, Generate App, build, run. -> Product is in the navigation bar too; chosen there, it starts on the first product with no Back button.
+
 ### S-37 Two pages with the same top entity keep the record
 Purpose: Going between pages whose first entity is the same keeps the record (author, 2026-12-08: "a page that shows Customer with orders, and the other Page shows same Customer with Service Requests").
 Before: A Professional project with two pages whose driver is Customer (one with its Orders, one with another child list).
