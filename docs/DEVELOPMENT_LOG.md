@@ -15,7 +15,23 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   before is put right too). The template's own name is now `Web App` (its project, `Web App.fbeproj`), in `Info.plist`
   and the LaunchAgent's path, in `src/Templates/Web` and `src/WebToolkit/Template` alike.
 - Checked: `check_web_app.py` (the template names its project's executable; the generator sets the name after the copy;
-  the simulated app's Info.plist names Northwind). The three `__bridge_retained` warnings in the Build Log are harmless.
+  the simulated app's Info.plist names Northwind).
+
+## 2026-12-11 - The Professional web app: no crash, and a word when the API Logic Server is stopped
+- The author: the page came up unstyled, then the app crashed (`objc_release` in `objc_autoreleasePoolPop`); "we need
+  to not crash, if the ALS is not running. I stopped the service". The Build Log's three warnings were the cause (and
+  were wrongly called harmless in the entry below): FB compiles Objective-C without ARC, so `__bridge_retained` retained
+  nothing and `CFAutorelease` released `WebDataSyncRequest`'s already-autoreleased answer a second time - every request,
+  answered or not. The pool's drain freed it twice right after the page's HTML went out, before the browser asked for
+  `web.css` and `web.js`: hence the unstyled page.
+- Fix: the answer is returned as it is (autoreleased once); the handler's data and error text are kept with
+  `CFBridgingRetain` (a real retain) and released once in the dictionary - without that, the session freed them when
+  the handler returned. A request with no answer at all records `WebDataServerProblem` ("The API Logic Server at ...
+  did not answer ... Start it, then reload this page."), shown on the part's message band after its records are read
+  and cleared once the server answers again; Lite's is always empty. The MapKit Points Test's casts too.
+- Guards: `fblint` reports `__bridge_retained` / `__bridge_transfer` in code; `check_web_app.py` checks the request's
+  memory and the message. Shown here with GNUstep under manual reference counting: the old pattern dies at the pool's
+  drain, the new one drains cleanly (the request itself needs a Mac: NSURLSession).
 
 ## 2026-12-11 - Map view: a page's Map part (Professional), linked both ways with a List or Tiles
 - The author: "I want a mapview for the generated apps, we'll need geo-location data in the Customer, Shipper & Supplier
