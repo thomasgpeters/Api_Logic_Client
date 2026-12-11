@@ -6,6 +6,20 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The web app's cards: actions in the title row, icons, no redundant Open button
+- The author: "webapp Invoice Details, has buttons: at bottom, these should be above the grid, and float right.  Title: Invoice Details needs an ICON (recommended), and title : Invoice need an icon as well (recommended).  We do not also need the Open Product button as a separate button, because it's redundant."
+- `Web App Pages.incl`: a card's title row (`cardtitle`): `WebAppTitled` (icon + heading) on the left, an edited grid's
+  Add Row / Delete Row (`cardactions`) on the right, before the table. The page's title is titled the same way.
+  `WebAppIcon`: the recommended icon by words in the entity's name (reference `web_app_reference.recommended_icon`,
+  `ICON_WORDS`); `WebAppLinkOnCard`: a card button only for a link with no button in its rows (reference `card_links`).
+- `web.css` (every copy): the title row, eight icons as SVG masks in `--fb-primary` on an `--fb-info-soft` square
+  (data: URIs, allowed by the CSP's img-src), a compact pager (Max rows beside its field).
+- Found in the screenshot: the navigation's buttons scrolled away on a long page (sticky does nothing on an element as
+  tall as its container). The sidebar is now sticky with its own height; the shell paints the blue column with a
+  gradient the navigation's width (`--fb-nav-width`).
+- Checks: `web_app_reference.py --test` (card links, icons), `check_web_app.py` (title row before the table, the icons
+  in the port and the CSS, the card links, the navigation in view).
+
 ## 2026-12-11 - The web app's frame: full width, header, deep-blue navigation, footer, logos, responsive
 - The author: "Do not constrain the page with, let it be full width, and make the stile of the navigation be deep blue
   like the Professional app and let there be a stationary page header and put logout button, user profile (float

@@ -30,6 +30,11 @@ with the same capabilities as the other as a desktop."
     above the page. The words are Web Pages.json's `"brand"` (`tagline`, `copyright`, `imagery`: `WebGenBrand`,
     reference `web_app_reference.brand`); the images go into the page as `data:` URIs (`WebResourceImage`, the
     toolkit), since the app answers with text only.
+  - **A card's title row:** the icon and title on the left; an edited grid's **Add Row** / **Delete Row** on the right,
+    above the grid (`cardtitle`, `cardactions`). The page's title and each card's carry a recommended icon by the
+    entity's name (`WebAppIcon`, reference `recommended_icon`: receipt, person, box, truck, tag, pin; else form or
+    list), drawn by `web.css` as an SVG mask in the theme's primary colour. The navigation stays in view while a long
+    page scrolls (sticky, its own height; the shell paints the blue column).
   - **Lite:** one page per table, as the desktop Lite app: a search field, the List, and the Form of the row chosen,
     with New, Save and Delete (Delete asks: click it again). The data is the project's SQLite database and the business
     rules run in the web app (LogicBank for FutureBasic): what a rule refuses is shown in the Form's message band.
@@ -155,7 +160,8 @@ associated with detail row item." As the desktop's PD-1 / PD-1b (`pages_referenc
   parent link through one key). `web_app_reference.web_links`; the generator's `WebGenLinks`.
 - The frame: the `app` container is a `shell` - `nav` (`sidebar`: a button `nav<i>` only for a page in the navigation,
   the theme under them) beside `main` (the pages' sections). `web.css` `.fb-shell` / `.fb-sidebar`; one column on a phone.
-- A part with links: an **Open <Page>** button each (`p<n>_<k>_open_<j>`) on its card, and the link's column in its
+- A part with links: an **Open <Page>** button (`p<n>_<k>_open_<j>`) on its card for each link with no button in its
+  rows (`WebAppLinkOnCard`, reference `card_links`; author, 2026-12-11: "webapp Invoice Details, has buttons: at bottom, these should be above the grid, and float right.  Title: Invoice Details needs an ICON (recommended), and title : Invoice need an icon as well (recommended).  We do not also need the Open Product button as a separate button, because it's redundant."), and the link's column in its
   table gets `"link"`: the toolkit draws a small button in each cell (`data-fb-link`), and `web.js` sends `linked`
   `{row, column}`; the row is chosen and the link followed.
 - Following a link: no record (or a key without a value) says *Choose a row first: the page opens on it.*; otherwise the

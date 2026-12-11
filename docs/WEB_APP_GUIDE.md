@@ -140,6 +140,9 @@ become two and then one, a wide List scrolls inside its card, and on a phone the
 - **Down the left, in deep blue** (as the desktop app's): a button for each page (Lite: each table; Professional: the
   pages you start from - a page that another page opens, such as Product from an order's line, has no button of its
   own: you reach it through its link). The page shown is marked.
+- **Titles with icons:** the page's title and each card's title carry an icon chosen from the entity's name (an invoice
+  or order a receipt, a customer or employee a person, a product a box, a supplier or shipper a truck, a category a tag,
+  a region a pin; otherwise a form for a Detail, a list for a List), in the theme's colour.
 - **The footer, at the bottom** (always in view): your copyright (Project Settings) on the left, Imagery's on the right.
 
 ![The same page in the Dark theme](images/web/08-themes.png)
@@ -197,8 +200,8 @@ your labels and paragraphs between them.
 **Links between pages.** A page you marked *Opened from* another page is opened from it, as in the desktop app:
 
 - A small button beside a row's linked column (the product of an order's line) opens that page on the row's record.
-- **Open <Page>** on the part's card does the same for the row chosen; with none chosen: *Choose a row first: the page
-  opens on it.*
+- **Open <Page>** on the part's card only where the rows have no such button (a link to the children's page, such as a
+  customer's orders): it opens the page for the row chosen; with none chosen: *Choose a row first: the page opens on it.*
 - **Back**, at the top of the page opened, returns to the page you came from, as you left it (not read again).
 - A page button down the left starts afresh: all the page's records, and no Back.
 
@@ -210,7 +213,8 @@ is edited in its grid:
 - Type over a cell and press Return (or leave it). Keys and what a rule computes are not cells you can type in.
 - A foreign key's cell takes the parent's name: type the first letters of a product - one match takes it; several:
   *type more of the name*; none: *No Products matches ...*.
-- **Add Row** adds a line to the record chosen; **Delete Row** removes the line chosen.
+- **Add Row** adds a line to the record chosen; **Delete Row** removes the line chosen. Both are on the right of the
+  card's title row, above the grid.
 - The band says *Changed - not saved yet: Save saves the page.* Leaving the page now asks first.
 
 ![An edited grid: a quantity changed, a new row, the band saying not saved yet](images/web/14-grid-edit.png)

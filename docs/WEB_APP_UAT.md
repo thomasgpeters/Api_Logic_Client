@@ -121,10 +121,11 @@ Screen: images/web/14-grid-edit.png | A line changed and a new row, not saved ye
 Screen: images/web/15-saved.png | Saved (3 changes, one transaction)
 1. Type a new quantity in a line and press Return. -> "Changed - not saved yet: Save saves the page."
 2. Type the first letters of a product over a line's product. -> One match: its name; several: asks you to type more; none: "No Products matches ...".
-3. Add Row; fill a product and a quantity. -> A new line, not saved yet.
-4. Choose another line, Delete Row. -> It is gone from the grid, not saved yet.
-5. Click another page's button. -> The browser asks before leaving; stay.
-6. Save. -> "Saved (3 changes, one transaction)."; the lines read again; the order's total changed (the server's rule).
+3. Look at the lines' card. -> Its title with a receipt icon on the left, Add Row and Delete Row on the right of the title row, above the grid; the page's title has an icon too.
+4. Add Row; fill a product and a quantity. -> A new line, not saved yet.
+5. Choose another line, Delete Row. -> It is gone from the grid, not saved yet.
+6. Click another page's button. -> The browser asks before leaving; stay.
+7. Save. -> "Saved (3 changes, one transaction)."; the lines read again; the order's total changed (the server's rule).
 
 ### W-11 A rule refuses the page
 Purpose: Nothing is written when a rule refuses; your edits stay.
@@ -140,8 +141,8 @@ Before: W-09, a designed page whose lines link to a Product page opened from it 
 1. Look down the left. -> A button for Invoice; none for Product.
 2. Click the small button beside a line's product. -> The Product page, on that line's product; a Back button at the top; Invoice still marked on the left.
 3. Click Back. -> The Invoice page as you left it: the same invoice, the same line chosen.
-4. Click Open Product on the lines' card with no line chosen (an invoice with no lines). -> "Choose a row first: the page opens on it."
-5. Open Product again, then click Invoice on the left. -> The Invoice page; no Back.
+4. Look at the lines' card. -> No Open Product button on the card: the small button in each line does it.
+5. Open a line's product again, then click Invoice on the left. -> The Invoice page; no Back.
 
 ### W-13 Stop the Professional app
 Purpose: Stop quits the app and the server Start started.
