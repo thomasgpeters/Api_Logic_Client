@@ -6,6 +6,17 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Desktop (Lite and Professional): the page action bar as the web app's title row
+
+- The author: "match these recent features in the WebApp to features in the Desktop (Professional)", then "we're going
+  to need some features imported into the generated Lite apps as well, but let's see what makes sense and pick what
+  will work." `App Shell.incl` is both editions', so: Back a left arrow (`chevron.backward`, *Back to Invoice* its tool
+  tip) first in the page action bar, the page's icon and title after it (`ShellSetPageTitle`, the page's symbol kept by
+  `ShellAddPage`); New and Delete join Refresh, Cancel Changes and Save on the right. The desktop already had one set of
+  page actions and a Save that saves the page together (`AppDataSaveAll`). Lite gets the icon and title (no links: no
+  Back). Not carried over: running in the background (a server's need, not a desktop app's); the web's buttons in a
+  card's title row (the desktop's bar is the page's, above every card). Checked by `check_app_pages.py`.
+
 ## 2026-12-11 - Web: Back (an arrow) in the page's title row; New / Save / Delete in the card's
 
 - The author: "the same thing for the New, Save and Delete buttons. These should be above the section but floating

@@ -500,6 +500,10 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       `App Associations.incl` (author: "there is no _Association.incl file in the project").
 - [ ] **In testing** - The page action bar (author, 2026-12-08): New, Delete, Refresh, Cancel Changes and Save at the
   top of every page, one element of the app shell whatever the page holds (`App Shell.incl`, `features/APP_SHELL_FEATURE.md`).
+- [ ] **In testing** - The desktop's bar as the web's title row (author, 2026-12-11: "match these recent features in the
+  WebApp to features in the Desktop (Professional)"; "we're going to need some features imported into the generated Lite
+  apps as well, but let's see what makes sense and pick what will work"): Back a left arrow first, the page's icon and
+  title after it, every action on the right; Lite and Professional (`App Shell.incl`, `check_app_pages.py`).
 - [ ] **In testing** - Derived attributes read-only (author, 2026-12-08: "properties with derived values should be read only
   in the form and columns with derived values in the grid also"): from Rules.json and the ALS project's logic
   (`Rule.sum/count/formula/copy(derive=...)`); not sent on Save (`Derived Attributes.incl`, `tools/derived_reference.py`).

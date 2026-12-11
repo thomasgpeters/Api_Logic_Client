@@ -58,9 +58,15 @@ Every app generated from a SQLite project opens in the same frame:
   actions, Save, Undo or Cancel should be in the top of the form, in a toolbar. that toolbar needs to be a shared
   architype element that works for all cases no matter which items we have placed on the Page"): a 48-point strip under
   the header, above the cards, built once by `ShellBuildWindow` for every page - designed pages and entity pages alike.
-  **New** and **Delete** at the left; a note in the middle (what just happened, `ShellSetStatus`, or *Changes not
-  saved* on the first change); **Refresh**, **Cancel Changes** and **Save** at the right, Save last (pills when the
-  theme says so: Save the default, Delete destructive). The buttons reuse the footer's old tags (`_shellNewButton` ...
+  At the left **Back** - a left arrow (SF Symbol `chevron.backward`, *Back to Invoice* its tool tip), only on a page
+  opened through a link - then the page's icon (its navigation symbol) and title (`ShellSetPageTitle`, on every
+  `ShellShowPage`); a note in the middle (what just happened, `ShellSetStatus`, or *Changes not saved* on the first
+  change); **New**, **Delete**, **Refresh**, **Cancel Changes** and **Save** at the right, Save last (pills when the
+  theme says so: Save the default, Delete destructive). As the web app's title row (author, 2026-12-11: "match these
+  recent features in the WebApp to features in the Desktop"; on the web: "the back button ... at the same level as the
+  section title but floating to left ... first and the ICON and Title come after", "New, Save and Delete ... above the
+  section but floating right"): one set for the page, its Save saving every change together. Lite and Professional
+  alike (a Lite app has no links, so no Back). The buttons reuse the footer's old tags (`_shellNewButton` ...
   `_shellRefreshButton`, which App Pages.incl already handled) plus `_shellCancelButton`; `ShellSetActions` turns them
   on and off with the toolbar's items (`AppPageUpdateToolbar`, after every event). **Cancel Changes** (`AppPageCancel`)
   shows the record again from the list, so the Form and every part with it are as saved (a grid's edits left behind);
