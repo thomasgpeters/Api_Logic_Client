@@ -102,8 +102,21 @@ ones that are yours (`Web App.glbl`, `Web App.main`, `nginx.conf`, Lite's `Rules
 ![Terminal: Start.command starting the app and opening the browser](images/web/05-start-terminal.png)
 
 3. The app's own small window shows what it serves: *Serving http://127.0.0.1:8090/ - and nginx on 127.0.0.1:9010*, the
-   requests answered and the sessions open. **Open in Browser** opens the site again; **Log to NSLog** writes what
-   happens to FutureBasic's log window (for a problem).
+   requests answered and the sessions open. **Open in Browser** opens the site again; **Stop** stops answering (and
+   **Start** answers again); **Log to NSLog** writes what happens to FutureBasic's log window (for a problem).
+
+   The app also puts its icon in the menu bar, at the top right of the screen (Imagery's **ib** until you put your own
+   `MenuBarIcon.png` in the project folder). Click it for its menu:
+
+   | Item | What it does |
+   |---|---|
+   | *Northwind is running (web 8090, nginx 9010)* | where it answers (greyed: it is a line to read); *is stopped* after Stop |
+   | **Open Northwind** | the site in your browser |
+   | **Stop Northwind** / **Start Northwind** | stop answering browsers (the app, its menu and the visitors' sessions stay), or answer again |
+   | **Show Control Window** | the app's window, in front (closing the window never stops the app) |
+   | **Start at Login** | the app opens when you log in (ticked when on); macOS may ask you to allow it in System Settings > General > Login Items |
+   | **About Northwind** | the app's About window |
+   | **Quit Northwind** | quits the app (as Stop.command does) |
 
 ![The web app's window: Serving http://127.0.0.1:8090/](images/web/06-server-window.png)
 
@@ -143,7 +156,7 @@ become two and then one, a wide List scrolls inside its card, and on a phone the
 - **Titles with icons:** the page's title and each card's title carry an icon chosen from the entity's name (an invoice
   or order a receipt, a customer or employee a person, a product a box, a supplier or shipper a truck, a category a tag,
   a region a pin; otherwise a form for a Detail, a list for a List), in the theme's colour.
-- **The footer, at the bottom** (always in view): your copyright (Project Settings) on the left, Imagery's on the right.
+- **The footer, at the bottom** (always in view; black, or dark blue in the dark theme): your copyright (Project Settings) and Imagery's, centred.
 
 ![The same page in the Dark theme](images/web/08-themes.png)
 
@@ -233,7 +246,9 @@ is edited in its grid:
 ## 9. Stop it
 
 Double-click **`Stop.command`**: it quits the web app and stops the API Logic Server if Start started it (a server you
-started yourself is left running), then says *Stopped.* Quitting the app (⌘Q in its window) stops it too.
+started yourself is left running), then says *Stopped.* Quitting the app (⌘Q in its window, or **Quit** in its menu
+bar menu) stops it too. **Stop** in the menu bar menu (or the window) only stops it answering: the app stays, and
+**Start** answers again.
 
 ![Terminal: Stop.command, Stopped.](images/web/17-stop-terminal.png)
 

@@ -152,8 +152,18 @@ Events on the widget `page`, plus the app's session-end function:
 A project to copy: `Web App.fbeproj` and the toolkit's files.
 - **`Pages.incl`** is the one file the developer writes: `AppTitle`, `AppStarting` (open the database, declare the
   rules), the event functions, the lifecycle functions, and `BuildPage`.
-- **`Server Window.incl`** is the same in every app: it starts the server and shows requests and sessions; the app
-  keeps serving when it is closed.
+- **`Server Window.incl`** is the same in every app: it starts the server; its menu bar item (author, 2026-12-11, after
+  Imagery LogicBank Studio's: "there is a menu added for Imagery Logic Bank Studio that shows how I want The WebApp to
+  behave, and it should be added to the menu, with the favicon and enable the same types of menu options to start and
+  stop the WebApp, and about window, as well as control window") shows `MenuBarIcon.png` (Imagery's ib mark, 44 x 44;
+  the app's name when there is none) and a menu - *<App> is running (web 8090, nginx 9010)*, Open, Stop / Start, Show
+  Control Window, Start at Login, About, Quit; the control window shows requests and sessions, Open in Browser, Stop /
+  Start, Log to NSLog. The app keeps serving when the window is closed. Stop is `WebStopListening` (Web Events.incl:
+  `FastCGIServerStop` and `HTTPServerStop` in Web Server.incl cancel the listening sockets; a request being answered
+  finishes; the sessions stay), Start `WebListenAgain` and `WebServeBrowsers`. Start at Login is macOS's
+  `SMAppService` (macOS 13+), declared in the file itself: FB's `Tlbx ServiceManagement.incl` is newer (2026-11-23)
+  than many FB installs. The status item is kept with `WebKept` (the menu bar does not keep it). Its menu is number
+  1001 (FB keeps 0-100 for the menu bar; the app's own menus start at 10).
 - **Running it:** `nginx.conf` for testing, and `com.example.webapp.plist` (a LaunchAgent) to keep it running.
 
 ## The example (`src/WebToolkitExample/`)

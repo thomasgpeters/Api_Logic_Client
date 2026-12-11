@@ -46,14 +46,14 @@ Purpose: The pages, the theme and the search work as the guide says.
 Before: W-02, the app open in the browser.
 Screen: images/web/07-lite-page.png | The Lite web app: page buttons, search, List, Form
 Screen: images/web/08-themes.png | The Dark theme
-1. Look at the page. -> The whole width of the window. A header at the top: the logo (Imagery's, or the project's), the app's title and tag-line on the left, the Theme on the right. Down the left, in deep blue, a button per table; beside them the first table's page: a search field, the List, the Form. A footer at the bottom: the project's copyright on the left, "© <year> Imagery Business Systems, LLC." on the right.
+1. Look at the page. -> The whole width of the window. A header at the top: the logo (Imagery's, or the project's), the app's title and tag-line on the left, the Theme on the right. Down the left, in deep blue, a button per table; beside them the first table's page: a search field, the List, the Form. A black footer at the bottom: the project's copyright and "© <year> Imagery Business Systems, LLC.", centred.
 2. Click another table's button. -> Its page: its List and Form.
 3. Choose each theme: Light, Dark, Colourful, Base, As the system. -> The page follows each at once; the text stays readable.
 4. Type part of a name in the search field and press Return. -> Only the rows that match; the first is chosen and fills the Form.
 5. Look at a List with a foreign key (Orders: its customer). -> The customer's name, not a number.
 6. Scroll down a long List. -> The header stays at the top and the footer at the bottom.
 7. Make the window narrower, then as narrow as a phone. -> The page follows: the navigation narrows, the Form's columns drop to two then one, a wide List scrolls inside its card, never the page sideways; as a phone, the page buttons move above the page.
-8. Choose Dark. -> The navigation and footer a darker blue; the logo white.
+8. Choose Dark. -> The navigation and footer a darker blue; the logo white. Choose Light again. -> The footer black.
 
 ### W-04 Lists a page at a time
 Purpose: Long Lists page; Max rows sets how many rows a page holds.
@@ -84,6 +84,18 @@ Screen: images/web/17-stop-terminal.png | Terminal: Stopped.
 1. Double-click Stop.command. -> Terminal says "Stopping ..." and "Stopped."; the app's window has gone.
 2. Reload the browser page. -> The site no longer answers.
 3. Double-click Start.command. -> The app starts again, the data as you left it.
+
+### W-06b The menu bar item
+Purpose: the app's icon in the menu bar runs it as LogicBank Studio's does: Open, Stop / Start, the control window, Start at Login, About, Quit.
+Before: W-02.
+1. Look at the menu bar, top right. -> The ib icon. Click it. -> The menu: "Northwind is running (web 8090, nginx 9010)" (grey), Open Northwind, Stop Northwind, Show Control Window, Start at Login, About Northwind, Quit Northwind.
+2. Close the app's window, then choose Show Control Window. -> The window comes back, in front; the site kept answering while it was closed.
+3. Choose Open Northwind. -> The browser opens on http://127.0.0.1:8090/.
+4. Choose Stop Northwind. -> The first line says "Northwind is stopped", the item reads Start Northwind, Open is greyed; the window says Stopped and its button reads Start. Reload the browser. -> The site does not answer.
+5. Choose Start Northwind. -> "is running" again; reload the browser. -> The page, as you left it (signed in still, Professional).
+6. Choose Start at Login. -> Ticked (or macOS asks you to allow it: Open System Settings, allow it under Login Items). Log out and in. -> The app is running, its icon in the menu bar. Choose Start at Login again. -> Not ticked; it no longer opens at login.
+7. Choose About Northwind. -> The About window, in front.
+8. Choose Quit Northwind. -> The icon and the window go; the site no longer answers.
 
 ## 2. Professional: sign in, designed pages, one Save
 

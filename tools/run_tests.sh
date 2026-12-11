@@ -120,7 +120,7 @@ web_same() {
         for f in web.js web.css; do
             cmp -s "$here/src/WebToolkit/Resources/$f" "$here/$d/$f" || { echo "differs: $d/$f"; return 1; }
         done
-        for f in "Server Window.incl" "Web App.glbl" "Web App.main"; do
+        for f in "Server Window.incl" "Web App.glbl" "Web App.main" "MenuBarIcon.png"; do
             cmp -s "$here/src/WebToolkit/Template/$f" "$here/$d/$f" || { echo "differs: $d/$f"; return 1; }
         done
     done

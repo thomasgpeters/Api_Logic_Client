@@ -17,13 +17,18 @@ with the same capabilities as the other as a desktop."
   and stop scripts so I can just run it" - Lite too). **`Stop.command`** quits the app and stops what Start started.
   On a server nginx goes in front for HTTPS (its `nginx.conf` is in the folder), as for any Web Toolkit app
   (`docs/features/WEB_TOOLKIT_FEATURE.md`, `src/WebToolkit/README.md`).
+- **In the menu bar:** the app's icon (`MenuBarIcon.png`, written once, yours to replace) and its menu, as Imagery
+  LogicBank Studio's (author, 2026-12-11): the state line, Open, Stop / Start, Show Control Window, Start at Login,
+  About, Quit (`Server Window.incl`, `docs/features/WEB_TOOLKIT_FEATURE.md`; UAT W-06b).
 - **In the browser:**
   - **The frame** (author, 2026-12-11: "Do not constrain the page with, let it be full width, and make the stile of the navigation be deep blue like the Professional app and let there be a stationary page header and put logout button, user profile (float right) and theme in the header, also put a stationary footer with Imagery copyright. We need a customized logo for the page header (left)"; "also put the customization logo (default to Imagery logo) into the login screen."; "page content should be responsive as well, and resize to the constraints of the container (window)"): the whole width
     of the window. A header that stays at the top: the logo on the left (`HeaderLogo.png`, `HeaderLogoDark.png` in
     the dark theme: Project Settings' logo for both, else Imagery's), the title and tag-line; on the right the theme
     (as the system, Light, Dark, Colourful, Base) and, Professional with sign-in, the user signed in (initial and
     name) and **Sign Out**. The pages down the left in deep blue (the desktop app's `#112854`; `#071024` in dark). A
-    footer that stays at the bottom: the project's copyright and "© <year> Imagery Business Systems, LLC.". The Sign
+    footer that stays at the bottom: the project's copyright and "© <year> Imagery Business Systems, LLC.", centred; black in the
+    light themes, the navigation's dark blue in dark (`--fb-footer-bg`; author, 2026-12-11: "can you make the footer black in
+    light mode and center the copyright text"). The Sign
     In card carries the sign-in logo (`SignInLogo.png`: Project Settings' sign-in logo, else its logo, else Imagery's).
     The page follows the window: the navigation narrows (`clamp(160px, 18vw, 240px)`), a Form's three columns become
     two under 1280 px and one under 960 px, a wide List scrolls inside its card, and under 600 px the page buttons sit
@@ -86,7 +91,7 @@ with the same capabilities as the other as a desktop."
 | `Web App.glbl` (`CUSTOMIZE:` the ports, your windows' tags, your globals), `Web App.main`, `Info.plist`, `nginx.conf`, `fastcgi_params`, `com.example.webapp.plist` | `src/Templates/Web` | when missing |
 | (Professional) the API Logic Server stopped | the part's message band: "The API Logic Server at ... did not answer ... Start it, then reload this page." (`WebDataServerProblem`; author, 2026-12-11) | each read |
 | `Info.plist`'s `CFBundleExecutable` and `CFBundleName` | the project's name (`WebGenNameInfoPlist`: FB builds `<project>.app/Contents/MacOS/<project>`; author, 2026-12-11: "Could not launch") | every time |
-| `Server Window.incl` (the app's window: it serves browsers on 8090 and nginx on 9010) | `src/Templates/Web` | every time (nothing of the app's own in it) |
+| `Server Window.incl` (the app's controls: the menu bar item and the control window; it serves browsers on 8090 and nginx on 9010) | `src/Templates/Web` | every time (nothing of the app's own in it) |
 | `Start.command`, `Stop.command` (shell scripts, executable) | generated (`WebGenStartScript`, `WebGenStopScript`) | every time |
 | `Rules.incl`, `Studio Rules.incl` (Lite) | `src/Templates/App`; the Studio's rules (Rules Bridge.incl) | when missing; Studio Rules every time |
 

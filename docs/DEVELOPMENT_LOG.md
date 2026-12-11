@@ -6,6 +6,39 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The web app's menu bar item
+- The author, with a screenshot of Imagery LogicBank Studio's menu bar item: "there is a menu added for Imagery Logic
+  Bank Studio that shows how I want The WebApp to behave, and it should be added to the menu, with the favicon and
+  enable the same types of menu options to start and stop the WebApp, and about window, as well as control window".
+- `Server Window.incl` (template, every copy): an `NSStatusItem` (FB's StatusBar / StatusItem toolbox, as FB's
+  StatusBarItem example) with `MenuBarIcon.png` and menu 1001: the state line, Open, Stop / Start, Show Control Window,
+  Start at Login, About (the standard About panel), Quit (`terminate:`); the control window gains Stop / Start. The
+  menu and window are refreshed with the counts every 2 seconds. Its new tags live in the file itself, not in
+  `Web App.glbl`: that file is the developer's (copied once), so an older project builds with the new window.
+- Web Toolkit (every copy): `FastCGIServerStop` / `HTTPServerStop` cancel the listening sources (their cancel handlers
+  close the sockets; Start again is idempotent), `WebStopListening` and `WebListenAgain` in Web Events.incl.
+- Start at Login: `SMAppService.mainAppService` in a few lines of Objective-C in the file (FB's ServiceManagement
+  header is dated 2026-11-23, newer than many FB installs - the same choice as Licence.incl's Security calls).
+- `tools/make_app_icon.py` writes `MenuBarIcon.png` (the ib mark alone, 44 x 44) into the three templates; the
+  generator copies it once and lists it as a resource; README.md's tables name it. `check_web_app.py`: three checks;
+  `run_tests.sh` keeps the icon identical in the template and the example. Not compiled here: the Mac build is the test.
+
+## 2026-12-11 - The web app's footer: black, the copyright centred
+- The author: "can you make the footer black in light mode and center the copyright text." `web.css` (every copy): a
+  `--fb-footer-bg` token, black in the light themes and the navigation's #071024 in dark; the footer's texts centred
+  (`justify-content: center`, wrapping centred on a phone; Imagery's no longer pushed right). `check_web_app.py`
+  checks the token and the centring; WEB_APP_GUIDE, WEB_APP_UAT W-03, WEB_APP_FEATURE follow.
+
+## 2026-12-11 - Milestone posts; the navigation column reaches the footer
+- The author: "the screen from top to bottom looks very professional and We have reached a milestone ... can you
+  combine these two into a single image (merge at the break between parts) so I can post to the FB list, and to
+  LinkedIn. Draft both pieces for me please."
+- `docs/posts/Web App Invoice Page.png`: the two screenshots merged where they overlap (606 px, found by comparing the
+  rows); `docs/posts/Web App Professional - Milestone.md`: the FB list post and the LinkedIn post.
+- Seen in the second screenshot: at the foot of a long page the blue column stopped short of the footer (the page's
+  bottom padding sat outside the shell). The room under the fixed footer is now the shell's own padding (`web.css`,
+  every copy); the merged image leaves that strip out.
+
 ## 2026-12-11 - The web app's cards: actions in the title row, icons, no redundant Open button
 - The author: "webapp Invoice Details, has buttons: at bottom, these should be above the grid, and float right.  Title: Invoice Details needs an ICON (recommended), and title : Invoice need an icon as well (recommended).  We do not also need the Open Product button as a separate button, because it's redundant."
 - `Web App Pages.incl`: a card's title row (`cardtitle`): `WebAppTitled` (icon + heading) on the left, an edited grid's

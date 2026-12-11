@@ -57,8 +57,9 @@ nginx writes its own errors to `nginx-error.log` in the folder.
 - `BuildPage`: the widgets, and `WebOn` for each event;
 - the event functions, and the page's lifecycle (shown, hidden, visible, leaving, the session's end).
 
-`Server Window.incl` starts the FastCGI server on 127.0.0.1:9010 and shows you what it's doing; the app keeps serving
-after you close its window. If you'd like your pages bound to a database through business rules, add
+`Server Window.incl` starts the FastCGI server on 127.0.0.1:9010 (and answers browsers on 127.0.0.1:8090) and shows you
+what it's doing; the app keeps serving after you close its window. Its icon in the menu bar (`MenuBarIcon.png`: put your
+own 44 x 44 PNG over it) has the app's menu: Open, Stop / Start, Show Control Window, Start at Login, About, Quit. If you'd like your pages bound to a database through business rules, add
 `Web Binding.incl` and LogicBank for FutureBasic (`../../WebToolkitExample` shows how).
 
 ## On a server Mac
