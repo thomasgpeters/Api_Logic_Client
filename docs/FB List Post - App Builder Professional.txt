@@ -1,0 +1,46 @@
+Subject: Introducing App Builder for FutureBasic, Professional edition - one design, a Mac app and a web app
+
+Hi all,
+
+Many of you have tried the free Lite edition of App Builder for FutureBasic: a SQLite database in, a complete FB
+project out. Today I'd like to introduce what comes next, the Professional edition. It is not on sale yet (I am
+testing it on more of Northwind's tables now), but it is far enough along to show you.
+
+The idea in one line: you design your pages once, and App Builder writes them for every target - a native Mac app and
+a web app, both in plain FutureBasic.
+
+What Professional adds to Lite:
+
+- A page designer. Lite gives you a page per table. In Professional you compose a page from several entities: an
+  invoice with its customer, its employee and its lines, linked by the relationships in your model. You choose which
+  part is a form and which a grid, which fields show, the page's title, header and text.
+- API Logic Server as the back end. Point App Builder at an API Logic Server project (a folder, a file or a GitHub
+  repository) and the app works through its JSON:API: users sign in, and the business rules run on the server for
+  every user at once.
+- One Save for a whole page. The invoice and every line you added, changed or deleted go to the server together, in
+  one transaction, through the rules. Totals are computed by the rules, and a change a rule refuses is not written -
+  its message is shown on the page.
+- Grids you type in: Add Row, Delete Row, a product typed by its name, and a small arrow on a line that opens the
+  product's own page (Back returns you to the invoice as you left it).
+- The same designed pages in the browser. Generate Web App writes a second FB project, built with the Web Toolkit for
+  FutureBasic: the same form, the same grid, the same one-transaction Save, with sign-in, light and dark themes, and a
+  layout that follows the window down to a phone. It runs as a Mac app with a menu bar item to start and stop it, and
+  answers the browser itself while you develop - no web server to install.
+- A Settings window in every app, so the same app can be pointed at another server running the same model.
+
+Everything it writes is still plain, commented FutureBasic, with the places meant for your own code marked CUSTOMIZE,
+and none of FB's own files are copied into your project.
+
+Lite stays free, and it is where to start. A Lite project moves to Professional with its rules unchanged.
+
+I put the whole story on two pages, with the same Invoice page on the Mac and in the browser side by side:
+https://thomasgpeters.github.io/imagery-fb-site/downloads/App-Builder-Professional-One-Design-Three-Apps.pdf
+
+Professional: https://thomasgpeters.github.io/imagery-fb-site/app-builder/professional.html
+Lite (free, no registration): https://thomasgpeters.github.io/imagery-fb-site/app-builder/lite.html
+
+As always: macOS 15 or later, FutureBasic 7.1.6. I'd like to hear what you would design first, and what a page like
+this would need for your own work.
+
+Thomas Peters
+Imagery Business Systems, LLC

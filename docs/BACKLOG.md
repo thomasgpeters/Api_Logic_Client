@@ -178,6 +178,11 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       the navigation stays in view while the page scrolls (its buttons had scrolled away in the screenshot). Checked
       here (`check_web_app.py`, `web_app_reference.py --test`, headless Chromium); to try on the Mac (W-10, W-12).
       Not changed: the Form's New / Save / Delete stay under the Form; the desktop app keeps its Open <Page> button.
+- [x] **Complete** - **A two-page PDF on the Professional web app** (author, 2026-12-11: "let's put together 2 page PDF
+      available for dowload to highlight Professional WebApp features - show that these screens are share between
+      multiple targets (Professional Desktop, WebApp and Lite)"): `tools/make_pro_brochure.py`, on the site's
+      Professional page. To do when the screens change: newer screenshots in `docs/brochure/images/` (the Mac shot
+      predates the product names in the grid).
 - [ ] **Doing** - **The web app's menu bar item** (author, 2026-12-11, with a screenshot of Imagery LogicBank Studio's:
       "there is a menu added for Imagery Logic Bank Studio that shows how I want The WebApp to behave, and it should be
       added to the menu, with the favicon and enable the same types of menu options to start and stop the WebApp, and
@@ -964,6 +969,14 @@ events, upsert) - 70 scenarios and 20 rules proven in the Python reference; the 
 7. [ ] **Planning** - The author: make this repository private; public repositories for LogicBank for FutureBasic, the
        SQL Generator and the Web Toolkit.
 8. [ ] **Planning** - The release: the signed, notarized app, downloaded from the License Server.
+9. [ ] **Planning** - **The gate before Professional goes on sale** (author, 2026-12-11: "before releasing a
+       Professional edition, I know we need to enable License-Server for App Builder for FutureBasic license and
+       payment"). In the License Server's repository: `app_builder_fb` made active; signed Professional licences
+       (ES256, the private key whose public half is in `Licence.incl`); the `/appbuilder` page with its upgrade and
+       account pages; Stripe (live) and PayPal; the licence delivered back to the app (link or `.fblicence` file, item
+       5); activations per Mac (its L38). Here: the site's Professional button from *Coming Soon* to the order page
+       (`APP_BUILDER_RELEASED` in `tools/make_site.py`), and the posts' "coming" lines changed. Until then the FB list
+       post (`docs/FB List Post - App Builder Professional.txt`) introduces Professional as not yet on sale.
 
 ## Sample applications - the whole lifecycle, use case by use case (author, 2026-11-26)
 

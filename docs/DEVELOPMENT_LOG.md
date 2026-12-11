@@ -6,6 +6,17 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - One Design, Three Apps: a two-page PDF on the Professional web app
+- The author: "let's put together 2 page PDF available for dowload to highlight Professional WebApp features - show that
+  these screens are share between multiple targets (Professional Desktop, WebApp and Lite)".
+- `tools/make_pro_brochure.py` writes `docs/brochure/App Builder Professional - One Design, Three Apps.pdf` (Letter, two
+  pages, printed by Chromium from HTML): page 1, one project -> Professional Mac, Professional web, Lite (a flow, the
+  Page Designer, a table of what every target shares); page 2, the same Invoice page on the Mac and in the browser, the
+  web app's features, Lite as the free start. Every claim carries its status (In testing, Available); Professional is
+  not on sale. The screenshots are the author's, in `docs/brochure/images/` (save a newer one over it and run again).
+- `tools/make_site.py` copies it to the site's downloads and the Professional page offers it (One design, three apps);
+  `check_site.py` checks both.
+
 ## 2026-12-11 - The web app's menu bar item
 - The author, with a screenshot of Imagery LogicBank Studio's menu bar item: "there is a menu added for Imagery Logic
   Bank Studio that shows how I want The WebApp to behave, and it should be added to the menu, with the favicon and
