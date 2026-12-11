@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The site's home page: App Builder first, the two-page PDF beside the test guide
+
+- The author: "we need to move App Builder up in the front page above the Free modules". The home page now shows
+  App Builder for FutureBasic (App Builder, the example apps, the samples, the PDFs) before the free modules and the
+  small examples.
+- One Design, Three Apps is on the home page too, a card beside the Test scenario guide (it was only on the
+  Professional page). `tools/check_site.py` checks both.
+
 ## 2026-12-11 - The site's example zips: no FB build output
 - The author built the site on the Mac and merged it (imagery-fb-site 428acba): the example zips held FB's
   `build_temp_*` (its translated runtime) and the built `.app` (Responsive Window 13 KB -> 6 MB). `make_site.py`
