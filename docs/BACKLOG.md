@@ -977,6 +977,7 @@ events, upsert) - 70 scenarios and 20 rules proven in the Python reference; the 
        5); activations per Mac (its L38). Here: the site's Professional button from *Coming Soon* to the order page
        (`APP_BUILDER_RELEASED` in `tools/make_site.py`), and the posts' "coming" lines changed. Until then the FB list
        post (`docs/FB List Post - App Builder Professional.txt`) introduces Professional as not yet on sale.
+       The License Server's plan (2026-12-11): its `docs/plans/APP_BUILDER_FB_SALES.md`, backlog L40.
 
 ## Sample applications - the whole lifecycle, use case by use case (author, 2026-11-26)
 
