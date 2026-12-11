@@ -38,6 +38,7 @@ import shutil
 import subprocess
 import sys
 import time
+import fnmatch
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -180,6 +181,13 @@ SAMPLES = [('Telecom', 'A mobile carrier\'s travel plans, priced from its roamin
            ('Customs', 'Automated customs clearance, set in Bermuda: duty, risk lanes, release and the port gate.'),
            ('FlightPlanner', 'VFR flight planning: wind, weight and balance, runways, weather and a go / no-go decision.')]
 SKIP = {'__pycache__', '.DS_Store', 'ANNOUNCEMENT.md'}   # the draft list posts stay out of the downloads
+# FutureBasic's build output on the Mac (.gitignore): build_temp_<Project>/ holds FB's translated runtime - FB-team code
+# with no redistribution licence, never published - and <Project>.app is the built app; nginx's run files too
+SKIP_PATTERNS = ('build_temp_*', '*.app', 'nginx.pid', 'nginx-error.log')
+
+
+def skipped(name):
+    return name in SKIP or any(fnmatch.fnmatch(name, pattern) for pattern in SKIP_PATTERNS)
 
 # App Builder's editions, feature by feature (the page app-builder/editions.html). Keep it true with
 # docs/design/Editions Design.md and docs/ROADMAP.md: each row's status is honest - Available (built and tried on a
@@ -498,9 +506,9 @@ def with_dates(m):
 def zip_folder(folder, zip_path, top):
     with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as z:
         for base, dirs, files in os.walk(folder):
-            dirs[:] = sorted(d for d in dirs if d not in SKIP)
+            dirs[:] = sorted(d for d in dirs if not skipped(d))
             for f in sorted(files):
-                if f in SKIP:
+                if skipped(f):
                     continue
                 full = os.path.join(base, f)
                 z.write(full, os.path.join(top, os.path.relpath(full, folder)))

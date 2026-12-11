@@ -308,6 +308,11 @@ under a Detail, so the footer showed the first record of all, not the header's. 
     app found no data. Pulling the repository changes `src/Runtime`, not the projects. **Guard:**
     `tools/make_example_dmg.sh` refuses when a runtime file in the generated source differs from `src/Runtime`, or
     when a generated file is newer than the built program.
+16b. **FB's translated runtime published in the site's example zips** (2026-12-11): a site build on the Mac zipped each
+    example folder as it was, with FB's `build_temp_<Project>/` (`_0_TranslatedRuntime.a`: FB-team code, no
+    redistribution licence) and the built `.app`; Responsive Window's zip went from 13 KB to 6 MB, and the merge put it
+    on the site. A build here, where nothing is compiled, never shows it. **Guard:** `make_site.py` leaves out
+    `.gitignore`'s build output (`SKIP_PATTERNS`); `check_site.py` zips a folder holding it and expects only the source.
 
 ## The author's Mac
 

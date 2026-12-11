@@ -6,6 +6,12 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The site's example zips: no FB build output
+- The author built the site on the Mac and merged it (imagery-fb-site 428acba): the example zips held FB's
+  `build_temp_*` (its translated runtime) and the built `.app` (Responsive Window 13 KB -> 6 MB). `make_site.py`
+  leaves out `.gitignore`'s build output; `check_site.py` checks it (LESSONS 16b). The site rebuilt here, zips back
+  to their sizes. `check_site.py` also expects the Lite DMG the build chooses (a release DMG in `dist/` wins).
+
 ## 2026-12-11 - Professional's terms: every feature, three tiers, paid yearly
 - The author: "Professional includes all Professional features, subscription (monthly) paid annual. three tiers."
 - `Licence.incl` names bits 9 (the web app from your pages) and 10 (PDF Designer, coming); `_licenceFeatureCount` 11;

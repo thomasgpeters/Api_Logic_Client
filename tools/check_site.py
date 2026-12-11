@@ -14,6 +14,7 @@ import html
 import os
 import sys
 import tempfile
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -111,6 +112,20 @@ with tempfile.TemporaryDirectory() as tmp:
     check('with a Lite DMG: the home page card downloads it', f'href="downloads/{lite_dmg}"' in home)
     if not os.path.isdir(os.path.join(make_site.ROOT, 'dist')):
         check('without a Lite DMG: Lite is Coming Soon', 'Lite: Coming Soon' in read(os.path.join(empty, 'app-builder', 'lite.html')))
+
+# FutureBasic's build output on the Mac never goes into a download (its translated runtime is FB-team code)
+with tempfile.TemporaryDirectory() as tmp:
+    example = os.path.join(tmp, 'Example')
+    for rel in ('Example.fb', 'build_temp_Example/ArmDir/_0_TranslatedRuntime.a', 'Example.app/Contents/MacOS/Example',
+                'Data/nginx.pid'):
+        os.makedirs(os.path.dirname(os.path.join(example, rel)), exist_ok=True)
+        with open(os.path.join(example, rel), 'w') as f:
+            f.write('x')
+    zip_path = os.path.join(tmp, 'Example.zip')
+    make_site.zip_folder(example, zip_path, 'Example')
+    with zipfile.ZipFile(zip_path) as z:
+        names = z.namelist()
+    check('a download leaves out FB\'s build output (build_temp_*, the built .app, nginx.pid)', names == ['Example/Example.fb'])
 
 print('check_site:', failed, 'failed')
 sys.exit(1 if failed else 0)
