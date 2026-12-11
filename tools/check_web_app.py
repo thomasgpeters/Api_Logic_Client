@@ -301,8 +301,9 @@ check('the page\'s Save: the operations (Page Edits.incl) to WebDataSaveAll, ref
       and page_save.index('exit fn', page_save.index('message != NULL')) < page_save.index('WebAppRefreshPage'))
 check('a page with an edited grid, or more than one Form, saves as one', 'fn WebAppPageSavesAsOne( pageIndex )' in fb_fn(pages_rt, 'WebAppSave')
       and 'fn WebAppPageHasGrids( pageIndex )' in fb_fn(pages_rt, 'WebAppPageSavesAsOne'))
-check('one set of New / Save / Delete on a page: only the first edited Form builds them (author, 2026-12-11)',
-      'partIndex != fn WebAppButtonPart( pageIndex )' in pages_rt and 'fn WebAppPartIsForm( pageIndex, k ) ) then exit fn = k' in fb_fn(pages_rt, 'WebAppButtonPart'))
+check('one set of New / Save / Delete on a page: only the first edited Form builds them, in its card\'s title row on the right (author, 2026-12-11)',
+      'partIndex != fn WebAppButtonPart( pageIndex )' in pages_rt
+      and 'fn WebContainer( session, fn WebAppId( pageIndex, partIndex, @"title" ), fn WebAppId( pageIndex, partIndex, @"buttons" ), @"cardactions" )' in pages_rt and 'fn WebAppPartIsForm( pageIndex, k ) ) then exit fn = k' in fb_fn(pages_rt, 'WebAppButtonPart'))
 check('an edited grid: cells, Add Row, Delete Row', all(x in pages_rt for x in ('@"edited", @fn WebAppCellEdited', '@fn WebAppAddRow', '@fn WebAppDeleteRow')))
 check('every List: the pager and Max rows', all(x in pages_rt for x in ('@fn WebAppPagerClicked', '@"entered", @fn WebAppMaxRowsEntered', 'fn WebAppBuildPager( session, pageIndex, partIndex, cardId )')))
 # links between pages on the web, as the desktop's PD-1 / PD-1b (author, 2026-12-11: "user can not navigate to Product
@@ -349,6 +350,12 @@ open_fn = open_fn[:open_fn.index('\nend fn')]
 check('a link followed: "Choose a row first" with no record; the trail pushed, the page filtered, shown',
       '"Choose a row first: the page opens on it."' in open_fn and 'MutableArrayAddObject( fn WebAppTrail( session )' in open_fn
       and '@"linkFilter" )' in open_fn and 'fn WebAppShowPage( session, target )' in open_fn)
+build_page = pages_rt[pages_rt.index('void local fn WebAppBuildPage('):]
+build_page = build_page[:build_page.index('\nend fn')]
+check('Back - a left arrow, its tool tip Back - in the page\'s title row, first, then the icon and the title (author, 2026-12-11)',
+      build_page.index('@"titled" ), @"titled" )') < build_page.index('@"back" ), fn StringWithFormat( @"%C", 0x2190 )') < build_page.index('icon-%@') < build_page.index('fn WebHeading(')
+      and 'fn WebSetToolTip( session, fn WebAppPageId( pageIndex, @"back" ), @"Back" )' in build_page
+      and '.fb-titled > [class*="fb-icon-"] {' in css_rt and '.fb-titled > .btn { flex: 0 0 auto; }' in css_rt)
 back_fn = pages_rt[pages_rt.index('void local fn WebAppBackClicked('):]
 back_fn = back_fn[:back_fn.index('\nend fn')]
 check('Back: the trail popped, the page shown as it was left (not read again)',

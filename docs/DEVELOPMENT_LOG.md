@@ -6,6 +6,23 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Web: Back (an arrow) in the page's title row; New / Save / Delete in the card's
+
+- The author: "the same thing for the New, Save and Delete buttons. These should be above the section but floating
+  right. this will also save space. but only the first entity needs the button, and the scenario I have is two
+  editable entities on single forms, and there can only be one record in the resultset. the association dictates
+  that." `WebAppBuildForm`: the one set (the page's first edited Form, `WebAppButtonPart`) goes in its card's title row,
+  `cardactions` - on the right, as an edited grid's Add Row / Delete Row. Save saves both Forms (`WebAppPageSave`).
+- The author: "rather than the word 'Back' can we use an icon Left facing arrow?" Back shows U+2190 (built with
+  `StringWithFormat( @"%C", 0x2190 )`, no non-ASCII in the source); its tool tip and screen-reader name "Back" through the
+  toolkit's new `WebSetToolTip` (`Web Widgets.incl`; `Web Render.incl` writes `title` and `aria-label`; every copy).
+
+- The author: "I would like to see the back button on navigated paged moved to the same level as the section title but
+  floating to left. if the back button is visible, then it should be first and the ICON and Title come after, not
+  above to save space on the page". `WebAppBuildPage` builds the title row itself: Back (hidden until a link opens the
+  page), the icon, the heading. `web.css` (every copy): the icon is styled by its class (`[class*="fb-icon-"]`), no
+  longer as the row's first child, so it keeps its look behind Back. Seen in Chromium with the real web.css.
+
 ## 2026-12-11 - The web app runs in the background; one set of New / Save / Delete on a page
 
 - The author: "A generated WebApp should be able to run in the background without the need to keep the window

@@ -153,11 +153,14 @@ a { color: var(--fb-primary); }
 .fb-titled { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .fb-titled > .fb-heading { margin: 0; }
 .fb-section > .fb-titled { margin: 0 0 16px; }
+/* Back, when a link opened the page: first in the page's title row, then the icon and the title (author, 2026-12-11:
+   "if the back button is visible, then it should be first and the ICON and Title come after, not above") */
+.fb-titled > .btn { flex: 0 0 auto; }
 /* the icons (Web App Pages.incl WebAppIcon): a glyph in the theme's primary colour on a soft square */
-.fb-titled > .fb-container:first-child { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 9px; background: var(--fb-info-soft);
+.fb-titled > [class*="fb-icon-"] { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 9px; background: var(--fb-info-soft);
                                          display: flex; align-items: center; justify-content: center; }
-.fb-section > .fb-titled > .fb-container:first-child { width: 40px; height: 40px; }
-.fb-titled > .fb-container:first-child::before { content: ""; width: 60%; height: 60%; background: var(--fb-primary);
+.fb-section > .fb-titled > [class*="fb-icon-"] { width: 40px; height: 40px; }
+.fb-titled > [class*="fb-icon-"]::before { content: ""; width: 60%; height: 60%; background: var(--fb-primary);
                                                  -webkit-mask: var(--fb-icon) center / contain no-repeat; mask: var(--fb-icon) center / contain no-repeat; }
 .fb-icon-receipt { --fb-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h12v20l-3-2-3 2-3-2-3 2z'/%3E%3Cpath d='M9 7h6M9 11h6M9 15h4'/%3E%3C/svg%3E"); }
 .fb-icon-person { --fb-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E"); }
