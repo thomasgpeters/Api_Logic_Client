@@ -63,6 +63,13 @@ with the same capabilities as the other as a desktop."
     refused save shows the rule's message. When the ALS project has security on, each visitor signs in on a Sign In
     card first; the token is kept in their session, and a token that ends brings the card back.
   - Tiles are shown as a List on the web; a part linked "through" a join table shows every record of its entity.
+  - **A Map part** (author, 2026-12-11: "web app, add the map with Leaflet and OpenStreetMap"): a map above its List
+    (`WebMap`: Leaflet, OpenStreetMap's tiles), a pin per row of the List (`WebAppMapPoints`: the location found by name
+    as the designer's `PagesLocationKeys`; the label the first shown field that is not a key or the location, and the
+    next); a pin clicked chooses its row (`WebAppMapClicked`: the List turns to its page, the followers are read), the
+    row chosen selects its pin (`WebAppShowRows`, `WebAppRowSelected`). Generate Web App keeps `"display": "map"` and
+    puts `leaflet.js`, `leaflet.css` and `Leaflet LICENSE.txt` in a Professional project (its resources). An entity
+    without a location: the List alone. Not yet: a Map following a List of the same entity showing all its records.
   - **The Form looks like the desktop's** (author, 2026-12-11: "needs tightening-up and not just single column form
     elements, but 2 column and 3 column as well"): 1, 2 or 3 columns as the desktop Form (Model.json `formColumns`:
     the designer's choice, else 1 up to 10 fields, 2 up to 24, then 3), the fields down the first column, then the

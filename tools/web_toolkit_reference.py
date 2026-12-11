@@ -169,6 +169,9 @@ class Session:
                 + ''.join(f'<td data-label="{esc(col["title"])}">{cell(i, j, col, r.get(col["key"]))}</td>' for j, col in enumerate(cols)) + '</tr>'
                 for i, r in enumerate(p['rows']))
             return f'<div class="table-responsive fb-table{edited}"{c}><table class="table table-hover align-middle"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+        if k == 'map':
+            return (f'<div class="fb-map" role="region" aria-label="Map" data-fb-map="{esc(json.dumps(p.get("points") or []))}" '
+                    f'data-fb-selected="{p.get("selected", -1)}"{c}></div>')
         raise ValueError(k)
 
     def page(self):
@@ -263,6 +266,11 @@ def build_test_page(s):
     for wid, title, service in (('whereBtn', 'Where am I?', 'location'), ('photoBtn', 'Take a Photo', 'photo'), ('scanBtn', 'Scan a Code', 'scan')):
         s.add('phone', wid, 'button', text=title, role='secondary', native=service)
     s.add('page', 'phoneAnswer', 'text', text='', look='muted')
+    # a map (WebMap): three suppliers, one without a location (no pin); a title that looks like HTML stays text
+    s.add('page', 'where', 'map', selected=-1, points=[
+        {'lat': '51.5072', 'lng': '-0.1276', 'title': '<b>Exotic Liquids</b>', 'detail': 'London', 'row': 0},
+        {'lat': '', 'lng': '', 'title': 'New Orleans Cajun Delights', 'detail': 'New Orleans', 'row': 1},
+        {'lat': 42.28, 'lng': -83.74, 'title': "Grandma Kelly's Homestead", 'detail': 'Ann Arbor', 'row': 2}])
 
     def add(s, w, v):
         n = int(s.widgets['count']['props']['text']) + 1
@@ -302,6 +310,11 @@ def build_test_page(s):
     s.on('grid', 'linked', record)
     s.on('more', 'clicked', more)
     s.on('theme', 'changed', theme)
+
+    def pin(s, w, v):
+        record(s, w, v)
+        s.set_property('where', 'selected', int(v))
+    s.on('where', 'selected', pin)
     def captured(s, w, v):
         EVENTS.append((w, 'captured', v))
         s.change('phoneAnswer', 'text', f'{w} captured')
@@ -327,7 +340,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type', ctype + '; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
-        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'")
+        # the FB app's policy (Web Events.incl WebPageAnswer): images from https too - a map's tiles
+        self.send_header('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https:; style-src 'self' https://cdn.jsdelivr.net; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
         for k, v in headers:
             self.send_header(k, v)
         self.send_header('Content-Length', str(len(data)))
@@ -357,7 +371,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 detail = 'first'
             s.lifecycle('shown', detail)
             return self.send(200, 'text/html', s.page(), headers)
-        if path in ('/fbweb/web.js', '/fbweb/web.css'):
+        if path in ('/fbweb/web.js', '/fbweb/web.css', '/fbweb/leaflet.js', '/fbweb/leaflet.css'):
             name = os.path.basename(path)
             return self.send(200, 'text/javascript' if name.endswith('.js') else 'text/css', open(os.path.join(RES, name)).read())
         self.send(404, 'text/plain', 'not found')
@@ -400,6 +414,10 @@ const setVisibility = (page, v) => page.evaluate((v) => { Object.defineProperty(
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
+  // the map's tiles: a blank one here (no network to OpenStreetMap in the test), and every tile asked for counted
+  const tiles = [];
+  await page.route('https://tile.openstreetmap.org/**', (r) => { tiles.push(r.request()); r.fulfill({ status: 200, contentType: 'image/png',
+    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }); });
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -418,6 +436,32 @@ const setVisibility = (page, v) => page.evaluate((v) => { Object.defineProperty(
   check('clicks answered in place, in order (1, 2, 3)', (await page.textContent('#fb-count')) === '3');
   check('enabled: the FB app turned the button off', await page.isDisabled('#fb-add'));
   check('no reload: the page is the same document', (await page.evaluate(() => window.__loads)) === 1);
+
+  // the map (WebMap): Leaflet loaded from the app, a pin for each point with a location, OpenStreetMap's tiles
+  await page.waitForFunction(() => document.querySelectorAll('#fb-where path.leaflet-interactive').length === 2, null, { timeout: 15000 });
+  check('map: Leaflet loaded from the app (fbweb/leaflet.js), its stylesheet before web.css', await page.evaluate(() =>
+    !!window.L && [...document.scripts].some(s => s.src.endsWith('/fbweb/leaflet.js'))
+    && [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.getAttribute('href')).join(' ').indexOf('leaflet.css') < [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.getAttribute('href')).join(' ').indexOf('web.css')));
+  check('map: two pins (the point without a location has none)', (await page.locator('#fb-where path.leaflet-interactive').count()) === 2);
+  check('map: OpenStreetMap\'s tiles, asked with the site\'s address, and its credit shown', tiles.length > 0
+    && tiles.every(t => t.headers()['referer'] !== undefined)
+    && (await page.textContent('#fb-where .leaflet-control-attribution')).includes('OpenStreetMap contributors'));
+  await page.evaluate(() => { window.__pane = document.querySelector('#fb-where .leaflet-map-pane'); });
+  await page.locator('#fb-where path.leaflet-interactive').nth(0).hover();
+  await page.waitForSelector('#fb-where .leaflet-tooltip');
+  check('map: a pin\'s label is text (a title that looks like HTML is shown as typed), its detail under it',
+    await page.evaluate(() => { const t = document.querySelector('#fb-where .leaflet-tooltip'); return t.textContent.includes('<b>Exotic Liquids</b>') && !t.querySelector('b') && t.textContent.includes('London'); }));
+  await page.locator('#fb-where path.leaflet-interactive').nth(1).click({ force: true });
+  await page.waitForFunction(() => document.querySelector('#fb-echo').textContent === 'where:2');
+  check('map: a pin clicked sends "selected" with its row (2: the third point, the second pin)', has((await state()).events, ['where', '2']));
+  await page.waitForFunction(() => document.querySelector('#fb-where').getAttribute('data-fb-selected') === '2');
+  check('map: the app\'s choice drawn in place - the same map (not drawn again), still two pins',
+    await page.evaluate(() => document.querySelector('#fb-where .leaflet-map-pane') === window.__pane
+      && document.querySelectorAll('#fb-where path.leaflet-interactive').length === 2));
+  check('map: the pin chosen in the theme\'s chosen colour, the other in its pin colour', await page.evaluate(() => {
+    const fills = [...document.querySelectorAll('#fb-where path.leaflet-interactive')].map(p => p.getAttribute('fill'));
+    const css = getComputedStyle(document.querySelector('#fb-where'));
+    return fills.length === 2 && fills.includes(css.getPropertyValue('--fb-map-pin-chosen').trim()) && fills.includes(css.getPropertyValue('--fb-map-pin').trim()); }));
 
   await page.click('#fb-greet');
   await page.waitForFunction(() => document.querySelector('#fb-greeting').textContent.startsWith('Type'));
@@ -537,6 +581,7 @@ const answered = (page, text) => page.waitForFunction((t) => document.querySelec
   const errors = [];
   const open = async (options, init) => {
     const context = await browser.newContext(options);
+    await context.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ status: 204 }));   // the map's tiles: none here
     const page = await context.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
     if (init) await page.addInitScript(init);

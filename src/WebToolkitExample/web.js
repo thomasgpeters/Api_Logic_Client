@@ -21,6 +21,10 @@
  * shell answers by calling ImageryNative.done( id, result ); in a browser, location and photo use what the browser has.
  * The answer goes to the FB app as the button's "captured" event (JSON text), or "failed" with the reason.
  *
+ * A map (WebMap: .fb-map, its points in data-fb-map) is drawn with Leaflet, loaded from the app (fbweb/leaflet.js and
+ * leaflet.css) when a page first has one; its tiles are OpenStreetMap's unless the app names others (data-fb-tiles).
+ * A pin clicked sends "selected" with its row; new points or a new choice move the pins in place, keeping the map.
+ *
  * MIT License. Copyright (c) 2026 Imagery Business Systems, LLC. See LICENSE.
  */
 (function () {
@@ -173,6 +177,8 @@
         if (parent && u.html && !byId(u.id)) {
           const box = parent.matches('.fb-field, .fb-table, .fb-list') ? parent.parentNode : parent;
           box.appendChild(fromHTML(u.html));
+          const added = byId(u.id);
+          if (added) mapsIn(added);
         }
         continue;
       }
@@ -183,14 +189,18 @@
         case 'value': setValue(w, u.value == null ? '' : String(u.value)); break;
         case 'checked': { const el = inputOf(w); if (el) el.checked = !!u.value; break; }
         case 'enabled': setEnabled(w, !!u.value); break;
-        case 'visible': w.hidden = !u.value; break;
+        case 'visible': w.hidden = !u.value; if (u.value) mapsIn(w); break;
         case 'dirty': w.toggleAttribute('data-fb-dirty', !!u.value); break;
         case 'remove': w.remove(); break;
         case 'focus': { const el = inputOf(w) || w; el.focus(); break; }
         case 'redraw': {
           if (!u.html) break;
+          if (w.classList.contains('fb-map')) { mapRedraw(w, fromHTML(u.html).firstElementChild); break; }
           const focusedId = document.activeElement && document.activeElement.id;
-          w.replaceWith(fromHTML(u.html));
+          const fresh = fromHTML(u.html);
+          const drawn = fresh.firstElementChild;
+          w.replaceWith(fresh);
+          if (drawn) mapsIn(drawn);   // a map inside it is drawn again
           if (focusedId) { const again = document.getElementById(focusedId); if (again) again.focus(); }
           break;
         }
@@ -289,6 +299,131 @@
       .then((value) => { if (listens(button, 'captured')) send(id, 'captured', JSON.stringify(value)); })
       .catch((err) => { if (listens(button, 'failed')) send(id, 'failed', err.message || String(err)); })
       .finally(() => button.classList.remove('fb-waiting'));
+  }
+
+  // --- maps (WebMap): Leaflet, loaded once, when a page first shows a map ---
+
+  const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const OSM_CREDIT = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  const maps = new WeakMap();        // element -> { map, pins, shown }
+  let leafletLoad = null;
+
+  function leaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (!leafletLoad) {
+      leafletLoad = new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = base + 'fbweb/leaflet.css';
+        const ours = document.querySelector('link[href$="fbweb/web.css"]');   // before web.css, so the themes win
+        document.head.insertBefore(css, ours || null);
+        const script = document.createElement('script');
+        script.src = base + 'fbweb/leaflet.js';
+        script.onload = () => (window.L ? resolve(window.L) : reject(new Error('no Leaflet')));
+        script.onerror = () => reject(new Error('no Leaflet'));
+        document.head.appendChild(script);
+      });
+    }
+    return leafletLoad;
+  }
+
+  // a map is drawn when it has a size: one on a page not shown yet waits until it is
+  const mapSizes = 'ResizeObserver' in window
+    ? new ResizeObserver((entries) => entries.forEach((e) => { if (e.contentRect.width > 0) mapShow(e.target); }))
+    : null;
+  const watched = new WeakSet();
+
+  function mapsIn(root) {
+    const found = root.matches && root.matches('.fb-map') ? [root] : [...root.querySelectorAll('.fb-map')];
+    found.forEach((el) => {
+      if (mapSizes && !watched.has(el)) { watched.add(el); mapSizes.observe(el); }
+      mapShow(el);
+    });
+  }
+
+  function mapPoints(el) {
+    try { const p = JSON.parse(el.getAttribute('data-fb-map') || '[]'); return Array.isArray(p) ? p : []; } catch (e) { return []; }
+  }
+
+  function themeColour(el, name, otherwise) {
+    return getComputedStyle(el).getPropertyValue(name).trim() || otherwise;
+  }
+
+  // a pin's label: its title, and its detail under it - as text, never HTML
+  function pinLabel(p) {
+    const label = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = p.title == null ? '' : String(p.title);
+    label.appendChild(title);
+    if (p.detail != null && String(p.detail) !== '') {
+      const detail = document.createElement('div');
+      detail.textContent = String(p.detail);
+      label.appendChild(detail);
+    }
+    return label;
+  }
+
+  function mapShow(el) {
+    if (!el.isConnected || el.offsetWidth === 0) return;
+    leaflet().then((L) => {
+      let m = maps.get(el);
+      if (!m) {
+        const map = L.map(el, { scrollWheelZoom: false, worldCopyJump: true });
+        L.tileLayer(el.getAttribute('data-fb-tiles') || OSM_TILES, {
+          maxZoom: 19,
+          attribution: el.getAttribute('data-fb-credit') || OSM_CREDIT,
+          referrerPolicy: 'strict-origin-when-cross-origin',   // the tile server asks for the site's address
+        }).addTo(map);
+        m = { map, pins: L.layerGroup().addTo(map), shown: null };
+        maps.set(el, m);
+      }
+      m.map.invalidateSize();
+      const data = el.getAttribute('data-fb-map') || '[]';
+      const chosen = el.getAttribute('data-fb-selected') || '-1';
+      const pin = themeColour(el, '--fb-map-pin', '#0a63c9');
+      const pinChosen = themeColour(el, '--fb-map-pin-chosen', '#e8590c');
+      const where = [];
+      let chosenAt = null;
+      m.pins.clearLayers();
+      mapPoints(el).forEach((p, i) => {
+        if (!p || typeof p !== 'object') return;
+        const lat = parseFloat(p.lat);
+        const lng = parseFloat(p.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
+        const row = p.row == null ? i : p.row;
+        const on = String(row) === chosen;
+        const marker = L.circleMarker([lat, lng], { radius: on ? 10 : 7, weight: 2, color: '#ffffff', fillColor: on ? pinChosen : pin, fillOpacity: 0.95 });
+        marker.bindTooltip(pinLabel(p), { direction: 'top', offset: [0, -6] });
+        marker.on('click', () => { if (listens(el, 'selected')) send(el.getAttribute('data-fb-id'), 'selected', row); });
+        marker.addTo(m.pins);
+        if (on) { marker.bringToFront(); chosenAt = [lat, lng]; }
+        where.push([lat, lng]);
+      });
+      if (data !== m.shown) {   // new points: every pin in view
+        m.shown = data;
+        if (where.length === 1) m.map.setView(where[0], 12);
+        else if (where.length > 1) m.map.fitBounds(where, { padding: [24, 24], maxZoom: 14 });
+        else m.map.setView([20, 0], 2);
+      }
+      if (chosenAt && !m.map.getBounds().contains(chosenAt)) m.map.panTo(chosenAt);
+    }).catch(() => {
+      if (!el.querySelector('.fb-map-missing')) {
+        const note = document.createElement('p');
+        note.className = 'fb-map-missing';
+        note.textContent = 'The map cannot be shown (leaflet.js is not in the app).';
+        el.appendChild(note);
+      }
+    });
+  }
+
+  // the app changed a map's points or its choice: the same map, its pins moved
+  function mapRedraw(el, fresh) {
+    if (!fresh) return;
+    ['data-fb-map', 'data-fb-selected', 'data-fb-events', 'data-fb-tiles', 'data-fb-credit'].forEach((name) => {
+      if (fresh.hasAttribute(name)) el.setAttribute(name, fresh.getAttribute(name)); else el.removeAttribute(name);
+    });
+    el.hidden = fresh.hidden;
+    mapShow(el);
   }
 
   // --- what the user does ---
@@ -407,4 +542,5 @@
   });
 
   startKeepAlive();
+  mapsIn(document);
 })();

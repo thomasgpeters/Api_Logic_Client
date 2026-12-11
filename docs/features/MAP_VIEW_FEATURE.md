@@ -36,7 +36,12 @@ most 2000 pins.
   row or tile chosen, and a pin clicked chooses that row (`PagePartMirrorsDriver`). Any other Map shows the records its
   association gives (an order's customer: one pin).
 
-The web app shows a Map part as a List (no map on the web yet).
+**On the web** (author, 2026-12-11: "web app, add the map with Leaflet and OpenStreetMap"): the same Map part, drawn by
+Leaflet (BSD-2-Clause, in the web app's Resources) with OpenStreetMap's tiles, above its List: a pin for every row of the
+List, its label the first field shown and the next one; a pin clicked chooses its row (the List turns to its page, the
+parts that follow are read); the row chosen is its pin drawn larger in the theme's chosen colour (`--fb-map-pin-chosen`).
+A Map following a List of the same entity shows the record chosen there, not every record (backlog). The Web Toolkit's
+`WebMap` (`features/WEB_TOOLKIT_FEATURE.md`), `Web App Pages.incl` `WebAppMapPoints` / `WebAppMapClicked`.
 
 ## Where
 

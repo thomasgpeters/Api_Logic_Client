@@ -72,8 +72,11 @@ def data_layer(edition):
 
 
 def runtime_files(edition):
-    tail = re.search(r'MutableArrayAddObjectsFromArray\( files, @\[ ([^\]]*) \] \)\nend fn = files', gen).group(1)
-    return data_files(edition) + toolkit + [data_layer(edition)] + re.findall(r'@"([^"]*)"', tail)
+    body = re.search(r'local fn WebGenRuntimeFiles\(.*?\nend fn = files', gen, re.S).group(0)
+    tail = re.search(r'MutableArrayAddObjectsFromArray\( files, @\[ ([^\]]*) \] \)\n', body).group(1)
+    pro = re.search(r'EDITION_PROFESSIONAL \) \) then MutableArrayAddObjectsFromArray\( files, @\[ ([^\]]*) \] \)', body).group(1)
+    return (data_files(edition) + toolkit + [data_layer(edition)] + re.findall(r'@"([^"]*)"', tail)
+            + (re.findall(r'@"([^"]*)"', pro) if edition == 'professional' else []))
 
 
 # --- playing the generator's string building ---
@@ -403,6 +406,30 @@ copies = [os.path.join('src', d, f) for d in ('WebToolkit', 'WebToolkit/Template
 copies += [os.path.join('src', d, f) for d in ('WebToolkit/Resources', 'WebToolkit/Template', 'WebToolkitExample') for f in ('web.js', 'web.css')]
 differ = [c for c in copies if open(os.path.join(ROOT, c), 'rb').read() != open(os.path.join(ROOT, 'src', 'Runtime', os.path.basename(c)), 'rb').read()]
 check('every copy of Web Render.incl, Web Widgets.incl, web.js and web.css is the runtime\'s', not differ, differ)
+ev_copies = [os.path.join('src', d, 'Web Events.incl') for d in ('WebToolkit', 'WebToolkit/Template', 'WebToolkitExample')]
+ev_copies += [os.path.join('src', 'WebToolkit', 'Resources', f) for f in ('leaflet.js', 'leaflet.css', 'Leaflet LICENSE.txt')]
+differ = [c for c in ev_copies if open(os.path.join(ROOT, c), 'rb').read() != open(os.path.join(ROOT, 'src', 'Runtime', os.path.basename(c)), 'rb').read()]
+check('every copy of Web Events.incl and Leaflet\'s files is the runtime\'s', not differ, differ)
+widgets_rt = read(os.path.join(ROOT, 'src', 'Runtime', 'Web Widgets.incl'))
+render_rt = read(os.path.join(ROOT, 'src', 'Runtime', 'Web Render.incl'))
+events_rt = read(os.path.join(ROOT, 'src', 'Runtime', 'Web Events.incl'))
+check('the map (author, 2026-12-11: "web app, add the map with Leaflet and OpenStreetMap"): WebMap, its points and choice, drawn as .fb-map with its points as JSON',
+      all(x in widgets_rt for x in ('local fn WebMap(', 'void local fn WebSetMapPoints(', 'void local fn WebSetMapSelected('))
+      and '@"list", @"map" ]' in render_rt and 'case 17 // map' in render_rt and 'data-fb-map=' in render_rt)
+check('...the app answers fbweb/leaflet.js and leaflet.css from its Resources (none there: 404); another tile provider: WebUseMapTiles',
+      'fbweb/leaflet.js' in events_rt and 'fbweb/leaflet.css' in events_rt and 'void local fn WebUseMapTiles(' in events_rt
+      and "img-src 'self' data: https:" in events_rt)
+check('...web.js loads Leaflet once, draws pins as text labels, sends "selected" with the row, keeps the map on a redraw, waits for a page shown',
+      all(x in js_rt for x in ("base + 'fbweb/leaflet.js'", 'textContent = p.title', "send(el.getAttribute('data-fb-id'), 'selected', row)",
+                                "if (w.classList.contains('fb-map')) { mapRedraw(", 'new ResizeObserver', 'https://tile.openstreetmap.org/',
+                                'OpenStreetMap</a> contributors', "referrerPolicy: 'strict-origin-when-cross-origin'")))
+check('...the generator keeps a Map (no longer a List); the web app draws it over its List: pins from every row, a pin chooses its row, a row its pin',
+      '@"map" ) ) then MutableDictionarySetObjectForKey( out, @"list"' not in gen
+      and '@"map" )' in fb_fn_typed(pages_rt, 'WebAppPartHasTable')
+      and 'fn WebMap( session, cardId, fn WebAppId( pageIndex, partIndex, @"map" ) )' in fb_fn_void(pages_rt, 'WebAppBuildPart')
+      and 'fn WebSetMapPoints(' in fb_fn_void(pages_rt, 'WebAppShowRows')
+      and 'fn WebSetMapSelected(' in fb_fn_void(pages_rt, 'WebAppRowSelected')
+      and 'fn WebAppShowRows( session, pageIndex, partIndex, fn WebAppPageOfChosen( session, pageIndex, partIndex ) )' in fb_fn_void(pages_rt, 'WebAppMapClicked'))
 check('the toolkit: an edited column\'s cells, the "edited" event read', 'data-fb-cell' in open(os.path.join(ROOT, 'src', 'Runtime', 'Web Render.incl'), newline='').read()
       and 'local fn WebCellEdit(' in open(os.path.join(ROOT, 'src', 'Runtime', 'Web Widgets.incl'), newline='').read().replace('\r', '\n'))
 
@@ -532,6 +559,9 @@ for edition in ('lite', 'professional'):
     listed = re.findall(r'^(?:include|resources) "([^"]+)"', project, re.M)
     missing = [f for f in listed if not os.path.exists(os.path.join(E, f))]
     check(f'{edition}: every file data.fbproj lists is in the project', not missing, missing)
+    check(f'{edition}: Leaflet (a Map part\'s map) only in Professional, with its licence beside it',
+          (('leaflet.js' in listed and 'leaflet.css' in listed and os.path.exists(os.path.join(E, 'Leaflet LICENSE.txt'))) if edition == 'professional'
+           else not any(f.startswith('leaflet') for f in listed)), [f for f in listed if 'leaflet' in f])
     check(f'{edition}: Page Edits.incl, the data layer, Web Binding.incl, Web App Pages.incl, EventHandlers.incl (yours), Pages.incl after that',
           listed.index('Page Edits.incl') < listed.index(data_layer(edition)) < listed.index('Web Binding.incl') < listed.index('Web App Pages.incl') < listed.index('EventHandlers.incl') < listed.index('Pages.incl') < listed.index('Server Window.incl'))
     r = subprocess.run([sys.executable, os.path.join(HERE, 'fblint.py'), '--headers', os.path.join(DOCS, 'Toolboxes', 'Headers'), E], capture_output=True, text=True)
