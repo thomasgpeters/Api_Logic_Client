@@ -6,6 +6,12 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - App Builder for FutureBasic 1.0 (Lite) released
+- The author built `App-Builder-for-FutureBasic-Lite-1.0-2026-12-10.dmg` with `tools/make_dmg.sh` (1.7 MB, ad hoc signed;
+  sha256 637b902a...0cf2 for the first build) from main 1a55e2a (#118 PD-1 links, #120 the for ... in build fix) and
+  published it on the site. Tag `v1.0` on 1a55e2a (pushed from the author's Mac: tags cannot be pushed from a session).
+- Next: the posts (FB list, LinkedIn, ALS community), then Professional 1.0.
+
 ## 2026-12-11 - Pages canvas: card outlines visible in dark mode (branch `claude/web-paging-grids`)
 - The author: "the Page tiles have a border in dark mode they're not bright enough. The selected page is bright enough".
   The cards were outlined with the system separator, white at about 10%, lost on the black paper. `StudioOutlineColor`
