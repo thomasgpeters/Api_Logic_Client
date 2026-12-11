@@ -237,6 +237,14 @@ check('the request without ARC: no CFAutorelease or __bridge_retained; the handl
 check('no answer from the server: WebDataServerProblem in both data layers, said on the part\'s band after its records are read',
       'local fn WebDataServerProblem as CFStringRef' in pro and 'local fn WebDataServerProblem as CFStringRef' in lite
       and 'if ( status == 0 )' in pro and pages_rt.count('fn WebAppSayServerProblem( session, pageIndex,') == 2)
+# a table keeps its column list under "columns", a form in columns its count: only a container's is read as a number
+# (author's crash report, 2026-12-11: "-[__NSArrayM intValue]" in WebCommonAttributes, on every page with a table)
+render = read(os.path.join(ROOT, 'src', 'Runtime', 'Web Render.incl'))
+common = render[render.index('local fn WebCommonAttributes'):]
+common = common[:common.index('\nend fn')]
+columns_lines = [l for l in common.split('\n') if '@"columns"' in l and 'NumberLongValue' in l]
+check('a table\'s column list is never read as a form\'s column count (WebCommonAttributes: containers only)',
+      len(columns_lines) == 1 and '@"kind" ), @"container" )' in columns_lines[0])
 # the Form laid out as the desktop's (author, 2026-12-11: "not just single column form elements, but 2 column and 3
 # column as well"): Model.json carries formColumns, the toolkit's WebSetFormColumns, web.css lays the columns out
 xib = read(os.path.join(ROOT, 'src', 'AppBuilder', 'XIB Generator.incl'))

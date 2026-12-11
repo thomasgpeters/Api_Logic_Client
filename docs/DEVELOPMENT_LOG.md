@@ -6,6 +6,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The web app no longer crashes on a page with a table
+- The author's crash report (the generated Professional web app, MyNW): `-[__NSArrayM intValue]: unrecognized selector`
+  in `NumberLongValue`, from `WebCommonAttributes` (`Web Render.incl`), rendering a page. A table's `columns` prop is
+  its column list (an array); the web Form's columns (2026-12-11) stored its count under the same name, and the common
+  attributes read `columns` as a number on every widget. Every page with a table crashed (Lite too).
+- Fix: `data-fb-columns` only for a container (the form `WebSetFormColumns` sets it), in all four identical copies
+  (`src/Runtime`, `src/WebToolkit`, its `Template`, `src/WebToolkitExample`). `span` and `selected` checked: numbers
+  wherever set. `check_web_app.py` checks the guard; LESSONS_LEARNED 31. Not yet run on a Mac: Generate Web App again.
+
 ## 2026-12-11 - The Pages canvas a step darker than its cards (light mode)
 - The author: "in light mode, the canvan should be slightly darker than the cards, and the border on the cards slightly
   darker than the background canvas. not too dark, please". `Branding.incl`: `StudioCanvasColor` (light: sRGB

@@ -365,3 +365,9 @@ under a Detail, so the footer showed the first record of all, not the header's. 
     and the run loop's pool crashed right after the page's HTML went out. A compiler warning in our C is a bug until
     shown otherwise. **Guard:** `fblint` reports `__bridge_retained` / `__bridge_transfer`; keep an object with
     `CFBridgingRetain` (a real retain) and release it once; return what is already autoreleased with `__bridge`.
+31. **"-[__NSArrayM intValue]: unrecognized selector", in `WebCommonAttributes`** (2026-12-11, the Professional web app,
+    the first page with a table). One property name meant two things: a table keeps its column list under `columns`,
+    and the web Form's layout (2 or 3 columns) put its count under the same name; the common attributes read
+    `columns` as a number on every widget, so the table's array was sent `intValue`. **Guard:** a property read as a
+    number is read only for the widget kind that sets it (`WebCommonAttributes`: containers); `check_web_app.py`
+    checks it. Before giving a widget a new property, grep the toolkit for the name.
