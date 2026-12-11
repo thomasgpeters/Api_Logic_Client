@@ -6,6 +6,17 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The generated web app runs from the FB editor ("Could not launch")
+- The author (Web App Professional generated, Run in the FB editor): the build succeeded, then `Could not launch
+  "MyNW.app" at this path: .../WebApp Professional/MyNW.app`. FB builds `<project>.app/Contents/MacOS/<project>`;
+  the `Info.plist` template named the executable `WebApp`, so macOS found none.
+- Fix: `WebGenNameInfoPlist` (Web Generator.incl) sets `CFBundleExecutable` and `CFBundleName` to the project's name on
+  every Generate Web App, after the templates are copied (the template is copied only when missing, so an app generated
+  before is put right too). The template's own name is now `Web App` (its project, `Web App.fbeproj`), in `Info.plist`
+  and the LaunchAgent's path, in `src/Templates/Web` and `src/WebToolkit/Template` alike.
+- Checked: `check_web_app.py` (the template names its project's executable; the generator sets the name after the copy;
+  the simulated app's Info.plist names Northwind). The three `__bridge_retained` warnings in the Build Log are harmless.
+
 ## 2026-12-11 - Map view: a page's Map part (Professional), linked both ways with a List or Tiles
 - The author: "I want a mapview for the generated apps, we'll need geo-location data in the Customer, Shipper & Supplier
   tables"; "the MapView should be a first-class section and the App Builder should suggest Map-View when it finds

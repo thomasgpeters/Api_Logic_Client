@@ -354,3 +354,8 @@ under a Detail, so the footer showed the first record of all, not the header's. 
     called AppPageRefresh, generated further down the same file: FB needs definition before use, and fblint only
     checked that a function exists somewhere. **Guard:** fblint reports a local fn called above its definition in the
     same file (no `def fn` prototype before the call); `check_app_pages.py` runs it on the generated files.
+29. **"Could not launch "MyNW.app" at this path"** (2026-12-11, the generated web app, Run in the FB editor). The build
+    succeeded; FB builds `<project>.app/Contents/MacOS/<project>`, but the copied `Info.plist` template named the
+    executable `WebApp`, so macOS found no program to launch. **Guard:** Generate Web App sets `CFBundleExecutable` to
+    the project's name every time (`WebGenNameInfoPlist`); `check_web_app.py` checks it, and that the template names
+    its own project's executable. A copied Info.plist always follows the project it lands in.
