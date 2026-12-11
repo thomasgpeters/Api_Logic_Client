@@ -172,6 +172,12 @@ also sold on its own by the year, with a user guide, for developers' own apps.
 - [ ] **Doing** - **Start.command and Stop.command** in every generated web app, Lite and Professional (author,
       2026-12-11: "add the start and stop scripts so I can just run it"; "lite edition should also get the start cmd,
       and stop cmd"): run here with stand-ins (`check_web_app.py`); to try on a Mac (S-45 steps 2-10, S-46 steps 1, 7).
+- [ ] **Doing** - **Start runs the newest build** (author, 2026-12-11: "the generated Professional (Web app) still
+      doesn't have the link to the Product page in the Order Detail list" - the Product page opened from Invoice): the
+      generator and the runtime make the link (reference and FB read through); found that Start.command said "already
+      running" and kept the app from an older build serving. Now Start stops it and starts the newest build, notes when
+      the build is older than the last Generate Web App (its `Web Pages.json` differs: build again), and names another
+      web app holding port 8090. Checked here (`check_web_app.py`); to confirm on the Mac with the Invoice page.
 - [ ] **Doing** - **One folder per edition** (author, 2026-12-11: "the lite edition should not over right the
       Professional edition app ... they should be different names"): `FBapp Lite/`, `FBapp Professional/`, `WebApp
       Lite/`, `WebApp Professional/`, `Tests Lite/`, `Tests Professional/`; an earlier `FBapp/` moved to its edition's
@@ -378,12 +384,16 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
       is an example of Self relationship. When a Person (Employee) has no manager, he is the Leader (CEO) maybe."): Open
       Manager from Fuller (ReportsTo empty) says "No Manager: its ReportsTo is empty - it is at the top (the leader)." and
       opens nothing; any other parent link with an empty key says which key is empty (pages_reference empty_key_message).
-- [ ] **Next** - **Where to customize, said in the generated code** (author, 2026-12-11: "make sure the designer knows where
+- [x] **Done** - **Where to customize, said in the generated code** (author, 2026-12-11: "make sure the designer knows where
       to customize the app with COMMENTS in the CODE once they complete the initial design."): every generated file says
       at its top whether it is regenerated (do not edit: change the design and Generate again) or the developer's (written
       once, kept: EventHandlers.incl, Menus.incl, Theme.incl, Rules.incl, Windows.incl), and the developer's files carry
       "CUSTOMIZE HERE" comments at each place meant for their code (a button's action, a rule, a page shown, a record
       saved), both apps (desktop and web: Pages.incl). A README in the generated project lists the places.
+      Desktop: already so (the templates, Windows.incl, README's *Where to customize*); the bindings, App Associations,
+      Model Tags and the main program now point to the files that are yours. Web: `EventHandlers.incl` (yours, new:
+      AppOwnStarting, AppPageBuilt, menus, windows, SessionEnded) - `Pages.incl`, regenerated, held them before, so a
+      change there was lost; `Web App.glbl` marked; `README.md` written. Checked by check_web_app / check_app_pages.
 - [ ] **Next** - **A person's title or role beside their name** (author, 2026-12-11: "Employee should have title or role that
       says who that person is."): a lookup's name (the Employee dropdown, the grid's name, the link) shows a role column
       when the parent has one (Title, Role, JobTitle, Position): "Fuller - Vice President, Sales"; typing the name alone

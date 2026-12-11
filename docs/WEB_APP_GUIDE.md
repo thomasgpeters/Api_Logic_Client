@@ -94,6 +94,10 @@ ones that are yours (`Web App.glbl`, `Web App.main`, `nginx.conf`, Lite's `Rules
      Mac, *Starting the API Logic Server in ... (its log: ALS Server.log)*.
    - *Starting .../\<project\>.app*, then *Opening http://127.0.0.1:8090/*.
    - Run it again while the app runs: *The web app is already running.*, and the browser opens.
+   - After you generate and build again, Start stops the app still running from the older build (*Stopping ...*) and
+     starts the new one, so the browser shows what you generated last. When the app was built before the last Generate
+     Web App, Start says *build it again in FutureBasic (Command-B)*. Another web app on port 8090 (the Lite one beside
+     a Professional one, say): Start asks you to run its Stop.command first.
 
 ![Terminal: Start.command starting the app and opening the browser](images/web/05-start-terminal.png)
 
@@ -106,6 +110,21 @@ ones that are yours (`Web App.glbl`, `Web App.main`, `nginx.conf`, Lite's `Rules
 4. Your browser opens on **http://127.0.0.1:8090/**. Any browser on this Mac can open that address.
 
 > macOS may ask before it runs a downloaded `.command` file the first time: Control-click it, choose Open, then Open.
+
+**Your own code.** In FutureBasic, search the project for **`CUSTOMIZE:`**: every place meant for your own code is
+marked, in the files that are yours - written once, never overwritten by Generate Web App:
+
+| To change | Where |
+|---|---|
+| the app's start (settings, a timer, another database) | `EventHandlers.incl`: `AppOwnStarting` |
+| the page: your own buttons, texts and fields, and what they do | `EventHandlers.incl`: `AppPageBuilt` (each page is a section `p0`, `p1` ...; the navigation is `nav`) |
+| the server app's menus and windows; a visitor's session ending | `EventHandlers.incl`: `AppMenusBuild`, `AppMenu`, `AppDialog`, `SessionEnded` |
+| the business rules | Lite: `Rules.incl` (`DeclareRules`); Professional: the API Logic Server's logic; both: App Builder's Rules page |
+| the ports, your globals, logging | `Web App.glbl` |
+| the pages, their parts, fields and links | App Builder, then Generate Web App |
+
+Everything else - `Pages.incl`, `Web Pages.json`, the runtime - is written again each time, and says so at its top.
+`README.md` in the folder lists every file.
 
 ## 5. Find your way around
 

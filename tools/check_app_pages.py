@@ -525,6 +525,20 @@ for edition,mode,specs in RUNS:
     run_ = subprocess.run([sys.executable, os.path.join(HERE,'fblint.py'), '--headers', os.path.join(DOCS,'Toolboxes','Headers'), E], capture_output=True, text=True)
     print(edition+' ('+mode+'): '+run_.stdout.strip())
     if not( run_.returncode == 0 and ' 0 problems' in run_.stdout ): failed+=1
+# where to customize (author, 2026-12-11: "make sure the designer knows where to customize the app with COMMENTS in the
+# CODE once they complete the initial design"): every regenerated file says so and points to the files that are yours;
+# every file that is yours marks its places with CUSTOMIZE:
+def src_of(name): return open(os.path.join(ROOT,'src','AppBuilder',name),newline='').read().replace('\r','\n')
+regenerated={'App Pages.incl':gen[gen.index('local fn AppPagesSource'):],'App Associations.incl':assoc_body,'<Entity> Binding.incl':src_of('Binding Generator.incl'),
+             'Model Tags.incl':src_of('XIB Generator.incl'),'<project>.main':gen[gen.index('local fn AppMainProgram('):]}
+missing=[n for n,s in regenerated.items() if 'search the project for CUSTOMIZE:' not in s and 'search the project for CUSTOMIZE: to find' not in s]
+print(('PASS' if not missing else 'FAIL')+'  customize: every regenerated file points to the files that are yours (CUSTOMIZE:) '+str(missing))
+if missing: failed+=1
+yours={f:open(os.path.join(ROOT,'src','Templates','App',f),newline='').read().replace('\r','\n') for f in ('App Globals.glbl','EventHandlers.incl','Menus.incl','Theme.incl','Rules.incl')}
+yours['Windows.incl']=gen[gen.index('local fn AppWindowsSource'):gen.index('end fn = s',gen.index('local fn AppWindowsSource'))]
+unmarked=[f for f,s in yours.items() if not ('created once, then' in s.replace('\n *  ',' ').replace('  ',' ') or 'created once, then yours' in s) or s.count('CUSTOMIZE:')<2]
+print(('PASS' if not unmarked else 'FAIL')+'  customize: every file that is yours says so and marks its places (CUSTOMIZE:) '+str(unmarked))
+if unmarked: failed+=1
 print('check_app_pages: %d failed' % failed)
 shutil.rmtree(D)
 sys.exit(0 if failed==0 else 1)

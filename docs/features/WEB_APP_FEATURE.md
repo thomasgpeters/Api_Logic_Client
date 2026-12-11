@@ -63,9 +63,11 @@ with the same capabilities as the other as a desktop."
 | `<project>.fbeproj` | `Settings2.plist` (`src/Templates/Project`), `data.fbproj` generated | every time (Settings2 when missing) |
 | `Model.json` | the model (as the desktop app's) | every time |
 | `Web Pages.json` | the pages: one per entity (Lite) or the designed pages (Professional) | every time |
-| `Pages.incl` | generated: `AppTitle`, `AppStarting` (Lite: `DataOpen`, `DeclareStudioRules`, `DeclareRules`, `LogicActivate`; Professional: `WebDataServerUse( server, security )`), `BuildPage` -> `WebAppBuild` | every time |
+| `Pages.incl` | generated: `AppTitle`, `AppStarting` (Lite: `DataOpen`, `DeclareStudioRules`, `DeclareRules`, `LogicActivate`; Professional: `WebDataServerUse( server, security )`; then the developer's `AppOwnStarting`), `BuildPage` -> `WebAppBuild`, then `AppPageBuilt`. It says at the top it is regenerated and where the developer's code goes | every time |
+| `EventHandlers.incl` (the developer's: `AppOwnStarting`, `AppPageBuilt`, `AppMenusBuild`, `AppMenu`, `AppDialog`, `SessionEnded`, each with a `CUSTOMIZE:` comment; before `Pages.incl` in the build order) | `src/Templates/Web` (App Builder's own: the toolkit's app template has the developer write `Pages.incl`) | when missing |
+| `README.md` (the files, which are regenerated and which are the developer's, *Where to customize*) | generated (`WebGenReadme`) | every time |
 | the Web Toolkit, `web.js`, `web.css`, `Web App Pages.incl`, the data layer | `src/Runtime` (through the workspace) | every time |
-| `Web App.glbl`, `Web App.main`, `Info.plist`, `nginx.conf`, `fastcgi_params`, `com.example.webapp.plist` | `src/Templates/Web` | when missing |
+| `Web App.glbl` (`CUSTOMIZE:` the ports, your windows' tags, your globals), `Web App.main`, `Info.plist`, `nginx.conf`, `fastcgi_params`, `com.example.webapp.plist` | `src/Templates/Web` | when missing |
 | (Professional) the API Logic Server stopped | the part's message band: "The API Logic Server at ... did not answer ... Start it, then reload this page." (`WebDataServerProblem`; author, 2026-12-11) | each read |
 | `Info.plist`'s `CFBundleExecutable` and `CFBundleName` | the project's name (`WebGenNameInfoPlist`: FB builds `<project>.app/Contents/MacOS/<project>`; author, 2026-12-11: "Could not launch") | every time |
 | `Server Window.incl` (the app's window: it serves browsers on 8090 and nginx on 9010) | `src/Templates/Web` | every time (nothing of the app's own in it) |
@@ -182,7 +184,8 @@ associated with detail row item." As the desktop's PD-1 / PD-1b (`pages_referenc
 - `check_web_app.py` also plays `Start.command` and `Stop.command`: valid bash, shellcheck clean, then run here with
   stand-ins (a built app that serves port 8090, an ALS project whose server Start starts from the model file's
   folder, `open` and `osascript`): nothing built -> "build it first"; the server started, then the app, the browser on
-  8090; again -> "already running"; Stop -> the app and the server Start started both gone; Lite -> no server.
+  8090; again -> "already running"; a newer build -> the old app stopped and the new started, with a note when the build
+  is older than the last generation (its `Web Pages.json` differs); Stop -> the app and the server Start started both gone; Lite -> no server.
 - `python3 tools/check_http_core.py` - the app's own HTTP server (Web Server.incl's HTTP core).
 - On a Mac (not possible here): Generate Lite Web App on Northwind, build `WebApp Lite/Northwind.fbeproj`, double-click
   Start.command, see the site on 8090; Stop.command; nginx with the folder's `nginx.conf`; then a Professional project against a running API Logic Server, with

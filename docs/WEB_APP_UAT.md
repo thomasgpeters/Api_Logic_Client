@@ -39,6 +39,7 @@ Screen: images/web/06-server-window.png | The app's window: Serving http://127.0
 2. Double-click Start.command. -> Terminal says "Starting ..." and "Opening http://127.0.0.1:8090/"; the browser opens on the app.
 3. Look at the app's window. -> "Serving http://127.0.0.1:8090/ - and nginx on 127.0.0.1:9010"; the requests answered go up as you use the site.
 4. Double-click Start.command again. -> "The web app is already running."; the browser opens; no second app starts.
+5. Generate Lite Web App again, build again (Command-B), quit the app if FutureBasic runs it, double-click Start.command. -> "Stopping ..." then "Starting ..."; the browser shows the new build. Generate again without building, Start. -> "Note: the app was built before the last Generate Web App - build it again ...".
 
 ### W-03 Find your way around
 Purpose: The pages, the theme and the search work as the guide says.
