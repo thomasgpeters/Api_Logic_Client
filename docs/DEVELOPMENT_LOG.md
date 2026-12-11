@@ -6,6 +6,16 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The Page editor's attribute list scrolls to every attribute
+
+- The author (OrderDetail on Invoice): "It can not scroll down to see all items" - the list showed Discount, Amount,
+  Shipped Date and empty space. Cause: the list (a flipped view in a scroll view, its checkboxes made in code) was
+  resized for each entity but kept its scroll position, so after a long entity a short one stayed scrolled past its
+  first attributes, and with the list fitting there was no scroller to bring them back; its height was also worked out
+  before the sheet's layout set the scroll view's size. `PageEditorSizeAttrList` (Page Editor.incl) sizes the list from
+  the scroll view as it is, scrolls it to the top (`ScrollViewScrollToPoint`, `ScrollViewReflectScrolledClipView`), and
+  runs when the list is filled and again after the layout.
+
 ## 2026-12-11 - Northwind with the keys ALS's copy leaves out
 
 - The author dropped Supplier on the Product page and the link list held only "Not linked". Cause: API Logic Server's
