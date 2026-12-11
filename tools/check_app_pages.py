@@ -390,7 +390,7 @@ for edition,mode,specs in RUNS:
                  and 'fn NumberWithInteger( 65001 ) ], YES )' in pages),
                 ('AppPageLinks gives the page\'s links','if ( pageIndex == 0 ) then links = @[ @{ @"tag":@"65000"' in pages),
                 ('a link\'s button opens the page, the record on the trail','fn AppPageLinkClicked( tag ) ) then exit fn = YES' in pages and 'MutableArrayAddObject( gAppPageTrail,' in pages and 'fn ShellShowPage( fn StringIntegerValue( fn DictionaryObjectForKey( link, @"page" ) ) )' in pages),
-                ('the page opened shows the records the link gives','if ( gAppPageLink != NULL ) then records = fn PageLinkRecords( records,' in pages),
+                ('the page opened shows the records the link gives','if ( gAppPageLink != NULL ) then records = fn AppLinkPick( fn AppPageEntity, fn DictionaryObjectForKey( gAppPageLink, @"record" ), gAppPageLink )' in pages),
                 ('Back: the page and its record again; the navigation bar clears the trail','case _shellBackButton\nfn AppPageBack' in pages and 'gAppPageKeys = fn DataKept( gAppPageReturnKeys, gAppPageKeys )' in pages and 'if ( gAppPageTrail != NULL ) then MutableArrayRemoveAllObjects( gAppPageTrail )' in pages and 'fn ShellSetBack(' in pages),
                 # PD-1b (2026-12-11): a row's link button; Back from the records already read
                 ('b: a parent link has its button in the part\'s rows too, wired before the page lists its views',
@@ -406,6 +406,28 @@ for edition,mode,specs in RUNS:
                  and 'void local fn AppPageReturnRow( pageIndex as long, backEntry as CFDictionaryRef )' in associations)]
         for name,ok in checks:
             print(('PASS' if ok else 'FAIL')+'  PD-1: '+name)
+            if not ok: failed+=1
+        # PD-1c (2026-12-11): links generically - through a join table, a self-relationship's leader, a navigator on a Detail of a set
+        rt=lambda n: open(os.path.join(ROOT,'src','Runtime',n),encoding='utf-8',errors='replace').read().replace('\r','\n')
+        links_rt=rt('Page Links.incl'); shell_rt=rt('App Shell.incl')
+        model_fb=open(os.path.join(ROOT,'src','AppBuilder','Pages Model.incl'),encoding='utf-8',errors='replace').read().replace('\r','\n')
+        checks=[('c: the records a link gives through a join table (Page Links.incl)',
+                 'local fn PageLinkThroughRecords( records as CFArrayRef, joinRecords as CFArrayRef, current as CFDictionaryRef, through as CFTypeRef ) as CFArrayRef' in links_rt),
+                ('c: one pick for a link: along a relationship, or through its join table',
+                 'local fn AppLinkPick( entity as CFStringRef, aRecord as CFDictionaryRef, spec as CFDictionaryRef ) as CFArrayRef' in associations
+                 and 'local fn AppJoinTable( spec as CFDictionaryRef ) as CFStringRef' in associations and 'fn PageLinkThroughRecords(' in associations),
+                ('c: a page opened through a join table reads the join table\'s rows too',
+                 'if ( restored == NO ) then if ( fn AppJoinTable( gAppPageLink ) != NULL ) then fn AppDataList( fn AppJoinTable( gAppPageLink ) )' in pages),
+                ('c: an empty key opens nothing, and says so (the leader for a self link)',
+                 'local fn AppEmptyKeyMessage(' in pages and 'it is at the top (the leader)' in pages),
+                ('c: a Detail of a set has a navigator: its buttons in the shell, its clicks handled',
+                 'void local fn ShellCardNavigator(' in shell_rt and 'void local fn ShellCardNavigatorSet(' in shell_rt
+                 and 'local fn AppPartNavClicked( tag as long ) as BOOL' in pages and 'if ( fn AppPartNavClicked( tag ) ) then exit fn = YES' in pages),
+                ('c: the designer offers a self-relationship (an employee\'s manager, their staff) as any other (Pages Model.incl)',
+                 '@"same", NULL, @[], @[], NULL ) )\nend if\n// then a self-relationship' in model_fb
+                 and '@"%@ to %@ (whose %@ it is)"' in model_fb)]
+        for name,ok in checks:
+            print(('PASS' if ok else 'FAIL')+'  PD-1'+name)
             if not ok: failed+=1
         # a Map part (2026-12-11): made over its List, given the records its table is given, its pin follows the record
         # chosen, a pin clicked chooses its record (the driver's through the navigator, a part's through its row)

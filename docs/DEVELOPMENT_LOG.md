@@ -6,7 +6,7 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
-## 2026-12-11 - Links that work generically (web first; the desktop next)
+## 2026-12-11 - Links that work generically (the web app and the desktop app)
 - The author: "We need to try everything with different scenario. Supplier, Shipper, Order and Employee"; "generically,
   the links in a app should work"; "if many to may target is a form, then have navigation over record set of targer
   entity list, if target is a list or tiles, or mapView, then show thos target related items in that view"; "rules
@@ -24,6 +24,11 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   `PagePartNavigates` in Page Parts.incl.
 - Found: the reference's `same` filter compared whole records (NULLs never equal); the runtimes compare keys. Fixed in
   the reference.
+- Desktop (Professional): `Page Links.incl` `PageLinkThroughRecords`; `App Generator.incl` writes `through`, `self` and
+  `navigator` into the links and associations, `AppLinkPick` / `AppJoinTable` (the join table read with the records),
+  `AppEmptyKeyMessage`, `AppPartNavClicked`; `App Shell.incl` `ShellCardNavigator` / `ShellCardNavigatorSet`. Checked by
+  `check_app_pages.py` (PD-1c), which also checks the designer's self-relationships (`Pages Model.incl`).
+- Caught by the generated code's lint: `if ( a ) then if ( b )` on one line cannot open a block in FB; nested blocks.
 
 ## 2026-12-11 - The web app: links between pages, the navigation down the left
 - The author, on the MyNW web app's Invoice page: "user can not navigate to Product from the Invoice Line. Navigation
