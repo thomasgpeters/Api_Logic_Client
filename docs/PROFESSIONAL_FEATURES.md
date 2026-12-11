@@ -103,7 +103,8 @@ display formats, record tiles, auto-complete, record popover) are listed in the 
 |---|---|---|---|
 | Generate Web App, Professional: the pages designed (parts, associations, headers, footers, texts), the data through ALS, a Sign In card per visitor, the token in the session | 2026-12-08 ("the professional build is enriched by the page designer") | **Built, Mac test pending** (S-46) | `features/WEB_APP_FEATURE.md` |
 | The web app's Lists a page at a time; edited grids and the page's one Save (Professional through ALS: save-all with `S_CheckSum`, else one request at a time) | 2026-12-08 ("For Professional all transactions go through ALS and fire rules") | **Built, Mac test pending** (S-47) | `features/WEB_APP_FEATURE.md` |
-| The web app as the desktop app: cascade delete with its count, header and text looks, links between pages, record popover, Auto Complete, tiles, a row opened on its own | 2026-12-08 | **Planned** | BACKLOG Web Toolkit |
+| The web app as the desktop app: cascade delete with its count, header and text looks, record popover, Auto Complete, tiles, a row opened on its own | 2026-12-08 | **Planned** | BACKLOG Web Toolkit |
+| The web app: links between pages (a row's button, Open <Page>, Back) and the navigation down the left, start pages only | 2026-12-11 | **Built**, Mac test pending | WEB_APP_UAT W-12, S-48 step 8 |
 | Server push (long poll or WebSocket) for another visitor's changes | 2026-11-26 | **Planned** | BACKLOG Web Toolkit |
 | Hosting a public app: HTTPS (certbot), unattended LaunchDaemon, hardening, sign-in with PBKDF2, a security review | 2026-11-28 | **Planned** (HTTPS on hold: "I don't have access to my firewall yet", 2026-12-03) | BACKLOG Web Toolkit - hosting |
 

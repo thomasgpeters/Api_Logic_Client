@@ -30,6 +30,9 @@ App Builder makes a Mac app from your model. *Generate Web App* makes the same a
 the same rules, written in FutureBasic with the Web Toolkit for FutureBasic. The web app is an ordinary Mac program;
 while it runs it answers browsers itself, so anyone on your Mac (and, behind nginx, anyone on the web) can use it.
 
+How the Professional web app fits together (the browser, the FutureBasic web app, API Logic Server, the database):
+[the diagram](design/Web%20App%20Professional.svg) (drawn by `tools/make_web_app_svg.py`).
+
 | | Lite | Professional |
 |---|---|---|
 | Pages | one per table: search, the List, the Form | the pages you designed in App Builder |
@@ -108,8 +111,11 @@ ones that are yours (`Web App.glbl`, `Web App.main`, `nginx.conf`, Lite's `Rules
 
 ![The Lite web app: the title, page buttons, theme, search, List and Form](images/web/07-lite-page.png)
 
-- **At the top:** the app's title and a button for each page (Lite: each table; Professional: your pages).
-- **Theme**, at the top right: *As the system*, *Light*, *Dark*, *Colourful*, *Base*. The page follows at once.
+- **At the top:** the app's title.
+- **Down the left:** a button for each page (Lite: each table; Professional: the pages you start from - a page that
+  another page opens, such as Product from an order's line, has no button of its own: you reach it through its link).
+  The page shown is marked. On a phone the buttons wrap above the page.
+- **Theme**, under the page buttons: *As the system*, *Light*, *Dark*, *Colourful*, *Base*. The page follows at once.
 
 ![The same page in the Dark theme](images/web/08-themes.png)
 
@@ -163,6 +169,14 @@ your labels and paragraphs between them.
 - A part that follows another shows the records of the record chosen there: an order's lines, its customer.
 - A new record in a part of children belongs to the record chosen (a new line of the chosen order).
 
+**Links between pages.** A page you marked *Opened from* another page is opened from it, as in the desktop app:
+
+- A small button beside a row's linked column (the product of an order's line) opens that page on the row's record.
+- **Open <Page>** on the part's card does the same for the row chosen; with none chosen: *Choose a row first: the page
+  opens on it.*
+- **Back**, at the top of the page opened, returns to the page you came from, as you left it (not read again).
+- A page button down the left starts afresh: all the page's records, and no Back.
+
 ![A designed page: Order Entry, the order's Detail with its navigator and its lines below](images/web/13-pro-page.png)
 
 **Edited grids and the page's one Save.** A part ticked *Editable* that lists another part's rows (an order's lines)
@@ -215,6 +229,5 @@ launchd. The Web Toolkit's README (`src/WebToolkit/README.md`) has the steps.
 
 ## 12. What is not there yet
 
-The desktop app has some things the web app does not yet: links between pages (*Open <Page>*, Back), the record
-popover, Auto Complete, tiles (Lists are shown instead), a grid's row in a window of its own, cascade deletes. The
+The desktop app has some things the web app does not yet: the record popover, Auto Complete, tiles (Lists are shown instead), a grid's row in a window of its own, cascade deletes. The
 list is kept in `docs/features/WEB_APP_FEATURE.md`, *Not yet*.

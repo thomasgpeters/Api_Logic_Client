@@ -275,6 +275,12 @@ check('the follows the reference keeps (children, parent, same) are the generato
       all(f'@"{h}"' in gen[gen.index('local fn WebGenPart'):gen.index('local fn WebGenPage(')] for h in war.WEB_HOWS))
 
 # paging and edited grids (PD-5 on the web): the page's one Save through the edition's data layer
+def fb_fn_void(text, name):
+    i = text.index('void local fn ' + name + '(')
+    j = text.find('\nend fn', i)
+    return text[i:j]
+
+
 def fb_fn(text, name):
     i = text.index('local fn ' + name + '(')
     j = text.find('\nend fn', i)
@@ -296,6 +302,78 @@ check('the page\'s Save: the operations (Page Edits.incl) to WebDataSaveAll, ref
 check('a page with an edited grid saves as one', 'fn WebAppPageHasGrids( pageIndex )' in fb_fn(pages_rt, 'WebAppSave'))
 check('an edited grid: cells, Add Row, Delete Row', all(x in pages_rt for x in ('@"edited", @fn WebAppCellEdited', '@fn WebAppAddRow', '@fn WebAppDeleteRow')))
 check('every List: the pager and Max rows', all(x in pages_rt for x in ('@fn WebAppPagerClicked', '@"entered", @fn WebAppMaxRowsEntered', 'fn WebAppBuildPager( session, pageIndex, partIndex, cardId )')))
+# links between pages on the web, as the desktop's PD-1 / PD-1b (author, 2026-12-11: "user can not navigate to Product
+# from the Invoice Line. Navigation from page to Page should be a left hand navigation, not buttons along the top. The
+# Product page navigation should not be visible when the link is associated with detail row item")
+render_rt = open(os.path.join(ROOT, 'src', 'Runtime', 'Web Render.incl'), newline='').read().replace('\r', '\n')
+js_rt = read(os.path.join(ROOT, 'src', 'Runtime', 'web.js'))
+css_rt = read(os.path.join(ROOT, 'src', 'Runtime', 'web.css'))
+check('the generator writes a page\'s "inNav" (AppPageInNavigation) and "links" (WebGenLinks, PageLinkRowColumn); page 0 when none is',
+      '@"inNav"' in gen and '@"links"' in gen and 'fn AppPageInNavigation( pageList, i )' in gen and 'local fn WebGenLinks(' in gen
+      and 'PageLinkRowColumn' in gen)
+check('a link carries the reference\'s keys', all(f'@"{k}"' in gen[gen.index('local fn WebGenLinks('):] for k in ('fromPart', 'page', 'title', 'how', 'fks', 'parentKeys', 'column')))
+build = fb_fn(pages_rt, 'WebAppBuild') if 'local fn WebAppBuild(' in pages_rt else pages_rt[pages_rt.index('void local fn WebAppBuild( session as WebSessionRef, appTitle'):]
+check('the navigation down the left (a shell: sidebar and main), a button only for a page in the navigation',
+      '@"app", @"shell" )' in build and '@"nav", @"sidebar" )' in build and '@"main", @"column" )' in build
+      and 'if ( fn WebAppPageInNav( i ) == NO ) then continue' in build and '.fb-shell {' in css_rt and '.fb-sidebar {' in css_rt)
+check('a part with links: an Open <Page> button each on its card, its table listening for "linked"',
+      'fn WebAppBuildLinks( session, pageIndex, partIndex, cardId )' in pages_rt and '@"linked", @fn WebAppRowLinked' in pages_rt
+      and '@"Open %@"' in pages_rt and '@fn WebAppOpenClicked' in pages_rt)
+check('a row\'s link: the column of the link\'s foreign key gets "link"; the toolkit draws its button, web.js sends "linked"',
+      '@"link" )' in pages_rt and 'local fn WebColumnLink(' in render_rt and 'data-fb-link' in render_rt
+      and "closest('[data-fb-link]')" in js_rt and "'linked'" in js_rt and '.fb-cell-link {' in css_rt)
+open_fn = pages_rt[pages_rt.index('void local fn WebAppOpenLink('):]
+open_fn = open_fn[:open_fn.index('\nend fn')]
+check('a link followed: "Choose a row first" with no record; the trail pushed, the page filtered, shown',
+      '"Choose a row first: the page opens on it."' in open_fn and 'MutableArrayAddObject( fn WebAppTrail( session )' in open_fn
+      and '@"linkFilter" )' in open_fn and 'fn WebAppShowPage( session, target )' in open_fn)
+back_fn = pages_rt[pages_rt.index('void local fn WebAppBackClicked('):]
+back_fn = back_fn[:back_fn.index('\nend fn')]
+check('Back: the trail popped, the page shown as it was left (not read again)',
+      'MutableArrayRemoveLastObject( trail )' in back_fn and 'WebAppShowSection' in back_fn and 'WebAppLoadPage' not in back_fn)
+def fb_fn_typed(source, name):
+    """a typed fn, to the end of its last line (end fn = value)"""
+    body = source[source.index(f'local fn {name}('):]
+    end = body.index('\nend fn')
+    return body[:body.index('\n', end + 1) if '\n' in body[end + 1:] else len(body)]
+
+
+part_records = fb_fn_typed(pages_rt, 'WebAppPartRecords')
+check('the driver of a page opened by a link reads the link\'s records (WebAppPageFilter, or the link through a join table)',
+      'if ( partIndex == 0 ) then exit fn = fn WebAppPageFilter( session, pageIndex )' in pages_rt
+      and '@"linkThrough" )' in part_records and 'fn DataFetch( entity, filter, NULL )' in part_records)
+check('every List and every Detail of a set reads its records in one place (WebAppPartRecords)',
+      'CFArrayRef        records = fn WebAppPartRecords( session, pageIndex, partIndex )' in fb_fn_void(pages_rt, 'WebAppFillTable')
+      and 'CFArrayRef        records = fn WebAppPartRecords( session, pageIndex, partIndex )' in fb_fn_void(pages_rt, 'WebAppNavRead'))
+through_fn = fb_fn_typed(pages_rt, 'WebAppThroughRecords')
+check('many to many: a part or a page through a join table - its rows for the source, then each target, once each (web_app_reference link_rows)',
+      'fn DataFetch( (CFStringRef)table, filter, NULL )' in through_fn and 'fn DataFetchOne( targetEntity, filter )' in through_fn
+      and 'fn WebSameValues( other, keyValues )' in through_fn
+      and 'WebAppThroughRecords( fn DictionaryObjectForKey( follows, @"through" ), source, entity )' in part_records
+      and 'if ( fn StringIsEqual( how, @"through" ) ) then exit fn = @{}' in pages_rt)
+open_fn2 = fb_fn_void(pages_rt, 'WebAppOpenLink')
+check('a link through a join table opens its page on the source record (kept, so a save reads the set again); a page in the navigation forgets it',
+      '@{ @"through" : fn DictionaryObjectForKey( link, @"through" ), @"source" : source }' in open_fn2
+      and '@"linkThrough" ) )' in fb_fn_void(pages_rt, 'WebAppNavClicked'))
+check('the generator writes a link\'s and a part\'s join table, and the navigator of a Detail of a set (Page Parts.incl PagePartNavigates)',
+      '@"through" : through' in gen and '@"through" )   // the join table and its keys' in gen
+      and 'fn PagePartNavigates( part, index ) ), @"navigator" )' in gen
+      and 'StringIsEqual( (CFStringRef)how, @"through" )' in open(os.path.join(ROOT, 'src/AppBuilder/Page Parts.incl'), newline='').read().replace('\r', '\n'))
+check('a parent link from a record with an empty key says why nothing opens; an employee with no manager is at the top, the leader'
+      ' (author: "When a Person (Employee) has no manager, he is the Leader (CEO) maybe"; pages_reference empty_key_message)',
+      '- it is at the top (the leader).' in fb_fn_typed(pages_rt, 'WebAppEmptyKeyMessage')
+      and 'emptyKey = fn WebAppEmptyKeyMessage( link, source, fn StringIsEqual( fn WebAppPartEntity( pageIndex, partIndex ), fn WebAppPartEntity( target, 0 ) ) )' in open_fn2)
+check('a Detail of a set has the record navigator (author: "navigation over record set of target entity list"): its own records, place and buttons',
+      '@"navigator" )' in fb_fn_typed(pages_rt, 'WebAppPartHasNavigator')
+      and 'fn WebAppNavRead( session, pageIndex, partIndex )' in fb_fn_void(pages_rt, 'WebAppLoadPart')
+      and 'long partIndex = fn WebAppIdNumber( widgetId, 1 )' in fb_fn_void(pages_rt, 'WebAppNavigate')
+      and 'fn WebAppLoadFollowers( session, pageIndex, partIndex )' in fb_fn_void(pages_rt, 'WebAppNavigate')
+      and 'if ( fn WebAppPartHasNavigator( pageIndex, k ) )' in fb_fn_void(pages_rt, 'WebAppRefreshPage'))
+check('a page in the navigation drops its link\'s filter and the trail', all(x in fb_fn_void(pages_rt, 'WebAppNavClicked') for x in ('MutableArrayRemoveAllObjects( fn WebAppTrail( session ) )', '@"linkFilter" ) )')))
+copies = [os.path.join('src', d, f) for d in ('WebToolkit', 'WebToolkit/Template', 'WebToolkitExample') for f in ('Web Render.incl', 'Web Widgets.incl')]
+copies += [os.path.join('src', d, f) for d in ('WebToolkit/Resources', 'WebToolkit/Template', 'WebToolkitExample') for f in ('web.js', 'web.css')]
+differ = [c for c in copies if open(os.path.join(ROOT, c), 'rb').read() != open(os.path.join(ROOT, 'src', 'Runtime', os.path.basename(c)), 'rb').read()]
+check('every copy of Web Render.incl, Web Widgets.incl, web.js and web.css is the runtime\'s', not differ, differ)
 check('the toolkit: an edited column\'s cells, the "edited" event read', 'data-fb-cell' in open(os.path.join(ROOT, 'src', 'Runtime', 'Web Render.incl'), newline='').read()
       and 'local fn WebCellEdit(' in open(os.path.join(ROOT, 'src', 'Runtime', 'Web Widgets.incl'), newline='').read().replace('\r', '\n'))
 

@@ -223,3 +223,21 @@ four tiles wide".
   read when the driver's and every part's entity have theirs (`AppPageAllRead`), with no lookups asked for, and chooses
   the row the link was followed from again (`AppPageReturnRow`). The trail of pages is the generated `App Pages.incl`'s (`AppPageLinkClicked`, `AppPageBack`);
   the rules are `app_links` / `open_link` / `trail_back` in `tools/pages_reference.py`.
+
+## Links generically (2026-12-11)
+The author: "generically, the links in a app should work"; "rules should apply to both Professional (desktop) app, and
+Professional (web) app". Every link the designer offers is followed, the same as on the web (`tools/pages_reference.py`:
+`proposed_links`, `page_link_records`, `part_navigates`, `empty_key_message`):
+- Parent, children, same, and **through a join table** (many to many: Employee -> Territory through EmployeeTerritory).
+  `Page Links.incl` `PageLinkThroughRecords( records, joinRecords, current, through )`: the join rows that match the
+  record, then the target records that match any of them. The generated `App Associations.incl` has one pick for a link
+  or an association, `AppLinkPick( entity, record, spec )` (along a relationship, or through `AppJoinTable( spec )`),
+  and reads the join table with the records (`AppPartsRequest`, `AppPageAllRead`, `AppDataDone`, `AppPageShown`).
+- **Self-relationships**: an employee's manager (parent, ReportsTo) and their staff (children, "Employees to Employees
+  (whose ReportsTo it is)"). A parent link from a record whose key is empty opens nothing: "No Manager: its ReportsTo is
+  empty - it is at the top (the leader)." (`AppEmptyKeyMessage`; Fuller in Northwind).
+- **A navigator over a Detail of a set**: a Detail part that shows a set (it follows by children or through, `PagePartNavigates`
+  in `Page Parts.incl`) gets Previous / "Territory 2 of 4" / Next in its card's title row: `ShellCardNavigator( partTag,
+  navTag, slot, mask )` and `ShellCardNavigatorSet( navTag, entityTitle, place, count )`, tags 50000000 + page x 1000 +
+  part x 10 (+0, +1, +2); the generated `AppPartNavClicked`. A List, Tiles or Map part shows the set itself.
+- A link only to a page designed: without one the foreign key stays a Dropdown or Auto-complete.

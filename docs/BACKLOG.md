@@ -349,6 +349,49 @@ Project from SQLite; API Logic Server Project; runtime and templates in the work
 - [x] **Fixed, Mac test pending** - **The web app crashed on a page with a table** (author's crash report, 2026-12-11:
       `-[__NSArrayM intValue]` in `WebCommonAttributes`): a table's column list was read as a form's column count;
       now only a container's (`Web Render.incl`, every copy; `check_web_app.py`; LESSONS 31). S-46 again on the Mac.
+- [x] **Built, Mac test pending** - **The web app: links between pages and the navigation down the left** (author,
+      2026-12-11: "user can not navigate to Product from the Invoice Line. Navigation from page to Page should be a left
+      hand navigation, not buttons along the top. The Product page navigation should not be visible when the link is
+      associated with detail row item."): page buttons down the left (start pages only); a small button beside a line's
+      product and Open <Page> on the card open the page on that record; Back returns as it was left; "Save this page's
+      changes first" with changes not saved. `Web Pages.json` `inNav` / `links`; the toolkit's cell link (`linked`),
+      every copy. WEB_APP_UAT W-12, S-48 step 8.
+- [ ] **Built, to test on a Mac** - **Links that work generically, in both Professional apps** (author, 2026-12-11:
+      "We need to try everything with different scenario. Supplier, Shipper, Order and Employee"; "not just the links I
+      talked about, Order, OrderDetail and Product, but generically, the links in a app should work"; "rules should apply
+      to both Professional (desktop) app, and Professional (web) app"): every relationship both ways (parent, children,
+      same by keys), many to many through a join table (an order's products through its lines), and a self-relationship
+      (an employee's manager, their staff). `tools/pages_reference.py` / `web_app_reference.py` follow all 120 links of
+      the Northwind fixture against SQL. Web: built (`Web App Pages.incl` WebAppPartRecords / WebAppThroughRecords).
+      Desktop: built (`Page Links.incl` PageLinkThroughRecords, the generated AppLinkPick / AppJoinTable). Designer: self-relationships offered (`Pages Model.incl`).
+- [ ] **Built, to test on a Mac** - **A many-to-many Form moves over its set; a List, Tiles or Map shows it** (author,
+      2026-12-11: "if many to may target is a form, then have navigation over record set of targer entity list, if target
+      is a list or tiles, or mapView, then show thos target related items in that view (list, tiles (cards) or Map."):
+      `navigator` on a Detail of a set (Page Parts.incl PagePartNavigates; pages_reference part_navigates); desktop:
+      Previous / "Territory 2 of 4" / Next in the card's title row (`ShellCardNavigator`, the generated AppPartNavClicked).
+- [x] **Already so, now tested** - **A link only to a page that is designed** (author, 2026-12-11: "links only show when
+      there is a target Entity on the page, or another Page. if that target page is not present in Page Designer, no need
+      to show the link navigation, but the control (widget) should still be a dropdown or auto-complete with values
+      there."): no Open button and no row button without the target page; the key stays its Dropdown / Auto-complete
+      (web_app_reference: "a link only to a page made").
+- [ ] **Built, to test on a Mac** - **An employee with no manager is the leader** (author, 2026-12-11: "Employee to Manager
+      is an example of Self relationship. When a Person (Employee) has no manager, he is the Leader (CEO) maybe."): Open
+      Manager from Fuller (ReportsTo empty) says "No Manager: its ReportsTo is empty - it is at the top (the leader)." and
+      opens nothing; any other parent link with an empty key says which key is empty (pages_reference empty_key_message).
+- [ ] **Next** - **Where to customize, said in the generated code** (author, 2026-12-11: "make sure the designer knows where
+      to customize the app with COMMENTS in the CODE once they complete the initial design."): every generated file says
+      at its top whether it is regenerated (do not edit: change the design and Generate again) or the developer's (written
+      once, kept: EventHandlers.incl, Menus.incl, Theme.incl, Rules.incl, Windows.incl), and the developer's files carry
+      "CUSTOMIZE HERE" comments at each place meant for their code (a button's action, a rule, a page shown, a record
+      saved), both apps (desktop and web: Pages.incl). A README in the generated project lists the places.
+- [ ] **Next** - **A person's title or role beside their name** (author, 2026-12-11: "Employee should have title or role that
+      says who that person is."): a lookup's name (the Employee dropdown, the grid's name, the link) shows a role column
+      when the parent has one (Title, Role, JobTitle, Position): "Fuller - Vice President, Sales"; typing the name alone
+      still finds the record. Both apps (List Lookups.incl, Web App Pages.incl), the reference first. The Employee page's
+      Form already shows Title.
+- [x] **Done** - **A simplified architecture diagram of the Professional web app** (author, 2026-12-11: "need an
+      architecture (simplified) diagram for Web App (professional)"): `docs/design/Web App Professional.svg` / `.png`,
+      drawn by `tools/make_web_app_svg.py`; linked from WEB_APP_GUIDE section 1.
 - [ ] **Doing** - **Professional 1.0: release notes and the site** (author, 2026-12-11: "yes, write the release notes and
       site page"): `docs/RELEASE_NOTES.md` "Professional 1.0" (what it adds, each feature *verified on a Mac* or *in
       testing*, what is not in 1.0); the site's Professional page shows it (`professional_news`), the editions table

@@ -6,6 +6,49 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Links that work generically (the web app and the desktop app)
+- The author: "We need to try everything with different scenario. Supplier, Shipper, Order and Employee"; "generically,
+  the links in a app should work"; "if many to may target is a form, then have navigation over record set of targer
+  entity list, if target is a list or tiles, or mapView, then show thos target related items in that view"; "rules
+  should apply to both Professional (desktop) app, and Professional (web) app".
+- Reference: every pair of Northwind tables and every link the designer offers between them is made and followed (120
+  links, four kinds: parent, children, same, through), each against SQL (`web_app_reference.py`). A self-relationship is
+  offered (an employee's manager, their staff: "Employees to Employees (whose ReportsTo it is)"); through records
+  (`page_link_records`); `part_navigates` (a Detail of a set gets the navigator); `empty_key_message` (author: "When a
+  Person (Employee) has no manager, he is the Leader (CEO) maybe": Open Manager from Fuller says he is at the top).
+- Already so, now tested: a link only to a page designed; without one the key stays a Dropdown / Auto-complete.
+- Web: `Web Generator.incl` writes `through` (parts and links) and `navigator`; `Web App Pages.incl` reads every part's
+  records in one place (`WebAppPartRecords`: through a join table - its rows, then each target - or the filter); a page
+  opened through a join table keeps its source record (read again after a save); the record navigator on any Detail
+  of a set (`WebAppNavRead` / `NavGo`, ids `p<page>_<part>_first` ...). Designer (FB): self-relationships offered,
+  `PagePartNavigates` in Page Parts.incl.
+- Found: the reference's `same` filter compared whole records (NULLs never equal); the runtimes compare keys. Fixed in
+  the reference.
+- Desktop (Professional): `Page Links.incl` `PageLinkThroughRecords`; `App Generator.incl` writes `through`, `self` and
+  `navigator` into the links and associations, `AppLinkPick` / `AppJoinTable` (the join table read with the records),
+  `AppEmptyKeyMessage`, `AppPartNavClicked`; `App Shell.incl` `ShellCardNavigator` / `ShellCardNavigatorSet`. Checked by
+  `check_app_pages.py` (PD-1c), which also checks the designer's self-relationships (`Pages Model.incl`).
+- Caught by the generated code's lint: `if ( a ) then if ( b )` on one line cannot open a block in FB; nested blocks.
+
+## 2026-12-11 - The web app: links between pages, the navigation down the left
+- The author, on the MyNW web app's Invoice page: "user can not navigate to Product from the Invoice Line. Navigation
+  from page to Page should be a left hand navigation, not buttons along the top. The Product page navigation should not
+  be visible when the link is associated with detail row item." The desktop's PD-1 / PD-1b, on the web.
+- `Web Pages.json`: `inNav` (`pages_reference.in_navigation`; page 0 when none is) and `links` (`{fromPart, page,
+  title, how, fks, parentKeys, column}`), from `web_app_reference.web_links` and the generator's `WebGenLinks`
+  (`AppPageInNavigation`, `PageLinkRowColumn`). Lite pages: all in the navigation, no links.
+- Web Toolkit (every copy): a table column's `"link"` draws a small button beside the cell's value (`data-fb-link`);
+  `web.js` sends `linked` `{row, column}` without choosing the row; containers `shell` and `sidebar` in `web.css` (one
+  column on a phone). `web_toolkit_reference.py` clicks the button in Chromium.
+- `Web App Pages.incl`: the frame is `nav` (sidebar, only the pages in the navigation, the theme under them) beside
+  `main`; a part with links gets Open <Page> buttons and its table the row button; following a link keeps the target's
+  filter (`WebAppLinkFilter`, read by the driver through `WebAppPageFilter`), pushes the page left on a trail and shows
+  Back; Back shows that page as it was left; a page's button drops the trail and the filter. No record: "Choose a row
+  first: the page opens on it."; changes not saved: "Save this page's changes first." (as the desktop's S-48).
+- The simplified diagram of the Professional web app: `docs/design/Web App Professional.svg` (`tools/make_web_app_svg.py`).
+- Checks: `check_web_app.py` (the keys written and read, the shell, the links, Back, the filter, every copy identical),
+  `web_app_reference.py --test`. Not yet run on a Mac: Generate Web App again (WEB_APP_UAT W-12).
+
 ## 2026-12-11 - The web app no longer crashes on a page with a table
 - The author's crash report (the generated Professional web app, MyNW): `-[__NSArrayM intValue]: unrecognized selector`
   in `NumberLongValue`, from `WebCommonAttributes` (`Web Render.incl`), rendering a page. A table's `columns` prop is

@@ -23,8 +23,18 @@ Web Pages.json:
                                                     "fks": [ ... ], "parentKeys": [ ... ] },
                                 "editable": true | false, "edit": "form" | "grid" | null,
                                 "header": "...", "footer": "..." } ],
-                   "texts": [ { "id": "t1", "style": "label" | "paragraph", "text": "...", "at": 0 } ] } ] }
+                   "texts": [ { "id": "t1", "style": "label" | "paragraph", "text": "...", "at": 0 } ],
+                   "inNav": true | false,
+                   "links": [ { "fromPart": 2, "page": 1, "title": "Products", "how": "parent", "fks": [ ... ],
+                                "parentKeys": [ ... ], "column": "ProductID" | null } ] } ] }
     Tiles are shown as a List on the web; a part linked "through" a join table, as one not linked (every record).
+    "inNav": the page is in the navigation down the left (a start page, or one marked to stay: pages_reference
+    in_navigation); a page another opens is reached through its link. "links": the page's ways to other pages (the
+    designer's, pages_reference app_links): an Open <Page> button on the card of the part it starts from, and - a link to
+    the parent's page through one key - a small button in that part's rows beside the key's column ("column"). The page
+    opened shows the records the link gives for the record chosen; Back returns (author, 2026-12-11: "user can not
+    navigate to Product from the Invoice Line. Navigation from page to Page should be a left hand navigation, not buttons
+    along the top. The Product page navigation should not be visible when the link is associated with detail row item").
 
 What this file is the reference for (the FB port: Web App Pages.incl, Web Generator.incl):
     web_pages( model, designed, edition, title )   the Web Pages.json the generator writes
@@ -46,6 +56,11 @@ What this file is the reference for (the FB port: Web App Pages.incl, Web Genera
     page_rows( rows, max_rows, page )              the rows the table shows on that page
     cell_edited( value )                           the toolkit's "edited" event value -> (row, column, text)
     page_save( header, forms, grids )              the operations the page's Save sends (pages_reference.save_operations)
+    navigation( spec )                             the pages in the left-hand navigation (their indices)
+    link_filter( link, source )                    the records an Open <Page> shows: the filter on the page's driver for
+                                                   the record chosen (None: no record chosen - "Choose a row first")
+    row_link( spec, page, part, column_key )       the link a row's button opens: its column's key (the table's, "~Fk"
+                                                   for a lookup shown by name) -> the link's index, or None
 
     python3 tools/web_app_reference.py --test     the tests (Northwind fixture)
 Standard library only.
@@ -57,7 +72,7 @@ from sqlite_model import read_model, q                             # noqa: E402
 import pages_reference as pr                                       # noqa: E402
 
 WEB_DISPLAYS = ('detail', 'list', 'listDetail')
-WEB_HOWS = ('children', 'parent', 'same')
+WEB_HOWS = ('children', 'parent', 'same', 'through')     # through a join table: author, 2026-12-11, "generically, the links in a app should work"
 PART_KEYS = ('entity', 'display', 'attributes', 'follows', 'editable', 'header', 'footer')
 WEB_EDITS = ('form', 'grid')
 
@@ -67,7 +82,9 @@ KIND_TEXT, KIND_TEXTAREA, KIND_INTEGER, KIND_DECIMAL, KIND_DATE, KIND_CHECKBOX, 
 
 
 def web_part(part):
-    """a designed part as the web app needs it: Tiles shown as a List, "through" as not linked"""
+    """a designed part as the web app needs it: Tiles shown as a List; a part linked through a join table carries the
+    table and its keys ("through"); a Detail of a set gets the record navigator ("navigator": pages_reference
+    part_navigates, the page passes it in)"""
     out = {k: part[k] for k in PART_KEYS if k in part and part[k] is not None}
     if out.get('display') in ('tiles', 'map'):          # the web app shows Tiles and a Map as a List (no map there yet)
         out['display'] = 'list'
@@ -75,8 +92,31 @@ def web_part(part):
     if follows and follows.get('how') in WEB_HOWS:
         out['follows'] = {'part': follows['part'], 'how': follows['how'],
                           'fks': list(follows.get('fks') or []), 'parentKeys': list(follows.get('parentKeys') or [])}
+        if follows['how'] == 'through':
+            out['follows']['through'] = follows.get('through')
     else:
         out['follows'] = None
+    return out
+
+
+def web_links(page, numbers):
+    """the page's links as the web app needs them: to a page made (numbers: title -> web page index), parent, children
+    or same, at most ten (the desktop's app_links); with the row button's column (pages_reference row_link_column)"""
+    out = []
+    for link in page.get('links') or [] if isinstance(page.get('links'), list) else []:
+        if not isinstance(link, dict) or link.get('how') not in WEB_HOWS or link.get('page') not in numbers:
+            continue
+        if len(out) == 10:
+            break
+        from_part = link.get('fromPart', 0)
+        if not isinstance(from_part, int) or isinstance(from_part, bool):
+            from_part = 0
+        if link['how'] == 'through' and not isinstance(link.get('through'), dict):
+            continue
+        out.append({'fromPart': from_part, 'page': numbers[link['page']], 'title': link['page'], 'how': link['how'],
+                    'fks': list(link.get('fks') or []), 'parentKeys': list(link.get('parentKeys') or []),
+                    'through': link.get('through') if link['how'] == 'through' else None,
+                    'column': pr.row_link_column(link, from_part)})
     return out
 
 
@@ -86,6 +126,7 @@ def web_page(page):
         p = web_part(part)
         p['editable'] = pr.part_editable(page, i)
         p['edit'] = pr.part_edit_mode(page, i)        # form, grid or None (read-only): an extension of the driver too
+        p['navigator'] = pr.part_navigates(page, i)
         parts.append(p)
     out = {'title': page.get('title', ''), 'icon': page.get('icon'), 'parts': parts}
     texts = [{'id': t.get('id'), 'style': t.get('style'), 'text': t.get('text'), 'at': t.get('at')}
@@ -100,13 +141,62 @@ def web_pages(model, designed, edition, title):
     the Studio checks Pages.json as a whole, Project Actions.incl ProjectPagesIntoDictionary), else Lite's"""
     pages = []
     if edition == 'professional' and designed and pr.check_pages(model, designed) == []:
-        pages = [web_page(page) for page in designed.get('pages', []) if page.get('parts')]
+        made = [(i, page) for i, page in enumerate(designed.get('pages', [])) if page.get('parts')]
+        numbers = {page.get('title'): k for k, (i, page) in enumerate(made)}
+        for i, page in made:
+            out = web_page(page)
+            out['inNav'] = pr.in_navigation(designed, i)
+            out['links'] = web_links(page, numbers)
+            pages.append(out)
+        if pages and not any(p['inNav'] for p in pages):
+            pages[0]['inNav'] = True                  # a way in, whatever the links (a page left out had the start)
     if not pages:
         pages = [web_page(p) for p in pr.default_pages(model)['pages']]
+        for p in pages:
+            p['inNav'], p['links'] = True, []
     return {'title': title, 'edition': edition, 'pages': pages}
 
 
-def part_filter(part, source):
+def navigation(spec):
+    """the pages listed down the left"""
+    return [i for i, p in enumerate(spec['pages']) if p.get('inNav', True)]
+
+
+def link_filter(link, source, keys=None):
+    """the filter on the opened page's driver for the record chosen in the part the link starts from (keys: the
+    target's keys, for "same"; through a join table: not a filter - link_rows)"""
+    return part_filter({'follows': link}, source, keys)
+
+
+def link_rows(db, entity, link, source, keys=None):
+    """the records a link (or a following part's "follows") gives, read as the web app reads them: a filter on the
+    entity; through a join table, the join table's rows for the source (fromFks = its fromKeys), then each one's
+    record of the entity (toKeys = its toFks), once each, in the join rows' order"""
+    if source is None:
+        return []
+    if link.get('how') == 'through':
+        t = link.get('through') or {}
+        joined = fetch(db, t['table'], {f: source.get(k) for f, k in zip(t['fromFks'], t['fromKeys'])})
+        out, seen = [], set()
+        for j in joined:
+            for r in fetch(db, entity, {k: j.get(f) for f, k in zip(t['toFks'], t['toKeys'])}):
+                mark = json.dumps(r, sort_keys=True, default=str)
+                if mark not in seen:
+                    seen.add(mark)
+                    out.append(r)
+        return out
+    return fetch(db, entity, link_filter(link, source, keys))
+
+
+def row_link(spec, page, part, column_key):
+    """the link whose button is in part's rows, in the column column_key ("~ProductID" when shown by name)"""
+    for k, link in enumerate(spec['pages'][page].get('links') or []):
+        if link['fromPart'] == part and link.get('column') and column_key in (link['column'], '~' + link['column']):
+            return k
+    return None
+
+
+def part_filter(part, source, keys=None):
     """the filter on the part's entity for the current record of the part it follows; {} for a part that follows
     none; None when it follows one with no record (it shows nothing)"""
     follows = part.get('follows')
@@ -118,7 +208,9 @@ def part_filter(part, source):
         return {fk: source.get(pk) for fk, pk in zip(follows['fks'], follows['parentKeys'])}
     if follows['how'] == 'parent':                    # the source's fks = this part's parentKeys
         return {pk: source.get(fk) for fk, pk in zip(follows['fks'], follows['parentKeys'])}
-    return dict(source)                               # same: the record itself (its keys pick it)
+    if keys:                                          # same: the record itself, picked by its keys (DataKeyValues)
+        return {k: source.get(k) for k in keys}
+    return dict(source)
 
 
 def new_child_values(part, source):
@@ -281,7 +373,7 @@ def run_tests():
     lite = web_pages(model, None, 'lite', 'Northwind')
     check('Lite: one page per table (13), each a List with detail that follows nothing',
           len(lite['pages']) == 13 and all(p['parts'] == [{'entity': p['title'], 'display': 'listDetail',
-                                                              'follows': None, 'editable': True, 'edit': 'form'}] for p in lite['pages']),
+                                                              'follows': None, 'editable': True, 'edit': 'form', 'navigator': False}] for p in lite['pages']),
           lite['pages'][0])
     check('Lite: the title and edition', lite['title'] == 'Northwind' and lite['edition'] == 'lite')
 
@@ -305,7 +397,7 @@ def run_tests():
     check('...a part keeps its entity, display, follows, header and footer; the canvas places are not carried',
           op['parts'][2] == {'entity': 'Order Details', 'display': 'list', 'header': 'The lines', 'footer': 'Prices are per unit',
                              'follows': {'part': 0, 'how': 'children', 'fks': ['OrderID'], 'parentKeys': ['OrderID']},
-                             'editable': False, 'edit': None}, op['parts'][2])
+                             'editable': False, 'edit': None, 'navigator': False}, op['parts'][2])
     check('...the driver editable, the others read-only unless ticked', [p['editable'] for p in op['parts']] == [True, False, False, False])
     check('...the text blocks, without their looks', op['texts'] == [{'id': 't1', 'style': 'label', 'text': 'Order Entry', 'at': 0}], op.get('texts'))
     check('...Tiles shown as a List', pro['pages'][1]['parts'][0]['display'] == 'list')
@@ -402,6 +494,93 @@ def run_tests():
           [(o['op'], o['key']) for o in ops] == [('upsert', {'OrderID': 10248, 'ProductID': 11}), ('upsert', None),
                                                   ('delete', {'OrderID': 10248, 'ProductID': 42})]
           and ops[1]['attributes'] == {'OrderID': 10248}, ops)
+
+    # links between pages (author, 2026-12-11): Order Entry's lines open the product's page; that page is not listed
+    linked = {'pages': [json.loads(json.dumps(page)), {'title': 'Product', 'parts': [{'entity': 'Products', 'display': 'listDetail', 'follows': None}]}]}
+    pr.set_opened_from(linked, 'Product', 'Order Entry', pr.next_page_offer(model, linked['pages'][0], 'Products', 'Product')[0])
+    spec = web_pages(model, linked, 'professional', 'Northwind')
+    check('links: the page a line opens is not in the navigation down the left; the page it is opened from is',
+          navigation(spec) == [0] and spec['pages'][1]['inNav'] is False, [p['inNav'] for p in spec['pages']])
+    check('links: Order Entry\'s link - from the lines (part 2) to page 1, its row button beside ProductID',
+          spec['pages'][0]['links'] == [{'fromPart': 2, 'page': 1, 'title': 'Product', 'how': 'parent', 'fks': ['ProductID'],
+                                         'parentKeys': ['ProductID'], 'through': None, 'column': 'ProductID'}] and spec['pages'][1]['links'] == [],
+          spec['pages'][0]['links'])
+    line = fetch(db, 'Order Details', {'OrderID': 10248})[0]
+    flt = link_filter(spec['pages'][0]['links'][0], line)
+    check('links: a line\'s button opens its product (one record); no row chosen - nothing opens',
+          flt == {'ProductID': line['ProductID']} and len(fetch(db, 'Products', flt)) == 1
+          and link_filter(spec['pages'][0]['links'][0], None) is None, flt)
+    check('links: the row button is found by its column, by name ("~ProductID") or by key; another column has none',
+          row_link(spec, 0, 2, '~ProductID') == 0 and row_link(spec, 0, 2, 'ProductID') == 0
+          and row_link(spec, 0, 2, '~OrderID') is None and row_link(spec, 0, 1, '~ProductID') is None)
+    to_child = {'pages': [{'title': 'Customers', 'parts': [{'entity': 'Customers', 'display': 'listDetail', 'follows': None}]},
+                          {'title': 'Their Orders', 'parts': [{'entity': 'Orders', 'display': 'listDetail', 'follows': None}]}]}
+    pr.set_opened_from(to_child, 'Their Orders', 'Customers', pr.next_page_offer(model, to_child['pages'][0], 'Orders', 'Their Orders')[0])
+    spec2 = web_pages(model, to_child, 'professional', 'Northwind')
+    check('links: to the children\'s page - a card button only (no row column), the customer\'s orders',
+          spec2['pages'][0]['links'][0]['column'] is None
+          and link_filter(spec2['pages'][0]['links'][0], {'CustomerID': 'VINET'}) == {'CustomerID': 'VINET'}
+          and len(fetch(db, 'Orders', {'CustomerID': 'VINET'})) > 0, spec2['pages'][0]['links'])
+    check('links: Lite - every page listed, no links', navigation(lite) == list(range(13)) and all(p['links'] == [] for p in lite['pages']))
+
+    # every link in an app works (author, 2026-12-11: "not just the links I talked about, Order, OrderDetail and Product,
+    # but generically, the links in a app should work"): for every two tables, every link the designer offers from the
+    # first's page to a page of the second, the web app's records for five records of the first are the ones SQL joins
+    tables = [e for e in model if model[e]['kind'] == 'table']
+    tried, wrong, unreachable, hows = 0, [], [], set()
+    for a in tables:
+        rows_a = fetch(db, a, {})[:5]
+        for b in tables:
+            src = {'title': 'A', 'parts': [{'entity': a, 'display': 'listDetail', 'follows': None}]}
+            for offer in pr.next_page_offer(model, src, b, 'B'):
+                pages = {'pages': [json.loads(json.dumps(src)), {'title': 'B', 'parts': [{'entity': b, 'display': 'detail', 'follows': None}]}]}
+                pr.set_opened_from(pages, 'B', 'A', offer)
+                spec = web_pages(model, pages, 'professional', 'Northwind')
+                links = spec['pages'][0]['links'] if len(spec['pages']) == 2 else []
+                if not links or (1 not in navigation(spec) and links[0]['page'] != 1):
+                    unreachable.append((a, b, offer['how']))
+                    continue
+                hows.add(offer['how'])
+                for row in rows_a:
+                    tried += 1
+                    want = sorted(json.dumps(r, sort_keys=True, default=str) for r in pr.resolve_link(db, offer, row, b))
+                    got = sorted(json.dumps(r, sort_keys=True, default=str) for r in link_rows(db, b, links[0], row, model[b]['keys']))
+                    if want != got:
+                        wrong.append((a, b, offer['how'], row))
+    check(f'every link the designer offers between two tables is made and reached ({len(hows)} kinds)', not unreachable
+          and hows == {'parent', 'children', 'same', 'through'}, (unreachable[:5], hows))
+    check(f'...and gives the records SQL joins, for five records each ({tried} followed)', tried >= 100 and not wrong, wrong[:3])
+    sup = [l for l in pr.next_page_offer(model, {'title': 'A', 'parts': [{'entity': 'Products', 'display': 'list'}]}, 'Suppliers', 'B')]
+    check('Supplier, Shipper, Employee: a product\'s supplier, an order\'s shipper (ShipVia), its employee - each a parent link with its row button',
+          sup[0]['how'] == 'parent' and pr.row_link_column(sup[0], 0) == 'SupplierID'
+          and [pr.row_link_column(l, 0) for l in pr.next_page_offer(model, {'title': 'A', 'parts': [{'entity': 'Orders', 'display': 'list'}]}, 'Shippers', 'B')][:1] == ['ShipVia']
+          and [pr.row_link_column(l, 0) for l in pr.next_page_offer(model, {'title': 'A', 'parts': [{'entity': 'Orders', 'display': 'list'}]}, 'Employees', 'B')][:1] == ['EmployeeID'])
+    staff = pr.next_page_offer(model, {'title': 'A', 'parts': [{'entity': 'Employees', 'display': 'list'}]}, 'Employees', 'B')
+    fuller = fetch(db, 'Employees', {'EmployeeID': 2})[0]
+    davolio = [e for e in fetch(db, 'Employees', {}) if e.get('ReportsTo') == 2][0]   # one who reports to Fuller
+    by_how = {l['how']: l for l in staff}
+    check('an employee\'s manager and staff (a self-relationship): the manager of one who reports to Fuller is Fuller, Fuller\'s staff report to him',
+          [r['EmployeeID'] for r in link_rows(db, 'Employees', by_how['parent'], davolio)] == [davolio['ReportsTo']]
+          and {r['EmployeeID'] for r in link_rows(db, 'Employees', by_how['children'], fuller)}
+          == {r['EmployeeID'] for r in fetch(db, 'Employees', {'ReportsTo': 2})}, staff)
+    m2m = {'pages': [{'title': 'Orders', 'parts': [{'entity': 'Orders', 'display': 'listDetail', 'follows': None}]},
+                     {'title': 'Its Products', 'parts': [{'entity': 'Products', 'display': 'detail', 'follows': None}]}]}
+    offer = [l for l in pr.next_page_offer(model, m2m['pages'][0], 'Products', 'Its Products') if l['how'] == 'through'][0]
+    pr.set_opened_from(m2m, 'Its Products', 'Orders', offer)
+    spec3 = web_pages(model, m2m, 'professional', 'Northwind')
+    its_products = link_rows(db, 'Products', spec3['pages'][0]['links'][0], fetch(db, 'Orders', {'OrderID': 10248})[0])
+    check('many to many, the page a Form: order 10248\'s products, the navigator over them (author: "navigation over record set")',
+          spec3['pages'][1]['parts'][0]['navigator'] is True and len(its_products) == len(fetch(db, 'Order Details', {'OrderID': 10248})) > 1
+          and spec3['pages'][0]['links'][0]['through']['table'] == 'Order Details', its_products)
+
+    orphan = {'title': 'Orders', 'parts': [{'entity': 'Orders', 'display': 'listDetail', 'follows': None}],
+              'links': [{'fromPart': 0, 'page': 'Customer Page', 'how': 'parent', 'fks': ['CustomerID'], 'parentKeys': ['CustomerID']}]}
+    check('a link only to a page made (author: "if that target page is not present in Page Designer, no need to show the link'
+          ' navigation"): none, no Open button, no row button; the key is still a dropdown or auto-complete with its values',
+          web_links(orphan, {'Orders': 0}) == [] and web_links(orphan, {'Orders': 0, 'Customer Page': 1})[0]['column'] == 'CustomerID'
+          and pr.app_links({'pages': [orphan]}) == [[]]
+          and field_widget({'name': 'CustomerID', 'kind': KIND_DROPDOWN, 'lookup': {'entity': 'Customers'}}) == ('select', '')
+          and field_widget({'name': 'CustomerID', 'kind': KIND_AUTOCOMPLETE, 'lookup': {'entity': 'Customers'}}) == ('select', ''))
 
     print(f'web_app_reference: {failed} failed')
     return failed

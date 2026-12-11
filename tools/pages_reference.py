@@ -85,8 +85,8 @@ What this file is the reference for (the FB port lives in the Studio and the gen
                                              pages reached only through a link, each group in Pages.json's order
     app_links( pages )                       per app page, its links as the generated app follows them: an Open
                                              <Page> button on the card of part fromPart (65000 + page * 10 + n), the
-                                             target's app page number (links through a join table and to a page
-                                             that is not there are left out)
+                                             target's app page number (a link to a page that is not there is left
+                                             out; one through a join table is made: page_link_records)
     open_link( trail, page, keys, link, ... ) / trail_back( trail )   following a link and Back (below)
     part_row_links( page, index )            PD-1b: a part's row link columns ("link<Fk>"): its links to a parent's
                                              page through one key, a small button in each row beside that key
@@ -210,6 +210,8 @@ def association_name(source, target, how, relationship, fks=(), parent_keys=()):
         name += f' ({fks[0]})'                         # a role: Orders.ShipVia -> Shippers.ShipperID
     if how == 'through':
         name += f' (through {relationship})'
+    if source == target and how == 'children' and len(fks) == 1:
+        name = f'{source} to {target} (whose {fks[0]} it is)'   # an employee's staff; parent: the manager (ReportsTo)
     return name
 
 
@@ -234,7 +236,8 @@ def proposed_links(model, parts, entity):
         if other == entity:
             if part['display'] in LISTS or part['display'] == 'detail':
                 add(index, other, 'same', None, [], [])  # a List's row; a Detail's record in another layout (2026-12-08)
-            continue                                   # a self-relationship (an employee's manager): later
+            # then a self-relationship, as any other (author, 2026-12-11: "generically, the links in a app should
+            # work"): an employee's manager (parent, through ReportsTo) and the employees who report to them (children)
         for rel in rels:
             if rel['resource'] == other:
                 add(index, other, 'children' if rel['direction'] == 'toone' else 'parent', rel['name'],
@@ -671,17 +674,26 @@ def _same_text(a, b):
     return text(a) == text(b)
 
 
-def page_link_records(records, current, how, fks, parentKeys):
+def page_link_records(records, current, how, fks, parentKeys, through=None, join_records=None):
     """The records a following part shows for current (the followed part's record), picked from every record of its
     entity: the generated app's way (App Data lists the entity; Page Links.incl picks). children: their fks hold
-    current's parentKeys; parent: their parentKeys hold current's fks; same: current. No current record, a link through a
-    join table (not yet in the app) or keys that do not pair up: none. all (a part not linked): every record."""
+    current's parentKeys; parent: their parentKeys hold current's fks; same: current; through a join table (many to
+    many: an order's products through Order Details): the join table's rows whose fromFks hold current's fromKeys, then
+    the records whose toKeys hold one of those rows' toFks, in the records' order (join_records: the join table's
+    records). No current record, or keys that do not pair up: none. all (a part not linked): every record."""
     if how == 'all':
         return list(records)
     if not current:
         return []
     if how == 'same':
         return [current]
+    if how == 'through':
+        t = through or {}
+        from_fks, from_keys, to_fks, to_keys = (list(t.get(k) or []) for k in ('fromFks', 'fromKeys', 'toFks', 'toKeys'))
+        if not from_fks or len(from_fks) != len(from_keys) or not to_fks or len(to_fks) != len(to_keys):
+            return []
+        joined = [j for j in join_records or [] if all(_same_text(j.get(f), current.get(k)) for f, k in zip(from_fks, from_keys))]
+        return [r for r in records if any(all(_same_text(r.get(k), j.get(f)) for f, k in zip(to_fks, to_keys)) for j in joined)]
     if how not in ('children', 'parent') or not fks or len(fks) != len(parentKeys or []):
         return []
     if how == 'children':
@@ -744,6 +756,24 @@ def map_shown(page, index, driver_records, chosen, part_records):
     if part_mirrors_driver(page, index):
         return driver_records, chosen
     return part_records, None
+
+
+SET_HOWS = ('children', 'through')                    # a link that gives a set of records (parent, same: one)
+
+
+def part_navigates(page, index):
+    """Does a Detail part move over a set of records with the record navigator (First / Previous / n of N / Next /
+    Last)? The page's driver; and a Detail that follows another part through a join table or as its children - the
+    set the link gives (author, 2026-12-11: "if many to many target is a form, then have navigation over record set of
+    target entity list, if target is a list or tiles, or mapView, then show those target related items in that view").
+    A List, Tiles or Map shows the set in its own view; a Detail of the parent or the same record shows its one record."""
+    parts = page.get('parts') or []
+    if index < 0 or index >= len(parts) or parts[index].get('display') != 'detail':
+        return False
+    if index == 0:
+        return True
+    follows = parts[index].get('follows')
+    return isinstance(follows, dict) and follows.get('how') in SET_HOWS
 
 
 def part_edit_mode(page, index):
@@ -1183,6 +1213,7 @@ def set_opened_from(pages, title, source, link):
 # Back, which returns to the page and the record it was opened from. The navigation bar lists the start pages; a page
 # opened from another only when it is marked to stay ("inNavigation"). The first page is always there, so a project whose
 # pages all open each other still has a way in.
+LINK_HOWS = ('parent', 'children', 'same', 'through')
 LINK_TAG_BASE = 65000                                   # App Shell.incl: _shellLinkBase + page * 10 + n
 
 
@@ -1205,33 +1236,58 @@ def app_page_order(pages):
 
 def app_links(pages):
     """Per app page (in app_page_order): [ { tag, fromPart, page (the target's app page number), title, how, fks,
-    parentKeys } ] - the Open <Page> buttons the generated app makes, at most ten a page."""
+    parentKeys, through } ] - the Open <Page> buttons the generated app makes, at most ten a page. Every kind of link
+    the designer offers is made (a link through a join table too: author, 2026-12-11, "generically, the links in a app
+    should work"); through is None but for a link through a join table."""
     order = app_page_order(pages)
     number = {pages['pages'][i]['title']: k for k, i in enumerate(order)}
     out = []
     for k, i in enumerate(order):
         found = []
         for link in pages['pages'][i].get('links') or []:
-            if link.get('how') not in ('parent', 'children', 'same') or link.get('page') not in number:
+            if link.get('how') not in LINK_HOWS or link.get('page') not in number:
                 continue
+            if link['how'] == 'through' and not isinstance(link.get('through'), dict):
+                continue                                # a link through a join table names its table and keys
             if len(found) == 10:
                 break
             found.append({'tag': LINK_TAG_BASE + k * 10 + len(found), 'fromPart': link.get('fromPart', 0),
                           'page': number[link['page']], 'title': link['page'], 'how': link['how'],
-                          'fks': list(link.get('fks') or []), 'parentKeys': list(link.get('parentKeys') or [])})
+                          'fks': list(link.get('fks') or []), 'parentKeys': list(link.get('parentKeys') or []),
+                          'through': link.get('through') if link['how'] == 'through' else None})
         out.append(found)
     return out
 
 
-def open_link(trail, page, keys, current_link, link, records, current, part=0, row=-1):
+def open_link(trail, page, keys, current_link, link, records, current, part=0, row=-1, join_records=None):
     """The Open <Page> button: the page on screen (page, its driver's keys, the link that opened it, the part the link
     starts from and the record row chosen in it - PD-1b: Back chooses it again) goes on the trail for Back; the other
     page shows the records the link gives for the part's current record. current None (no row chosen): nothing opens -
     (None, message)."""
     if not current:
         return None, 'Choose a row first: the page opens on it.'
+    empty = empty_key_message(link, current)
+    if empty:
+        return None, empty
     trail.append({'page': page, 'keys': keys, 'link': current_link, 'part': part, 'row': row if part > 0 else -1})
-    return page_link_records(records, current, link['how'], link['fks'], link['parentKeys']), None
+    return page_link_records(records, current, link['how'], link['fks'], link['parentKeys'], link.get('through'), join_records), None
+
+
+def empty_key_message(link, current, self_link=None):
+    """A link to the parent's page from a record whose foreign key is empty: nothing opens, and the message says why.
+    A self-relationship (an employee's manager): the record is at the top - author, 2026-12-11: "When a Person
+    (Employee) has no manager, he is the Leader (CEO) maybe". self_link: the link joins an entity to itself (None: the
+    link's own "self", which the generator writes). None when the link opens."""
+    if link.get('how') != 'parent' or not current:
+        return None
+    empty = [fk for fk in link.get('fks') or [] if current.get(fk) in (None, '')]
+    if not empty:
+        return None
+    if self_link is None:
+        self_link = bool(link.get('self'))
+    if self_link:
+        return f'No {link["page"]}: its {empty[0]} is empty - it is at the top (the leader).'
+    return f'No {link["page"]}: its {empty[0]} is empty.'
 
 
 ROW_LINK_TAG_BASE = 2000000                             # App Shell.incl: _shellRowLinkBase
@@ -1537,8 +1593,24 @@ def run_tests():
     check('page_link_records: a key as a number matches the same key as text',
           page_link_records([{'OrderID': '10248'}, {'OrderID': 10249}], {'OrderID': 10248}, 'children', ['OrderID'], ['OrderID'])
           == [{'OrderID': '10248'}])
-    check('page_link_records: a through link picks nothing (not yet in the app)',
-          page_link_records([{'a': 1}], {'a': 1}, 'through', ['a'], ['a']) == [])
+    via = {'table': 'Order Details', 'fromFks': ['OrderID'], 'fromKeys': ['OrderID'], 'toFks': ['ProductID'], 'toKeys': ['ProductID']}
+    all_products = _rows(db, 'SELECT * FROM "Products"', ())
+    all_lines = _rows(db, 'SELECT * FROM "Order Details"', ())
+    order_10248 = _rows(db, 'SELECT * FROM "Orders" WHERE "OrderID" = 10248', ())[0]
+    picked = page_link_records(all_products, order_10248, 'through', [], [], via, all_lines)
+    check('page_link_records: through a join table - order 10248\'s products, as SQL joins them, in the products\' order',
+          [r['ProductID'] for r in picked] == sorted(r['ProductID'] for r in _through(db, 'Products', via, order_10248)) and picked, picked)
+    nav_page = {'parts': [{'entity': 'Orders', 'display': 'detail', 'follows': None},
+                          {'entity': 'Products', 'display': 'detail', 'follows': {'part': 0, 'how': 'through', 'through': via}},
+                          {'entity': 'Products', 'display': 'list', 'follows': {'part': 0, 'how': 'through', 'through': via}},
+                          {'entity': 'Customers', 'display': 'detail', 'follows': {'part': 0, 'how': 'parent'}},
+                          {'entity': 'Order Details', 'display': 'detail', 'follows': {'part': 0, 'how': 'children'}},
+                          {'entity': 'Orders', 'display': 'detail', 'follows': {'part': 0, 'how': 'same'}}]}
+    check('the record navigator: the driver; a Detail of a set (through, children); not a List, a parent or the same record',
+          [part_navigates(nav_page, i) for i in range(7)] == [True, True, False, False, True, False, False])
+    check('page_link_records: through, without the join table\'s records or its keys: none',
+          page_link_records(all_products, order_10248, 'through', [], [], via, None) == []
+          and page_link_records(all_products, order_10248, 'through', [], [], {}, all_lines) == [])
 
     # other pages
     page2 = {'title': 'Customer Orders', 'icon': None, 'parts': []}
@@ -1574,8 +1646,25 @@ def run_tests():
     page5 = {'title': 'Staff', 'icon': None, 'parts': []}
     drop(model, page5, 'Employees', 'detail')
     links = drop(model, page5, 'Employees', 'list')
-    check('Employees twice (a manager and their staff): not offered yet (self-relationships later)',
-          page5['parts'][1]['follows'] is None and links == [])
+    check('Employees twice (a manager and their staff): the staff, then the manager (a self-relationship)',
+          [(l['how'], l['fks']) for l in links] == [('children', ['ReportsTo']), ('parent', ['ReportsTo'])]
+          and page5['parts'][1]['follows']['how'] == 'children'
+          and links[0]['name'] == 'Employees to Employees (whose ReportsTo it is)' and links[1]['name'] == 'Employees to Employees (ReportsTo)', links)
+    staff = resolve_page(db, model, page5, _rows(db, 'SELECT * FROM "Employees" WHERE "EmployeeID" = 2', ())[0])
+    check('Fuller\'s staff: the employees who report to him', sorted(r['EmployeeID'] for r in staff[1]['records'])
+          == sorted(r['EmployeeID'] for r in _rows(db, 'SELECT * FROM "Employees" WHERE "ReportsTo" = 2', ())) and staff[1]['records'], staff[1])
+
+    fuller = _rows(db, 'SELECT * FROM "Employees" WHERE "EmployeeID" = 2', ())[0]
+    manager = {'page': 'Manager', 'how': 'parent', 'fks': ['ReportsTo'], 'parentKeys': ['EmployeeID']}
+    reports = [r for r in _rows(db, 'SELECT * FROM "Employees"', ()) if r['ReportsTo'] == 2][0]
+    check('Fuller (Vice President, Sales) has no manager: Open Manager says he is at the top, the leader, and opens nothing'
+          ' (author: "When a Person (Employee) has no manager, he is the Leader (CEO) maybe")',
+          fuller['ReportsTo'] is None and fuller['Title'] == 'Vice President, Sales'
+          and open_link([], 0, {}, None, dict(manager, self=True), [], fuller, 0, 0)
+          == (None, 'No Manager: its ReportsTo is empty - it is at the top (the leader).')
+          and open_link([], 0, {}, None, manager, [], fuller, 0, 0) == (None, 'No Manager: its ReportsTo is empty.')
+          and empty_key_message(manager, reports, True) is None
+          and empty_key_message({'page': 'Shipper', 'how': 'parent', 'fks': ['ShipVia'], 'parentKeys': ['ShipperID']}, {'ShipVia': None}) == 'No Shipper: its ShipVia is empty.')
 
     # links between pages: a page dragged onto another shows the relationships between them
     customers = {'title': 'Customers', 'icon': None, 'parts': [{'entity': 'Customers', 'display': 'listDetail', 'follows': None}]}
@@ -2095,7 +2184,7 @@ def run_tests():
     check('the app\'s pages: the bar\'s first, then Product', app_page_order(lp) == [0, 2, 1], app_page_order(lp))
     links = app_links(lp)
     check('Invoice\'s Order Details card: Open Product (65000), to app page 2', links[0] == [{'tag': 65000, 'fromPart': 1,
-          'page': 2, 'title': 'Product', 'how': 'parent', 'fks': ['ProductID'], 'parentKeys': ['ProductID']}] and links[1] == []
+          'page': 2, 'title': 'Product', 'how': 'parent', 'fks': ['ProductID'], 'parentKeys': ['ProductID'], 'through': None}] and links[1] == []
           and links[2] == [], links)
     prod['inNavigation'] = True
     check('marked to stay: Product in the bar too, in its own place', app_page_order(lp) == [0, 1, 2] and app_links(lp)[0][0]['page'] == 1)
@@ -2103,7 +2192,11 @@ def run_tests():
     loop = {'pages': [{'title': 'A', 'parts': [], 'links': [{'page': 'B', 'how': 'same'}]}, {'title': 'B', 'parts': [], 'links': [{'page': 'A', 'how': 'same'}]}]}
     check('pages that all open each other: the first stays in the bar', [in_navigation(loop, i) for i in range(2)] == [True, False])
     thr = {'pages': [{'title': 'A', 'parts': [], 'links': [{'page': 'B', 'how': 'through'}, {'page': 'Gone', 'how': 'same'}]}, {'title': 'B', 'parts': []}]}
-    check('a link through a join table, or to a page not there: no button', app_links(thr) == [[], []], app_links(thr))
+    check('a link to a page not there, or through a join table that names none: no button', app_links(thr) == [[], []], app_links(thr))
+    via = {'table': 'Order Details', 'fromFks': ['OrderID'], 'fromKeys': ['OrderID'], 'toFks': ['ProductID'], 'toKeys': ['ProductID']}
+    thr['pages'][0]['links'][0]['through'] = via
+    check('a link through a join table: its button, the table and keys with it (author, 2026-12-11: "generically, the links in a app should work")',
+          [(l['how'], l['through']) for l in app_links(thr)[0]] == [('through', via)], app_links(thr))
     products = [{'ProductID': 1, 'ProductName': 'Chai'}, {'ProductID': 11, 'ProductName': 'Queso Cabrales'}]
     trail = []
     shown, msg = open_link(trail, 0, {'OrderID': 10248}, None, links[0][0], products, {'OrderID': 10248, 'ProductID': 11})

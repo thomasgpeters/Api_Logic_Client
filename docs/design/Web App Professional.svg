@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1330 770" width="1330" height="770" role="img" aria-label="App Builder for FutureBasic - Professional Web App">
+<title>App Builder for FutureBasic - Professional Web App</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1d2430; --muted:#5a6473; --panel:#f4f6f9; --line:#c9d1dc; --accent:#2f5d8a;
+          --phone:#e7f0fa; --native:#eef7ef; --web:#ffffff; --server:#fbf1e6; --data:#f6f1e7; --pro:#f7eef6; --free:#2e7d4f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16191d; --fg:#e6e9ee; --muted:#9aa3ae; --panel:#1e2329; --line:#3a434e; --accent:#8db6dd;
+            --phone:#1d2a38; --native:#1f2e24; --web:#232a32; --server:#33291f; --data:#2d281f; --pro:#2f2330; --free:#7fd0a0; }
+  }
+  .bg { fill: var(--bg); }
+  text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; fill: var(--fg); }
+  .h1 { font-size: 24px; font-weight: 600; }
+  .sub { font-size: 13px; fill: var(--muted); }
+  .col { font-size: 12px; font-weight: 600; letter-spacing: .08em; fill: var(--accent); }
+  .h3 { font-size: 14px; font-weight: 600; }
+  .h4 { font-size: 12.5px; font-weight: 600; }
+  .small { font-size: 11.5px; fill: var(--muted); }
+  .tiny { font-size: 10.5px; fill: var(--muted); }
+  .lbl { font-size: 11px; fill: var(--accent); }
+  .free { font-size: 11.5px; font-weight: 600; fill: var(--free); }
+  rect { stroke: var(--line); stroke-width: 1; }
+  .panel { fill: var(--panel); }
+  .phone { fill: var(--phone); stroke: var(--accent); stroke-width: 1.5; }
+  .native { fill: var(--native); } .web { fill: var(--web); } .server { fill: var(--server); }
+  .data { fill: var(--data); } .pro { fill: var(--pro); }
+  .arr, .arr2, .arr3 { fill: none; stroke: var(--accent); stroke-width: 1.4; }
+  .arr2 { stroke-dasharray: 5 3; }
+  .arr3 { stroke: var(--muted); stroke-dasharray: 2 3; }
+  .head { fill: var(--accent); }
+  .on-dark { display: none; }
+  @media (prefers-color-scheme: dark) { .on-light { display: none; } .on-dark { display: inline; } }
+</style>
+<defs>
+  <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="head"/></marker>
+  <marker id="tail" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="head"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="1330" height="770" style="stroke:none"/>
+<text x="40" y="50" class="h1" text-anchor="start">App Builder for FutureBasic - Professional Web App</text>
+<text x="40" y="76" class="sub" text-anchor="start">The browser shows the pages; the FutureBasic web app runs them; API Logic Server keeps the data and runs the rules.</text>
+<rect x="460" y="110" width="380" height="100" rx="12" class="native"/>
+<text x="650" y="138" class="h3" text-anchor="middle">App Builder for FutureBasic</text>
+<text x="650" y="162" class="small" text-anchor="middle">Generate Web App: Web Pages.json (the pages designed),</text>
+<text x="650" y="181" class="small" text-anchor="middle">Pages.incl, the FB project</text>
+<path d="M 650 210 L 650 260" class="arr2" marker-end="url(#head)"/>
+<text x="662" y="240" class="lbl" text-anchor="start">generates</text>
+<rect x="40" y="260" width="250" height="250" rx="22" class="phone"/>
+<text x="165" y="292" class="h3" text-anchor="middle">Browser</text>
+<text x="165" y="312" class="small" text-anchor="middle">any visitor, desktop or phone</text>
+<rect x="54" y="334" width="222" height="58" rx="8" class="native"/>
+<text x="64" y="353" class="h4" text-anchor="start">web.js</text>
+<text x="64" y="370" class="tiny" text-anchor="start">sends events (clicks, typing),</text>
+<text x="64" y="385" class="tiny" text-anchor="start">gets back changes to the page</text>
+<rect x="54" y="402" width="222" height="43" rx="8" class="native"/>
+<text x="64" y="421" class="h4" text-anchor="start">web.css (Bootstrap)</text>
+<text x="64" y="438" class="tiny" text-anchor="start">the look: light, dark, colourful</text>
+<path d="M 290 420 L 460 420" class="arr" marker-end="url(#head)" marker-start="url(#tail)"/>
+<text x="375" y="350" class="lbl" text-anchor="middle">HTTP: events and</text>
+<text x="375" y="364" class="lbl" text-anchor="middle">page updates</text>
+<text x="375" y="378" class="lbl" text-anchor="middle">127.0.0.1:8090;</text>
+<text x="375" y="392" class="lbl" text-anchor="middle">nginx + HTTPS</text>
+<text x="375" y="406" class="lbl" text-anchor="middle">on a server</text>
+<rect x="460" y="260" width="380" height="250" rx="14" class="server"/>
+<text x="474" y="284" class="h3" text-anchor="start">The web app (FutureBasic)</text>
+<text x="474" y="302" class="small" text-anchor="start">built from the project App Builder generated</text>
+<rect x="474" y="316" width="352" height="43" rx="8" class="native"/>
+<text x="484" y="335" class="h4" text-anchor="start">Web Toolkit for FutureBasic</text>
+<text x="484" y="352" class="tiny" text-anchor="start">server, sessions, widgets, render</text>
+<rect x="474" y="367" width="352" height="58" rx="8" class="native"/>
+<text x="484" y="386" class="h4" text-anchor="start">Web App Pages.incl</text>
+<text x="484" y="403" class="tiny" text-anchor="start">the pages from Web Pages.json and Model.json:</text>
+<text x="484" y="418" class="tiny" text-anchor="start">parts, links between pages, left-hand navigation</text>
+<rect x="474" y="433" width="352" height="43" rx="8" class="native"/>
+<text x="484" y="452" class="h4" text-anchor="start">Web Data Professional.incl</text>
+<text x="484" y="469" class="tiny" text-anchor="start">sign-in, the data calls</text>
+<text x="474" y="498" class="small" text-anchor="start">One session per visitor</text>
+<path d="M 840 420 L 1010 420" class="arr" marker-end="url(#head)" marker-start="url(#tail)"/>
+<text x="925" y="322" class="lbl" text-anchor="middle">JSON:API + JWT</text>
+<text x="925" y="336" class="lbl" text-anchor="middle">lists, saves;</text>
+<text x="925" y="350" class="lbl" text-anchor="middle">a page&#x27;s Save:</text>
+<text x="925" y="364" class="lbl" text-anchor="middle">POST /api/imagery/</text>
+<text x="925" y="378" class="lbl" text-anchor="middle">save-all,</text>
+<text x="925" y="392" class="lbl" text-anchor="middle">one transaction</text>
+<rect x="1010" y="260" width="280" height="250" rx="14" class="pro"/>
+<text x="1024" y="284" class="h3" text-anchor="start">API Logic Server</text>
+<text x="1024" y="302" class="small" text-anchor="start">the ALS project</text>
+<rect x="1024" y="316" width="252" height="43" rx="8" class="native"/>
+<text x="1034" y="335" class="h4" text-anchor="start">JSON:API</text>
+<text x="1034" y="352" class="tiny" text-anchor="start">the model&#x27;s resources under /api</text>
+<rect x="1024" y="367" width="252" height="43" rx="8" class="native"/>
+<text x="1034" y="386" class="h4" text-anchor="start">Security</text>
+<text x="1034" y="403" class="tiny" text-anchor="start">login, the token (JWT)</text>
+<rect x="1024" y="418" width="252" height="58" rx="8" class="native"/>
+<text x="1034" y="437" class="h4" text-anchor="start">LogicBank rules</text>
+<text x="1034" y="454" class="tiny" text-anchor="start">run on every save,</text>
+<text x="1034" y="469" class="tiny" text-anchor="start">for every user</text>
+<path d="M 1150 510 L 1150 580" class="arr" marker-end="url(#head)" marker-start="url(#tail)"/>
+<text x="1162" y="550" class="lbl" text-anchor="start">SQL</text>
+<rect x="1010" y="580" width="280" height="90" rx="12" class="data"/>
+<text x="1150" y="614" class="h3" text-anchor="middle">Database</text>
+<text x="1150" y="636" class="small" text-anchor="middle">the ALS project&#x27;s:</text>
+<text x="1150" y="654" class="small" text-anchor="middle">PostgreSQL, SQLite, ...</text>
+<text x="40" y="710" class="small" text-anchor="start">Many visitors, one server; the rules live in API Logic Server, not in the browser.</text>
+<text x="40" y="745" class="tiny" text-anchor="start">© 2026 Imagery Business Systems, LLC.</text>
+</svg>

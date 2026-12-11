@@ -36,7 +36,7 @@ done.
   record chosen selects its pin. *In testing.*
 - **Fields a server rule computes are read-only**, from the ALS project's own logic. *In testing.*
 - **Generate Web App, Professional**: the pages designed, in a browser, through the server, with a Sign In card per
-  visitor. *In testing.*
+  visitor; the pages down the left, links between pages and Back as in the desktop app. *In testing.*
 - **The app's tests** run against the server, with sign-in. *In testing.*
 
 ### Not in 1.0

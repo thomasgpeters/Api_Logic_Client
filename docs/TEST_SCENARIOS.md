@@ -427,6 +427,7 @@ Before: A Professional project with the pages Invoice (Orders, then Order Detail
 5a. On an Invoice line, click the small arrow right after the Product column (no line chosen first). -> That line is chosen and the Product page opens on its product, with ‹ Invoice; Back returns to that line.
 6. Change a quantity on Invoice (not saved), click Open Product. -> "Save or cancel this page's changes first."
 7. In the Studio, Page Details of Product: tick Also in the app's navigation bar (it is dimmed while Opened from is none), OK, Generate App, build, run. -> Product is in the navigation bar too; chosen there, it starts on the first product with no Back button.
+8. Untick it again; Generate Web App, build and start it (WEB_APP_UAT W-12). -> The page buttons are down the left: Invoice and Place Order, not Product. A small arrow beside a line's product opens Product on it, with Back at the top; Back returns to the same invoice and line; with a quantity changed and not saved: "Save this page's changes first."
 
 ### S-49 A Map part, and a List with a Map below it
 Purpose: Records with a location on Apple's map, linked both ways with a List or Tiles (author, 2026-12-11: "the MapView should be a first-class section and the App Builder should suggest Map-View when it finds geolocation data in that entity. Professional edition only"; "a list and a map below. Map has all the points, but highlights the selected item in the list"; "selecting an item on the map should also highlite the same item in the list, and scroll to it").

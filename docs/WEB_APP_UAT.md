@@ -45,7 +45,7 @@ Purpose: The pages, the theme and the search work as the guide says.
 Before: W-02, the app open in the browser.
 Screen: images/web/07-lite-page.png | The Lite web app: page buttons, search, List, Form
 Screen: images/web/08-themes.png | The Dark theme
-1. Look at the page. -> The app's title, a button per table, the theme menu, and the first table's page: a search field, the List, the Form.
+1. Look at the page. -> The app's title; down the left a button per table and the theme menu under them; beside them the first table's page: a search field, the List, the Form.
 2. Click another table's button. -> Its page: its List and Form.
 3. Choose each theme: Light, Dark, Colourful, Base, As the system. -> The page follows each at once; the text stays readable.
 4. Type part of a name in the search field and press Return. -> Only the rows that match; the first is chosen and fills the Form.
@@ -128,7 +128,16 @@ Screen: images/web/16-refused.png | The changes were not saved, with the rule's 
 2. Look at the grid. -> Your edits are still there.
 3. Reload the page. -> The order as it was before: nothing was written.
 
-### W-12 Stop the Professional app
+### W-12 Open a page from a line, and Back
+Purpose: A page opened from another (Opened from) is reached through its link, not the navigation; Back returns to where you were.
+Before: W-09, a designed page whose lines link to a Product page opened from it (MyNW: Invoice, its lines, Product).
+1. Look down the left. -> A button for Invoice; none for Product.
+2. Click the small button beside a line's product. -> The Product page, on that line's product; a Back button at the top; Invoice still marked on the left.
+3. Click Back. -> The Invoice page as you left it: the same invoice, the same line chosen.
+4. Click Open Product on the lines' card with no line chosen (an invoice with no lines). -> "Choose a row first: the page opens on it."
+5. Open Product again, then click Invoice on the left. -> The Invoice page; no Back.
+
+### W-13 Stop the Professional app
 Purpose: Stop quits the app and the server Start started.
 Before: W-07.
 1. Double-click Stop.command in WebApp Professional. -> "Stopped."; the app quits and the API Logic Server stops.
