@@ -6,6 +6,38 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The web app runs in the background; one set of New / Save / Delete on a page
+
+- The author: "A generated WebApp should be able to run in the background without the need to keep the window
+  opened." `Server Window.incl` (every copy): an accessory app from launch (`AppSetActivationPolicy`, no Dock icon, no
+  menus), its control window made hidden (`window -_serverWindow`; the author: "negative tag numbers causes a window
+  reference to be hidden"); Show Control Window makes it a regular app while the window is open; closing it only
+  hides it (`_windowShouldClose`: NO, `WindowOrderOut`) and puts the app back - the author's Mac, closing the window:
+  "Error. Can't find any windows." (FB disposed the closed window, and the 2-second timer then set its labels); a failed start and a reopen from the Finder show the window. Start.command and the README say so.
+- The author (a Product page with its Supplier, both Forms): "it gives two (2) sets of buttons ... we only need, and
+  only want one set of buttons". `Web App Pages.incl`: only the page's first edited Form gets New / Save / Delete
+  (`WebAppButtonPart`); with more than one Form, Save is the page's Save, every changed Form in one transaction
+  (`WebAppPageSavesAsOne` -> `WebAppPageSave`). Reference `button_part`, `saves_as_one` in `web_app_reference.py`.
+
+## 2026-12-11 - The Page editor's attribute list scrolls to every attribute
+
+- The author (OrderDetail on Invoice): "It can not scroll down to see all items" - the list showed Discount, Amount,
+  Shipped Date and empty space. Cause: the list (a flipped view in a scroll view, its checkboxes made in code) was
+  resized for each entity but kept its scroll position, so after a long entity a short one stayed scrolled past its
+  first attributes, and with the list fitting there was no scroller to bring them back; its height was also worked out
+  before the sheet's layout set the scroll view's size. `PageEditorSizeAttrList` (Page Editor.incl) sizes the list from
+  the scroll view as it is, scrolls it to the top (`ScrollViewScrollToPoint`, `ScrollViewReflectScrolledClipView`), and
+  runs when the list is filled and again after the layout.
+
+## 2026-12-11 - Northwind with the keys ALS's copy leaves out
+
+- The author dropped Supplier on the Product page and the link list held only "Not linked". Cause: API Logic Server's
+  Northwind declares no foreign key for `Product.SupplierId` (nor `Territory.RegionId`), so its model has no such
+  relationship; App Builder proposes only what the model declares (the reference proposes "Products to Suppliers" on a
+  Northwind that declares it). `samples/Northwind/add_missing_keys.py` writes `NW_with_keys.sqlite`: both keys added,
+  integrity_check ok, no row breaking a key. `genai-logic create` on it gives `Product.Supplier` / `Supplier.ProductList`
+  and `Territory.Region`, and `tools/models_py_reference.py` reads both relationships.
+
 ## 2026-12-11 - The Professional page: the brochure's screenshots, the PDF up top, licences soon
 
 - The author: "add the new images to the Professional edition webpage, and allow people to grab the PDF. License for

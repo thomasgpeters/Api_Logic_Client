@@ -20,6 +20,12 @@ with the same capabilities as the other as a desktop."
 - **In the menu bar:** the app's icon (`MenuBarIcon.png`, written once, yours to replace) and its menu, as Imagery
   LogicBank Studio's (author, 2026-12-11): the state line, Open, Stop / Start, Show Control Window, Start at Login,
   About, Quit (`Server Window.incl`, `docs/features/WEB_TOOLKIT_FEATURE.md`; UAT W-06b).
+- **In the background** (author, 2026-12-11: "A generated WebApp should be able to run in the background without the
+  need to keep the window opened"): the app starts with no window and no Dock icon (an accessory app,
+  `AppSetActivationPolicy`; the control window made hidden, `window -_serverWindow`) - only the menu bar item. Show
+  Control Window brings the window, the Dock icon and the app's menus; closing the window puts the app back in the
+  background, still serving. A start that fails, or the app opened again from the Finder, shows the window.
+  Start.command says so, and the Terminal window can be closed.
 - **In the browser:**
   - **The frame** (author, 2026-12-11: "Do not constrain the page with, let it be full width, and make the stile of the navigation be deep blue like the Professional app and let there be a stationary page header and put logout button, user profile (float right) and theme in the header, also put a stationary footer with Imagery copyright. We need a customized logo for the page header (left)"; "also put the customization logo (default to Imagery logo) into the login screen."; "page content should be responsive as well, and resize to the constraints of the container (window)"): the whole width
     of the window. A header that stays at the top: the logo on the left (`HeaderLogo.png`, `HeaderLogoDark.png` in
@@ -46,7 +52,11 @@ with the same capabilities as the other as a desktop."
   - **Professional:** the pages designed in App Builder: their parts in order, each in a card with its header (else
     "Orders Details" / "Orders List") and footer, the labels and paragraphs between them. The first part drives the page
     (a List with the search above it, or a Detail with the record navigator First / Previous / n of N / Next / Last);
-    a part that follows another shows the records of the current record (children, its parent, the same record); a
+    a part that follows another shows the records of the current record (children, its parent, the same record). A
+    page has one set of New / Save / Delete, on its first edited Form (author, 2026-12-11: a Product and its Supplier
+    "gives two (2) sets of buttons ... we only need, and only want one set of buttons"); Save saves every Form of the
+    page that changed, more than one in one transaction (`WebAppButtonPart`, `WebAppPageSavesAsOne`; reference
+    `button_part`, `saves_as_one`); a
     new record in a part of children takes the chosen record's key (a new line of the chosen order). A part that is not
     editable shows its fields without buttons. The data is the API Logic Server's: the rules run on the server, a
     refused save shows the rule's message. When the ALS project has security on, each visitor signs in on a Sign In

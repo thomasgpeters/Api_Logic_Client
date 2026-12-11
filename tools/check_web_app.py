@@ -299,7 +299,10 @@ page_save = fb_fn(pages_rt, 'WebAppPageSave')
 check('the page\'s Save: the operations (Page Edits.incl) to WebDataSaveAll, refused: the edits kept',
       'PageEditsOperations( header, partsEdits, forms )' in page_save and 'fn WebDataSaveAll( operations )' in page_save
       and page_save.index('exit fn', page_save.index('message != NULL')) < page_save.index('WebAppRefreshPage'))
-check('a page with an edited grid saves as one', 'fn WebAppPageHasGrids( pageIndex )' in fb_fn(pages_rt, 'WebAppSave'))
+check('a page with an edited grid, or more than one Form, saves as one', 'fn WebAppPageSavesAsOne( pageIndex )' in fb_fn(pages_rt, 'WebAppSave')
+      and 'fn WebAppPageHasGrids( pageIndex )' in fb_fn(pages_rt, 'WebAppPageSavesAsOne'))
+check('one set of New / Save / Delete on a page: only the first edited Form builds them (author, 2026-12-11)',
+      'partIndex != fn WebAppButtonPart( pageIndex )' in pages_rt and 'fn WebAppPartIsForm( pageIndex, k ) ) then exit fn = k' in fb_fn(pages_rt, 'WebAppButtonPart'))
 check('an edited grid: cells, Add Row, Delete Row', all(x in pages_rt for x in ('@"edited", @fn WebAppCellEdited', '@fn WebAppAddRow', '@fn WebAppDeleteRow')))
 check('every List: the pager and Max rows', all(x in pages_rt for x in ('@fn WebAppPagerClicked', '@"entered", @fn WebAppMaxRowsEntered', 'fn WebAppBuildPager( session, pageIndex, partIndex, cardId )')))
 # links between pages on the web, as the desktop's PD-1 / PD-1b (author, 2026-12-11: "user can not navigate to Product
@@ -438,12 +441,17 @@ def _mserver_ok(text):
 # WebApp to behave ... with the favicon and enable the same types of menu options to start and stop the WebApp, and about
 # window, as well as control window")
 window = read(os.path.join(ROOT, 'src', 'Templates', 'Web', 'Server Window.incl')).replace('\r', '\n')
+check('the web app runs in the background: the window hidden at launch, an accessory app; the window brings the Dock icon, closed it goes back (author, 2026-12-11)',
+      'window -_serverWindow,' in window and 'NSApplicationActivationPolicyAccessory' in window
+      and window.index('fn ServerSetInBackground( YES )') < window.index('fn AppMenusBuild')
+      and 'fn ServerSetInBackground( NO )' in window[window.index('void local fn ServerWindowShow'):]
+      and '_windowShouldClose && wnd == _serverWindow' in window and 'DialogEventSetBool( NO )' in window and 'WindowOrderOut( _serverWindow )' in window and '_appShouldHandleReopen' in window)
 server_c = read(os.path.join(ROOT, 'src', 'Runtime', 'Web Server.incl')).replace('\r', '\n')
 events_c = read(os.path.join(ROOT, 'src', 'Runtime', 'Web Events.incl')).replace('\r', '\n')
 check('the menu bar item: the favicon (MenuBarIcon.png), the state line, Open, Stop / Start, Show Control Window, Start at Login, About, Quit',
       all(x in window for x in ('fn StatusBarStatusItem( fn StatusBarSystem, NSSquareStatusItemLength )', 'fn ImageNamed( @"MenuBarIcon" )',
                                 'StatusItemSetMenu( gServerStatusItem, _mServerStatus )', '(StatusItemRef)fn WebKept(', '@"%@ is running (web %d, nginx %d)"',
-                                '@"Open %@"', '@"Stop %@"', '@"Start %@"', '@"Show Control Window"', '@"Start at Login"', '@"About %@"', '@"Quit %@"',
+                                '@"Open %@"', '@"Stop %@"', 'action = @"Start"', 'action = @"Stop"', '@"Show Control Window"', '@"Start at Login"', '@"About %@"', '@"Quit %@"',
                                 'MenuItemSetAction( _mServerStatus, _iServerQuit, @"terminate:" )', 'AppOrderFrontStandardAboutPanel',
                                 'case _iServerStartStop  : fn ServerStartStop', 'case _serverStartStopButton : fn ServerStartStop'))
       and _mserver_ok(window))

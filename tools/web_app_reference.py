@@ -386,6 +386,22 @@ def cell_edited(value):
         return None
 
 
+def button_part(page):
+    """the part whose card carries the page's one set of New / Save / Delete: its first edited Form (None: no Form is
+    edited). A page has one set, never one per part (author, 2026-12-11: Product and its Supplier on one page "gives two
+    (2) sets of buttons ... we only need, and only want one set of buttons")"""
+    for i, part in enumerate(page['parts']):
+        if part.get('edit') == 'form':
+            return i
+    return None
+
+
+def saves_as_one(page):
+    """does the page's Save send every change in one transaction (an edited grid, or more than one edited Form)?"""
+    edits = [p.get('edit') for p in page['parts']]
+    return 'grid' in edits[1:] or edits.count('form') > 1
+
+
 def page_save(header, forms, grids):
     return pr.save_operations(header, grids, forms)
 
@@ -515,6 +531,15 @@ def run_tests():
           [x['edit'] for x in gw['parts']])
     check('...a read-only part: none', web_page(page)['parts'][2]['edit'] is None)
     check('...Lite pages: the Form', all(x['parts'][0]['edit'] == 'form' for x in lite['pages']))
+    check('one set of buttons: on the first edited Form (the driver), the grid and the extension have none',
+          button_part(gw) == 0 and saves_as_one(gw), (button_part(gw), saves_as_one(gw)))
+    two = {'parts': [{'edit': 'form'}, {'edit': 'form'}]}               # Product and its Supplier, both Forms
+    check('...two Forms (Product, its Supplier): one set, on Product\'s card; Save saves both as one',
+          button_part(two) == 0 and saves_as_one(two))
+    check('...a read-only List driving an edited Form: the set on the Form; one Form saves alone',
+          button_part({'parts': [{'edit': None}, {'edit': 'form'}]}) == 1 and not saves_as_one({'parts': [{'edit': None}, {'edit': 'form'}]}))
+    check('...nothing edited: no buttons', button_part({'parts': [{'edit': None}, {'edit': None}]}) is None)
+    check('...Lite pages: one Form, its own Save', all(button_part(x) == 0 and not saves_as_one(x) for x in lite['pages']))
     lines = gw['parts'][1]
     keys = ['OrderID', 'ProductID']
     inputs = {n: grid_cell_input(f, lines, keys) for n, f in [
