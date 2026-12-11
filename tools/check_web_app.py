@@ -316,9 +316,28 @@ build = fb_fn(pages_rt, 'WebAppBuild') if 'local fn WebAppBuild(' in pages_rt el
 check('the navigation down the left (a shell: sidebar and main), a button only for a page in the navigation',
       '@"app", @"shell" )' in build and '@"nav", @"sidebar" )' in build and '@"main", @"column" )' in build
       and 'if ( fn WebAppPageInNav( i ) == NO ) then continue' in build and '.fb-shell {' in css_rt and '.fb-sidebar {' in css_rt)
-check('a part with links: an Open <Page> button each on its card, its table listening for "linked"',
+check('a part with links: an Open <Page> button on its card for a link with no button in its rows (WebAppLinkOnCard as '
+      'web_app_reference card_links: "the Open Product button ... it\'s redundant"), its table listening for "linked"',
       'fn WebAppBuildLinks( session, pageIndex, partIndex, cardId )' in pages_rt and '@"linked", @fn WebAppRowLinked' in pages_rt
-      and '@"Open %@"' in pages_rt and '@fn WebAppOpenClicked' in pages_rt)
+      and '@"Open %@"' in pages_rt and '@fn WebAppOpenClicked' in pages_rt
+      and 'if ( fn WebAppLinkOnCard( pageIndex, partIndex, link ) == NO ) then continue' in fb_fn_void(pages_rt, 'WebAppBuildLinks')
+      and all(x in pages_rt[pages_rt.index('local fn WebAppLinkOnCard('):] for x in ('fn WebAppPartHasTable( pageIndex, partIndex ) == NO', '@"attributes"', 'fn ArrayContainsObject(')))
+part_fn = fb_fn_void(pages_rt, 'WebAppBuildPart')
+icon_fn = pages_rt[pages_rt.index('local fn WebAppIcon('):]
+icon_fn = icon_fn[:icon_fn.index('\nend fn')]
+check('a card\'s title row: icon and heading left, an edited grid\'s Add Row / Delete Row right, above the grid '
+      '("these should be above the grid, and float right")',
+      '@"cardtitle" )' in part_fn and '@"cardactions" )' in part_fn
+      and part_fn.index('@"cardactions" )') < part_fn.index('fn WebTable(') and part_fn.index('@"Add Row"') < part_fn.index('fn WebTable(')
+      and '.fb-cardactions { margin-left: auto;' in css_rt)
+check('recommended icons on the page\'s and the cards\' titles, as web_app_reference.recommended_icon, each drawn in web.css',
+      all(f'@"{icon}"' in icon_fn and f'.fb-icon-{icon} {{ --fb-icon:' in css_rt for icon, _ in war.ICON_WORDS)
+      and all(f'@"{w}"' in icon_fn for _, words in war.ICON_WORDS for w in words)
+      and '@"form"' in icon_fn and '.fb-icon-form {' in css_rt and '.fb-icon-list {' in css_rt
+      and 'fn WebAppIcon( entity, fn WebAppPartDisplay( pageIndex, partIndex ) )' in part_fn
+      and 'fn WebAppIcon( fn WebAppPartEntity( pageIndex, 0 ), fn WebAppPartDisplay( pageIndex, 0 ) )' in fb_fn_void(pages_rt, 'WebAppBuildPage'))
+check('the navigation stays in view while the page scrolls (sticky, its own height; the shell paints the blue column)',
+      'overflow-y: auto; padding: 16px 10px;' in css_rt and 'background: linear-gradient(to right, var(--fb-nav-bg) var(--fb-nav-width)' in css_rt)
 check('a row\'s link: the column of the link\'s foreign key gets "link"; the toolkit draws its button, web.js sends "linked"',
       '@"link" )' in pages_rt and 'local fn WebColumnLink(' in render_rt and 'data-fb-link' in render_rt
       and "closest('[data-fb-link]')" in js_rt and "'linked'" in js_rt and '.fb-cell-link {' in css_rt)
@@ -409,7 +428,7 @@ check('the logos: HeaderLogo (and SignInLogo, Professional) written by AppWriteL
 check('responsive: the frame\'s CSS - full width, deep-blue navigation, sticky header, fixed footer, the logo for dark, one column on a phone',
       all(x in css_rt for x in ('.fb-page.container:has(> .fb-appheader) { max-width: none;', '--fb-nav-bg: #112854', '.fb-appheader { position: sticky; top: 0;',
                                 '.fb-appfooter { position: fixed;', ':root[data-fb-theme="dark"] .fb-logodark { display: block; }',
-                                '.fb-appheader ~ .fb-shell { grid-template-columns: minmax(0, 1fr); }', 'grid-template-columns: clamp(160px, 18vw, 240px) minmax(0, 1fr)')))
+                                '.fb-appheader ~ .fb-shell { grid-template-columns: minmax(0, 1fr); }', '--fb-nav-width: clamp(160px, 18vw, 240px); grid-template-columns: var(--fb-nav-width) minmax(0, 1fr)')))
 check('both: the page is Web Pages.json\'s', 'fn WebAppBuild( session, fn AppTitle )' in lite_pages and 'fn WebAppBuild( session, fn AppTitle )' in pro_pages)
 # where to customize (author, 2026-12-11: "make sure the designer knows where to customize the app with COMMENTS in the
 # CODE"): Pages.incl is regenerated and holds nothing of the developer's; EventHandlers.incl is theirs, written once

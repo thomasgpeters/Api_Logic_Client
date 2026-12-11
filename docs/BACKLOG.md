@@ -172,6 +172,12 @@ also sold on its own by the year, with a user guide, for developers' own apps.
 - [ ] **Doing** - **Start.command and Stop.command** in every generated web app, Lite and Professional (author,
       2026-12-11: "add the start and stop scripts so I can just run it"; "lite edition should also get the start cmd,
       and stop cmd"): run here with stand-ins (`check_web_app.py`); to try on a Mac (S-45 steps 2-10, S-46 steps 1, 7).
+- [ ] **Doing** - **The web app's cards** (author, 2026-12-11: "webapp Invoice Details, has buttons: at bottom, these should be above the grid, and float right.  Title: Invoice Details needs an ICON (recommended), and title : Invoice need an icon as well (recommended).  We do not also need the Open Product button as a separate button, because it's redundant."): an edited grid's Add Row / Delete
+      Row in the card's title row, on the right, above the grid; a recommended icon on the page's and each card's title
+      (by the entity's name); no card button where the rows have one (a link to the children's page keeps it). Also:
+      the navigation stays in view while the page scrolls (its buttons had scrolled away in the screenshot). Checked
+      here (`check_web_app.py`, `web_app_reference.py --test`, headless Chromium); to try on the Mac (W-10, W-12).
+      Not changed: the Form's New / Save / Delete stay under the Form; the desktop app keeps its Open <Page> button.
 - [ ] **Doing** - **The web app's frame** (author, 2026-12-11: "Do not constrain the page with, let it be full width,
       and make the stile of the navigation be deep blue like the Professional app and let there be a stationary page
       header and put logout button, user profile (float right) and theme in the header, also put a stationary footer

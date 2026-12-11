@@ -205,6 +205,41 @@ def row_link(spec, page, part, column_key):
     return None
 
 
+def card_links(spec, page, part):
+    """the links that get an Open <Page> button on the part's card: those with no button in its rows - a row button
+    when the part shows a table and the link's key column among its attributes (author, 2026-12-11: "We do not also
+    need the Open Product button as a separate button, because it's redundant")"""
+    p = spec['pages'][page]['parts'][part]
+    table = p.get('display') in ('list', 'listDetail')
+    shown = p.get('attributes')
+    out = []
+    for k, link in enumerate(spec['pages'][page].get('links') or []):
+        if link['fromPart'] != part:
+            continue
+        if table and link.get('column') and (not shown or link['column'] in shown):
+            continue
+        out.append(k)
+    return out
+
+
+# a title's recommended icon (author, 2026-12-11: "Title: Invoice Details needs an ICON (recommended), and title :
+# Invoice need an icon as well"): by words in the entity's name, the first that matches; else by the part's display
+ICON_WORDS = [('receipt', ('invoice', 'order', 'bill', 'receipt', 'sale', 'payment')),
+              ('person', ('customer', 'client', 'contact', 'employee', 'person', 'user', 'member', 'staff', 'student')),
+              ('box', ('product', 'item', 'inventory', 'stock')),
+              ('truck', ('supplier', 'shipper', 'vendor', 'shipment', 'delivery', 'carrier')),
+              ('tag', ('categor', 'type', 'tag', 'class', 'group')),
+              ('pin', ('region', 'territor', 'location', 'address', 'country', 'city'))]
+
+
+def recommended_icon(entity, display):
+    low = (entity or '').lower()
+    for icon, words in ICON_WORDS:
+        if any(w in low for w in words):
+            return icon
+    return 'form' if display == 'detail' else 'list'
+
+
 def part_filter(part, source, keys=None):
     """the filter on the part's entity for the current record of the part it follows; {} for a part that follows
     none; None when it follows one with no record (it shows nothing)"""
@@ -590,6 +625,23 @@ def run_tests():
           and pr.app_links({'pages': [orphan]}) == [[]]
           and field_widget({'name': 'CustomerID', 'kind': KIND_DROPDOWN, 'lookup': {'entity': 'Customers'}}) == ('select', '')
           and field_widget({'name': 'CustomerID', 'kind': KIND_AUTOCOMPLETE, 'lookup': {'entity': 'Customers'}}) == ('select', ''))
+
+    # the card's buttons and icons (author, 2026-12-11)
+    check('card links: a parent link shown in the rows has no card button; one not shown, or to children, has',
+          card_links({'pages': [{'parts': [{'display': 'list'}], 'links': [{'fromPart': 0, 'column': 'ProductID'}]}]}, 0, 0) == []
+          and card_links({'pages': [{'parts': [{'display': 'list', 'attributes': ['ProductID']}],
+                                     'links': [{'fromPart': 0, 'column': 'ProductID'}]}]}, 0, 0) == []
+          and card_links(spec2, 0, 0) == [0]
+          and card_links({'pages': [{'parts': [{'display': 'list', 'attributes': ['OrderID']}],
+                                     'links': [{'fromPart': 0, 'column': 'ProductID'}]}]}, 0, 0) == [0]
+          and card_links({'pages': [{'parts': [{'display': 'detail'}], 'links': [{'fromPart': 0, 'column': 'ProductID'}]}]}, 0, 0) == [0],
+          card_links(spec2, 0, 0))
+    check('recommended icons: Invoice and Order Details a receipt, Customers a person, Products a box, Shippers a truck, '
+          'Categories a tag, Region a pin; else a form (Detail) or a list',
+          [recommended_icon(e, d) for e, d in (('Invoice', 'listDetail'), ('OrderDetail', 'list'), ('Customers', 'list'),
+                                                ('Product', 'detail'), ('Shippers', 'list'), ('Categories', 'list'),
+                                                ('Region', 'list'), ('Note', 'detail'), ('Note', 'list'))]
+          == ['receipt', 'receipt', 'person', 'box', 'truck', 'tag', 'pin', 'form', 'list'])
 
     print(f'web_app_reference: {failed} failed')
     return failed
