@@ -58,6 +58,7 @@ with the same capabilities as the other as a desktop."
 | `Pages.incl` | generated: `AppTitle`, `AppStarting` (Lite: `DataOpen`, `DeclareStudioRules`, `DeclareRules`, `LogicActivate`; Professional: `WebDataServerUse( server, security )`), `BuildPage` -> `WebAppBuild` | every time |
 | the Web Toolkit, `web.js`, `web.css`, `Web App Pages.incl`, the data layer | `src/Runtime` (through the workspace) | every time |
 | `Web App.glbl`, `Web App.main`, `Info.plist`, `nginx.conf`, `fastcgi_params`, `com.example.webapp.plist` | `src/Templates/Web` | when missing |
+| (Professional) the API Logic Server stopped | the part's message band: "The API Logic Server at ... did not answer ... Start it, then reload this page." (`WebDataServerProblem`; author, 2026-12-11) | each read |
 | `Info.plist`'s `CFBundleExecutable` and `CFBundleName` | the project's name (`WebGenNameInfoPlist`: FB builds `<project>.app/Contents/MacOS/<project>`; author, 2026-12-11: "Could not launch") | every time |
 | `Server Window.incl` (the app's window: it serves browsers on 8090 and nginx on 9010) | `src/Templates/Web` | every time (nothing of the app's own in it) |
 | `Start.command`, `Stop.command` (shell scripts, executable) | generated (`WebGenStartScript`, `WebGenStopScript`) | every time |

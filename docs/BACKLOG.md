@@ -189,6 +189,10 @@ also sold on its own by the year, with a user guide, for developers' own apps.
 - [x] **Complete** - **The generated web app runs from the FB editor** (author, 2026-12-11: Web App Professional
       generated, Run: "Could not launch "MyNW.app""): Info.plist named the executable `WebApp`; Generate Web App now
       names it after the project every time (`check_web_app.py`). To confirm on the Mac: Generate Web App, Run.
+- [x] **Complete** - **The Professional web app does not crash, with or without the API Logic Server** (author,
+      2026-12-11: crash after the unstyled page; "we need to not crash, if the ALS is not running"): the request's
+      answer released once (no ARC in FB); the page says the server did not answer. To confirm on the Mac: Run with ALS
+      stopped (the message), then started (the records, styled).
       Before sending: merge, a new Lite DMG (Start / Stop and the app's own server are not in 1.0's), the site's Lite
       page saying so.
 - [x] **Complete** - **XIB files as page templates** (2026-11-26): `WebLoadLayout` (`Web Layout.incl`), the rules in

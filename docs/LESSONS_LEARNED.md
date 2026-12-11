@@ -359,3 +359,9 @@ under a Detail, so the footer showed the first record of all, not the header's. 
     executable `WebApp`, so macOS found no program to launch. **Guard:** Generate Web App sets `CFBundleExecutable` to
     the project's name every time (`WebGenNameInfoPlist`); `check_web_app.py` checks it, and that the template names
     its own project's executable. A copied Info.plist always follows the project it lands in.
+30. **A crash in `objc_autoreleasePoolPop`, the web page unstyled** (2026-12-11, the Professional web app, ALS running
+    or stopped). The Build Log had warned: "'__bridge_retained' casts have no effect when not using ARC". FB compiles
+    Objective-C without ARC; the cast retained nothing, so `CFAutorelease` released an autoreleased dictionary twice,
+    and the run loop's pool crashed right after the page's HTML went out. A compiler warning in our C is a bug until
+    shown otherwise. **Guard:** `fblint` reports `__bridge_retained` / `__bridge_transfer`; keep an object with
+    `CFBridgingRetain` (a real retain) and release it once; return what is already autoreleased with `__bridge`.

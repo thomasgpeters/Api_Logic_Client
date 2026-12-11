@@ -225,6 +225,18 @@ check('the template\'s Info.plist and LaunchAgent name the executable its projec
       and '/Web App.app/Contents/MacOS/Web App' in ' '.join(launchd.get('ProgramArguments', [launchd.get('Program', '')])), (tpl['CFBundleExecutable'], launchd))
 name_fn = '\n'.join( fn_body('WebGenNameInfoPlist') )
 loop_at = gen.index('for fileName in templates\nif ( fn AppCopyTemplateFile( @"Web", fileName, folderURL ) == NO ) then ok = NO\nnext\n')
+# the API Logic Server stopped (author, 2026-12-11: "we need to not crash, if the ALS is not running"): the request's
+# answer released once (no ARC in FB: the old CFAutorelease of an autoreleased dictionary crashed at the pool's drain),
+# and the page says the server did not answer instead of showing an empty list
+pro = read(os.path.join(ROOT, 'src', 'Runtime', 'Web Data Professional.incl'))
+lite = read(os.path.join(ROOT, 'src', 'Runtime', 'Web Data Lite.incl'))
+sync = pro[pro.index('CFDictionaryRef WebDataSyncRequest( CFStringRef method, CFStringRef urlText, CFDataRef body, CFStringRef token, CFStringRef contentType )\n{'):]
+sync = sync[:sync.index('\nEndC')]
+check('the request without ARC: no CFAutorelease or __bridge_retained; the handler keeps data and error (CFBridgingRetain), released once',
+      'CFAutorelease' not in sync and '__bridge_retained' not in sync and sync.count('CFBridgingRetain(') == 2 and sync.count('CFRelease(') == 2)
+check('no answer from the server: WebDataServerProblem in both data layers, said on the part\'s band after its records are read',
+      'local fn WebDataServerProblem as CFStringRef' in pro and 'local fn WebDataServerProblem as CFStringRef' in lite
+      and 'if ( status == 0 )' in pro and pages_rt.count('fn WebAppSayServerProblem( session, pageIndex,') == 2)
 check('the generated app\'s Info.plist: CFBundleExecutable and CFBundleName set to the project\'s name, after the templates are copied, as XML',
       'MutableDictionarySetObjectForKey( info, projectLabel, @"CFBundleExecutable" )' in name_fn and 'MutableDictionarySetObjectForKey( info, projectLabel, @"CFBundleName" )' in name_fn
       and 'NSPropertyListXMLFormat_v1_0' in name_fn and gen.index('fn WebGenNameInfoPlist( projectLabel, folderURL )', loop_at) > loop_at)

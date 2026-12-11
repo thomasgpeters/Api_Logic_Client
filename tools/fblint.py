@@ -143,6 +143,14 @@ def style_problems(path, text):
         if re.match(r'^\s*:', line):
             problems.append(f'{path}:{no}: a line that starts with ":" - FB\'s translator drops the colon, even in C; '
                             'keep the expression on one line or use if / else')
+    # FB compiles Objective-C without ARC (2026-12-11, the web app's Build Log: "'__bridge_retained' casts have no
+    # effect when not using ARC"): the cast retains nothing, so what it was meant to keep is freed, or a CFAutorelease
+    # after it releases twice. Use CFBridgingRetain (a real CFRetain), or __bridge for what is already retained.
+    for no, line in enumerate(lines, 1):
+        code = line.split('//', 1)[0]
+        if '__bridge_retained' in code or '__bridge_transfer' in code:
+            problems.append(f'{path}:{no}: __bridge_retained / __bridge_transfer do nothing without ARC, which FB does not '
+                            'use - CFBridgingRetain( obj ) to keep an object, __bridge for one already kept')
     for no, line in code_lines(text):
         s = line.strip()
         if s.startswith('cln ') or s.startswith('#'):
