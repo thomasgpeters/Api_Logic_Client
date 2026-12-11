@@ -6,6 +6,26 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Map view: a page's Map part (Professional), linked both ways with a List or Tiles
+- The author: "I want a mapview for the generated apps, we'll need geo-location data in the Customer, Shipper & Supplier
+  tables"; "the MapView should be a first-class section and the App Builder should suggest Map-View when it finds
+  geolocation data in that entity. Professional edition only"; "a list and a map below. Map has all the points, but
+  highlights the selected item in the list"; "selecting an item on the map should also highlite the same item in the
+  list, and scroll to it".
+- Data: `tools/geo_locations.py` (every Northwind city placed; the shippers invented in Portland, marked), the SQL for
+  ALS and classic names, `samples/Northwind/NW_with_geolocation.sqlite`.
+- Studio: Shown as **Map** (fifth kind); location columns found by name (`PagesLocationKeys`, in Page Parts.incl because
+  the generator builds before Pages Model.incl); suggested in the item's title and chosen for a new listing part; refused
+  without a location; read-only; teal on the canvas. Reference first (`pages_reference.py`: `location_keys`,
+  `suggested_display`, `part_mirrors_driver`, `map_shown`).
+- Generated app: `Record Map.incl` (Professional apps only, MapKit through `Tlbx MapKit.incl`): the map over the part's
+  List, pins, a pin chooses its record (row selected and scrolled to on its page, tile ringed and scrolled to), the
+  record chosen selects its pin and the map pans to it. A Map following the driver by *same* shows all the driver's
+  records. The first design, a third segment on the Grid / Tiles switch, was reverted before commit.
+- Checked: `check_app_pages.py` (three designed pages with Maps, linted with the Professional runtime; no map code in
+  Lite), `pages_reference.py`, `geo_locations.py --test` (new in run_tests). Not yet on a Mac: S-49, after the MapKit
+  Points Test.
+
 ## 2026-12-11 - Release 1.1 prepared; signing and the Mac App Store assessed
 - The author: "let's build the DMG once more... then we need to figure out how to get it into the AppStore, and get
   it signed as well."

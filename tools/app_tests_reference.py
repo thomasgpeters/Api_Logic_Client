@@ -513,7 +513,7 @@ def plan(model, rules, pages, edition, project):
                     'same': f'the same {part["entity"]} record', 'through': f'the {part["entity"]} records linked to it'}.get(how, f'every {part["entity"]}')
             add(f'Part {i + 1}: {part["entity"]}', f'Select a {src} in part {follows.get("part", 0) + 1 if isinstance(follows, dict) and isinstance(follows.get("part"), int) else 1}.',
                 f'Part {i + 1} shows {what}.')
-            if part.get('editable') and part.get('display') not in ('detail', 'tiles'):
+            if part.get('editable') and part.get('display') not in ('detail', 'tiles', 'map'):
                 add(f'Part {i + 1}: rows', f'Add a row with +, change a cell, remove a row with -; then Save the page.',
                     'Every change is saved together; a change that a rule refuses saves none of them, with the message.')
         sections.append({'title': f'Page: {page["title"]}', 'intro': f'{page["title"]} shows ' + ', '.join(p['entity'] for p in page['parts']) + '.',

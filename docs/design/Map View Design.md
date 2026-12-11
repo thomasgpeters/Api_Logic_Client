@@ -6,6 +6,14 @@ entity's records (Customer, Supplier, …); any query's result set later. Addres
 into locations to fill those columns where a table has none. A design to agree before building;
 the steps are in `BACKLOG.md` → Modern look → Map view.
 
+**Status (2026-12-11): step 1 built, as a page part.** The author: "the MapView should be a first-class section and the
+App Builder should suggest Map-View when it finds geolocation data in that entity. Professional edition only"; "a list
+and a map below. Map has all the points, but highlights the selected item in the list" - and the reverse, a pin
+highlighting and scrolling to its row. So step 1 is a **Map part** in the page designer (Shown as: Map), not a List | Map
+switch, and the runtime is `src/Runtime/Record Map.incl` (one map per part, keyed by its table), not `App Map.incl`.
+What was built, where and how it is checked: `docs/features/MAP_VIEW_FEATURE.md`. The sections below are the design as
+agreed before; the table under *Where it lives* names the files planned for the later steps.
+
 ## Native MapKit or an HTML map? Decided: Apple's MapKit (author, 2026-11-25)
 
 Cocoa has a native map view, **MKMapView** (Apple's MapKit); FutureBasic has the `mkmapview`
@@ -117,8 +125,8 @@ Coordinates from address*):
 
 ## Steps
 
-1. One entity's result set on a map (Customer): the location columns found or chosen; the generic
-   `App Map.incl`; List | Map; pin -> Form.
+1. One entity's result set on a map (Customer): built as the Map part (2026-12-11; the columns found by name; a pin
+   chooses its record; a List or Tiles with a Map below, linked both ways).
 2. Several result sets on one map (Customers and Suppliers): layers, colours, show / hide.
 3. Any result set: a query's rows (SQL Generator / JSON:API) on the map.
 4. Filling the columns: *Add Location Columns* in the Studio; *Locate* in the app (geocoding).

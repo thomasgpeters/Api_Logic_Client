@@ -942,7 +942,7 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   the canvas shows only that page and the pages it navigates with; **Show All** brings every page back.
   **Add Page...** (the button puts the card at the first free place: from the top left, down the first column, then
   the next column; a right-click on the canvas puts it where you clicked) asks for the
-  page's title, its primary entity, how it shows (Detail, List, Tiles, List with detail), whether a Detail has the
+  page's title, its primary entity, how it shows (Detail, List, Tiles, List with detail, Map), whether a Detail has the
   record navigator, which attributes it shows (the key is always shown), and **Opened from**: the page it is opened
   from, or none for a start page (in the generated app, a start page gets the search, the filter and the navigator;
   a page opened from another is reached by an Open <Page> button on that page, and is in the navigation bar too only
@@ -961,6 +961,17 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   small circle at the foot of a card onto another page to open that page from it - only along a relationship in the
   model. Connectors show which page opens which, with the relationship's name and cardinality. In the generated
   Professional app (coming), the navigation bar lists these pages only, not every entity.
+  **Map** (Professional, in testing): an entity with a Latitude and a Longitude column (or Lat / Lng, or names ending
+  in Latitude / Longitude) can be shown as a Map - its records as pins on Apple's map. Shown as says so: "Map (suggested:
+  Latitude, Longitude)", and a new part or page of that entity that lists records starts as a Map until you choose
+  Shown as yourself; for an entity without them the item reads "Map (needs a Latitude and a Longitude)" and OK refuses
+  it. A Map is read-only. In the app, a pin's bubble shows the record's name and one detail; clicking a pin chooses
+  its record, as clicking its row would; the record chosen has its pin selected. **A List and a Map below it**: add
+  the same entity again after a List (or Tiles), shown as Map, following it as *the same record*: the Map shows every
+  record the List shows, its selected pin follows the row or tile chosen, and a pin clicked chooses that row. A Map
+  that follows a part of another entity (an order's customer) shows the records that association gives.
+  `samples/Northwind/NW_with_geolocation.sqlite` is Northwind with locations for Customer, Supplier and Shipper
+  (`tools/geo_locations.py` adds them to another copy).
   **Headers, footers and text** (in testing): a part's details have **Header** (its card's title in the app; empty:
   "Orders Details" / "Orders List") and **Footer** (a caption at the card's foot). **Add Text…** adds a **Label** (one
   line, bold, in the title's colour) or a **Paragraph** (wrapped to the page's width; Option-Return for a new line)

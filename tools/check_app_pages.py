@@ -53,7 +53,9 @@ def finish(spec,links='',linkButtons='',linkViews='',inNav='YES'):
     spec['driverForm']=spec['parts'][0]['form']; spec['driverTable']=spec['parts'][0]['table']; spec['driverEditable']=spec['parts'][0]['editable']
     return spec
 # PD-5: editable ('1' or ''), edit ('form', 'grid' or '': read-only), rows (a grid's + and - control)
-def part(entity,form,table,n,editable='1',edit='form',rows=''): return {'entity':entity,'form':form,'table':table,'number':str(n),'associated':'1' if n>0 else '','editable':editable,'edit':edit,'rows':rows}
+def part(entity,form,table,n,editable='1',edit='form',rows='',map='',mirror=''): return {'entity':entity,'form':form,'table':table,'number':str(n),'associated':'1' if n>0 else '','editable':editable,'edit':edit,'rows':rows,'map':map,'mirror':mirror}
+# a Map part (Professional, 2026-12-11): its RecordMapMake line, as AppMapCall writes it
+def map_call(prefix): return f'fn RecordMapMake( _{prefix}ListTable, _{prefix}List, @"Latitude", @"Longitude", @"Name", @"City", @"" )'
 # as App Generator.incl's AppEntitySpecs makes them: one page per entity, its List above its Form
 def entity_specs():
     out=[]
@@ -71,7 +73,7 @@ def designed_specs():
         'associations':'@{ @"part":@"1", @"entity":@"Customer", @"from":@"0", @"how":@"parent", @"fks":@[ @"CustomerId" ], @"parentKeys":@[ @"Id" ], @"form":@"1", @"list":@"1", @"edit":@"form", @"readOnly":@[  ] }, '
                     '@{ @"part":@"2", @"entity":@"Order", @"from":@"0", @"how":@"all", @"fks":@[], @"parentKeys":@[], @"form":@"", @"list":@"1", @"edit":@"grid", @"readOnly":@[ @"Id" ] }, '
                     '@{ @"part":@"3", @"entity":@"Order", @"from":@"0", @"how":@"same", @"fks":@[], @"parentKeys":@[], @"form":@"1", @"list":@"", @"edit":@"form", @"readOnly":@[  ], @"extends":@"1" }',
-        'parts':[part('Order','_orderEntryOrderView','',0),part('Customer','_orderEntryCustomerView','_orderEntryCustomerListTable',1),part('Order','','_orderEntryOrder2ListTable',2,'1','grid','_orderEntryOrder2ListRows'),part('Order','_orderEntryOrder3View','',3)],
+        'parts':[part('Order','_orderEntryOrderView','',0),part('Customer','_orderEntryCustomerView','_orderEntryCustomerListTable',1,map=map_call('orderEntryCustomer')),part('Order','','_orderEntryOrder2ListTable',2,'1','grid','_orderEntryOrder2ListRows'),part('Order','_orderEntryOrder3View','',3)],
         # headers, footers and text blocks (2026-12-08): a label at the top, the driver's header with a look, a footer
         # under the Customer List, a paragraph (two lines, a quote in it) at the foot
         'cards':[text_card(400000,'Order Entry','label',TOP_MASK,'@{ @"align":@"center", @"size":@"20" }'),
@@ -92,14 +94,30 @@ def designed_specs():
     cust=finish({'title':'Customers','icon':'person.2','entity':'Customer','search':SEARCH,'associations':'','tiles':tiles(1),'tilesList':'_customersCustomerList',
         'splitList':'_customersCustomerList','splitForm':'_customersCustomerView','parts':[part('Customer','_customersCustomerView','_customersCustomerListTable',0,'','')],
         'cards':[card('list','customersCustomer','Customers - Customer List','Customers List',LIST_MASK),card('form','customersCustomer','Customers - Customer Form','Customers Details',BOTTOM_MASK)]},inNav='NO')
-    return [entry,cust]
+    # a page whose driver is a Map (2026-12-11): the Customers as pins, no Grid / Tiles switch, their Orders under it
+    where=finish({'title':'Customer Map','icon':'map','entity':'Customer','search':SEARCH,'tiles':'','tilesList':'','splitList':'','splitForm':'',
+        'associations':'@{ @"part":@"1", @"entity":@"Order", @"from":@"0", @"how":@"children", @"fks":@[ @"CustomerId" ], @"parentKeys":@[ @"Id" ], @"form":@"", @"list":@"1", @"edit":@"", @"readOnly":@[  ] }',
+        'parts':[part('Customer','','_customerMapCustomerListTable',0,'','',map=map_call('customerMapCustomer')),part('Order','','_customerMapOrderListTable',1,'','')],
+        'cards':[card('list','customerMapCustomer','Customer Map - Customer List','Customers Map',LIST_MASK),card('list','customerMapOrder','Customer Map - Order List','Orders List',LIST_MASK)]})
+    # a List and a Map below it (author, 2026-12-11: "Map has all the points, but highlights the selected item in the
+    # list - list or tiles linked with Map"): the Map follows the List by same, so it shows the List's records
+    linked=finish({'title':'Customers and Map','icon':'map','entity':'Customer','search':SEARCH,'tiles':tiles(3),'tilesList':'_linkedCustomerList','splitList':'','splitForm':'',
+        'associations':'@{ @"part":@"1", @"entity":@"Customer", @"from":@"0", @"how":@"same", @"fks":@[], @"parentKeys":@[], @"form":@"", @"list":@"1", @"edit":@"", @"readOnly":@[  ] }',
+        'parts':[part('Customer','','_linkedCustomerListTable',0,'',''),part('Customer','','_linkedCustomer2ListTable',1,'','',map=map_call('linkedCustomer2'),mirror='1')],
+        'cards':[card('list','linkedCustomer','Customers and Map - Customer List','Customers List',LIST_MASK),card('list','linkedCustomer2','Customers and Map - Customer 2 List','Customers Map',LIST_MASK)]})
+    return [entry,cust,where,linked]
 def ev(e,env):
     e=e.strip()
     m=re.fullmatch(r'fn AppQuote\( (.*) \)',e)
     if m: return ev(m.group(1),env)
     m=re.fullmatch(r'fn DictionaryObjectForKey\( (\w+), @"(\w+)" \)',e)
     if m: return env[m.group(1)][m.group(2)]
+    m=re.fullmatch(r'fn DictionaryObjectForKey\( (.*), @"(\w+)" \)',e)
+    if m: return ev(m.group(1),env)[m.group(2)]
+    m=re.fullmatch(r'fn ArrayObjectAtIndex\( (.*), 0 \)',e)
+    if m: return ev(m.group(1),env)[0]
     if e=='index': return str(env['index'])
+    if e=='fn AppSpecMirrorTable( spec )': return next((p['table'] for p in env['spec']['parts'] if p.get('mirror')),'')
     if 'tagline' in e: return 'Tag'
     if 'copyright' in e: return '(c) Co'
     if 'appSymbol' in e: return 'building.2'
@@ -108,6 +126,7 @@ def cond(c,env):
     c=c.strip()
     if c.startswith('( ') and c.endswith(' )'): c=c[2:-2]
     if ' && ' in c: return all(cond(x,env) for x in c.split(' && '))
+    if c=='fn AppSpecsHaveMap( specs )': return any(p.get('map') for sp in env['specs'] for p in sp['parts'])
     m=re.fullmatch(r'fn StringLength\( (.*) \) > 0',c)
     if m: return len(ev(m.group(1),env))>0
     m=re.fullmatch(r'fn StringLength\( (.*) \) == 0',c)
@@ -200,7 +219,7 @@ for k,r in enumerate(res):
     tags+=f'_{p}View = {100+k*100}\r_{p}Name = {101+k*100}\r_{p}Since = {102+k*100}\r_{p}List = {20010+k*10}\r_{p}ListScroll = {20011+k*10}\r_{p}ListTable = {20012+k*10}\r_{p}ViewHeight = 300\r'
 # a page part (Page Parts.incl, XIB Generator.incl XibGeneratePart): its own constants, the binding given its tags
 # the page parts (Page Parts.incl, XIB Generator.incl XibGeneratePart): their own constants, the binding given their tags
-for p,base in (('orderEntryOrder',10000),('orderEntryCustomer',10100),('orderEntryOrder2',10200),('customersCustomer',10300),('orderEntryOrder3',10400)):
+for p,base in (('orderEntryOrder',10000),('orderEntryCustomer',10100),('orderEntryOrder2',10200),('customersCustomer',10300),('orderEntryOrder3',10400),('customerMapCustomer',10500),('customerMapOrder',10600),('linkedCustomer',10700),('linkedCustomer2',10800)):
     tags+=f'\r// a page part\r_{p}View = {base}\r_{p}ViewHeight = 200\r_{p}List = {base+20000}\r_{p}ListScroll = {base+20001}\r_{p}ListTable = {base+20002}\r'
 tags+='_orderEntryOrder2ListRows = 30203\r'                 # an edited grid's + and - (PD-5)
 open(G+'/Model Tags.incl','w',newline='').write('/*\r *   Model Tags.incl - every view and control tag (as XIB Generator.incl writes it)\r */\r'+tags)
@@ -285,11 +304,12 @@ end fn
 """
     open(G+f'/{n} Binding.incl','w',newline='').write(src.replace('\n','\r'))
 R=os.path.join(ROOT,'src')+'/'
-COMMON=['Pill Buttons.incl','App Shell.incl','Binding Support.incl','List Lookups.incl','List Paging.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl','Record Search.incl','App Toolbar.incl','Page Links.incl','Row Editor.incl']
+def common(edition):          # AppRuntimeFiles: Record Map.incl (MapKit) only in a Professional app
+    return ['Pill Buttons.incl','App Shell.incl','Binding Support.incl','List Lookups.incl','List Paging.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl']+(['Record Map.incl'] if edition=='Professional' else [])+['Record Search.incl','App Toolbar.incl','Page Links.incl','Row Editor.incl']
 # the two editions' runtime, as Edition.incl lists it: the data layer, the shared files, the Settings part, the window
 EDITIONS={
-  'Lite':(['Data SQLite.incl','DataObject.glbl','DataObject_Super.incl','DataObject.incl','Data Model.incl','Display Formats.incl','Data Records.incl','Logic Rules.incl','Logic Row.incl','Logic Engine.incl','Page Edits.incl','App Data Lite.incl']+COMMON+['App Settings Database.incl','App Settings.incl'], True),
-  'Professional':(['Data Model.incl','Display Formats.incl','ALS Client.incl','Page Edits.incl','App Data Professional.incl']+COMMON+['App Sign In.incl','App Settings Server.incl','App Settings.incl'], False),
+  'Lite':(['Data SQLite.incl','DataObject.glbl','DataObject_Super.incl','DataObject.incl','Data Model.incl','Display Formats.incl','Data Records.incl','Logic Rules.incl','Logic Row.incl','Logic Engine.incl','Page Edits.incl','App Data Lite.incl']+common('Lite')+['App Settings Database.incl','App Settings.incl'], True),
+  'Professional':(['Data Model.incl','Display Formats.incl','ALS Client.incl','Page Edits.incl','App Data Professional.incl']+common('Professional')+['App Sign In.incl','App Settings Server.incl','App Settings.incl'], False),
 }
 failed=0
 # the runtime's tag ranges stay apart (2026-12-10: the tiles at 700000 + page x 2000 met the card footers at 700000 +
@@ -354,10 +374,14 @@ for edition,mode,specs in RUNS:
         and pages.index('fn ShellFitPage(') < pages.index('content = fn ShellContentBounds\nif ( lists > 0 ) then flexH'))
     print(('PASS' if ok else 'FAIL')+'  '+edition+' ('+mode+'): a List has room for its rows (at least %d points); the window grows to fit the page' % room)
     if not ok: failed+=1
+    if mode=='entities':
+        ok='RecordMap' not in pages+associations and 'void local fn AppPageMapSelect( pageIndex as long, row as long )\nend fn' in pages
+        print(('PASS' if ok else 'FAIL')+'  '+edition+' ('+mode+'): no Map part, no map code (Record Map.incl is Professional\'s)')
+        if not ok: failed+=1
     if mode=='pages':
         # the navigation lists only the pages designed, not the entities
         navs=re.findall(r'fn ShellAddPage\( @"([^"]*)", @"[^"]*", @\[.*?\], (YES|NO) \)',pages)
-        ok=navs==[('Order Entry','YES'),('Customers','NO')]
+        ok=navs==[('Order Entry','YES'),('Customers','NO'),('Customer Map','YES'),('Customers and Map','YES')]
         print(('PASS' if ok else 'FAIL')+'  the navigation bar lists only the pages, and of them the start pages: '+str(navs))
         if not ok: failed+=1
         # PD-1: the link's Open button on the Customer card, among the page's views; followed and Back handled
@@ -382,6 +406,32 @@ for edition,mode,specs in RUNS:
                  and 'void local fn AppPageReturnRow( pageIndex as long, backEntry as CFDictionaryRef )' in associations)]
         for name,ok in checks:
             print(('PASS' if ok else 'FAIL')+'  PD-1: '+name)
+            if not ok: failed+=1
+        # a Map part (2026-12-11): made over its List, given the records its table is given, its pin follows the record
+        # chosen, a pin clicked chooses its record (the driver's through the navigator, a part's through its row)
+        checks=[('a Map part\'s map is made over its List, after the page\'s cards are loaded',
+                 pages.index('nibview _customerMapCustomerList,') < pages.index('fn RecordMapMake( _customerMapCustomerListTable, _customerMapCustomerList, @"Latitude", @"Longitude", @"Name", @"City", @"" )')
+                 and 'fn RecordMapMake( _orderEntryCustomerListTable, _orderEntryCustomerList,' in pages),
+                ('...no Grid / Tiles switch on a Map driver','fn RecordTilesBuild( 2,' not in pages),
+                ('...the driver\'s records become pins','fn CustomerRecordsToListAt( records, _customerMapCustomerListTable )\n' in pages and 'fn RecordMapRecords( _customerMapCustomerListTable, records )' in pages),
+                ('...an associated Map part\'s records too','if ( pageIndex == 0 && partIndex == 1 ) then fn RecordMapRecords( _orderEntryCustomerListTable, records )' in associations),
+                ('...the record chosen selects its pin (navigator, row, New), a part\'s row its pin',
+                 'void local fn AppPageMapSelect( pageIndex as long, row as long )\nif ( fn AppPageTable( pageIndex ) != 0 ) then fn RecordMapSelect( fn AppPageTable( pageIndex ), row )' in pages
+                 and pages.count('fn AppPageMapSelect( gShellCurrentPage,') == 3 and 'fn AppPageMapSelect( pageIndex, row )' in pages
+                 and 'fn RecordMapSelect( tag, row )' in associations),
+                ('a List with a Map below (same): the List\'s records are the Map\'s pins, the List keeps its tiles',
+                 'case 3\nfn CustomerRecordsToListAt( records, _linkedCustomerListTable )\n'+tiles(3) in pages
+                 and 'fn RecordMapRecords( _linkedCustomer2ListTable, records )     // every record' in pages
+                 and 'fn RecordTilesBuild( 3, _linkedCustomerList )' in pages
+                 and 'RecordMapRecords( _linkedCustomer2ListTable' not in associations),
+                ('...the row or tile chosen selects its pin; a pin clicked chooses the row, as the navigator would',
+                 'if ( pageIndex == 3 ) then fn RecordMapSelect( _linkedCustomer2ListTable, row )' in pages
+                 and 'if ( pageIndex == 3 && mapTable == _linkedCustomer2ListTable ) then exit fn = YES' in pages
+                 and 'if ( fn AppPageMapIsDriver( pageIndex, mapTable ) )\nfn AppPageGoTo( row )' in pages),
+                ('...a pin clicked chooses its record, as its row would','if ( ev == _mapViewDidSelectAnnotationView )\nrow = fn RecordMapClicked( tag )' in pages
+                 and 'fn AppPageGoTo( row )        // the record in the List or Tiles, the Form and the navigator\nelse\nfn ShellSelectRow( mapTable, fn ListPagingTableRow( mapTable, row ) )' in pages)]
+        for what,ok in checks:
+            print(('PASS' if ok else 'FAIL')+'  Map: '+what)
             if not ok: failed+=1
         ok='if ( pageIndex == 0 ) then associations = @[ @{ @"part":@"1"' in associations and 'fn CustomerRecordToFormAt( aRecord, _orderEntryCustomerView )' in associations
         print(('PASS' if ok else 'FAIL')+'  the parts associated with the driver are filled from it')
