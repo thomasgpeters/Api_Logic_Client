@@ -337,6 +337,20 @@ Done: menus, toolbar, crumb trail, shortcuts; Edit menu; product name and Applic
 `Project.json`, the project's database copy; Project Settings and branding; Open Project (⌘O) and Recent Projects; New
 Project from SQLite; API Logic Server Project; runtime and templates in the workspace.
 
+- [ ] **Doing** - **One New Project** (author, 2026-12-11: "is it really necessary have two menu items under create? ...
+      we should just have a single create project"; "SQLlite database is naturally a lite edition project and does not
+      have Page Designer feature"): *Project > New Project...* (⌘N) replaces the Create submenu; the page starts from a
+      SQLite database (Lite) or, with the licence, *From an API Logic Server Project...* (Professional); Model's Open
+      SQLite Database... and Open API Logic Server Metadata... removed; *Generate App* plainly named without a
+      Professional licence. On the branch; S-29, A-02 on a Mac.
+- [ ] **Doing** - **The menus in the User Guide** (author, 2026-12-11: "a User Documentation that describes all the menus
+      and their functions"): USER_GUIDE section 16, every menu, item and key, what it does and when, the right-click
+      menus, the toolbar, the keys at a glance. Keep it true when a menu changes.
+- [ ] **Doing** - **include= (Professional only)** (author, 2026-12-11: "optimize the API calls using this in both the
+      desktop ... as well as Web apps"; "Lite does not need the join"): a list read brings its parents' names and the
+      driver's children in one request (`tools/als_include_reference.py`). Web app done on the branch; the desktop
+      Professional app next. Lite reads as before.
+
 - [ ] **Doing** - **The Welcome page as tiles** (2026-11-29): three across, the target's icon, the name large and bold,
       the description edited in place with the pencil, created and author; the fill a step lighter than the window;
       tiles by default; the search; the List / Tiles switch (on the branch; S-03 to S-05).

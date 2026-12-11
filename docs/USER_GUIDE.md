@@ -77,14 +77,17 @@ page beside it changes as you work; until then, the Welcome page uses the whole 
 
 ## 4. Creating a project
 
-A project is **Lite** or **Professional**, chosen when you create it, and App Builder follows it from then on:
-*Project → Create → New Lite Project…* (⌘N) makes a Lite project from a SQLite database; *Project → Create → New Professional
-Project…* (⇧⌘N, shown with a Professional licence) makes a client for an API Logic Server project. With a Lite
-project open you see Lite's menus and pages; with a Professional one, Professional's are added (Pages, Import /
-Export Rules), and *Generate* names the edition it makes: **Generate Lite App** or **Generate Professional App**.
-Nothing else to switch.
+There is one command: *Project → New Project…* (⌘N), or **Create Project** on the Welcome page. The model's
+source decides the edition, and App Builder follows it from then on:
 
-**Create Project** opens the **New Lite Project** page.
+- **a SQLite database** makes a **Lite** project. A SQLite project has no Page Designer.
+- **an API Logic Server project** (the **From an API Logic Server Project…** button, shown with a Professional
+  licence) makes a **Professional** project: a client for the server, with Pages and Import / Export Rules.
+
+Without a Professional licence there is one edition and *Generate* says just **Generate App**. With one, it names
+the edition the open project makes: **Generate Lite App** or **Generate Professional App**. Nothing else to switch.
+
+**Create Project** opens the **New Project** page.
 
 1. Click **Choose…** and pick your SQLite database. The page shows what it found, for example
    *"14 tables, 2 views: Category, Customer, Employee, …"*.
@@ -99,8 +102,7 @@ If a project with that name already exists, App Builder asks whether to **open i
 
 ### From an API Logic Server project (Professional)
 
-*Project → Create → New Professional Project…* (⇧⌘N), or **New Professional Project…** on the New Lite
-Project page, starts from the model API Logic Server generated (its resources, attributes, keys and
+**From an API Logic Server Project…** on the New Project page (shown with a Professional licence) starts from the model API Logic Server generated (its resources, attributes, keys and
 relationships) instead of a database. Name the project, then point App Builder at the ALS project with one
 of the three tabs in the card:
 
@@ -443,7 +445,7 @@ The app is generated in the open project's edition, and *Generate* says which.
   the business rules inside the app. When it runs, it opens the database (`Data: opened …` in the NSLog window) and
   activates its rules (`Logic: rules active for N entities`).
 - **Professional** (*Generate Professional App*, a Professional project and licence): a three-tier app. It works
-  through the API Logic Server named on the New Professional Project page (**API Server**, for example
+  through the API Logic Server named on the New Project page from an API Logic Server (**API Server**, for example
   `http://localhost:5656`): every list, save and delete goes to the server, and the server runs the business rules
   and keeps the data, so many people can use the app at once. A record someone else saved since you read it is
   refused ("row altered by another user"): Refresh, then make your change again. The app has everything a Lite app
@@ -463,7 +465,7 @@ The app is generated in the open project's edition, and *Generate* says which.
   share); the app sends the password over the connection and never stores it in its settings.
 
 A Lite app needs a SQLite database: a project read from an API Logic Server makes a Professional app, or create the
-project from the server's SQLite database (*New Lite Project*), which gives the same model.
+project from the server's SQLite database (*New Project…*, a SQLite database), which gives the same model.
 
 ## 9. Screens: FutureBasic's nib keywords
 
@@ -841,47 +843,107 @@ When something is unclear, paste the Build Log or the NSLog lines into a session
 
 ## 16. Menus, toolbar and keyboard shortcuts
 
-A command is enabled only when what it works on is there. With no project open, only the commands
-that open or create one are. *Generate XIB for …* needs an entity selected in the Objects list (and
-names it), and the Control popup needs an attribute selected in the table.
+Every command in App Builder, menu by menu: what it does, its key, and when it can be used. A command is enabled
+only when what it works on is there: with no project open, only the commands that open or create one are.
+Professional's commands are hidden until a Professional licence is entered, and hidden again while a Lite project is
+open (a project made from a SQLite database is always Lite: section 4).
 
-| Menu | Command | Key | Needs |
+### 16.1 App Builder (the application menu)
+
+| Command | Key | What it does |
+|---|---|---|
+| About App Builder for FutureBasic | | The version and the copyright. |
+| Settings… | ⌘, | **Workspace**: the folder that holds your projects (Choose…, Default, Show in Finder). **Default project view**: the Welcome page as a List or as Tiles. |
+| Hide App Builder · Quit App Builder | ⌘H · ⌘Q | As in every Mac app. |
+
+### 16.2 Project
+
+| Command | Key | What it does | Needs |
 |---|---|---|---|
-| Project | Create → New Lite Project… | ⌘N | |
-| | Create → New Professional Project… (shown with Professional) | ⇧⌘N | Professional |
-| | Open Project… | ⌘O | |
-| | Recent Projects | ⌘1 | |
-| | Entity Definitions | ⌘2 | a project |
-| | Customize → Pages (shown with Professional, hidden while a Lite project is open) | ⌘3 | a Professional project |
-| | Customize → Business Rules | ⌘4 | a project; an Anthropic API key to translate |
-| | Clear Recent Projects | | |
-| | Close Project | ⇧⌘W | a project |
-| | Project Settings… | ⌘; | a project |
-| | Show Project in Finder | ⌥⌘R | a project |
-| | Delete Project… | | a project, or one selected in Recent Projects |
-| App Builder | Settings… (Workspace; Default project view: List or Tiles) | ⌘, | |
-| Edit | Undo · Cut · Copy · Paste · Select All | ⌘Z ⌘X ⌘C ⌘V ⌘A | |
-| Model | Open SQLite Database… | ⌘D | |
-| | Open API Logic Server Metadata… | ⌘J | Professional |
-| | Show Model Diagram | ⇧⌘D | a project |
-| | Import Rules… · Export Rules… (hidden while a Lite project is open) | ⌥⌘I · ⌥⌘E | a Professional project |
-| Generate | Generate Lite App / Generate Professional App (the open project's edition) | ⌘G | a project, a licence |
-| | Generate XIBs | ⇧⌘X | a project, a licence |
-| | Generate XIB for *entity* | ⌘E | an entity selected, a licence |
-| | Generate Binding Code | ⌘B | a project, a licence |
-| | Show Generated App in Finder | ⌥⌘G | a project |
-| | Update Runtime and Templates… | ⌥⌘U | |
-| Window | Minimize · Zoom · Close | ⌘M · · ⌘W | |
-| Help | App Builder Help (this guide) | ⌘? | |
-| | Show Workspace in Finder | ⇧⌘K | |
+| New Project… | ⌘N | Opens the **New Project** page. Choose a SQLite database, name the project, Create: a Lite project (section 4). With a Professional licence the page also has **From an API Logic Server Project…**: a Professional project from an ALS project's folder, model file, Git repository or running server. | |
+| Open Project… | ⌘O | Opens a project's `Project.json`. If its database or model file has moved, App Builder asks where it is now (section 13). | |
+| Recent Projects | ⌘1 | The Welcome page: your projects as a list or tiles, with the search. Double-click (or click a tile's name) to open one. A tick shows while it is the page in view. | |
+| Entity Definitions | ⌘2 | The open project's entities on the left and the selected entity's attributes, with the control, size and title each will get (section 6). | a project |
+| Customize → Pages | ⌘3 | The **Page Designer**: pages made of entities, a List or a Detail each, linked by the model's relationships (Professional). | a Professional project |
+| Customize → Business Rules | ⌘4 | The **Rules page**: a rule written as a sentence, translated into LogicBank for FutureBasic, approved, kept with the project (section 10.5). | a project; an Anthropic API key to translate |
+| Clear Recent Projects | | Empties the Recent Projects list. The projects themselves stay in the workspace. | a project in the list |
+| Close Project | ⇧⌘W | Saves the project's settings and closes it; back to the Welcome page. Nothing is deleted. The item names the project. | a project |
+| Project Settings… | ⌘; | The open project's **About** text and **branding** (logo, sign-in logo, tag-line, copyright) for the generated app (section 7). | a project |
+| Show Project in Finder | ⌥⌘R | The project's folder in the Finder: on the Welcome page, the project selected there; elsewhere, the open one. The item names it. | a project, or one selected |
+| Delete Project… | | Asks first, then moves the project's folder (the database copy, settings, rules and generated app) to the **Trash**, where you can still get it back, and takes it out of Recent Projects. On the Welcome page it acts on the project selected there; elsewhere, on the open one. The item names it. | a project, or one selected |
 
-**Crumb trail:** along the top of the window, it shows where you are, for example
-*Projects › Northwind › address* (or *› Settings*, *› New Project*). Click *Projects* to go back to
-the Welcome page, or the project's name to go back to its entity definitions.
+### 16.3 Edit
 
-**Toolbar:** *Projects* (⌘1: the Welcome page), *Entities* (⌘2: the open project's entity
-definitions), *Diagram* (Show Model Diagram), *Generate* (Generate App) and *Settings* (Project
-Settings). All but Projects need a project.
+FutureBasic's standard Edit menu: **Undo** ⌘Z, **Cut** ⌘X, **Copy** ⌘C, **Paste** ⌘V, **Select All** ⌘A, for the
+text fields, the cells you edit in the attribute table, and the logo wells in Project Settings.
+
+### 16.4 Model
+
+| Command | Key | What it does | Needs |
+|---|---|---|---|
+| Show Model Diagram | ⇧⌘D | Writes `<project>/Model ERD.html` and opens it in your browser: every entity, its attributes and relationships, and the rules on them (section 7.1). | a project |
+| Import Rules from declare_logic.py… | ⌥⌘I | Reads an API Logic Server's rules into the project. Being rewritten in FutureBasic: for now it says so. | a Professional project |
+| Export Rules to declare_logic.py… | ⌥⌘E | Writes the project's rules as an API Logic Server's `declare_logic.py` (section 11). Being rewritten in FutureBasic: for now it says so. | a Professional project |
+
+A model is opened by **New Project…** or **Open Project…**; there is no separate command to open a database.
+
+### 16.5 Generate
+
+| Command | Key | What it does | Needs |
+|---|---|---|---|
+| Generate App | ⌘G | Writes the complete FutureBasic app for the open project: the screens (XIBs), the bindings, the pages, the data layer, the rules, the runtime and its tests. A sheet shows each step ticked off (section 8). Without a Professional licence it is just *Generate App*; with one it names the edition the project makes: **Generate Lite App** (SQLite, the rules in the app) or **Generate Professional App** (through the API Logic Server). Lite and Professional builds go to different folders (`FBapp Lite/`, `FBapp Professional/`). | a project, a licence (the Lite licence is free) |
+| Generate Web App | ⇧⌘G | The same project as a web app in `<project>/WebApp Lite/` (or `WebApp Professional/`), with **Start.command** and **Stop.command** to run it on your Mac (section 8.0). Named by edition like Generate App. | a project, a licence |
+| Show Generated App in Finder | ⌥⌘G | The generated app's folder in the Finder: open its `.fbeproj` in FutureBasic to build it. | a project |
+
+The developer's commands (Generate XIBs ⇧⌘X, Generate XIB for the selected entity ⌘E, Generate Binding Code ⌘B,
+Update Runtime and Templates… ⌥⌘U) are hidden in a release; Generate App does all of them.
+
+### 16.6 Window
+
+**Minimize** ⌘M, **Zoom**, **Close** ⌘W: the usual window commands. App Builder has one window, so closing it
+quits App Builder.
+
+### 16.7 Help
+
+| Command | Key | What it does |
+|---|---|---|
+| App Builder Help | ⌘? | Opens this guide. |
+| Show Workspace in Finder | ⇧⌘K | The workspace folder (App Builder > Settings… says where it is): every project, the runtime and the templates. |
+| Upgrade to Professional… / Your Licence… | | The **Licence** page: who the licence is for, its edition and dates, what it includes; **Get the Free Lite Edition**, **Enter Licence…** (a licence copied to the clipboard is taken in one click), **Upgrade**, **Renew**. The item is *Your Licence…* once a Professional licence is in. |
+
+### 16.8 Right-click menus
+
+| Where | Commands |
+|---|---|
+| A project on the Welcome page (list or tile) | **Open**; **Show in Finder**; **Remove from Recent Projects** (out of the list only, the project stays); **Delete Project…** (to the Trash, as in 16.2) |
+| An entity in the Objects list | **Show Model Diagram** |
+| An attribute in the table | **Move Up**, **Move Down**, **Move to Top**, **Move to Bottom**, **Reset to the Model's Order**. The order is the order of the fields on the Form and the columns in the List; you can also drag a row (section 6). |
+| A page in the Pages list | **Page Details…** (also a double-click), **Delete Page…** |
+| The Pages canvas | **Add Page…**, **Add Navigation to New Page…**, **Add Entity…**, **Add Text…**; on an entity: **Change Entity…**, **Remove Entity**; on a text: **Edit Text…**, **Remove Text**; **Page Details…**, **Remove Page…**; **Show All Pages** (after a page was focused), **Start from the Model's Pages** (one page per table, each a List with its Form, as the Lite edition shows them; it asks before replacing your pages) |
+
+### 16.9 Toolbar and crumb trail
+
+**Toolbar:** *Projects* (⌘1: the Welcome page), *Entities* (⌘2: the open project's entity definitions), *Diagram*
+(Show Model Diagram), *Generate* (Generate App) and *Settings* (Project Settings). All but Projects need a project;
+each one's tooltip gives its key.
+
+**Crumb trail:** along the top of the window, it shows where you are, for example *Projects › Northwind › Customer*
+(or *› Settings*, *› New Project*). Click *Projects* to go back to the Welcome page, or the project's name to go
+back to its entity definitions.
+
+### 16.10 Keys at a glance
+
+| Key | Command | Key | Command |
+|---|---|---|---|
+| ⌘N | New Project… | ⌘G | Generate App |
+| ⌘O | Open Project… | ⇧⌘G | Generate Web App |
+| ⌘1 | Recent Projects | ⌥⌘G | Show Generated App in Finder |
+| ⌘2 | Entity Definitions | ⇧⌘D | Show Model Diagram |
+| ⌘3 | Pages (Professional) | ⌥⌘I · ⌥⌘E | Import · Export Rules (Professional) |
+| ⌘4 | Business Rules | ⌘, | Settings… |
+| ⌘; | Project Settings… | ⌘? | App Builder Help |
+| ⇧⌘W | Close Project | ⇧⌘K | Show Workspace in Finder |
+| ⌥⌘R | Show Project in Finder | ⌘M · ⌘W | Minimize · Close the window |
 
 ## 17. The SQL Generator
 

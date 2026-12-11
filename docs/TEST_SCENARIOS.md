@@ -220,12 +220,12 @@ Purpose: The Web Toolkit's Orders example (H-04, H-07, H-08 in detail).
 ### S-29 Lite and Professional projects
 Purpose: The open project's edition decides the menus, the views and what Generate makes (author, 2026-12-05: a seamless transition).
 Before: S-25 step 3 (a test Professional licence); a Lite project (from a SQLite database) and a Professional one (from an API Logic Server project).
-1. Open the Project menu. -> Two submenus: Create (New Lite Project... Command-N, New Professional Project... Shift-Command-N) and Customize (Pages Command-3, Business Rules Command-4); no Generate item in it (Generate is its own menu).
-2. New Lite Project... -> The page is headed New Lite Project; its button New Professional Project... opens the New Professional Project page.
+1. Open the Project menu. -> New Project... (Command-N) at the top, no Create submenu; one submenu, Customize (Pages Command-3, Business Rules Command-4); no Generate item in it (Generate is its own menu). The Model menu has no Open SQLite Database... or Open API Logic Server Metadata....
+2. New Project... -> The page is headed New Project, "From a SQLite database (Lite): ..."; its button From an API Logic Server Project... opens the page headed New Project, "From an API Logic Server project (Professional): ...".
 3. Open the Lite project; open the Project, Model and Generate menus. -> No Pages, no Import / Export Rules; Generate's first item is Generate Lite App.
 4. Open the Professional project. -> Pages and Import / Export Rules are back; the item is Generate Professional App (S-31 generates it).
 5. Close the project. -> Pages and Import / Export Rules are shown, greyed; the item is Generate App.
-6. Remove the licence (or run without one) and open the Professional project. -> Lite's menus only; Generate Lite App.
+6. Remove the licence (or run without one) and open the Professional project. -> Lite's menus only; the item is Generate App (one edition without the licence).
 
 ### S-30 A Professional app's server
 Purpose: The generated Professional app's Settings name its API Logic Server.
@@ -238,7 +238,7 @@ Before: S-31 steps 1-3 (a Professional app generated, built and running); a seco
 
 ### S-31 A Professional app: everything through the server
 Purpose: A Professional app lists, adds, changes and deletes through API Logic Server, with every Lite screen (P2, P3, P4).
-Before: A test Professional licence; the Northwind ALS project running (ApiLogicServer run, http://localhost:5656, security off); a Professional project from it (New Professional Project, API Server http://localhost:5656).
+Before: A test Professional licence; the Northwind ALS project running (ApiLogicServer run, http://localhost:5656, security off); a Professional project from it (New Project, From an API Logic Server Project..., API Server http://localhost:5656).
 1. Generate Professional App. -> The progress sheet ends Done. FBapp Professional/ has App Data Professional.incl, ALS Client.incl, App Settings Server.incl; no Data SQLite.incl, Logic *.incl, Rules.incl or Studio Rules.incl. The .main calls AppDataServerUse( @"http://localhost:5656", NO ).
 2. Clear the API Server field, Project Settings saved, Generate Professional App. -> An alert: the project names no server; nothing generated. Put the address back.
 3. Build the app in FutureBasic and run it. -> The Build Log has no errors; the window as a Lite app's: navigation, the Customer page lists the server's customers (all of them, more than one page's worth for Order).
@@ -253,7 +253,7 @@ Before: A test Professional licence; the Northwind ALS project running (ApiLogic
 ### S-32 A Professional app signs in (security on)
 Purpose: A secured ALS project's app signs in with the server's login, sends the token, and asks again when it expires; the sign-in window is branded; a remembered password is in the Keychain (P6).
 Before: A test Professional licence; the Northwind ALS project with security on (SECURITY_ENABLED=true in its .env, a user in its app_user table), running at http://localhost:5656; a second copy of the project with security off.
-1. New Professional Project from the secured project's folder. -> The summary says "Security on: the app will sign in"; from the other copy, "Security off". Create the secured one.
+1. New Project, From an API Logic Server Project..., the secured project's folder. -> The summary says "Security on: the app will sign in"; from the other copy, "Security off". Create the secured one.
 2. Project Settings: the Sign-in logo well is shown (it is hidden for a Lite project). Leave it empty; a copyright "© 2026 Example Co". Done. Generate Professional App. -> FBapp Lite/ has App Sign In.incl, SignInLogo.png, SignInLogoDark.png; the .main calls AppDataServerUse( @"http://localhost:5656", YES ) and then fn AppDataSignIn( APP_COPYRIGHT ).
 3. Build and run. -> The Sign In window opens before any list: the Imagery logo at the top, "Sign in to http://localhost:5656", User name, Password, "Remember the password (in the Keychain)" off, Cancel / Sign In, "© 2026 Example Co" small at the bottom. Switch the Mac to dark mode: the white Imagery logo.
 4. Cancel. -> The window closes; the pages say "Sign in first (Log In)."; no request reached the server (its log).
@@ -276,8 +276,8 @@ Before: A project open (Northwind).
 5. Project Settings. -> A raised card with an About tile (the text, its count) and a Branding tile (the icon well, Tag-line, Copyright, Sign-in logo on the right for a Professional project, the symbol row at the bottom); Done at the bottom right. Resize: the tiles widen, the Sign-in logo stays at the tile's right, Done at the corner.
 6. Choose a symbol; type a tag-line over 80 characters; paste a picture into the icon well. -> The preview shows the symbol; the tag-line stops at 80 (a beep); the picture shows; Done saves (Project.json).
 7. New Project from a running server (the Running Server tab, then the form). -> Its fields sit on a white tile headed "API Logic Server".
-8. On every page above and on New Lite Project / New Professional Project, widen and narrow the window, make it taller and shorter. -> The grey card and its white tile fill the window, wide and tall (the drop area grows with it); buttons stay at the bottom right (New Professional Project…, Connect to a Running Server… included); text fields and the search field widen and narrow with the window; the logo stays at the top left.
-9. Switch the Mac to dark mode and visit every page above, the Licence page, the Rules page and the Pages page. -> The window black; each page's card one step lighter, a cool grey; on it, the tiles that hold fields (New Lite Project's Project Name and Database, the API Logic Server tile, Entity Details' popups, Project Settings' About and Branding), every table and the project tiles are black with white text - no lighter grey inside the card. Back to light mode: the tiles and tables white on the grey card.
+8. On every page above and on both New Project pages (from a SQLite database, from an API Logic Server project), widen and narrow the window, make it taller and shorter. -> The grey card and its white tile fill the window, wide and tall (the drop area grows with it); buttons stay at the bottom right (From an API Logic Server Project…, Connect to a Running Server… included); text fields and the search field widen and narrow with the window; the logo stays at the top left.
+9. Switch the Mac to dark mode and visit every page above, the Licence page, the Rules page and the Pages page. -> The window black; each page's card one step lighter, a cool grey; on it, the tiles that hold fields (New Project's Project Name and Database, the API Logic Server tile, Entity Details' popups, Project Settings' About and Branding), every table and the project tiles are black with white text - no lighter grey inside the card. Back to light mode: the tiles and tables white on the grey card.
 
 ### S-34 A Professional app shows the pages designed
 Purpose: The generated app's navigation bar lists only the pages designed (author, 2026-12-06: "they only need to see the Pages in the left hand navigation, not like the lite edition"); each page stacks its parts, those that follow the driver filled from its record (PD-1, phase 4).
@@ -472,7 +472,7 @@ Before: No licence on this Mac (a fresh install, or the Keychain item "App Build
 5. Right-click an entity in the list. -> Only Show Model Diagram.
 6. Help menu. -> App Builder Help, Show Workspace in Finder, then Upgrade to Professional...
 7. Choose Upgrade to Professional... -> The Licence page: "You are using the Lite edition: free, with no licence needed", what Professional adds (its features listed as Professional), Upgrade to Professional... and Enter Licence...
-8. Press Shift-Command-N (New Professional Project's shortcut). -> A beep; nothing else.
+8. Open the Project menu. -> New Project... only; no Create submenu, nothing about API Logic Server.
 
 ### A-03 Professional licence
 Purpose: A Professional licence opens everything.
@@ -487,7 +487,7 @@ Before: A test Professional licence: python3 tools/licence_reference.py --issue 
 ### B-01 Create a project from a SQLite database
 Purpose: A new project from a database, and the project's heading.
 Before: A SQLite database, for example Northwind.
-1. Click Create Project. -> The New Project page opens, in the Welcome page's style: the Imagery logo, App Builder for FutureBasic and its line at the top; a card headed New Lite Project (the same size as the New Professional Project page's heading) and, in it, a white card the size and place of the New Professional Project page's tab card (in from the page card's sides as far as the Welcome page's project tiles are), holding Project Name, Database with Choose..., and room for the tables found; the labels start where the fields' white card does (left-aligned). New Professional Project... at the left and Cancel and Create at the right, below the card. A taller window leaves the form at the top.
+1. Click Create Project. -> The New Project page opens, in the Welcome page's style: the Imagery logo, App Builder for FutureBasic and its line at the top; a card headed New Project, "From a SQLite database (Lite): ..." (the same size as the API Logic Server page's heading) and, in it, a white card the size and place of the API Logic Server page's tab card (in from the page card's sides as far as the Welcome page's project tiles are), holding Project Name, Database with Choose..., and room for the tables found; the labels start where the fields' white card does (left-aligned). From an API Logic Server Project... at the left and Cancel and Create at the right, below the card. A taller window leaves the form at the top.
 2. Click Choose... and pick the database. -> The page lists what it found, for example "14 tables, 2 views: Category, Customer, ...", and fills in the Project Name.
 3. Click Create. -> The entity list on the left fills in; the crumb trail reads Projects > the project's name.
 4. Look at the heading. -> The project's icon (a building, until one is chosen) and the project's name.
@@ -525,7 +525,7 @@ Before: Three or more projects (for example from the samples' databases).
 ### B-05 A project from an API Logic Server project (Professional)
 Purpose: The model read from an ALS project, never run.
 Before: A Professional licence; an ALS project folder, a public GitHub address of one, and (for step 5) an ALS project on another Git server (GitLab, Bitbucket) with Xcode's command line tools installed.
-1. Project menu, Create, New Professional Project... -> The New Professional Project page opens, in the Welcome page's style: the logo heading, then a card headed New Professional Project (smaller than the product's name above it) with Project Name, three tabs under it on the grey (Folder or File, Git, Running Server; Folder or File chosen, standing out from the others), and a white card a little below the tabs; the white card is in from the page card's sides as far as the Welcome page's project tiles are. Inside the white card: only that tab's controls - a line saying what it asks for with Choose... at its right, a short light grey drop area, a download icon just above "Drop folder or file" in its middle, and room for the summary under it. Below the white card: API Server; Cancel and Create at the right, below the page's card. The gap above the white card and the gap below it are the same; the Project Name and API Server rows (label and field) start and end where the drop area does.
+1. Project menu, New Project..., From an API Logic Server Project... -> The page opens, in the Welcome page's style: the logo heading, then a card headed New Project, "From an API Logic Server project (Professional): ..." (smaller than the product's name above it) with Project Name, three tabs under it on the grey (Folder or File, Git, Running Server; Folder or File chosen, standing out from the others), and a white card a little below the tabs; the white card is in from the page card's sides as far as the Welcome page's project tiles are. Inside the white card: only that tab's controls - a line saying what it asks for with Choose... at its right, a short light grey drop area, a download icon just above "Drop folder or file" in its middle, and room for the summary under it. Below the white card: API Server; Cancel and Create at the right, below the page's card. The gap above the white card and the gap below it are the same; the Project Name and API Server rows (label and field) start and end where the drop area does.
 2. Click each tab. -> Only that tab's controls show. Git: two radio buttons, GitHub (chosen) and Another Git server, an address field and Read. Running Server: only Connect to a Running Server.... Folder or File again: as at first. The line under the tabs changes with each. Make the window wider and taller: the tabs stay centred, the white card, its drop area and the two rows grow in width together; the form keeps its height at the top of the page, and the icon stays just above its label in the middle.
 3. Folder or File: drop the ALS project's folder on the drop area. Then drop its database/models.py instead, then use Choose... for each. -> Each time the page shows what the model holds and where it came from, and fills in the Project Name. The Choose... panel takes a folder or a model file.
 4. Git, GitHub: type a public repository's address and Read (or Return). -> The same, from the repository.
@@ -534,7 +534,7 @@ Before: A Professional licence; an ALS project folder, a public GitHub address o
 
 ### B-06 The running server form
 Purpose: The form's layout.
-1. On the New Professional Project page, the Running Server tab, Connect to a Running Server... -> At the top: the logo, the product's name, "A project from a running API Logic Server". Below: a rounded card with the form.
+1. On the New Project page from an API Logic Server, the Running Server tab, Connect to a Running Server... -> At the top: the logo, the product's name, "A project from a running API Logic Server". Below: a rounded card with the form.
 2. Look at the fields and buttons. -> Project Name empty, Base URL http://localhost:5656, user name and password empty; Cancel, then Create, at the right; Create is dimmed until the project has a name.
 3. Cancel. -> Back to where you were.
 4. Before: an API Logic Server running, security on. Open the form again, type a new project name, the server's address (a trailing / is fine), its user name and password, and Create. -> Create dims while the Studio signs in and reads the model; the project opens with the server's entities in the list, the first one selected. In its folder: ALS Model/metadata.json and ALS Model/admin.yaml. On Northwind: Order's CustomerId and EmployeeId are lookups (Dropdowns showing the company name and the last name); Location's key is country and city; the model diagram (Model > Show Model Diagram) draws the relationships. Recent Projects lists it; open it again from there with the server stopped: the same entities.
