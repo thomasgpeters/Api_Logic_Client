@@ -83,6 +83,11 @@ with tempfile.TemporaryDirectory() as tmp:
             f.write(b'\0' * 2048)
     with open(os.path.join(clone, 'stale.html'), 'w') as f:
         f.write('old')
+    # the DMG the build publishes: a release DMG in dist/ (on the Mac, after tools/make_dmg.sh) wins over the site's own,
+    # so the checks below expect whichever one the build chooses, not always the one planted here
+    lite_chosen = os.path.basename(make_site.example_dmgs(os.path.abspath(clone))[make_site.LITE_DMG])
+    lite_planted = lite_chosen == lite_dmg
+    lite_dmg = lite_chosen
     make_site.build(clone)
     for kept_name, text in kept.items():
         path = os.path.join(clone, kept_name)
@@ -100,7 +105,7 @@ with tempfile.TemporaryDirectory() as tmp:
     pages = {f: read(os.path.join(clone, 'app-builder', f)) for f in ('index.html', 'lite.html', 'editions.html', 'professional.html')}
     check('with a Lite DMG: the Lite button downloads it, on every App Builder page',
           all(lite_on in html_ and 'Lite: Coming Soon' not in html_ for html_ in pages.values())
-          and os.path.getsize(os.path.join(clone, 'downloads', lite_dmg)) == 2048)
+          and (not lite_planted or os.path.getsize(os.path.join(clone, 'downloads', lite_dmg)) == 2048))
     check('with a Lite DMG: Professional is still Coming Soon', all('Professional: Coming Soon' in h for h in pages.values()))
     check('a TEST DMG is never published', not any('TEST' in f for f in os.listdir(os.path.join(clone, 'downloads'))))
     check('with a Lite DMG: the home page card downloads it', f'href="downloads/{lite_dmg}"' in home)
