@@ -6,6 +6,23 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The web app's menu bar item
+- The author, with a screenshot of Imagery LogicBank Studio's menu bar item: "there is a menu added for Imagery Logic
+  Bank Studio that shows how I want The WebApp to behave, and it should be added to the menu, with the favicon and
+  enable the same types of menu options to start and stop the WebApp, and about window, as well as control window".
+- `Server Window.incl` (template, every copy): an `NSStatusItem` (FB's StatusBar / StatusItem toolbox, as FB's
+  StatusBarItem example) with `MenuBarIcon.png` and menu 1001: the state line, Open, Stop / Start, Show Control Window,
+  Start at Login, About (the standard About panel), Quit (`terminate:`); the control window gains Stop / Start. The
+  menu and window are refreshed with the counts every 2 seconds. Its new tags live in the file itself, not in
+  `Web App.glbl`: that file is the developer's (copied once), so an older project builds with the new window.
+- Web Toolkit (every copy): `FastCGIServerStop` / `HTTPServerStop` cancel the listening sources (their cancel handlers
+  close the sockets; Start again is idempotent), `WebStopListening` and `WebListenAgain` in Web Events.incl.
+- Start at Login: `SMAppService.mainAppService` in a few lines of Objective-C in the file (FB's ServiceManagement
+  header is dated 2026-11-23, newer than many FB installs - the same choice as Licence.incl's Security calls).
+- `tools/make_app_icon.py` writes `MenuBarIcon.png` (the ib mark alone, 44 x 44) into the three templates; the
+  generator copies it once and lists it as a resource; README.md's tables name it. `check_web_app.py`: three checks;
+  `run_tests.sh` keeps the icon identical in the template and the example. Not compiled here: the Mac build is the test.
+
 ## 2026-12-11 - The web app's footer: black, the copyright centred
 - The author: "can you make the footer black in light mode and center the copyright text." `web.css` (every copy): a
   `--fb-footer-bg` token, black in the light themes and the navigation's #071024 in dark; the footer's texts centred

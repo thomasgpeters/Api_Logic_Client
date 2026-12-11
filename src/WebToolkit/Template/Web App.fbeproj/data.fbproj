@@ -3,6 +3,7 @@
 resources "Info.plist"
 resources "web.js"
 resources "web.css"
+resources "MenuBarIcon.png"
 // "Globals" 1
 include "Web App.glbl"
 // "Web Toolkit" 1

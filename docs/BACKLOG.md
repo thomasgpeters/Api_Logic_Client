@@ -178,6 +178,14 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       the navigation stays in view while the page scrolls (its buttons had scrolled away in the screenshot). Checked
       here (`check_web_app.py`, `web_app_reference.py --test`, headless Chromium); to try on the Mac (W-10, W-12).
       Not changed: the Form's New / Save / Delete stay under the Form; the desktop app keeps its Open <Page> button.
+- [ ] **Doing** - **The web app's menu bar item** (author, 2026-12-11, with a screenshot of Imagery LogicBank Studio's:
+      "there is a menu added for Imagery Logic Bank Studio that shows how I want The WebApp to behave, and it should be
+      added to the menu, with the favicon and enable the same types of menu options to start and stop the WebApp, and
+      about window, as well as control window"): the ib icon (`MenuBarIcon.png`, yours to replace); *<App> is running
+      (web 8090, nginx 9010)*, Open, Stop / Start, Show Control Window, Start at Login, About, Quit; Stop / Start in
+      the control window too. Checked here (`check_web_app.py`, fblint); to try on the Mac (UAT W-06b). Not done: the
+      Dock icon stays (an app with only a menu bar item, `LSUIElement`, would lose its menus - the author's call); the
+      API Logic Server's port in the state line (Professional; Studio's shows "API 56..").
 - [ ] **Doing** - **The web app's footer** (author, 2026-12-11: "can you make the footer black in light mode and center
       the copyright text."): black in the light themes (colourful and base too), the navigation's dark blue in dark;
       the project's copyright and Imagery's centred, wrapping centred on a phone. Also: the navigation column reaches

@@ -85,6 +85,18 @@ Screen: images/web/17-stop-terminal.png | Terminal: Stopped.
 2. Reload the browser page. -> The site no longer answers.
 3. Double-click Start.command. -> The app starts again, the data as you left it.
 
+### W-06b The menu bar item
+Purpose: the app's icon in the menu bar runs it as LogicBank Studio's does: Open, Stop / Start, the control window, Start at Login, About, Quit.
+Before: W-02.
+1. Look at the menu bar, top right. -> The ib icon. Click it. -> The menu: "Northwind is running (web 8090, nginx 9010)" (grey), Open Northwind, Stop Northwind, Show Control Window, Start at Login, About Northwind, Quit Northwind.
+2. Close the app's window, then choose Show Control Window. -> The window comes back, in front; the site kept answering while it was closed.
+3. Choose Open Northwind. -> The browser opens on http://127.0.0.1:8090/.
+4. Choose Stop Northwind. -> The first line says "Northwind is stopped", the item reads Start Northwind, Open is greyed; the window says Stopped and its button reads Start. Reload the browser. -> The site does not answer.
+5. Choose Start Northwind. -> "is running" again; reload the browser. -> The page, as you left it (signed in still, Professional).
+6. Choose Start at Login. -> Ticked (or macOS asks you to allow it: Open System Settings, allow it under Login Items). Log out and in. -> The app is running, its icon in the menu bar. Choose Start at Login again. -> Not ticked; it no longer opens at login.
+7. Choose About Northwind. -> The About window, in front.
+8. Choose Quit Northwind. -> The icon and the window go; the site no longer answers.
+
 ## 2. Professional: sign in, designed pages, one Save
 
 ### W-07 Generate and start the Professional web app
