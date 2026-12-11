@@ -364,6 +364,17 @@ for edition,mode,specs in RUNS:
         and 'void local fn AppPageCancel' in pages and pages.index('void local fn AppPageCancel') < pages.index('case _shellCancelButton'))
     print(('PASS' if ok else 'FAIL')+'  '+edition+' ('+mode+'): the page action bar - New, Delete, Refresh, Cancel Changes, Save - follows the page')
     if not ok: failed+=1
+    # the page action bar as the web app's title row (author, 2026-12-11: "match these recent features in the WebApp to
+    # features in the Desktop"): Back a left arrow first, the page's icon and title after it; the actions on the right
+    shell_now=open(os.path.join(ROOT,'src','Runtime','App Shell.incl'),newline='').read().replace('\r','\n')
+    bar=shell_now[shell_now.index('barY = h - _shellHeaderHeight - _shellActionBarHeight'):shell_now.index("// content: the pages' parts go in here")]
+    ok=('fn ImageWithSystemSymbolName( @"chevron.backward", @"Back" )' in bar and 'ButtonSetImagePosition( _shellBackButton, NSImageOnly )' in bar
+        and bar.index('_shellBackButton') < bar.index('_shellPageIcon') < bar.index('_shellPageTitle') < bar.index('_shellDeleteButton') < bar.index('_shellNewButton') < bar.index('_shellActionNote')
+        and bar.index('_shellSaveButton') < bar.index('_shellNewButton')       # placed from the right: Save first, New last
+        and 'fn ShellSetPageTitle( index )' in shell_now and '@"symbol":symbolName' in shell_now
+        and 'setToolTip:[NSString stringWithFormat:@"Back to %@"' in shell_now and '\\u2039' not in shell_now)
+    print(('PASS' if ok else 'FAIL')+'  '+edition+' ('+mode+'): the page action bar: Back an arrow, the page\'s icon and title, New / Delete / Refresh / Cancel / Save on the right (as the web)')
+    if not ok: failed+=1
     # a List keeps room for its headings, rows, pager and footer; the window grows to fit the page (2026-12-08: an
     # Invoice's two lines had no room under its tall Form)
     shell=open(os.path.join(ROOT,'src','Runtime','App Shell.incl'),newline='').read().replace('\r','\n')
