@@ -82,11 +82,11 @@ KIND_TEXT, KIND_TEXTAREA, KIND_INTEGER, KIND_DECIMAL, KIND_DATE, KIND_CHECKBOX, 
 
 
 def web_part(part):
-    """a designed part as the web app needs it: Tiles shown as a List; a part linked through a join table carries the
+    """a designed part as the web app needs it: Tiles shown as a List, a Map kept (its map over its List); a part linked through a join table carries the
     table and its keys ("through"); a Detail of a set gets the record navigator ("navigator": pages_reference
     part_navigates, the page passes it in)"""
     out = {k: part[k] for k in PART_KEYS if k in part and part[k] is not None}
-    if out.get('display') in ('tiles', 'map'):          # the web app shows Tiles and a Map as a List (no map there yet)
+    if out.get('display') == 'tiles':                   # the web app shows Tiles as a List; a Map stays (Leaflet: WebMap)
         out['display'] = 'list'
     follows = part.get('follows')
     if follows and follows.get('how') in WEB_HOWS:
@@ -402,6 +402,37 @@ def saves_as_one(page):
     return 'grid' in edits[1:] or edits.count('form') > 1
 
 
+def map_points(field_names, keys, shown, rows):
+    """a Map part's pins (Web App Pages.incl WebAppMapPoints): every row of its List with its row number; the label is
+    the first field the part shows that is not a key or the location, the next one under it. field_names: the entity's
+    fields (the location found among them, pages_reference location_keys); shown: the part's fields; rows: the List's
+    rows, a lookup's name under "~<field>". None when the entity has no location (the List alone)"""
+    location = pr.location_keys(field_names)
+    if not location:
+        return None
+    labels = [n for n in shown if n not in keys and n not in location]
+    title, detail = (labels + [None, None])[:2]
+
+    def text(row, name):
+        if name is None:
+            return ''
+        value = row.get('~' + name, row.get(name))
+        return shown_text(value)
+    return [{'lat': shown_text(r.get(location[0])), 'lng': shown_text(r.get(location[1])),
+             'title': text(r, title), 'detail': text(r, detail), 'row': n} for n, r in enumerate(rows)]
+
+
+def shown_text(value):
+    """WebValueText: "" for none, numbers without trailing zeros"""
+    if value is None:
+        return ''
+    if isinstance(value, bool):
+        return '1' if value else '0'
+    if isinstance(value, (int, float)):
+        return str(int(value)) if float(value).is_integer() and abs(value) < 1e15 else ('%.10g' % value)
+    return str(value)
+
+
 def page_save(header, forms, grids):
     return pr.save_operations(header, grids, forms)
 
@@ -461,6 +492,23 @@ def run_tests():
     check('...the driver editable, the others read-only unless ticked', [p['editable'] for p in op['parts']] == [True, False, False, False])
     check('...the text blocks, without their looks', op['texts'] == [{'id': 't1', 'style': 'label', 'text': 'Order Entry', 'at': 0}], op.get('texts'))
     check('...Tiles shown as a List', pro['pages'][1]['parts'][0]['display'] == 'list')
+    import copy
+    geo = copy.deepcopy(model)
+    geo['Suppliers']['attributes'] += [{'name': 'Latitude', 'type': 'REAL', 'notnull': False, 'default': None, 'pk': 0},
+                                       {'name': 'Longitude', 'type': 'REAL', 'notnull': False, 'default': None, 'pk': 0}]
+    mapped = web_pages(geo, {'pages': [{'title': 'Suppliers', 'parts': [{'entity': 'Suppliers', 'display': 'map', 'follows': None}]}]}, 'professional', 'N')
+    check('...a Map kept as a Map (its map over its List: WebMap, Leaflet)', mapped['pages'][0]['parts'][0]['display'] == 'map', mapped['pages'][0]['parts'][0])
+    supplier_fields = ['SupplierID', 'CompanyName', 'City', 'Country', 'Latitude', 'Longitude']
+    pins = map_points(supplier_fields, ['SupplierID'], ['SupplierID', 'CompanyName', 'City', 'Latitude', 'Longitude'],
+                      [{'SupplierID': 1, 'CompanyName': 'Exotic Liquids', 'City': 'London', 'Latitude': 51.5072, 'Longitude': -0.1276},
+                       {'SupplierID': 2, 'CompanyName': 'New Orleans Cajun Delights', 'City': 'New Orleans', 'Latitude': None, 'Longitude': None},
+                       {'SupplierID': 3, 'CompanyName': 'Grandma Kelly', '~City': 'Ann Arbor (shown)', 'City': 'AA', 'Latitude': '42.28', 'Longitude': '-83.74'}])
+    check('Map pins: every row with its row number, the location as text, title and detail the first two shown fields',
+          pins == [{'lat': '51.5072', 'lng': '-0.1276', 'title': 'Exotic Liquids', 'detail': 'London', 'row': 0},
+                   {'lat': '', 'lng': '', 'title': 'New Orleans Cajun Delights', 'detail': 'New Orleans', 'row': 1},
+                   {'lat': '42.28', 'lng': '-83.74', 'title': 'Grandma Kelly', 'detail': 'Ann Arbor (shown)', 'row': 2}], pins)
+    check('...no location: no map (the List alone)', map_points(['ShipperID', 'CompanyName'], ['ShipperID'], ['CompanyName'], [{}]) is None)
+    check('...Lat / Lng names found too', map_points(['Id', 'Name', 'Lat', 'Lng'], ['Id'], ['Name'], [{'Name': 'x', 'Lat': 1, 'Lng': 2}])[0]['lat'] == '1')
     check('Professional with no designed page: the Lite pages', len(web_pages(model, {'pages': []}, 'professional', 'N')['pages']) == 13)
     check('Lite ignores designed pages', len(web_pages(model, designed, 'lite', 'N')['pages']) == 13)
     check('Web Pages.json is JSON', json.loads(json.dumps(pro)) == pro)

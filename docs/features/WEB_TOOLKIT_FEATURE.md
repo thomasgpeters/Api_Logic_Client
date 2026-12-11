@@ -84,11 +84,20 @@ its own way leaves the file out.
 | `WebField( s, parent, id, label, type, hint )` | `input`: text, email, password, number, date, time, datetime-local, color, range, search, tel, url | changed, typed, entered |
 | `WebTextArea`, `WebCheckbox`, `WebRadioGroup`, `WebSelect` | `textarea`, check box, radio `fieldset`, `select` (choices `{ code, title }`) | changed, typed |
 | `WebTable( s, parent, id, columns )`, `WebList` | `table.table-hover` (columns `{ key, title, align }`), `ul.list-group` | selected (row number) |
+| `WebMap( s, parent, id )`, `WebSetMapPoints( s, id, points )`, `WebSetMapSelected( s, id, row )` | `div.fb-map` (points as JSON in `data-fb-map`: `{ lat, lng, title, detail, row }`), drawn by Leaflet with OpenStreetMap's tiles; `WebUseMapTiles( address, credit )` for another provider | selected (the pin's row) |
 | `WebNativeButton( s, parent, id, title, role, service )` | `button[data-fb-native]`: location, photo, scan, faceid, share, haptic | captured (JSON), failed (reason) |
 
 - **Set:** `WebSetText`, `WebSetValue`, `WebSetChecked`, `WebSetEnabled`, `WebSetVisible`, `WebSetToolTip` (hover text and screen-reader name: `title`, `aria-label`), `WebSetMessage`,
   `WebSetOptions`, `WebSetRows`, `WebSetSelectedRow`, `WebSetProperty`, `WebRemove`, `WebClear`, `WebFocus`,
   `WebNavigate`, `WebSetTheme`.
+- **The map** (author, 2026-12-11: "web app, add the map with Leaflet and OpenStreetMap"): web.js loads `fbweb/leaflet.js`
+  and `leaflet.css` (the app answers them from its Resources: Leaflet 1.9.4, BSD-2-Clause, `Leaflet LICENSE.txt` beside
+  it) when a page first has a map, and draws it once it has a size (a page not shown yet waits). Pins are circle markers
+  in the theme's `--fb-map-pin` (the chosen one larger, `--fb-map-pin-chosen`), their labels set as text. New points or
+  a new choice move the pins in place: the map is kept, its view moved only when the points change. Tiles come from
+  `tile.openstreetmap.org` with the site's address as referrer (OpenStreetMap's policy asks for it, and for the credit
+  the map shows); it is for light use - an app with many visitors names a provider with `WebUseMapTiles`. The page's
+  Content-Security-Policy already allows `https:` images. Tested in Chromium by `tools/web_toolkit_reference.py --test`.
 - **Read:** `WebValue`, `WebDoubleValue`, `WebChecked`, `WebSelectedRow`, `WebSelectedRecord`, `WebProperty`; a phone's
   answer: `WebNativeText`, `WebNativeDouble`, `WebNativePhoto` (the JPEG's bytes).
 

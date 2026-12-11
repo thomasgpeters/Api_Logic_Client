@@ -6,6 +6,21 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - Web app (Professional): a Map part's map - Leaflet and OpenStreetMap
+
+- The author: a Supplier page "shown as Map" (the Page Designer suggested it, Supplier has Latitude / Longitude) "but the
+  generated app shows the Supplier as a List"; then "web app, add the map with Leaflet and OpenStreetMap".
+- Web Toolkit: `WebMap`, `WebSetMapPoints`, `WebSetMapSelected` (Web Widgets.incl), the `map` kind (Web Render.incl),
+  `fbweb/leaflet.js` / `leaflet.css` served by the app and `WebUseMapTiles` (Web Events.incl), every copy.
+- web.js loads Leaflet only when a page has a map, draws a circle pin per point (theme colours), sends `selected` when a
+  pin is clicked, updates the pins in place on a change, and waits for a hidden page's map to have a size.
+- Web App Pages.incl: a Map part (display "map", a location in the entity) is a map over its List: a pin per row of all
+  the List's rows, a pin clicked chooses the row (page, Form, followers), a row chosen marks its pin.
+- Generate Web App keeps "map" (it was turned into a List) and copies Leaflet 1.9.4 (BSD-2-Clause) into Professional apps.
+- Tested here: `web_app_reference.py` (the pins), `check_web_app.py` (copies, wiring), `web_toolkit_reference.py` (the map
+  in headless Chromium: Leaflet loaded, pins, a click, tiles with a referer and the credit). Not yet on a Mac (W-14).
+- Open: a Map following a List of the same entity shows only the record chosen on the web (the desktop shows all).
+
 ## 2026-12-11 - Desktop (Lite and Professional): the page action bar as the web app's title row
 
 - The author: "match these recent features in the WebApp to features in the Desktop (Professional)", then "we're going

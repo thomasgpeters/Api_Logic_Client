@@ -222,6 +222,19 @@ your labels and paragraphs between them.
 
 ![A designed page: Order Entry, the order's Detail with its navigator and its lines below](images/web/13-pro-page.png)
 
+**Maps.** A part shown as *Map* (an entity with a latitude and a longitude: Supplier, Customer) is a map above its List,
+with a pin for every row of the List (all its pages; a row without a location has none):
+
+- Point at a pin: its name, and the next field under it. Click it: its row is chosen, as a click on the row would be -
+  the List turns to its page, and the parts that follow show that record.
+- Choose a row in the List: its pin is drawn larger, in the theme's colour for the chosen one, and the map moves to it
+  when it is out of view.
+- Drag to move the map, the + and - buttons to zoom (the mouse wheel scrolls the page, not the map).
+- The map is OpenStreetMap's (its credit at the bottom right); the browser needs the Internet to show it. The pins
+  and the List work without it.
+
+![A Map part: the suppliers as pins above their List](images/web/17-map.png)
+
 **Edited grids and the page's one Save.** A part ticked *Editable* that lists another part's rows (an order's lines)
 is edited in its grid:
 
@@ -275,5 +288,5 @@ launchd. The Web Toolkit's README (`src/WebToolkit/README.md`) has the steps.
 
 ## 12. What is not there yet
 
-The desktop app has some things the web app does not yet: the record popover, Auto Complete, tiles (Lists are shown instead), a grid's row in a window of its own, cascade deletes. The
+The desktop app has some things the web app does not yet: the record popover, Auto Complete, tiles (Lists are shown instead), a Map following a List of the same entity with all the List's records (it shows the record chosen), a grid's row in a window of its own, cascade deletes. The
 list is kept in `docs/features/WEB_APP_FEATURE.md`, *Not yet*.

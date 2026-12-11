@@ -705,7 +705,12 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
   - [ ] **Planning** - 4. Filling the columns: *Add Location Columns* in the Studio; *Locate* in the app (Apple's
     geocoder). Done for the test data (2026-12-11, the author: "we'll need geo-location data in the Customer, Shipper &
     Supplier tables"): `tools/geo_locations.py`, `samples/Northwind/locations.sql`, `NW_with_geolocation.sqlite`.
-  - [ ] **Planning** - 4b. A Map on the web app (now shown as a List).
+  - [ ] **Built, to test on a Mac** - 4b. A Map on the web app (author, 2026-12-11: the Page Designer suggested Map for
+    Supplier, "but the generated app shows the Supplier as a List"; then "web app, add the map with Leaflet and
+    OpenStreetMap"): Leaflet 1.9.4 in the app's Resources, OpenStreetMap's tiles, a pin per row of the List, linked both
+    ways (`WebMap`, `WebAppMapPoints`). Mac test: WEB_APP_UAT W-14. Still to do: a Map following a List of the same
+    entity showing all its records (as the desktop's); a paid tile provider named in App Builder for apps with many
+    visitors (`WebUseMapTiles` today, in EventHandlers.incl).
   - [ ] **Planning** - 5. The points: each row an icon, a bubble with more details, a menu of actions.
   - [ ] **Planning** - 6. Later: clustering; directions between rows; a small map on the Form.
   - [ ] **Planning** - 7. **Moving points** (author, 2026-12-10: "an entity on the map linked to an external feed from an
