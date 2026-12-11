@@ -164,6 +164,12 @@ also sold on its own by the year, with a user guide, for developers' own apps.
 - [x] **Complete** - The module: FastCGI server, sessions, widgets, rendering, events (AJAX), the page lifecycle,
       optional binding through LogicBank for FutureBasic, `web.js`, themes; the app template; the Orders example
       (2026-11-26; the Orders example ran on the author's Mac 2026-11-28).
+- [ ] **Doing** - **The generated web app runs in the background** (author, 2026-12-11: "A generated WebApp should be
+      able to run in the background without the need to keep the window opened"): no window, no Dock icon at launch, the
+      menu bar item only; Show Control Window brings both while open. Done here; to try on the Mac (UAT W-06b).
+- [ ] **Doing** - **One set of New / Save / Delete on a web page** (author, 2026-12-11: Product and its Supplier "gives two
+      (2) sets of buttons ... we only need, and only want one set of buttons"): on the first edited Form; Save saves every
+      Form that changed, in one transaction. Done here; to try on the Mac.
 - [ ] **Doing** - **On a Mac:** the template built and run behind nginx (the Orders example has been; the template not).
 - [ ] **Doing** - **The app answers browsers itself** (author, 2026-12-11: "the Web app should have all the content
       needed built into the app, so we can run it as a developer in dev mode (self-contained)"): `HTTPServerStart` /

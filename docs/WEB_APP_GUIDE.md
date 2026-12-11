@@ -101,11 +101,13 @@ ones that are yours (`Web App.glbl`, `Web App.main`, `nginx.conf`, Lite's `Rules
 
 ![Terminal: Start.command starting the app and opening the browser](images/web/05-start-terminal.png)
 
-3. The app's own small window shows what it serves: *Serving http://127.0.0.1:8090/ - and nginx on 127.0.0.1:9010*, the
+3. The app runs in the background: no window and no Dock icon, only its icon in the menu bar (below). You can close the
+   Terminal window. **Show Control Window** in that menu brings the app's small window (and its Dock icon while the
+   window is open); close it and the app goes on serving in the background. The window shows what it serves: *Serving http://127.0.0.1:8090/ - and nginx on 127.0.0.1:9010*, the
    requests answered and the sessions open. **Open in Browser** opens the site again; **Stop** stops answering (and
    **Start** answers again); **Log to NSLog** writes what happens to FutureBasic's log window (for a problem).
 
-   The app also puts its icon in the menu bar, at the top right of the screen (Imagery's **ib** until you put your own
+   The app puts its icon in the menu bar, at the top right of the screen (Imagery's **ib** until you put your own
    `MenuBarIcon.png` in the project folder). Click it for its menu:
 
    | Item | What it does |

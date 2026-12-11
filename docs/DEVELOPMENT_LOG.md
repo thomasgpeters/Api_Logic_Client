@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - The web app runs in the background; one set of New / Save / Delete on a page
+
+- The author: "A generated WebApp should be able to run in the background without the need to keep the window
+  opened." `Server Window.incl` (every copy): an accessory app from launch (`AppSetActivationPolicy`, no Dock icon, no
+  menus), its control window made hidden (`window -_serverWindow`; the author: "negative tag numbers causes a window
+  reference to be hidden"); Show Control Window makes it a regular app while the window is open; closing it only
+  hides it (`_windowShouldClose`: NO, `WindowOrderOut`) and puts the app back - the author's Mac, closing the window:
+  "Error. Can't find any windows." (FB disposed the closed window, and the 2-second timer then set its labels); a failed start and a reopen from the Finder show the window. Start.command and the README say so.
+- The author (a Product page with its Supplier, both Forms): "it gives two (2) sets of buttons ... we only need, and
+  only want one set of buttons". `Web App Pages.incl`: only the page's first edited Form gets New / Save / Delete
+  (`WebAppButtonPart`); with more than one Form, Save is the page's Save, every changed Form in one transaction
+  (`WebAppPageSavesAsOne` -> `WebAppPageSave`). Reference `button_part`, `saves_as_one` in `web_app_reference.py`.
+
 ## 2026-12-11 - The Page editor's attribute list scrolls to every attribute
 
 - The author (OrderDetail on Invoice): "It can not scroll down to see all items" - the list showed Discount, Amount,
