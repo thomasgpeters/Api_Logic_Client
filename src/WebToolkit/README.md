@@ -28,23 +28,19 @@ end fn
 
 ## Getting started, from nothing
 
-You need a Mac with FutureBasic 7, and nginx (free). Fifteen minutes.
+You need a Mac with FutureBasic 7. Five minutes; nginx only when the app goes on a server.
 
-1. **Install nginx**, once. With Homebrew (https://brew.sh): `brew install nginx`. You do not need to start
-   Homebrew's own nginx service; each app runs nginx with its own settings.
-2. **Copy the template**: duplicate the `Template` folder in Finder and give the copy your app's name (for example
+1. **Copy the template**: duplicate the `Template` folder in Finder and give the copy your app's name (for example
    `My Web App` on your Desktop). Everything the app needs is inside it.
-3. **Build and run it**: open `Web App.fbeproj` in FutureBasic and run. A small window says
-   *Serving nginx on 127.0.0.1:9010*. Leave the app running.
-4. **Start nginx** for this app: in Terminal, in the copied folder,
-
-   ```
-   nginx -c "$PWD/nginx.conf" -p "$PWD"
-   ```
-
-5. **Open the page**: http://127.0.0.1:8088/ (or the window's *Open in Browser*). You see *My Web App*, a name
+2. **Build and run it**: open `Web App.fbeproj` in FutureBasic and run. A small window says
+   *Serving http://127.0.0.1:8090/ - and nginx on 127.0.0.1:9010*. Leave the app running: it answers browsers itself.
+3. **Open the page**: http://127.0.0.1:8090/ (or the window's *Open in Browser*). You see *My Web App*, a name
    field and a Greet button; click Greet and the greeting appears without the page reloading.
-6. **Write your own page** in `Pages.incl`, build and run again, and reload the browser.
+4. **Write your own page** in `Pages.incl`, build and run again, and reload the browser.
+
+**On a server**, nginx goes in front (HTTPS, a public address): install it once (`brew install nginx`; Homebrew's own
+nginx service need not run), then in Terminal, in the copied folder, `nginx -c "$PWD/nginx.conf" -p "$PWD"` - the
+same pages on http://127.0.0.1:8088/, through FastCGI on 9010.
 
 To stop nginx: `nginx -s stop -c "$PWD/nginx.conf" -p "$PWD"` (in the same folder). `Template/README.md` has the
 details and what to do when something goes wrong. For a complete app with data and business rules, see the

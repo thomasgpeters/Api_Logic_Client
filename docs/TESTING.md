@@ -146,7 +146,7 @@ lines of details and an (i) button; paste the `MapTest:` lines from the log
 | Project Settings | ⌘; → About text | counter, 250 limit, saved in `Project.json` |
 | Recent Projects | quit, relaunch | the project is listed; double-click opens it |
 | Resizing | drag the window | minimum 1000 × 620; list and pages stretch |
-| Generate App | ⌘G, open `FBapp/<project>.fbeproj`, build | builds; NSLog shows `Data: opened …` and `Logic: rules active` |
+| Generate App | ⌘G, open `FBapp Lite/<project>.fbeproj` (`FBapp Professional/`), build | builds; NSLog shows `Data: opened …` and `Logic: rules active` |
 | About box | run the generated app, About | the About text under name and version |
 | Model diagram | Model → Show Model Diagram (⇧⌘D) | the ERD opens in the browser; `features/MODEL_DIAGRAM_FEATURE.md` → Verify |
 | Test_Xib_View | build and run | persons list, add, save, delete (the shared query builder) |

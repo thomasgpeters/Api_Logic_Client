@@ -5,25 +5,26 @@ leave the rest alone: it is the toolkit, the same in every app.
 
 ## Run it, step by step
 
-You need FutureBasic 7 and nginx (`brew install nginx`, once; Homebrew's own nginx service need not run).
+You need FutureBasic 7. nginx only when the app goes on a server (below).
 
 1. **Copy this folder** in Finder and name the copy after your app (for example `My Web App` on your Desktop).
 2. **Build and run** `Web App.fbeproj` in FutureBasic.
-   You should see a small window titled *My Web App*: *Serving nginx on 127.0.0.1:9010 - the site:
-   http://127.0.0.1:8088/*, and two seconds later *0 requests answered, 0 sessions open* (refreshed every two
-   seconds).
-3. **Start nginx** in Terminal, in the copied folder:
+   You should see a small window titled *My Web App*: *Serving http://127.0.0.1:8090/ - and nginx on 127.0.0.1:9010*,
+   and two seconds later *0 requests answered, 0 sessions open* (refreshed every two seconds). The app answers
+   browsers itself: its page, `web.js` and `web.css` are inside it.
+3. **Open** http://127.0.0.1:8090/ (or click *Open in Browser* in the app's window).
+   You should see the heading *My Web App*, a line of text, a card with *Your name* (Jane Outerbridge), a *Greet*
+   button, and a *Theme* drop-down. Click *Greet*: *Hello, Jane Outerbridge - from FutureBasic.* appears, and the page
+   does not reload. The app's window counts the requests and the session.
+4. **On a server**, put nginx in front (HTTPS, a public address): `brew install nginx` once (Homebrew's own nginx
+   service need not run), then in Terminal, in the copied folder:
 
    ```
    cd ~/Desktop/"My Web App"
    nginx -c "$PWD/nginx.conf" -p "$PWD"
    ```
 
-   It prints nothing when it starts.
-4. **Open** http://127.0.0.1:8088/ (or click *Open in Browser* in the app's window).
-   You should see the heading *My Web App*, a line of text, a card with *Your name* (Jane Outerbridge), a *Greet*
-   button, and a *Theme* drop-down. Click *Greet*: *Hello, Jane Outerbridge - from FutureBasic.* appears, and the page
-   does not reload. The app's window counts the requests and the session.
+   It prints nothing when it starts; the same pages are on http://127.0.0.1:8088/.
 5. **Change the page**: in `Pages.incl`, change the heading in `BuildPage`; quit the app, run it again, reload the
    browser. Your change is there.
 

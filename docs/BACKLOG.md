@@ -165,6 +165,24 @@ also sold on its own by the year, with a user guide, for developers' own apps.
       optional binding through LogicBank for FutureBasic, `web.js`, themes; the app template; the Orders example
       (2026-11-26; the Orders example ran on the author's Mac 2026-11-28).
 - [ ] **Doing** - **On a Mac:** the template built and run behind nginx (the Orders example has been; the template not).
+- [ ] **Doing** - **The app answers browsers itself** (author, 2026-12-11: "the Web app should have all the content
+      needed built into the app, so we can run it as a developer in dev mode (self-contained)"): `HTTPServerStart` /
+      `WebServeBrowsers`, http://127.0.0.1:8090/ beside FastCGI for nginx; tested here (`check_http_core.py`); to try on
+      a Mac.
+- [ ] **Doing** - **Start.command and Stop.command** in every generated web app, Lite and Professional (author,
+      2026-12-11: "add the start and stop scripts so I can just run it"; "lite edition should also get the start cmd,
+      and stop cmd"): run here with stand-ins (`check_web_app.py`); to try on a Mac (S-45 steps 2-10, S-46 steps 1, 7).
+- [ ] **Doing** - **One folder per edition** (author, 2026-12-11: "the lite edition should not over right the
+      Professional edition app ... they should be different names"): `FBapp Lite/`, `FBapp Professional/`, `WebApp
+      Lite/`, `WebApp Professional/`, `Tests Lite/`, `Tests Professional/`; an earlier `FBapp/` moved to its edition's
+      folder. To try on a Mac (S-46 step 8).
+- [ ] **Doing** - **The Generate sheet's margins** (author, 2026-12-11: "the button and other controls hang over to the
+      right too much"): the bar and Done span the sheet inside 24-point margins, a long message wraps. To see on a Mac.
+- [ ] **To do** - **The web app's user guide and UAT guide** (author, 2026-12-11: "we need a user's guide and UAT
+      testing guide for users to begin testing and learning ... I can add the pics, and you just provide the
+      place-holders").
+- [ ] **To do** - **Announce the web app generator on the FB list** (author, 2026-12-11: "maybe by tomorrow, I should
+      announce the web app generator and runtime ... a rich example of how [the Web Toolkit is] used").
 - [x] **Complete** - **XIB files as page templates** (2026-11-26): `WebLoadLayout` (`Web Layout.incl`), the rules in
       `tools/web_layout_reference.py`; the Orders example's three `.webxib` ran on the Mac.
 - [x] **Complete** - **The layout tool** (2026-11-26): `src/WebToolkit/Layout Tool/Layout Tool.html` - design, web

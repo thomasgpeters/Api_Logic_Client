@@ -149,8 +149,17 @@ projects made before stay where they are and still open from Recent Projects.
         ├── Rules.json             the project's business rules (rules bridge, Rules page)
         ├── Branding/logo.png      the app icon picture, when you add one
         ├── Database/<db>.sqlite   the project's own copy of the database
-        └── FBapp/                 the generated FutureBasic project
+        ├── FBapp Lite/            the generated FutureBasic project, Lite edition
+        ├── FBapp Professional/    ... Professional edition (each edition its own folder)
+        ├── WebApp Lite/           the web app (Generate Web App), and WebApp Professional/
+        └── Tests Lite/            the app's tests (Generate App), and Tests Professional/
 ```
+
+**One folder per edition.** With the Professional licence a project can be built as either edition (its edition is
+chosen in the project), and each edition is written to its own folders - `FBapp Lite/` and `FBapp Professional/`,
+`WebApp Lite/` and `WebApp Professional/`, `Tests Lite/` and `Tests Professional/` - so building one never overwrites
+the other. A project generated before 2026-12-11 has one `FBapp/` (and `WebApp/`, `Tests/`): the next generation
+moves it to the folder of the edition that built it. Below, `FBapp/` stands for the folder of the project's edition.
 
 Passwords and tokens are never written to these files; they go in your Keychain.
 
@@ -292,7 +301,8 @@ every time, so an app always gets the runtime App Builder was built with.
 | Generate App | ⌘G | all of the above, plus the project, the main program, `Model.json`, `Credits.rtf`, the runtime and the starting files |
 
 *Generate App* shows its progress in a sheet: each step listed and ticked as it is done, a bar that moves with
-them, and at the end **Generated** and a **Done** button that closes the sheet. Done stays dimmed until it has
+them, and at the end **Generated** and a **Done** button that closes the sheet (at the sheet's right margin, a long
+message wrapped beside it). Done stays dimmed until it has
 finished. If a step fails it is marked in red and the sheet says the app was not generated.
 
 Then open **`FBapp/<name>.fbeproj`** in FutureBasic and build it. The project is laid out in groups:
@@ -316,7 +326,7 @@ lists them, and `App Pages.incl` says where each thing it holds is changed inste
 that are yours are written only when missing: an app generated before 2026-11-28 gets the markers when you delete a
 file and generate again.
 
-**The app's tests.** *Generate App* also writes **`<project>/Tests/`**, the project's test folder beside `FBapp/` and `WebApp/`: `Test Plan.html` (and `.md`), the test plan - the
+**The app's tests.** *Generate App* also writes **`<project>/Tests Lite/`** (or `Tests Professional/`), the project's test folder beside `FBapp Lite/` and `WebApp Lite/`: `Test Plan.html` (and `.md`), the test plan - the
 app, each page, each business rule, step by step, with what you should see and Pass / Fail; print it or save it as a
 PDF. **`<name> Tests.fbeproj`**: build and run it in FutureBasic and it tests the app's data for you - every entity's
 list read, a record added to each table, read back, changed and deleted, each sum and count rule's total checked -
@@ -327,9 +337,20 @@ and `testharness.json` makes the folder a suite of the Imagery Testing Harness. 
 ### 8.0 The web app
 
 *Generate → Generate Web App* (⇧⌘G; *Generate Lite Web App* or *Generate Professional Web App*) writes the same
-project as a web app into **`<project>/WebApp/`**, beside `FBapp/`, with the Web Toolkit for FutureBasic: open
-`WebApp/<name>.fbeproj` in FutureBasic, build it, and start nginx with the folder's `nginx.conf` (the toolkit's
-README says how); the site is at `http://localhost:8088`.
+project as a web app into **`<project>/WebApp Lite/`** (or `WebApp Professional/`), beside the desktop app's folder,
+with the Web Toolkit for FutureBasic. Everything the web app needs is built into it - its pages, `web.js`, `web.css`,
+the model - and it answers the browser itself, so nothing else has to be installed to try it:
+
+1. Open `WebApp Lite/<name>.fbeproj` in FutureBasic and build it (⌘B).
+2. Double-click **`Start.command`** in the folder. It starts the app (a Professional app's API Logic Server first,
+   when it does not answer and its project is on this Mac - its log goes to `ALS Server.log`) and opens your browser
+   on **`http://127.0.0.1:8090/`**. The app's own window says what it serves.
+3. Double-click **`Stop.command`** when you are done: it quits the app and stops what Start started (a server you
+   started yourself is left running).
+
+On a server, nginx stands in front of the app for HTTPS and a public address: the folder's `nginx.conf` passes the
+requests to the app on `127.0.0.1:9010` and serves the site on `http://127.0.0.1:8088/` (the toolkit's README says
+how). Start and Stop are written again on every generation.
 
 - **Lite:** a page per table, as the desktop app - search, the List, the Form of the row chosen, New, Save, Delete
   (click Delete twice). The data is the project's SQLite database; the business rules run in the web app.
@@ -342,7 +363,8 @@ README says how); the site is at `http://localhost:8088`.
   **Max rows** field (empty or 0: every row on one page).
 
 Regenerated every time: `Pages.incl`, `Web Pages.json`, `Model.json`, the project file and the runtime. Yours, written
-only when missing: `Web App.glbl`, `Web App.main`, `Server Window.incl`, `nginx.conf` and, in Lite, `Rules.incl`.
+only when missing: `Web App.glbl`, `Web App.main`, `nginx.conf` and, in Lite, `Rules.incl`. `Server Window.incl`, the
+app's own window, holds nothing of yours and is written again too.
 What the web app does not have yet: `docs/features/WEB_APP_FEATURE.md` → *Not yet*.
 
 ### 8.1 The app's look

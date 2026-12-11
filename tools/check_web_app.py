@@ -14,7 +14,7 @@ on it: a call to a function that does not exist, a function called before it is 
 used as a name fail here instead of in the author's build. It also checks that the generator and the runtime agree with
 the reference on Web Pages.json's keys, and that the runtime's copies of the Web Toolkit are the toolkit's.
 """
-import json, os, re, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -116,6 +116,8 @@ def ev(e, env):
             for part in re.split(r'(%@|%%)', fmt):
                 out += (str(vals.pop(0)) if part == '%@' else '%' if part == '%%' else part)
             return out
+        if name == 'WebGenShellQuote':
+            return "'" + ev(args[0], env).replace("'", "'\\''") + "'"
         if name == 'AppQuote':
             return ev(args[0], env).replace('\\', '\\\\').replace('"', '\\"')
         if name == 'WebGenDataLayer':
@@ -209,6 +211,7 @@ for edition in ('lite', 'professional'):
     check(f'{edition}: every runtime file the generator copies is in src/Runtime', not missing, missing)
 templates = re.search(r'CFArrayRef\s+templates = @\[ ([^\]]*) \]', gen).group(1)
 templates = re.findall(r'@"([^"]*)"', templates)
+templates += re.findall(r'AppCopyTemplateFile\( @"Web", @"([^"]+)", folderURL \)', gen)   # copied on every generation
 missing = [f for f in templates if not os.path.exists(os.path.join(ROOT, 'src', 'Templates', 'Web', f))]
 check('every starting file is in src/Templates/Web', not missing, missing)
 same = [f for f in toolkit + ['Web Binding.incl'] if open(os.path.join(ROOT, 'src', 'Runtime', f), 'rb').read() != open(os.path.join(ROOT, 'src', 'WebToolkit', f), 'rb').read()]
@@ -295,5 +298,102 @@ for edition in ('lite', 'professional'):
     out = r.stdout.strip()
     check(f'{edition}: the generated web project lints clean', r.returncode == 0 and ' 0 problems' in out, out[-3000:])
 shutil.rmtree(D)
+
+
+# Start.command and Stop.command, as the generator writes them: valid shell (shellcheck when installed), then run here
+# with stand-ins - a built app that serves the site, an ALS project whose server Start starts, `open` and `osascript`
+def scripts(edition, host, als):
+    env = {'title': 'Northwind', 'projectLabel': 'Northwind', 'edition': edition, 'hostURL': host, 'alsProject': als}
+    return play('WebGenStartScript', env), play('WebGenStopScript', {'title': 'Northwind'})
+
+
+def free_port():
+    import socket
+    with socket.socket() as s:
+        s.bind(('127.0.0.1', 0))
+        return s.getsockname()[1]
+
+
+def port_free(port):
+    import socket
+    with socket.socket() as s:
+        return s.connect_ex(('127.0.0.1', port)) != 0
+
+
+def site_free():
+    return port_free(8090)
+
+
+SERVE = 'import http.server, sys\nhttp.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), http.server.SimpleHTTPRequestHandler).serve_forever()\n'
+W = tempfile.mkdtemp()
+try:
+    als_port = free_port()
+    als_dir = os.path.join(W, "Bob's ALS")                   # a quote in the path: one shell word all the same
+    os.makedirs(os.path.join(als_dir, 'database'))
+    open(os.path.join(als_dir, 'api_logic_server_run.py'), 'w').write(SERVE.replace('int(sys.argv[1])', str(als_port)))
+    start, stop = scripts('professional', f'http://127.0.0.1:{als_port}', os.path.join(als_dir, 'database', 'models.py'))
+    lite_start, _ = scripts('lite', '', '')
+    check('scripts: Start names the project, its edition, the server, the ALS project quoted',
+          'open Northwind.fbeproj' in start and 'EDITION=professional' in start and f"SERVER='http://127.0.0.1:{als_port}'" in start
+          and "Bob'\\''s ALS" in start and 'EDITION=lite' in lite_start)
+    app = os.path.join(W, 'WebApp')
+    os.makedirs(app)
+    for name, text in (('Start.command', start), ('Stop.command', stop), ('Lite Start.command', lite_start)):
+        open(os.path.join(app, name), 'w').write(text)
+        os.chmod(os.path.join(app, name), 0o755)
+        r = subprocess.run(['bash', '-n', os.path.join(app, name)], capture_output=True, text=True)
+        check(f'scripts: {name} is valid bash', r.returncode == 0, r.stderr)
+        if shutil.which('shellcheck'):
+            r = subprocess.run(['shellcheck', os.path.join(app, name)], capture_output=True, text=True)
+            check(f'scripts: {name} passes shellcheck', r.returncode == 0, r.stdout[-2000:])
+    tools_needed = all(shutil.which(t) for t in ('curl', 'pgrep', 'pkill'))
+    if not tools_needed or not site_free():
+        print('SKIP  scripts: running them (needs curl, pgrep, pkill and port 8090 free)')
+    else:
+        bin_dir = os.path.join(W, 'bin')
+        os.makedirs(bin_dir)
+        opened = os.path.join(W, 'opened.txt')
+        open(os.path.join(bin_dir, 'open'), 'w').write(
+            '#!/bin/bash\ncase "$1" in *.app) nohup "$1/Contents/MacOS/Northwind" > /dev/null 2>&1 & ;; *) echo "$1" >> "' + opened + '" ;; esac\n')
+        open(os.path.join(bin_dir, 'osascript'), 'w').write('#!/bin/bash\nexit 1\n')
+        for b in ('open', 'osascript'):
+            os.chmod(os.path.join(bin_dir, b), 0o755)
+        run_env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ['PATH'])
+
+        def run_script(name, timeout=150):
+            # a script's output only (its stdout to a file: a server it starts must not hold a pipe this check waits on)
+            log = os.path.join(W, name + '.log')
+            with open(log, 'w') as out:
+                try:
+                    code = subprocess.run([os.path.join(app, name)], stdout=out, stderr=subprocess.STDOUT, env=run_env, timeout=timeout).returncode
+                except subprocess.TimeoutExpired:
+                    code = -1
+            return code, open(log).read()
+
+        code, output = run_script('Start.command')
+        check('scripts: Start with nothing built says to build in FutureBasic first', code == 1 and 'build it (Command-B)' in output, output)
+        check('...the API Logic Server was started first, from its project (looked up from the model file)',
+              os.path.exists(os.path.join(app, '.als.pid')) and os.path.exists(os.path.join(app, 'ALS Server.log')), output)
+        macos = os.path.join(app, 'build', 'Northwind.app', 'Contents', 'MacOS')
+        os.makedirs(macos)
+        open(os.path.join(macos, 'serve.py'), 'w').write(SERVE)
+        open(os.path.join(macos, 'Northwind'), 'w').write('#!/bin/bash\nexec python3 "$(dirname "$0")/serve.py" 8090\n')
+        os.chmod(os.path.join(macos, 'Northwind'), 0o755)
+        code, output = run_script('Start.command')
+        check('scripts: Start finds the server answering, starts the built app, opens the browser on http://127.0.0.1:8090/',
+              code == 0 and 'API Logic Server answers' in output and '/build/Northwind.app' in output
+              and open(opened).read().strip() == 'http://127.0.0.1:8090/', output)
+        code, output = run_script('Start.command')
+        check('scripts: Start again: the app already running, only the browser', code == 0 and 'already running' in output, output)
+        code, output = run_script('Stop.command')
+        time.sleep(1)
+        check('scripts: Stop stops the app and the server Start started', code == 0 and 'Stopping' in output
+              and site_free() and port_free(als_port) and not os.path.exists(os.path.join(app, '.als.pid')), output)
+        code, output = run_script('Lite Start.command')
+        check('scripts: Lite Start: no server, the app, the browser', code == 0 and 'API Logic Server' not in output and 'Starting' in output, output)
+        run_script('Stop.command')
+        subprocess.run(['pkill', '-f', W], capture_output=True)
+finally:
+    shutil.rmtree(W, ignore_errors=True)
 print('check_web_app: %d failed' % failed)
 sys.exit(0 if failed == 0 else 1)

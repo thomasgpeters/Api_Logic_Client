@@ -277,6 +277,17 @@ under a Detail, so the footer showed the first record of all, not the header's. 
     without an include, FB's functions across windows: `src/MacTests/Fn Pointer Test.fb` and `FB Wrappers Test.fb`
     answer them before the runtime's C is rewritten in FB.
 
+15. **A script's background server outlived Stop** (2026-12-11, Start.command, caught by the check here). In
+    `( cd "$RUN" && nohup python3 server.py & echo $! > .pid )` the `&` puts the whole `cd && nohup ...` list in the
+    background, so `$!` is a subshell's process, not the server's: Stop killed the subshell and the server ran on.
+    **Guard:** `cd "$RUN" || exit 1;` on its own, then `nohup ... &`; the check asserts the server's port is free
+    after Stop.
+16. **GNU `xargs` runs its command with no input; macOS's does not** (2026-12-11). `find ... | xargs -0 ls -dt` with
+    nothing found listed the current folder on Linux, so Start "found" an app. **Guard:** scripts for the Mac use a
+    `while read` loop, not `xargs`, and are run here too (`check_web_app.py`), where GNU's behaviour shows such slips.
+17. **`curl` to 127.0.0.1 through a proxy** (2026-12-11): a proxy in the environment made a local server look down.
+    **Guard:** `--noproxy 127.0.0.1,localhost` in the scripts' checks for a local address.
+
 ## Releases and the site
 
 15. **The TEST licence key is a back door.** Its private half is in this repository, so a release that trusts it lets
