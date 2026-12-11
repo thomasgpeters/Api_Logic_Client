@@ -6,6 +6,29 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - PD-1b: a link's button in the rows; Back shown, and from what was read
+- The author (Invoice -> Product): "the product page should link from the invoice row, a small button next to the
+  product name would be good. the back button on the transition page is missing, and when going back, the system should
+  not re-query the API, because the content is already there."
+- **A row's link button:** a link from a part to its parent's page through one key (Order Details -> Product by
+  ProductID) gets a 24-point column "link<Fk>" right after the key's column in the part's List XIB (at the end when the
+  part does not show the key; `Page Parts.incl`: `PageLinkRowColumn`, `PagePartRowLinks`; `XIB Generator.incl`:
+  `XibListLinkColumnElement`), a borderless `NSFollowLinkFreestandingTemplate` button in each row. The generated page
+  calls `ShellRowLink( table, @"linkProductID", linkTag )`; App Shell's custom cell callback tags each row's button with
+  its link and row (2000000 + (link - 65000) x 10000 + row) because the app's DoDialog is given no sender (FB's example
+  uses `TableViewRowForView( tag, obj )`); FB's toolbox has no ViewSetTag, so the tag is set in Cocoa.
+  `AppPageLinkClicked` chooses that row first, as a click on it would, then follows the link as the card's button does.
+- **Back:** `ShellActionButton` makes the page actions off until `ShellSetActions` says which apply, and Back is not one
+  of them: it was made off and never turned on. `ShellSetBack` now enables it, sets its alpha and brings it to the front
+  of the bar. If it still does not show on the Mac, that is the thing to report (with how the page was reached).
+- **Back without asking again:** the trail's entry keeps the part and the record row the link was followed from;
+  `AppPageBack` keeps the entry (`gAppPageReturnTo`); `AppPageShown` shows the page from `gAppPageRecords` when the
+  driver's and every part's entity are there (`AppPageAllRead`): no list, no lookups, no parts' requests; then
+  `AppPageReturnRow` chooses the row again. A page whose records are not all there reads as before.
+- Reference: `pages_reference.py` (`row_link_column`, `part_row_links`, `row_link_tag` / `row_link_decode`,
+  `back_from_cache`, the trail's part and row); `check_app_pages.py` checks the generated wiring, the row click and Back.
+  S-48 steps 5 and 5a.
+
 ## 2026-12-11 - App Builder for FutureBasic 1.0 (Lite) released
 - The author built `App-Builder-for-FutureBasic-Lite-1.0-2026-12-10.dmg` with `tools/make_dmg.sh` (1.7 MB, ad hoc signed;
   sha256 637b902a...0cf2 for the first build) from main 1a55e2a (#118 PD-1 links, #120 the for ... in build fix) and
