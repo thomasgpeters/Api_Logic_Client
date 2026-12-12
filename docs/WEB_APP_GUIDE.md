@@ -178,6 +178,9 @@ Under every List:
 - **Max rows** - how many rows a page holds (50 at first). Type a number and press Return. Empty or 0: every row on one
   page. At most 1000.
 - A record chosen another way (a search, a save) turns the List to its page.
+- A note (Notes, Comments, Memo: long text) shows as a small note symbol, not its text. Click it: the row is chosen
+  and the note shows beside the symbol, with **Done** (Escape or a click elsewhere closes it too). In an edited grid
+  the overlay is a text box: Done keeps the change, which Save writes with the page.
 
 ## 7. Records: add, change, delete (Lite)
 

@@ -83,7 +83,7 @@ its own way leaves the file out.
 | `WebButton( s, parent, id, title, role )` | `button.btn.btn-<role>` | clicked |
 | `WebField( s, parent, id, label, type, hint )` | `input`: text, email, password, number, date, time, datetime-local, color, range, search, tel, url | changed, typed, entered |
 | `WebTextArea`, `WebCheckbox`, `WebRadioGroup`, `WebSelect` | `textarea`, check box, radio `fieldset`, `select` (choices `{ code, title }`) | changed, typed |
-| `WebTable( s, parent, id, columns )`, `WebList` | `table.table-hover` (columns `{ key, title, align }`), `ul.list-group` | selected (row number) |
+| `WebTable( s, parent, id, columns )`, `WebList` | `table.table-hover` (columns `{ key, title, align }`; `note: true` shows long text as a small note symbol, the note in an overlay with Done - `web.js`), `ul.list-group` | selected (row number) |
 | `WebMap( s, parent, id )`, `WebSetMapPoints( s, id, points )`, `WebSetMapSelected( s, id, row )` | `div.fb-map` (points as JSON in `data-fb-map`: `{ lat, lng, title, detail, row }`), drawn by Leaflet with OpenStreetMap's tiles; `WebUseMapTiles( address, credit )` for another provider | selected (the pin's row) |
 | `WebNativeButton( s, parent, id, title, role, service )` | `button[data-fb-native]`: location, photo, scan, faceid, share, haptic | captured (JSON), failed (reason) |
 

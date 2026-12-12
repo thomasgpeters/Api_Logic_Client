@@ -53,6 +53,27 @@ def text_holds_date(name, sql_type):
     return n.lower() in ('date',) or n.lower().endswith(('_date', ' date')) or n.endswith('Date')
 
 
+NOTE_WORDS = ('notes', 'note', 'comments', 'comment', 'memo', 'remarks')
+
+
+def text_is_note(name, sql_type):
+    """a text column that holds notes (Type Mapping.incl TypeMapTextIsNote; author, 2026-12-12: "put an ICON (Symbol)
+    for a note"): long text (TEXT, or a length of 200 or more) named Notes, Note, Comments, Memo, Remarks, or ending in
+    one ("ShipNotes", "order_notes"). A Text area in a Form; a small note symbol in a List, its text in an overlay.
+    """
+    t = (sql_type or 'TEXT').upper()
+    if t.startswith(NOT_TEXT) or t == 'BIT':
+        return False
+    length = int(t.split('(')[1].split(')')[0].split(',')[0] or 0) if '(' in t else 0
+    if 0 < length < 200:
+        return False
+    n = name or ''
+    low = n.lower()
+    if low in NOTE_WORDS or low.endswith(tuple('_' + w for w in NOTE_WORDS) + tuple(' ' + w for w in NOTE_WORDS)):
+        return True
+    return n.endswith(('Notes', 'Comments', 'Memo', 'Remarks'))
+
+
 def recommended_format(name, sql_type, is_key=False, is_fk=False):
     t = (sql_type or '').upper()
     n = (name or '').lower()
@@ -186,6 +207,13 @@ def test():
         check(ok, f'"{text}" typed as {fmt} is stored as {want!r} (got {got!r})')
     for value, fmt in ((18.0, 'currency'), (0.05, 'percent'), (1234.5, 'currency')):
         check(abs(display_value(display_text(value, fmt), fmt) - value) < 1e-9, f'{value} as {fmt}: shown and typed back unchanged')
+    # notes: long text named like a note is a Text area in a Form and a note symbol in a List
+    for name, t, want in (('Notes', 'TEXT', True), ('notes', 'TEXT', True), ('Note', 'NVARCHAR(1024)', True),
+                          ('ShipNotes', 'TEXT', True), ('order_notes', 'TEXT', True), ('Comments', 'CLOB', True),
+                          ('Memo', None, True), ('Remarks', 'TEXT', True), ('Notes', 'VARCHAR(40)', False),
+                          ('Notes', 'INTEGER', False), ('Banknote', 'TEXT', False), ('Description', 'TEXT', False),
+                          ('NoteCount', 'TEXT', False), ('Notes', 'VARCHAR(255)', True)):
+        check(text_is_note(name, t) == want, f'{name} {t}: a note {want}')
     print('display_formats_reference: ' + ('FAIL' if failures else 'OK'))
     return 0 if not failures else 1
 

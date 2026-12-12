@@ -193,6 +193,17 @@ a { color: var(--fb-primary); }
 .fb-cell-linked { display: flex; gap: 4px; align-items: center; }
 .fb-cell-linked > .fb-cell { flex: 1 1 auto; min-width: 0; }
 .fb-cell-link { flex: 0 0 auto; padding: 0 6px; line-height: 1.4; border: 1px solid var(--fb-border); background: transparent; color: inherit; }
+/* a notes column: a small note symbol, no frame or word; its text in an overlay beside it (web.js), with Done */
+.fb-note { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--fb-muted); cursor: pointer; vertical-align: middle; }
+.fb-note:hover, .fb-note[aria-expanded="true"] { color: var(--fb-primary); background: var(--fb-row-hover); }
+.fb-note:focus-visible { outline: 2px solid var(--fb-focus); outline-offset: 1px; }
+.fb-note-icon { width: 16px; height: 16px; }
+.fb-note-empty { opacity: .35; }
+.fb-note-pop { position: fixed; z-index: 1080; width: min(360px, calc(100vw - 16px)); display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: var(--fb-surface); color: var(--fb-text); border: 1px solid var(--fb-border); border-radius: var(--fb-radius); box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
+.fb-note-pop-title { font-weight: 600; font-size: .9rem; }
+.fb-note-pop-text { max-height: 40vh; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.45; }
+.fb-note-pop-box { min-height: 8em; max-height: 40vh; font-size: .9rem; }
+.fb-note-pop-actions { display: flex; justify-content: flex-end; }
 .fb-toolbar-end { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; margin: 0 0 1rem; }
 /* a row from a layout: each widget its share of 12 columns (data-fb-span); one under the other on a phone */
 .fb-row > [data-fb-span] { flex: 0 0 calc((100% + 16px) * var(--fb-span) / 12 - 16px); }

@@ -447,7 +447,132 @@
 
   // --- what the user does ---
 
+  // --- a note (a notes column's symbol): its text in an overlay beside the symbol, with Done ---
+  // (author, 2026-12-12: "put an ICON (Symbol) for a note and have it popup an overlay near the icon that contains the
+  // note text and a done button"). An edited cell's overlay is a text box: Done sends "edited" when the text changed.
+  let notePop = null;
+
+  function noteClose(keepFocus) {
+    if (!notePop) return;
+    const el = notePop.el, symbol = noteSymbolNow() || notePop.symbol;
+    notePop = null;
+    el.remove();
+    symbol.removeAttribute('aria-expanded');
+    if (keepFocus && symbol.isConnected) symbol.focus({ preventScroll: true });
+  }
+
+  function noteDone() {
+    if (!notePop) return;
+    const symbol = noteSymbolNow() || notePop.symbol;
+    const { box } = notePop;
+    if (box && box.value !== symbol.getAttribute('data-fb-note-text')) {
+      symbol.setAttribute('data-fb-note-text', box.value);
+      symbol.classList.toggle('fb-note-empty', box.value === '');
+      const w = widgetOf(symbol);
+      const row = symbol.closest('[data-fb-row]');
+      if (w && row) {
+        w.setAttribute('data-fb-dirty', '');
+        if (listens(w, 'edited')) send(w.getAttribute('data-fb-id'), 'edited', JSON.stringify({ row: Number(row.getAttribute('data-fb-row')), column: symbol.getAttribute('data-fb-note'), value: box.value }));
+      }
+    }
+    noteClose(true);
+  }
+
+  // beside the symbol: below it, or above when the window has no room below; never past the window's sides
+  function notePlace(el, symbol) {
+    const r = symbol.getBoundingClientRect();
+    const gap = 6, margin = 8;
+    const width = el.offsetWidth, height = el.offsetHeight;
+    let top = r.bottom + gap;
+    if (top + height > window.innerHeight - margin && r.top - gap - height >= margin) top = r.top - gap - height;
+    let left = Math.min(r.left, window.innerWidth - margin - width);
+    el.style.top = Math.max(margin, top) + 'px';
+    el.style.left = Math.max(margin, left) + 'px';
+  }
+
+  function noteOpen(symbol) {
+    const again = notePop && notePop.symbol === symbol;
+    noteClose(false);
+    if (again) return;                                          // a second click on the same symbol closes it
+    const title = symbol.getAttribute('title') || 'Note';
+    const text = symbol.getAttribute('data-fb-note-text') || '';
+    const editable = symbol.hasAttribute('data-fb-note-edit');
+    const el = document.createElement('div');
+    el.className = 'fb-note-pop';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', title);
+    const head = document.createElement('div');
+    head.className = 'fb-note-pop-title';
+    head.textContent = title;
+    el.appendChild(head);
+    let box = null;
+    if (editable) {
+      box = document.createElement('textarea');
+      box.className = 'form-control fb-note-pop-box';
+      box.rows = 8;
+      box.value = text;
+      box.setAttribute('aria-label', title);
+      el.appendChild(box);
+    } else {
+      const body = document.createElement('div');
+      body.className = 'fb-note-pop-text';
+      body.textContent = text;                                  // text, never HTML
+      body.tabIndex = 0;
+      el.appendChild(body);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'fb-note-pop-actions';
+    const done = document.createElement('button');
+    done.type = 'button';
+    done.className = 'btn btn-sm btn-primary fb-note-done';
+    done.textContent = 'Done';
+    done.addEventListener('click', (ev) => { ev.stopPropagation(); noteDone(); });
+    actions.appendChild(done);
+    el.appendChild(actions);
+    document.body.appendChild(el);
+    const w = widgetOf(symbol), r = symbol.closest('[data-fb-row]');
+    notePop = { el, symbol, box, tableId: w ? w.getAttribute('data-fb-id') : '', row: r ? r.getAttribute('data-fb-row') : '', column: symbol.getAttribute('data-fb-note') };
+    symbol.setAttribute('aria-expanded', 'true');
+    notePlace(el, symbol);
+    (box || done).focus({ preventScroll: true });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (notePop && e.key === 'Escape') { e.preventDefault(); noteClose(true); }
+  }, true);
+  // the symbol now: the same one, or its row's after FB redrew the table (choosing the row can)
+  function noteSymbolNow() {
+    if (!notePop) return null;
+    if (notePop.symbol.isConnected) return notePop.symbol;
+    const { tableId, row, column } = notePop;
+    const fresh = document.querySelector('[data-fb-id="' + CSS.escape(tableId) + '"] [data-fb-row="' + row + '"] [data-fb-note="' + CSS.escape(column) + '"]');
+    if (fresh) { notePop.symbol = fresh; fresh.setAttribute('aria-expanded', 'true'); }
+    return fresh;
+  }
+
+  // the page or a List scrolled (the row chosen is scrolled into view), or the window changed: the overlay follows its
+  // symbol, and closes once the symbol is out of sight
+  function noteFollow() {
+    if (!notePop) return;
+    const symbol = noteSymbolNow();
+    if (!symbol) { noteClose(false); return; }
+    const r = symbol.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight || (r.width === 0 && r.height === 0)) { noteClose(false); return; }
+    notePlace(notePop.el, symbol);
+  }
+  document.addEventListener('scroll', (e) => { if (notePop && !notePop.el.contains(e.target)) noteFollow(); }, true);
+  window.addEventListener('resize', noteFollow);
+
   document.addEventListener('click', (e) => {
+    if (notePop && notePop.el.contains(e.target)) return;       // inside the overlay
+    const noteSymbol = e.target.closest('[data-fb-note]');
+    if (noteSymbol) {
+      const noteRow = noteSymbol.closest('[data-fb-row]');
+      if (noteRow && noteRow.getAttribute('aria-selected') !== 'true') chooseRow(noteRow);   // the row's record chosen too
+      noteOpen(noteSymbol);
+      return;
+    }
+    if (notePop) noteClose(false);                              // a click anywhere else closes it
     const nativeButton = e.target.closest('[data-fb-native]');
     if (nativeButton && !nativeButton.disabled) { nativeClick(nativeButton); return; }
     // a cell's link button: "linked" with { row, column } (the row on the page shown, the column's key) - another page
@@ -485,6 +610,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
+    if (notePop && notePop.el.contains(e.target)) return;      // Return in a note is a new line
     if (e.target.hasAttribute && e.target.hasAttribute('data-fb-cell')) { e.preventDefault(); e.target.blur(); return; }   // Return ends the cell: its change is sent
     const row = e.target.closest && e.target.closest('[data-fb-row]');
     if (row) { e.preventDefault(); chooseRow(row); return; }

@@ -40,6 +40,11 @@ def esc(v):
     return html.escape(str(v), quote=True).replace('&#x27;', '&#39;')
 
 
+NOTE_SYMBOL = ('<svg class="fb-note-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3 '
+               'M5.5 7.5h5 M5.5 9.5h5 M5.5 11.5h3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" '
+               'stroke-linecap="round"/></svg>')
+
+
 class Session:
     def __init__(self, build):
         self.id = secrets.token_hex(16)
@@ -155,6 +160,15 @@ class Session:
 
             def cell_content(i, j, col, value):
                 kind = col.get('input')
+                if col.get('note'):                    # a notes column: a small symbol holding the text (Web Render.incl)
+                    text = '' if value is None else str(value)
+                    if not text and not kind:
+                        return ''
+                    look = ' fb-note-empty' if not text else ''
+                    edit = ' data-fb-note-edit' if kind and not dis else ''
+                    t = esc(col['title'])
+                    return (f'<button type="button" class="fb-note{look}" data-fb-note="{esc(col["key"])}" data-fb-note-text="{esc(text)}"{edit} '
+                            f'title="{t}" aria-label="{t}" aria-haspopup="dialog">{NOTE_SYMBOL}</button>')
                 if not kind:
                     return esc(value)
                 ident = f'id="fb-{esc(wid)}-{i}-{j}" data-fb-cell="{esc(col["key"])}" aria-label="{esc(col["title"])}"'
@@ -255,6 +269,12 @@ def build_test_page(s):
     s.add('page', 'grid', 'table', columns=[{'key': 'Product', 'title': 'Product', 'link': 'Open Product'}, {'key': 'Qty', 'title': 'Qty', 'input': 'number'},
                                             {'key': 'Ok', 'title': 'Ok', 'input': 'checkbox'}],
           rows=[{'Product': 'Chai', 'Qty': 12, 'Ok': 1}, {'Product': 'Tofu', 'Qty': 3, 'Ok': 0}], selected=-1)
+    # notes (long text): a small symbol in the cell, the text in an overlay beside it; an edited grid's note is typed there
+    s.add('page', 'notes', 'table', columns=['Name', {'key': 'Notes', 'title': 'Notes', 'note': True}],
+          rows=[{'Name': 'Nancy', 'Notes': 'Education includes a BA in psychology.\nShe is a member of <b>Toastmasters</b>.'},
+                {'Name': 'Andrew', 'Notes': ''}], selected=-1)
+    s.add('page', 'noteGrid', 'table', columns=['Name', {'key': 'Memo', 'title': 'Memo', 'note': True, 'input': 'text'}],
+          rows=[{'Name': 'Chai', 'Memo': 'Ten boxes'}, {'Name': 'Tofu', 'Memo': ''}], selected=-1)
     s.add('page', 'more', 'link', text='Add a line', href='')
     s.add('page', 'lines', 'container', layout='column')
     s.add('page', 'itemForm', 'container', layout='form', entity='Item', fields=['product'], dirty=False, autosave=True)
@@ -311,6 +331,9 @@ def build_test_page(s):
     s.on('grid', 'selected', record)
     s.on('grid', 'edited', record)
     s.on('grid', 'linked', record)
+    s.on('notes', 'selected', record)
+    s.on('noteGrid', 'selected', record)
+    s.on('noteGrid', 'edited', record)
     s.on('more', 'clicked', more)
     s.on('theme', 'changed', theme)
 
@@ -534,6 +557,54 @@ const setVisibility = (page, v) => page.evaluate((v) => { Object.defineProperty(
   check('linked: a cell\'s link button sends its row and column', (await page.textContent('#fb-echo')) === 'grid:' + JSON.stringify({ row: 1, column: 'Product', value: '' }));
   check('linked: the button does not also choose the row', (await state()).events.filter(e => e[0] === 'grid' && e[1] === '1').length === 0);
   await page.evaluate(() => document.querySelector('#fb-grid').removeAttribute('data-fb-dirty'));
+
+  // notes: a small symbol in the cell, not the text, not a button with a word; the text in an overlay beside it, with Done
+  const noteCell = await page.evaluate(() => {
+    const td = document.querySelector('#fb-notes tr[data-fb-row="0"] td:nth-child(2)');
+    const b = td.querySelector('[data-fb-note]');
+    return { text: td.textContent.trim(), svg: !!(b && b.querySelector('svg')), w: b ? b.getBoundingClientRect().width : 0,
+             border: b ? getComputedStyle(b).borderTopWidth : '', empty: document.querySelector('#fb-notes tr[data-fb-row="1"] td:nth-child(2)').innerHTML };
+  });
+  check('notes: the cell shows a small symbol, not the text or a word', noteCell.text === '' && noteCell.svg && noteCell.w > 0 && noteCell.w <= 28 && noteCell.border === '0px');
+  check('notes: no note, no symbol', noteCell.empty === '');
+  await page.click('#fb-notes tr[data-fb-row="0"] [data-fb-note]');
+  await page.waitForSelector('.fb-note-pop');
+  const pop = await page.evaluate(() => {
+    const el = document.querySelector('.fb-note-pop'), sym = document.querySelector('#fb-notes tr[data-fb-row="0"] [data-fb-note]');
+    const r = el.getBoundingClientRect(), s = sym.getBoundingClientRect();
+    return { title: el.querySelector('.fb-note-pop-title').textContent, text: el.querySelector('.fb-note-pop-text').textContent,
+             html: el.querySelector('.fb-note-pop-text').innerHTML, done: el.querySelector('.fb-note-done').textContent,
+             near: Math.abs(r.top - s.bottom) < 20 || Math.abs(s.top - r.bottom) < 20, inView: r.left >= 0 && r.right <= innerWidth,
+             focused: document.activeElement && document.activeElement.classList.contains('fb-note-done'), expanded: sym.getAttribute('aria-expanded') };
+  });
+  check('notes: the symbol opens an overlay beside it with the column title, the whole text and Done',
+        pop.title === 'Notes' && pop.text === 'Education includes a BA in psychology.\nShe is a member of <b>Toastmasters</b>.' && pop.done === 'Done' && pop.near && pop.inView && pop.focused && pop.expanded === 'true');
+  check('notes: the text is shown as text, never as HTML', !pop.html.includes('<b>'));
+  await page.waitForFunction(() => document.querySelector('#fb-echo').textContent === 'notes:0');
+  check('notes: the symbol chooses its row too', true);
+  await page.click('.fb-note-done');
+  await page.waitForFunction(() => !document.querySelector('.fb-note-pop'));
+  check('notes: Done closes it, the symbol has the focus again', await page.evaluate(() => document.activeElement.hasAttribute('data-fb-note') && !document.activeElement.hasAttribute('aria-expanded')));
+  await page.click('#fb-notes tr[data-fb-row="0"] [data-fb-note]');
+  await page.waitForSelector('.fb-note-pop');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.fb-note-pop'));
+  await page.click('#fb-notes tr[data-fb-row="0"] [data-fb-note]');
+  await page.waitForSelector('.fb-note-pop');
+  await page.click('#fb-title');
+  await page.waitForFunction(() => !document.querySelector('.fb-note-pop'));
+  check('notes: Escape or a click elsewhere closes it too', true);
+  // an edited grid's note: a faint symbol where there is none; the overlay is a text box and Done sends "edited"
+  check('notes: an edited grid shows a faint symbol to write a note', await page.evaluate(() => !!document.querySelector('#fb-noteGrid tr[data-fb-row="1"] .fb-note.fb-note-empty[data-fb-note-edit]')));
+  await page.click('#fb-noteGrid tr[data-fb-row="0"] [data-fb-note]');
+  await page.waitForSelector('.fb-note-pop textarea');
+  check('notes: an edited note opens in a text box', (await page.inputValue('.fb-note-pop textarea')) === 'Ten boxes');
+  await page.fill('.fb-note-pop textarea', 'Ten boxes\nKeep cold');
+  await page.click('.fb-note-done');
+  await page.waitForFunction(() => document.querySelector('#fb-echo').textContent.includes('"Memo"'));
+  check('notes: Done sends the changed note as "edited"', (await page.textContent('#fb-echo')) === 'noteGrid:' + JSON.stringify({ row: 0, column: 'Memo', value: 'Ten boxes\nKeep cold' })
+        && await page.evaluate(() => document.querySelector('#fb-noteGrid').hasAttribute('data-fb-dirty')));
+  await page.evaluate(() => document.querySelector('#fb-noteGrid').removeAttribute('data-fb-dirty'));
 
   await page.click('#fb-more');
   await page.waitForSelector('#fb-line0');

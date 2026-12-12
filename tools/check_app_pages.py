@@ -305,7 +305,7 @@ end fn
     open(G+f'/{n} Binding.incl','w',newline='').write(src.replace('\n','\r'))
 R=os.path.join(ROOT,'src')+'/'
 def common(edition):          # AppRuntimeFiles: Record Map.incl (MapKit) only in a Professional app
-    return ['Pill Buttons.incl','App Shell.incl','Binding Support.incl','List Lookups.incl','List Paging.incl','Auto Complete.incl','Record Popover.incl','Record Tiles.incl']+(['Record Map.incl'] if edition=='Professional' else [])+['Record Search.incl','App Toolbar.incl','Page Links.incl','Row Editor.incl']
+    return ['Pill Buttons.incl','App Shell.incl','Binding Support.incl','List Lookups.incl','List Paging.incl','Auto Complete.incl','Record Popover.incl','List Notes.incl','Record Tiles.incl']+(['Record Map.incl'] if edition=='Professional' else [])+['Record Search.incl','App Toolbar.incl','Page Links.incl','Row Editor.incl']
 # the two editions' runtime, as Edition.incl lists it: the data layer, the shared files, the Settings part, the window
 EDITIONS={
   'Lite':(['Data SQLite.incl','DataObject.glbl','DataObject_Super.incl','DataObject.incl','Data Model.incl','Display Formats.incl','Data Records.incl','Logic Rules.incl','Logic Row.incl','Logic Engine.incl','Page Edits.incl','App Data Lite.incl']+common('Lite')+['App Settings Database.incl','App Settings.incl'], True),

@@ -6,6 +6,25 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-12 - Notes in Lists: a small symbol, the text beside it
+
+- The author: "i want that field not to display the actual text, but put an ICON (Symbol) for a note and have it popup an
+  overlay near the icon that contains the note text and a done button"; "each new generated app should support notes";
+  "a small Symbol, not a button with the word". A Text area attribute's List column now shows a note symbol (nothing
+  where there is no note); a click shows the note beside it with Done. Web: Web Render.incl `WebNoteCellHTML` (an
+  inline SVG), web.js's overlay (follows its symbol as the List scrolls or FB redraws the table; an edited grid's note is
+  a text box whose Done sends `edited`), web.css `.fb-note` - every toolkit copy; Web App Pages.incl marks the columns.
+  Desktop: XIB Generator's note column (a borderless button, tag 990000), App Shell.incl `ShellNoteColumn` /
+  `ShellNoteCell` (the system's `note.text`, on the row links' cell callback), `List Notes.incl` (the NSPopover; the
+  button clicked found in Cocoa: FB's DoDialog has no sender and every note button shares the tag).
+- Which columns: Type Mapping.incl `TypeMapTextIsNote` recommends Text area for long text named Notes, Note, Comments,
+  Memo, Remarks (or ending in one). The length alone tells nothing - the ALS Northwind declares almost every string
+  VARCHAR(8000) (the author: "VARCHAR (8000) so that long text. but I dont believe that's right") - so it only rules
+  out short columns (under 200). Reference `display_formats_reference.py text_is_note`; browser test in
+  `web_toolkit_reference.py`. Test scenario G-33; `features/LIST_NOTES_FEATURE.md`.
+- Found on the way: the overlay first closed as soon as it opened - choosing the row scrolls the List, and a scroll
+  closed it; it now follows its symbol and closes only when the symbol leaves the view.
+
 ## 2026-12-12 - The Northwind DMG with the Lite desktop and web apps
 
 - The author: "add a new DMG to the site for the downloadable Northwind lite web and lite desktop - apps are built".
@@ -16,7 +35,7 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
   macOS would block once downloaded) and whether the two apps share the data (the same CFBundleName, read with plutil).
   `WEB_APP=no` makes the desktop DMG as before. Tried here with stand-ins for codesign, hdiutil, plutil, ditto and
   rsync. `tools/make_site.py` takes `-Lite-Apps-` DMGs too (preferred on the same day) and then describes both apps
-  (EXAMPLE_PAGES `lead_web`, `shows_web`, `blurb_web`). Test scenario G-31.
+  (EXAMPLE_PAGES `lead_web`, `shows_web`, `blurb_web`). Test scenario G-32.
 
 ## 2026-12-12 - A web List shows about eight rows and scrolls in its own box
 
