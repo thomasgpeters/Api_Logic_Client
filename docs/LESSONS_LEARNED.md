@@ -388,3 +388,9 @@ under a Detail, so the footer showed the first record of all, not the header's. 
     "shipped"). **Guard:** the name is read when the type says text (`TypeMapTextHoldsDate`); a control that cannot
     be empty remembers what it showed for empty and gives NULL back unless the user changed it
     (`BindingDateLeftEmpty`). Ask of every control: what does it show for NULL, and what does Save send back?
+34. **A Professional app with a Map crashed at launch in `RecordMapMake`, `-[NSView addSubview:]`** (2026-12-12, the
+    first desktop Map run on a Mac; EXC_BAD_ACCESS at 0x155cc0 = 1400000, the map's tag). FB's tags run "1 through
+    1000000" (the nibview page); the maps' tags started at 1400000, FB did not find the map by that tag and used the
+    number as a view's address. **Guard:** new tag ranges stay under 1000000 (`_recordMapTagBase` = 980000); a view made
+    by a statement is checked (`MKMapViewExists`) before it is used. Older ranges above the limit (tiles 1100000, row links
+    2000000, part navigators 50000000) are in the backlog to check.

@@ -6,6 +6,14 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-12 - A desktop Map no longer crashes the app at launch
+
+- The author's crash report (Professional desktop app, MyNW): EXC_BAD_ACCESS in `-[NSView addSubview:]` from
+  `ViewAddSubview` in `RecordMapMake`, at address 0x155cc0 - 1400000, the first map's tag. FB's tags run 1 through
+  1000000 (FBHelp, nibview); over it FB used the number as a view. `_recordMapTagBase` is now 980000 (clear of the Row
+  Editor's 960001-960400), and `RecordMapMake` checks `MKMapViewExists` before using the map. LESSONS 34; the other
+  ranges over the limit are in the backlog. The first run of a desktop Map on a Mac.
+
 ## 2026-12-12 - Dates held as text get the date picker; an empty date stays empty on Save
 
 - The author: "in the Invoice screen, there are three (3) dates on Order: OrderDate, RequiredDate & ShippedDate but not
