@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-12 - Fix: the Lite desktop app crashed at launch (tiles' tags over FB's limit)
+
+- The author's crash report: EXC_BAD_ACCESS at 0x10c8e0 in `ViewAddSubview`, called from `RecordTilesBuild`. 0x10c8e0 is
+  1100000, the first page's tiles tag. FB's tags run 1 through 1000000; over it the number is taken for an object - the
+  same fault as the maps at 1400000.
+- The tiles move to 800000 + page x 2000 (pages 0 to 59; a page past them keeps its grid); the part navigators of a
+  Detail of a set (Professional) from 50000000 to 920000 + page x 400 + part x 4, in the runtime (`App Shell.incl`) and the
+  generator (`App Generator.incl`). The row links (2000000) stay: their tag is set and read in Cocoa only.
+- New `tools/check_tag_limits.py` (in `run_tests.sh`): a tag constant over the limit fails unless it is one of the
+  Cocoa-only ones, the ranges are listed and must not overlap, and the generator's navigator tags must match the runtime's.
+- To test on a Mac: regenerate and rebuild the Lite and the Professional desktop apps; both launch, and Grid / Tiles
+  switches on a List.
+
 ## 2026-12-12 - Notes in Lists: a small symbol, the text beside it
 
 - The author: "i want that field not to display the actual text, but put an ICON (Symbol) for a note and have it popup an

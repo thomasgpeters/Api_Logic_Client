@@ -725,8 +725,10 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
     empty date is shown as today, dimmed, and stays empty on Save unless the user picks a date (it wrote today before).
   - [ ] **Fixed, to test on a Mac** - the Professional desktop app crashed at launch in `RecordMapMake` (author,
     2026-12-12, a crash report): the maps' tags (1400000) were over FB's limit of 1000000; now from 980000, and a map
-    that is not made leaves the page without it. Still to check: the other ranges over the limit - tiles (1100000), row
-    links (2000000), part navigators (50000000) - move under it or confirm they only go through Cocoa.
+    that is not made leaves the page without it. The other ranges over the limit: the tiles (1100000) crashed the Lite
+    desktop app at launch in `RecordTilesBuild` (author, 2026-12-12, a crash report) - **fixed, to test on a Mac**:
+    the tiles now from 800000, the part navigators (50000000) from 920000; the row links (2000000) stay, set and read
+    in Cocoa only. `tools/check_tag_limits.py` keeps every range under the limit and apart.
   - [ ] **Built, to test on a Mac** - "lite edition Entities should be constrained to a grid that is large enough for 5
     to 8 records, any more that that the section should have a scrollbar. this way the details does not get pushed down
     below the viewing space in the window" (author, 2026-12-12; the web app): every web List is about eight rows high

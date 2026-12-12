@@ -324,9 +324,9 @@ def aconst(f,name):
 maxPart=aconst('Page Parts.incl','_pagePartTagLast')+aconst('Page Parts.incl','_pagePartListOffset')+99
 footerTop=const('App Shell.incl','_shellCardFooterOffset')+maxPart
 tilesLow=const('Record Tiles.incl','_tilesTagBase')
-tilesHigh=tilesLow+100*const('Record Tiles.incl','_tilesTagsPerPage')
+tilesHigh=tilesLow+const('Record Tiles.incl','_tilesMaxPages')*const('Record Tiles.incl','_tilesTagsPerPage')
 rowEd=const('Row Editor.incl','_appRowEditorSave')
-ok= footerTop<tilesLow and not( tilesLow<=rowEd<tilesHigh )
+ok= footerTop<tilesLow and not( tilesLow<=rowEd<tilesHigh ) and tilesHigh<=1000000
 print(('PASS' if ok else 'FAIL')+'  the tiles\' tags (%d-%d) are clear of the cards\' footers (to %d) and the Row Editor (%d)'%(tilesLow,tilesHigh,footerTop,rowEd))
 if not ok: failed+=1
 # a page with no tiles is never registered: reading its tiles makes no entry, and only made tiles are hidden

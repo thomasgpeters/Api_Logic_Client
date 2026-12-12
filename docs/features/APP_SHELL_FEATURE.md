@@ -209,7 +209,7 @@ four tiles wide".
   shown fields that are not keys. `App Pages.incl` calls `RecordTilesBuild` after each List is placed,
   `RecordTilesShow` with each page's records, `RecordTilesPageShown` when a page is shown, `RecordTilesClicked` in
   its dialog handler.
-- Tags: 1100000 + page x 2000 (the switch, the area, four per tile), clear of the cards (500000), titles (600000) and footers (700000) + a part's tag. A page without tiles has no entry, so its tiles are never hidden or shown.
+- Tags: 800000 + page x 2000 (the switch, the area, four per tile; pages 0 to 59), clear of the cards (500000), titles (600000) and footers (700000) + a part's tag, and under FB's tag limit of 1000000 (they were at 1100000 and crashed the app at launch; `tools/check_tag_limits.py`). A page without tiles has no entry, so its tiles are never hidden or shown.
 
 ## Pages opened from another page (PD-1, 2026-12-10)
 - `ShellAddPage( title, symbol, viewTags, inNav )`: a page with `inNav` NO keeps its (hidden) nav button but is not in
@@ -244,6 +244,6 @@ Professional (web) app". Every link the designer offers is followed, the same as
   empty - it is at the top (the leader)." (`AppEmptyKeyMessage`; Fuller in Northwind).
 - **A navigator over a Detail of a set**: a Detail part that shows a set (it follows by children or through, `PagePartNavigates`
   in `Page Parts.incl`) gets Previous / "Territory 2 of 4" / Next in its card's title row: `ShellCardNavigator( partTag,
-  navTag, slot, mask )` and `ShellCardNavigatorSet( navTag, entityTitle, place, count )`, tags 50000000 + page x 1000 +
-  part x 10 (+0, +1, +2); the generated `AppPartNavClicked`. A List, Tiles or Map part shows the set itself.
+  navTag, slot, mask )` and `ShellCardNavigatorSet( navTag, entityTitle, place, count )`, tags 920000 + page x 400 +
+  part x 4 (+0, +1, +2; under FB's tag limit - they were at 50000000); the generated `AppPartNavClicked`. A List, Tiles or Map part shows the set itself.
 - A link only to a page designed: without one the foreign key stays a Dropdown or Auto-complete.

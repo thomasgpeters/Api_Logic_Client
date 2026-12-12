@@ -68,6 +68,7 @@ if [ ! -d "$headers" ] || [ ! -f "$db" ]; then
 fi
 
 run "fblint: the generator and runtime" python3 "$here/tools/fblint.py" --headers "$headers" "$here/src"
+run "tags: every view tag in a generated app under FB's limit of 1000000, the ranges apart (tools/check_tag_limits.py)" python3 "$here/tools/check_tag_limits.py"
 txv=""
 if [ -d "$here/../Test_Xib_View" ] || [ -d "$here/../test_xib_view" ]; then
     txv="$here/../Test_Xib_View"; [ -d "$txv" ] || txv="$here/../test_xib_view"

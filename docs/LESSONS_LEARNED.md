@@ -392,5 +392,6 @@ under a Detail, so the footer showed the first record of all, not the header's. 
     first desktop Map run on a Mac; EXC_BAD_ACCESS at 0x155cc0 = 1400000, the map's tag). FB's tags run "1 through
     1000000" (the nibview page); the maps' tags started at 1400000, FB did not find the map by that tag and used the
     number as a view's address. **Guard:** new tag ranges stay under 1000000 (`_recordMapTagBase` = 980000); a view made
-    by a statement is checked (`MKMapViewExists`) before it is used. Older ranges above the limit (tiles 1100000, row links
-    2000000, part navigators 50000000) are in the backlog to check.
+    by a statement is checked (`MKMapViewExists`) before it is used. The tiles (1100000) then crashed the Lite app the same way
+    (`RecordTilesBuild`); they and the part navigators (50000000) moved under the limit, and `tools/check_tag_limits.py`
+    fails on any new tag constant over it (row links, set in Cocoa only, are allowed).
