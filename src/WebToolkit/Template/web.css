@@ -298,12 +298,16 @@ fieldset.fb-radio { border: 0; padding: 0; margin: 0 0 1rem; }
   background: var(--fb-secondary); z-index: 0; }
 .fb-map .leaflet-tooltip { font-family: var(--fb-font); }
 .fb-map-missing { margin: 0; padding: 16px; color: var(--fb-muted); }
-/* a List beside a map (under it, or in another card of the map's page) scrolls in its own box, its header kept in view,
-   so the map stays on screen while the rows scroll (author, 2026-12-11: "the scroll should be on the list embedded into
-   the page, not the whole page") */
+/* every List scrolls in its own box, about eight rows high (a half row more shows that it scrolls), its header kept in
+   view, so the Form under it stays in the window (author, 2026-12-12: "constrained to a grid that is large enough for 5
+   to 8 records, any more than that the section should have a scrollbar"). Rows: 2.7em, the header 2.45em */
+.fb-table { --fb-list-rows: 8.5; max-height: calc(2.45em + var(--fb-list-rows) * 2.7em); overflow-y: auto; overflow-anchor: none; }
+.fb-table thead th { position: sticky; top: 0; z-index: 1; background: var(--fb-surface); box-shadow: inset 0 -1px 0 var(--fb-border); }
+/* a List beside a map (under it, or in another card of the map's page) takes the height the map leaves, so the map stays
+   on screen while the rows scroll (author, 2026-12-11: "the scroll should be on the list embedded into the page, not the
+   whole page") */
 .fb-map ~ .fb-table, :has(> .fb-card > .fb-map) > .fb-card > .fb-table { max-height: clamp(220px, calc(100vh - var(--fb-bar-height) - var(--fb-footer-height) - 540px), 640px);
-  overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; }
-.fb-map ~ .fb-table thead th, :has(> .fb-card > .fb-map) > .fb-card > .fb-table thead th { position: sticky; top: 0; z-index: 1; background: var(--fb-surface); box-shadow: inset 0 -1px 0 var(--fb-border); }
+  overscroll-behavior: contain; }
 @media (max-width: 600px) { .fb-map { height: 260px; }  .fb-map ~ .fb-table, :has(> .fb-card > .fb-map) > .fb-card > .fb-table { max-height: 60vh; } }
 .alert-info { background: var(--fb-info-soft); color: var(--fb-info); }
 .alert-success { background: var(--fb-success-soft); color: var(--fb-success); }
@@ -350,7 +354,7 @@ fieldset.fb-radio { border: 0; padding: 0; margin: 0 0 1rem; }
   .fb-appheader { padding: 8px 16px; flex-wrap: wrap; }
   .fb-tagline, .fb-profile { display: none; }
   .fb-appfooter { padding-left: 16px; padding-right: 16px; }
-  .fb-table { overflow-x: visible; }
+  .fb-table { overflow-x: visible; max-height: 60vh; }
   .fb-table .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .fb-table .table, .fb-table .table tbody, .fb-table .table tr, .fb-table .table td { display: block; width: 100%; }
   .fb-table .table tbody tr { padding: 8px 0; border-bottom: 1px solid var(--fb-border); }
