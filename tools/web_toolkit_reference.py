@@ -464,7 +464,7 @@ const setVisibility = (page, v) => page.evaluate((v) => { Object.defineProperty(
     const box = document.querySelector('#fb-suppliers'), css = getComputedStyle(box);
     return css.overflowY === 'auto' && box.scrollHeight > box.clientHeight
       && getComputedStyle(box.querySelector('thead th')).position === 'sticky'
-      && getComputedStyle(document.querySelector('#fb-people')).maxHeight === 'none'; }));
+      && getComputedStyle(document.querySelector('#fb-people')).maxHeight !== getComputedStyle(box).maxHeight; }));
   check('map: the row chosen far down the List is scrolled into view inside its box, under the header; the map stays where it was on screen',
     await page.evaluate(() => {
       const box = document.querySelector('#fb-suppliers'), b = box.getBoundingClientRect();
@@ -476,13 +476,14 @@ const setVisibility = (page, v) => page.evaluate((v) => { Object.defineProperty(
   check('map: the app\'s choice drawn in place - the same map (not drawn again), still two pins',
     await page.evaluate(() => document.querySelector('#fb-where .leaflet-map-pane') === window.__pane
       && document.querySelectorAll('#fb-where path.leaflet-interactive').length === 2));
-  check('map: a List in another card of the map\'s page scrolls in its own box too (a List the designer added); not on a page without a map',
+  check('map: a List in another card of the map\'s page takes the height the map leaves; on a page without a map, a List is about eight rows high (author, 2026-12-12), its header kept in view',
     await page.evaluate(() => {
       const make = (withMap) => { const p = document.createElement('div'); p.innerHTML = (withMap ? '<div class="fb-container fb-card"><div class="fb-map"></div></div>' : '')
         + '<div class="fb-container fb-card"><div class="table-responsive fb-table"><table class="table"><thead><tr><th>A</th></tr></thead><tbody></tbody></table></div></div>';
         document.body.appendChild(p); const t = p.querySelector('.fb-table'), css = getComputedStyle(t), out = [css.maxHeight, getComputedStyle(t.querySelector('th')).position]; p.remove(); return out; };
       const [on, off] = [make(true), make(false)];
-      return on[0] !== 'none' && on[1] === 'sticky' && off[0] === 'none' && off[1] !== 'sticky'; }));
+      const rows = parseFloat(off[0]) / (2.7 * parseFloat(getComputedStyle(document.body).fontSize));
+      return on[0] !== 'none' && on[1] === 'sticky' && on[0] !== off[0] && off[1] === 'sticky' && rows > 8 && rows < 10; }));
   check('map: the pin chosen in the theme\'s chosen colour, the other in its pin colour', await page.evaluate(() => {
     const fills = [...document.querySelectorAll('#fb-where path.leaflet-interactive')].map(p => p.getAttribute('fill'));
     const css = getComputedStyle(document.querySelector('#fb-where'));

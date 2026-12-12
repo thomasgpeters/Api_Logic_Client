@@ -227,6 +227,9 @@ desktop app: a pin for every record (a record without a location has none). Its 
 parts that follow it show the record chosen - a Supplier Detail under it shows one supplier. Want a List as well? Add
 one to the page in App Builder; on a page with a map, a List scrolls in its own box, so the map stays on screen.
 
+Every List shows about eight rows and scrolls inside its own box when it has more, its column headings kept at the top,
+so the record's details under it stay in the window.
+
 - Point at a pin: its name, and the next field under it. Click it: that record is chosen, and the parts that follow
   show it.
 - The record chosen is its pin drawn larger, in the theme's colour for the chosen one; the map moves to it when it is

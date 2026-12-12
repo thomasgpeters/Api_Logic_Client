@@ -24,7 +24,8 @@
  * A map (WebMap: .fb-map, its points in data-fb-map) is drawn with Leaflet, loaded from the app (fbweb/leaflet.js and
  * leaflet.css) when a page first has one; its tiles are OpenStreetMap's unless the app names others (data-fb-tiles).
  * A pin clicked sends "selected" with its row; new points or a new choice move the pins in place, keeping the map.
- * A List beside a map scrolls in its own box, its header kept in view, and shows the row chosen (listInView).
+ * A List scrolls in its own box (beside a map, or about eight rows), its header kept in view, and shows the row chosen
+ * (listInView).
  *
  * MIT License. Copyright (c) 2026 Imagery Business Systems, LLC. See LICENSE.
  */
@@ -210,12 +211,13 @@
     }
   }
 
-  // a List beside a map scrolls in its own box (web.css), so the map stays in view (author, 2026-12-11: "the scroll
-  // should be on the list embedded into the page, not the whole page"): drawn again, the box keeps where it was, then
-  // moves just enough to show the row chosen (a pin clicked, a row chosen elsewhere) under its header
+  // a List scrolls in its own box (web.css: about eight rows; beside a map, what the map leaves), so the Form or the map
+  // stays in view (author, 2026-12-11 and 2026-12-12): drawn again, the box keeps where it was, then moves just enough
+  // to show the row chosen (a pin clicked, a row chosen elsewhere, Next) under its header
   function listInView(box, top) {
-    try { if (!box.matches('.fb-map ~ .fb-table, :has(> .fb-card > .fb-map) > .fb-card > .fb-table')) return; } catch (e) { return; }
+    if (!box.classList || !box.classList.contains('fb-table')) return;
     box.scrollTop = top || 0;
+    if (box.scrollHeight <= box.clientHeight) return;
     const row = box.querySelector('tbody tr[aria-selected="true"]');
     if (!row) return;
     const head = box.querySelector('thead');

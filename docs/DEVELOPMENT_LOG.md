@@ -6,6 +6,15 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-12 - A web List shows about eight rows and scrolls in its own box
+
+- The author: "lite edition Entities should be constrained to a grid that is large enough for 5 to 8 records, any more
+  that that the section should have a scrollbar. this way the details does not get pushed down below the viewing space
+  in the window" (the web app; confirmed). web.css: every `.fb-table` is `calc(2.45em + 8.5 * 2.7em)` high at most
+  (404px measured in Chromium: a 43px row, a 39px header), its header sticky; 60vh on a phone; beside a map it keeps the
+  height the map leaves. web.js `listInView` works for every List that scrolls. Every copy (Runtime, WebToolkit,
+  Template, Example). The desktop already keeps the List in its own card with the splitter above the Form.
+
 ## 2026-12-12 - A desktop Map no longer crashes the app at launch
 
 - The author's crash report (Professional desktop app, MyNW): EXC_BAD_ACCESS in `-[NSView addSubview:]` from
