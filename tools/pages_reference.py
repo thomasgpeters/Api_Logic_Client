@@ -363,7 +363,7 @@ def part_constants(model, page, index, hidden=()):
         lines.append(('_%sView' % prefix, base))
         for i, a in enumerate(model[part['entity']]['attributes']):
             if a['name'] not in hidden and part_shows(model, part, a['name']):
-                lines.append(('_%s%s' % (prefix, _pascal_words(a['name'].replace(' ', '_'))), base + i + 1))
+                lines.append(('_%s_%s' % (prefix, _pascal_words(a['name'].replace(' ', '_'))), base + i + 1))   # "_" apart: no entity's name
     if 'list' in nibs:
         lines += [('_%sList' % prefix, base + LIST_OFFSET), ('_%sListScroll' % prefix, base + LIST_OFFSET + 1),
                   ('_%sListTable' % prefix, base + LIST_OFFSET + 2)]
@@ -1854,18 +1854,26 @@ def run_tests():
     c = part_constants(model, entry, 1)
     attrs = [a['name'] for a in model['Orders']['attributes']]
     check('a Detail\'s constants: its view at the base, each attribute at its place in the model + 1',
-          c[0] == ('_orderEntryOrders2View', 10400) and c[1] == ('_orderEntryOrders2' + attrs[0], 10401)
-          and c[len(attrs)] == ('_orderEntryOrders2' + attrs[-1], 10400 + len(attrs)) and len(c) == len(attrs) + 1, c[:3])
+          c[0] == ('_orderEntryOrders2View', 10400) and c[1] == ('_orderEntryOrders2_' + attrs[0], 10401)
+          and c[len(attrs)] == ('_orderEntryOrders2_' + attrs[-1], 10400 + len(attrs)) and len(c) == len(attrs) + 1, c[:3])
     c = part_constants(model, entry, 1, hidden={attrs[1]})
     check('a hidden attribute keeps its place, without a constant',
-          len(c) == len(attrs) and c[2] == ('_orderEntryOrders2' + attrs[2], 10403), c[:3])
+          len(c) == len(attrs) and c[2] == ('_orderEntryOrders2_' + attrs[2], 10403), c[:3])
     check('a List\'s constants: 20000 above the base, then its scroll view and table',
           part_constants(model, entry, 0) == [('_orderEntryOrdersList', 30300), ('_orderEntryOrdersListScroll', 30301),
                                              ('_orderEntryOrdersListTable', 30302)])
     od = part_constants(model, entry, 2)
     check('List with detail: the Form\'s constants, then the List\'s; an attribute with a space in PascalCase',
           od[0] == ('_orderEntryOrderDetailsView', 10500) and od[-1] == ('_orderEntryOrderDetailsListTable', 30502)
-          and ('_orderEntryOrderDetailsUnitPrice', 10500 + 1 + [a['name'] for a in model['Order Details']['attributes']].index('UnitPrice')) in od, od)
+          and ('_orderEntryOrderDetails_UnitPrice', 10500 + 1 + [a['name'] for a in model['Order Details']['attributes']].index('UnitPrice')) in od, od)
+    # author, 2026-12-11, "Constant can't be redefined ... productSupplierId": the Product page's Supplier part and its Id
+    # ran together into the Product entity's constant for SupplierId; with "_" between part and attribute they cannot
+    ps = {'title': 'Product', 'parts': [{'entity': 'Products', 'display': 'listDetail', 'follows': None, 'tagBase': 10200},
+                                        {'entity': 'Suppliers', 'display': 'detail', 'follows': None, 'tagBase': 10300}]}
+    names_ps = [n for n, _ in part_constants(model, ps, 0) + part_constants(model, ps, 1)]
+    check('a part\'s attribute constants keep "_" between the part and the attribute ("_productSuppliers_SupplierID"), so '
+          'no entity\'s constant ("_product" + "SuppliersSupplierID"...) can be spelled the same',
+          '_productSuppliers_SupplierID' in names_ps and all(n.endswith(('View', 'List', 'ListScroll', 'ListTable')) or '_' in n[1:] for n in names_ps), names_ps)
     clash = {'pages': [{'title': 'Order Entry', 'parts': [{'entity': 'Orders', 'display': 'detail', 'follows': None, 'tagBase': 10000}]},
                        {'title': 'Order-Entry', 'parts': [{'entity': 'Orders', 'display': 'detail', 'follows': None, 'tagBase': 10100}]}]}
     check('the check reports two parts with the same name in code',
@@ -2069,12 +2077,12 @@ def run_tests():
                                       'attributes': ['OrderID', 'CustomerID', 'OrderDate']}]}
     c = part_constants(model, few, 0)
     check('only the attributes chosen get constants, each at its place in the model',
-          c == [('_fewOrdersView', 10000)] + [('_fewOrders' + n, 10000 + names_.index(n) + 1) for n in ('OrderID', 'CustomerID', 'OrderDate')], c)
+          c == [('_fewOrdersView', 10000)] + [('_fewOrders_' + n, 10000 + names_.index(n) + 1) for n in ('OrderID', 'CustomerID', 'OrderDate')], c)
     nokey = {'title': 'Few', 'parts': [{'entity': 'Orders', 'display': 'detail', 'follows': None, 'attributes': ['CustomerID', 'Nope']}]}
     got = check_pages(model, {'pages': [nokey]})
     check('the check reports a key left out and an attribute the entity does not have',
           any("key 'OrderID' is left out" in p for p in got) and any("no attribute 'Nope'" in p for p in got), got)
-    check('...and the key shows even so', ('_fewOrdersOrderID', 10001) in part_constants(model, dict(nokey, parts=[dict(nokey['parts'][0], tagBase=10000)]), 0))
+    check('...and the key shows even so', ('_fewOrders_OrderID', 10001) in part_constants(model, dict(nokey, parts=[dict(nokey['parts'][0], tagBase=10000)]), 0))
     check('a page of chosen attributes and Tiles passes the check', check_pages(model, {'pages': [few, t]}) == [], check_pages(model, {'pages': [few, t]}))
     check('...and not the same entity twice on a page (numbered)', not any('name in code' in p for p in check_pages(model, {'pages': [entry]})),
           check_pages(model, {'pages': [entry]}))

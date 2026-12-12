@@ -157,15 +157,15 @@ Before: W-09, a designed page whose lines link to a Product page opened from it 
 5. Open a line's product again, then click Invoice on the left. -> The Invoice page; no Back.
 
 ### W-14 A Map part (Professional)
-Purpose: Records with a location on a map above their List, linked both ways (author, 2026-12-11: "web app, add the map with Leaflet and OpenStreetMap").
-Before: W-07 on an API Logic Server over `samples/Northwind/NW_with_geolocation.sqlite`; in App Builder a page Suppliers with Supplier shown as Map (suggested), Generate Web App, build, start. The Mac on the Internet.
-Screen: images/web/17-map.png | A Map part: the suppliers as pins above their List
-1. Click Suppliers on the left. -> A map with a pin per supplier, all in view, above the Supplier List; "OpenStreetMap contributors" at the map's bottom right.
+Purpose: Records with a location on a map, the record chosen shown by the parts that follow (author, 2026-12-11: "web app, add the map with Leaflet and OpenStreetMap"; a Map and a Supplier Detail "linked 1 to 1").
+Before: W-07 on an API Logic Server over `samples/Northwind/NW_with_geolocation.sqlite`; in App Builder a page Suppliers with Supplier shown as Map (suggested), then Add Entity: Supplier shown as Detail, following the Map (same); Generate Web App, build, start. The Mac on the Internet.
+Screen: images/web/17-map.png | A Map part: the suppliers as pins, the Supplier Detail under it
+1. Click Suppliers on the left. -> A map with a pin per supplier, all in view, no List under it; "OpenStreetMap contributors" at the map's bottom right; under the map the Supplier Detail shows one supplier, its pin larger, in another colour.
 2. Point at a pin. -> Its company name and, under it, the next field.
-3. Click a pin of a supplier on another page of the List (Max rows 10 first). -> The List turns to that page, its row chosen; the pin is larger, in another colour.
-4. Click another row in the List. -> Its pin is the chosen one; the map moves to it if it was out of view.
+3. Click another pin. -> The Detail shows that supplier; the pin is larger, in another colour; the map stays where it is on screen.
+4. In App Builder add a third part, Product shown as List (any entity with many rows), following none; Generate Web App, build, start, click Suppliers. -> The List scrolls in its own box, its header in view, the map staying on screen while it scrolls.
 5. Theme Dark. -> The pins in the dark theme's colours; the map keeps its place.
-6. Turn the Wi-Fi off, reload. -> The pins and the List still work; the map's tiles are grey.
+6. Turn the Wi-Fi off, reload. -> The pins and the Detail still work; the map's tiles are grey.
 
 ### W-13 Stop the Professional app
 Purpose: Stop quits the app and the server Start started.

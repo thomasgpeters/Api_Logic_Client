@@ -37,9 +37,10 @@ most 2000 pins.
   association gives (an order's customer: one pin).
 
 **On the web** (author, 2026-12-11: "web app, add the map with Leaflet and OpenStreetMap"): the same Map part, drawn by
-Leaflet (BSD-2-Clause, in the web app's Resources) with OpenStreetMap's tiles, above its List: a pin for every row of the
-List, its label the first field shown and the next one; a pin clicked chooses its row (the List turns to its page, the
-parts that follow are read); the row chosen is its pin drawn larger in the theme's chosen colour (`--fb-map-pin-chosen`).
+Leaflet (BSD-2-Clause, in the web app's Resources) with OpenStreetMap's tiles, the map alone as on the desktop (its List
+hidden under it, still choosing; author, 2026-12-11: a Map and a Supplier Detail "linked 1 to 1"): a pin for every
+record, its label the first field shown and the next one; a pin clicked chooses its record (the parts that follow are
+read); a List the designer adds to a map's page scrolls in its own box, the map staying on screen; the row chosen is its pin drawn larger in the theme's chosen colour (`--fb-map-pin-chosen`).
 A Map following a List of the same entity shows the record chosen there, not every record (backlog). The Web Toolkit's
 `WebMap` (`features/WEB_TOOLKIT_FEATURE.md`), `Web App Pages.incl` `WebAppMapPoints` / `WebAppMapClicked`.
 

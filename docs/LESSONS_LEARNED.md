@@ -376,3 +376,9 @@ under a Detail, so the footer showed the first record of all, not the header's. 
     `columns` as a number on every widget, so the table's array was sent `intValue`. **Guard:** a property read as a
     number is read only for the widget kind that sets it (`WebCommonAttributes`: containers); `check_web_app.py`
     checks it. Before giving a widget a new property, grep the toolkit for the name.
+32. **"Constant can't be redefined in line 410 of Model Tags.incl: productSupplierId"** (2026-12-11, a Professional
+    desktop app). Names made by running words together can meet: the Product page's Supplier part ("ProductSupplier")
+    and its field Id spelled the Product entity's own constant for SupplierId. **Guard:** a part's field constants keep
+    an underscore between part and field (`_productSupplier_Id`), and `XibTagsUnique` writes any name met twice (FB
+    names ignore case) as a comment, so a clash cannot stop a build. When code builds a name from two names, ask what
+    else the same letters could come from.

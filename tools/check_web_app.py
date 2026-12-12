@@ -423,10 +423,12 @@ check('...web.js loads Leaflet once, draws pins as text labels, sends "selected"
       all(x in js_rt for x in ("base + 'fbweb/leaflet.js'", 'textContent = p.title', "send(el.getAttribute('data-fb-id'), 'selected', row)",
                                 "if (w.classList.contains('fb-map')) { mapRedraw(", 'new ResizeObserver', 'https://tile.openstreetmap.org/',
                                 'OpenStreetMap</a> contributors', "referrerPolicy: 'strict-origin-when-cross-origin'")))
-check('...the generator keeps a Map (no longer a List); the web app draws it over its List: pins from every row, a pin chooses its row, a row its pin',
+check('...the generator keeps a Map (no longer a List); the web app draws the map alone, its List and pager hidden (author, 2026-12-11: a Map and a Detail, "linked 1 to 1"): pins from every row, a pin chooses its row, a row its pin',
       '@"map" ) ) then MutableDictionarySetObjectForKey( out, @"list"' not in gen
       and '@"map" )' in fb_fn_typed(pages_rt, 'WebAppPartHasTable')
       and 'fn WebMap( session, cardId, fn WebAppId( pageIndex, partIndex, @"map" ) )' in fb_fn_void(pages_rt, 'WebAppBuildPart')
+      and 'fn WebSetVisible( session, fn WebAppId( pageIndex, partIndex, @"table" ), NO )' in fb_fn_void(pages_rt, 'WebAppBuildPart')
+      and 'fn WebSetVisible( session, fn WebAppId( pageIndex, partIndex, @"pager" ), NO )' in fb_fn_void(pages_rt, 'WebAppBuildPart')
       and 'fn WebSetMapPoints(' in fb_fn_void(pages_rt, 'WebAppShowRows')
       and 'fn WebSetMapSelected(' in fb_fn_void(pages_rt, 'WebAppRowSelected')
       and 'fn WebAppShowRows( session, pageIndex, partIndex, fn WebAppPageOfChosen( session, pageIndex, partIndex ) )' in fb_fn_void(pages_rt, 'WebAppMapClicked'))

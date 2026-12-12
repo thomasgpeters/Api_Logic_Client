@@ -24,6 +24,7 @@
  * A map (WebMap: .fb-map, its points in data-fb-map) is drawn with Leaflet, loaded from the app (fbweb/leaflet.js and
  * leaflet.css) when a page first has one; its tiles are OpenStreetMap's unless the app names others (data-fb-tiles).
  * A pin clicked sends "selected" with its row; new points or a new choice move the pins in place, keeping the map.
+ * A List beside a map scrolls in its own box, its header kept in view, and shows the row chosen (listInView).
  *
  * MIT License. Copyright (c) 2026 Imagery Business Systems, LLC. See LICENSE.
  */
@@ -178,7 +179,7 @@
           const box = parent.matches('.fb-field, .fb-table, .fb-list') ? parent.parentNode : parent;
           box.appendChild(fromHTML(u.html));
           const added = byId(u.id);
-          if (added) mapsIn(added);
+          if (added) { mapsIn(added); listInView(added, 0); }
         }
         continue;
       }
@@ -197,15 +198,31 @@
           if (!u.html) break;
           if (w.classList.contains('fb-map')) { mapRedraw(w, fromHTML(u.html).firstElementChild); break; }
           const focusedId = document.activeElement && document.activeElement.id;
+          const scrolled = w.scrollTop;
           const fresh = fromHTML(u.html);
           const drawn = fresh.firstElementChild;
           w.replaceWith(fresh);
-          if (drawn) mapsIn(drawn);   // a map inside it is drawn again
-          if (focusedId) { const again = document.getElementById(focusedId); if (again) again.focus(); }
+          if (drawn) { mapsIn(drawn); listInView(drawn, scrolled); }   // a map inside it is drawn again
+          if (focusedId) { const again = document.getElementById(focusedId); if (again) again.focus({ preventScroll: true }); }
           break;
         }
       }
     }
+  }
+
+  // a List beside a map scrolls in its own box (web.css), so the map stays in view (author, 2026-12-11: "the scroll
+  // should be on the list embedded into the page, not the whole page"): drawn again, the box keeps where it was, then
+  // moves just enough to show the row chosen (a pin clicked, a row chosen elsewhere) under its header
+  function listInView(box, top) {
+    try { if (!box.matches('.fb-map ~ .fb-table, :has(> .fb-card > .fb-map) > .fb-card > .fb-table')) return; } catch (e) { return; }
+    box.scrollTop = top || 0;
+    const row = box.querySelector('tbody tr[aria-selected="true"]');
+    if (!row) return;
+    const head = box.querySelector('thead');
+    const under = box.getBoundingClientRect().top + (head ? head.offsetHeight : 0);
+    const r = row.getBoundingClientRect(), bottom = box.getBoundingClientRect().bottom;
+    if (r.top < under) box.scrollTop -= under - r.top;
+    else if (r.bottom > bottom) box.scrollTop += r.bottom - bottom;
   }
 
   // a bound form shows its unsaved changes at once (the FB app learns of them with the next event)

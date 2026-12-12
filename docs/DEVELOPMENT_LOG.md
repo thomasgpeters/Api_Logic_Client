@@ -6,6 +6,22 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-11 - A Map stands alone on the web; Lists scroll in their own box beside a map; Model Tags names that clashed
+
+- The author, on the Supplier page (a Map and a Supplier Detail): "the scroll should be on the list embedded into the
+  page, not the whole page"; "two sections on the same page, linked 1 to 1, but the bottom is not a single page and
+  should be because that's what I set. However that does not mean the designer wouldn't choose a list."
+- Web App Pages.incl: a Map part is the map alone, as the desktop's (Record Map.incl puts the map in its List's place):
+  its table and pager are built but hidden, still choosing the record, so a Detail following it shows the one record.
+- web.css / web.js (every copy): a List after a map, or in another card of a map's page, scrolls in its own box, its
+  header sticky; drawn again it keeps its place and shows the row chosen (`listInView`); the focus put back after a
+  redraw no longer scrolls the page (`preventScroll`). Browser-tested in `web_toolkit_reference.py`.
+- The author, building the same app as a Professional desktop app: "Constant can't be redefined in line 410 of Model
+  Tags.incl: productSupplierId". The Product page's Supplier part ("ProductSupplier") and its field Id ran together
+  into the Product entity's constant for SupplierId. A part's field constants are now `_<part>_<Field>`
+  (`XibOwnerConstantName`; the generated code uses only the part's View / List / ListTable names), and
+  `XibTagsUnique` writes a name met twice as a comment. `pages_reference.py` part_constants follows; LESSONS 32.
+
 ## 2026-12-11 - Web app (Professional): a Map part's map - Leaflet and OpenStreetMap
 
 - The author: a Supplier page "shown as Map" (the Page Designer suggested it, Supplier has Latitude / Longitude) "but the

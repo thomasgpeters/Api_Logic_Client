@@ -423,6 +423,13 @@ designer gives every part without a base the lowest free one after each change (
 the part's row shows it, and *Tags from* takes another (empty: assigned again). The check reports a base out of range,
 not in hundreds, or another part's. Reference and tests: `tools/pages_reference.py`.
 
+Names in `Model Tags.incl`: a part's view and List are `_<part>View`, `_<part>List`, `_<part>ListTable` (the generated
+code uses these); its fields are `_<part>_<Attribute>`, the underscore keeping the part apart from the attribute
+(`_productSuppliers_SupplierID`). Run together, a part's name and an attribute could spell an entity's own constant: the
+Product page's Supplier part and its Id gave `_productSupplierId`, the Product entity's (author, 2026-12-11: "Constant
+can't be redefined"). The generator also writes any name it meets twice (FB names ignore case) as a comment, so a
+clash never stops a build (`XibTagsUnique`).
+
 ## The screens as XIBs: small, generated, updated - and the developer's to change (author, 2026-11-28)
 
 "We should have UI in xibs, auto generated and updated and the developer makes changes. XIBs should be smaller
