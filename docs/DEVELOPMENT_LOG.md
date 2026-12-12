@@ -6,6 +6,16 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-12 - LinkedIn campaign: three posts for people new to building apps
+
+- The author: "start a campaign on LinkedIn ... a series of 3 interesting posts" for a new audience, not the FB list.
+  `docs/posts/LinkedIn Campaign - Start With Your Data.md`: (1) Don't start with an empty page - AI writes snippets,
+  App Builder writes the whole app from your data; (2) Cocoa without the climb - FutureBasic as a way into Apple's
+  frameworks, learning by changing a working app; (3) your spreadsheet is already the design - CSV to SQLite to a
+  Mac app and a web app. Each with one of the line-drawing videos.
+- Checked against what ships: App Builder reads SQLite, not spreadsheets (post 3 names the one `sqlite3` step; a
+  spreadsheet import is backlogged); Professional is "coming soon"; rules as sentences left out until tried on a Mac.
+
 ## 2026-12-12 - Fix: the Lite desktop app crashed at launch (tiles' tags over FB's limit)
 
 - The author's crash report: EXC_BAD_ACCESS at 0x10c8e0 in `ViewAddSubview`, called from `RecordTilesBuild`. 0x10c8e0 is

@@ -736,6 +736,11 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
   - [ ] **Built, to run on the Mac** - "add a new DMG to the site for the downloadable Northwind lite web and lite
     desktop - apps are built" (author, 2026-12-12): `tools/make_example_dmg.sh` packs the Lite web app too
     (Northwind-Lite-Apps-<date>.dmg); the site's Northwind page offers it (G-32).
+  - [ ] **Open** - a spreadsheet as the start of a project: "Dont start with an empty page; start with your own data,
+    your own spread sheets and have a working App in minutes" (author, 2026-12-12, the LinkedIn campaign). Today App
+    Builder reads a SQLite database; a CSV goes into one with `sqlite3`'s `.import --csv`. To build: New Project from a
+    CSV (or several, one per table) or an .xlsx - the columns' types guessed, the keys proposed, the SQLite file
+    written into the project. Post 3 of `docs/posts/LinkedIn Campaign - Start With Your Data.md` changes when it ships.
   - [ ] **Built, to test on a Mac** - "we have a notes fiels with a large amount of test in that column. In the lite
     edition and in the pro edition web and good for desktop too, i want that field not to display the actual text, but
     put an ICON (Symbol) for a note and have it popup an overlay near the icon that contains the note test and a done
