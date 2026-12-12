@@ -6,6 +6,19 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-12 - Dates held as text get the date picker; an empty date stays empty on Save
+
+- The author: "in the Invoice screen, there are three (3) dates on Order: OrderDate, RequiredDate & ShippedDate but not
+  all have the Date Widget". ALS's Northwind (`NW_with_geolocation.sqlite`) declares OrderDate and ShippedDate
+  `VARCHAR(8000)`, RequiredDate `date`; the values are ISO dates, 23 of 830 ShippedDates empty.
+- `Type Mapping.incl` `TypeMapTextHoldsDate`: a text column named `Date`, `…Date`, `…_date` or `… date` is recommended
+  a date picker and the `date` format (not `LastUpdate`, `Mandate`); the designer's Control choice still wins.
+  Reference and cases: `tools/display_formats_reference.py` `text_holds_date`.
+- `Binding Support.incl`: a date, time or date-and-time picker over an empty value shows today dimmed (alpha 0.45) and
+  remembers it (`BindingDateShown`); `BindingTake…` leaves the attribute out (NULL) unless the user changed it
+  (`BindingDateLeftEmpty`). Before, Save wrote today into an unshipped order's ShippedDate, which the rules count.
+  The web app already kept an empty date empty (`WebStoredValue`). LESSONS 33.
+
 ## 2026-12-11 - A Map stands alone on the web; Lists scroll in their own box beside a map; Model Tags names that clashed
 
 - The author, on the Supplier page (a Map and a Supplier Detail): "the scroll should be on the list embedded into the

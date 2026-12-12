@@ -38,6 +38,21 @@ MONEY_WORDS = ['price', 'cost', 'amount', 'total', 'freight', 'balance', 'salary
 DECIMAL_TYPES = ['REAL', 'FLOA', 'DOUB', 'DEC', 'NUM']
 
 
+NOT_TEXT = ('SMALLINT', 'INT', 'BIGINT', 'TINYINT', 'FLOAT', 'DOUBLE', 'REAL', 'DECIMAL', 'NUMERIC', 'MONEY', 'DATE', 'TIME', 'BOOL')
+
+
+def text_holds_date(name, sql_type):
+    """a text column that holds dates, by its name (Type Mapping.incl TypeMapTextHoldsDate; author, 2026-12-12: the API
+    Logic Server's Northwind keeps OrderDate and ShippedDate as VARCHAR): ending in "Date", "_date" or " date", or "date"
+    alone - not "LastUpdate" or "Mandate".
+    """
+    t = (sql_type or 'TEXT').upper()
+    if t.startswith(NOT_TEXT) or t == 'BIT':
+        return False
+    n = name or ''
+    return n.lower() in ('date',) or n.lower().endswith(('_date', ' date')) or n.endswith('Date')
+
+
 def recommended_format(name, sql_type, is_key=False, is_fk=False):
     t = (sql_type or '').upper()
     n = (name or '').lower()
@@ -46,6 +61,7 @@ def recommended_format(name, sql_type, is_key=False, is_fk=False):
     if t.startswith('DATETIME') or t.startswith('TIMESTAMP'): return 'datetime'
     if t.startswith('DATE'): return 'date'
     if t.startswith('TIME'): return 'time'
+    if text_holds_date(name, sql_type): return 'date'
     if 'MONEY' in t or 'CURRENCY' in t: return 'currency'
     decimal = any(d in t for d in DECIMAL_TYPES)
     if decimal and ('percent' in n or 'pct' in n or n.endswith('discount') or n.endswith('rate')): return 'percent'
@@ -140,7 +156,12 @@ def test():
         ('Weight', 'REAL', False, False, 'number'), ('CompanyName', 'VARCHAR(40)', False, False, 'text'),
         ('Discontinued', 'BOOLEAN', False, False, 'text'), ('OrderID', 'INTEGER', True, False, 'text'),
         ('ProductID', 'INTEGER', False, True, 'text'), ('Notes', 'TEXT', False, False, 'text'),
-        ('UpdatedAt', 'TIMESTAMP', False, False, 'datetime')]
+        ('UpdatedAt', 'TIMESTAMP', False, False, 'datetime'),
+        # text that holds dates, by name (ALS Northwind: OrderDate and ShippedDate are VARCHAR(8000))
+        ('OrderDate', 'VARCHAR(8000)', False, False, 'date'), ('ShippedDate', 'VARCHAR(8000)', False, False, 'date'),
+        ('ship_date', 'TEXT', False, False, 'date'), ('Date', '', False, False, 'date'),
+        ('LastUpdate', 'VARCHAR(20)', False, False, 'text'), ('Mandate', 'TEXT', False, False, 'text'),
+        ('DateCode', 'INTEGER', False, False, 'number'), ('ShipDate', 'VARCHAR(10)', True, False, 'text')]
     for name, t, key, fk, want in cases:
         got = recommended_format(name, t, key, fk)
         check(got == want, f'{name} {t}{" (key)" if key else ""}{" (foreign key)" if fk else ""} -> {want} (got {got})')
