@@ -12,6 +12,11 @@ minutes."
 **Tagline** (author, 2026-12-12: "we need Custom business applications. Software based on your business data, rapid
 application development, at your fingertips"): the closing line of every post, and under the name on the graphics.
 
+**Hashtags:** seven a post, at its end. Three run through the whole campaign so its posts find each other and match
+the tagline - #CustomSoftware, #BusinessApplications (or #RapidApplicationDevelopment) and #FutureBasic, which is ours to
+own; the rest fit each post's reader: AI and low-code (post 1), learners and Cocoa (post 2), small business and
+spreadsheets (post 3). Follow #FutureBasic and #CustomSoftware from the company page so the posts show under them.
+
 **Audience:** people new to building software - small-business owners, analysts who live in spreadsheets, students,
 Mac users who have tried AI coding assistants. Not the FB list: no FB jargon, FutureBasic introduced as a language.
 
@@ -67,7 +72,7 @@ Custom business applications from your own business data. Rapid application deve
 
 [App Builder link]
 
-#AppDevelopment #macOS #NoCode #LowCode #SmallBusiness #FutureBasic #BuildInPublic
+#CustomSoftware #BusinessApplications #RapidApplicationDevelopment #LowCode #AI #MacApps #FutureBasic
 
 ---
 
@@ -95,7 +100,7 @@ Custom business applications from your own business data. Rapid application deve
 [App Builder link]
 [FutureBasic link]
 
-#LearnToCode #macOS #Cocoa #AppDevelopment #Programming #FutureBasic #Students
+#CustomSoftware #RapidApplicationDevelopment #LearnToCode #Cocoa #macOS #AppDevelopment #FutureBasic
 
 ---
 
@@ -122,4 +127,4 @@ Custom business applications from your own business data. Rapid application deve
 
 [App Builder link]
 
-#SmallBusiness #Spreadsheets #Productivity #AppDevelopment #macOS #NoCode #FutureBasic
+#CustomSoftware #BusinessApplications #RapidApplicationDevelopment #SmallBusiness #Spreadsheets #Productivity #FutureBasic
