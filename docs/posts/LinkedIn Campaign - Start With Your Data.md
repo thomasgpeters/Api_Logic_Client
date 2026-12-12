@@ -12,6 +12,11 @@ minutes."
 **Tagline** (author, 2026-12-12: "we need Custom business applications. Software based on your business data, rapid
 application development, at your fingertips"): the closing line of every post, and under the name on the graphics.
 
+**When:** three or four days apart, on weekday mornings (Tuesday, Thursday, then the next Tuesday, 8 to 10 in the
+morning where most readers are). Stay on each post for its first hour and answer every comment: that first hour, not
+the hashtags, decides how far LinkedIn carries a post. Reply to each post's comments with a link to the next post when it
+is out, so the three read as a series.
+
 **Hashtags:** seven a post, at its end. Three run through the whole campaign so its posts find each other and match
 the tagline - #CustomSoftware, #BusinessApplications (or #RapidApplicationDevelopment) and #FutureBasic, which is ours to
 own; the rest fit each post's reader: AI and low-code (post 1), learners and Cocoa (post 2), small business and
