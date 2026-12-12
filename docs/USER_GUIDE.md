@@ -987,7 +987,7 @@ one-file demo, `SQL Generator - Smallest Program.fb`. Its `README.md` has the wh
   one. The page's own entity placed again as a Detail (an Invoice header and an invoice footer, different
   attributes in each) is the same record in another layout: it moves with the first, is edited with it, and Save
   writes the record once with the fields of every layout. Under every List: the rows shown, **Max rows** (how many a page; empty: all) and First / Previous / Next /
-  Last to turn the pages; long text wraps in its cell and the row grows to fit it. A foreign key in a List or grid shows its parent's name (an order line's product by its name, not its
+  Last to turn the pages; long text wraps in its cell and the row grows to fit it. A note (Notes, Comments, Memo: long text) shows as a small note symbol in its column; click it to read the note in a popover beside it, then Done (change it in the Form or by double-clicking the row). A foreign key in a List or grid shows its parent's name (an order line's product by its name, not its
   number) - a person with their title or role beside it (an order's employee: *Fuller - Vice President, Sales*), in a
   List, a Dropdown, an auto-complete and the web app alike; in an edited grid, or a row opened on its own, type the name (or the start of it) to change it. **Delete** on a page asks first, with Delete and Cancel: when the page shows rows that belong to the record
   (an order's lines), they are deleted with it, in one transaction ("Delete this record and its 3 related rows?"); a

@@ -733,7 +733,14 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
     and scrolls in its own box, header in view (web.css, every copy).
   - [ ] **Built, to run on the Mac** - "add a new DMG to the site for the downloadable Northwind lite web and lite
     desktop - apps are built" (author, 2026-12-12): `tools/make_example_dmg.sh` packs the Lite web app too
-    (Northwind-Lite-Apps-<date>.dmg); the site's Northwind page offers it (G-31).
+    (Northwind-Lite-Apps-<date>.dmg); the site's Northwind page offers it (G-32).
+  - [ ] **Built, to test on a Mac** - "we have a notes fiels with a large amount of test in that column. In the lite
+    edition and in the pro edition web and good for desktop too, i want that field not to display the actual text, but
+    put an ICON (Symbol) for a note and have it popup an overlay near the icon that contains the note test and a done
+    button" - "each new generated app shound support notes (long text in this way)" - "but needs a small Symbol, not a
+    button with the word [Note]" (author, 2026-12-12): a Text area's List column is a small note symbol, its text in an
+    overlay with Done - web (every toolkit copy) and desktop (List Notes.incl); long text named Notes / Comments / Memo /
+    Remarks is a Text area by default (`features/LIST_NOTES_FEATURE.md`, G-33).
   - [ ] **Planning** - 5. The points: each row an icon, a bubble with more details, a menu of actions.
   - [ ] **Planning** - 6. Later: clustering; directions between rows; a small map on the Form.
   - [ ] **Planning** - 7. **Moving points** (author, 2026-12-10: "an entity on the map linked to an external feed from an
