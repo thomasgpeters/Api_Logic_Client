@@ -6,6 +6,18 @@ For the plan see `ROADMAP.md`; for open items `BACKLOG.md`.
 
 ---
 
+## 2026-12-12 - The Northwind DMG with the Lite desktop and web apps
+
+- The author: "add a new DMG to the site for the downloadable Northwind lite web and lite desktop - apps are built".
+  `tools/make_example_dmg.sh` finds the project's `WebApp Lite` and its build as last generated (Web Pages.json and
+  Model.json as the folder's, built after its sources), and makes dist/Northwind-Lite-Apps-<date>.dmg: Northwind.app,
+  Northwind Web.app, both sources (the web source without .app.started, logs, pids), the database in each app and
+  source, both signed; the Read Me says how to open the web app (its menu bar Open; no .command in the DMG, which
+  macOS would block once downloaded) and whether the two apps share the data (the same CFBundleName, read with plutil).
+  `WEB_APP=no` makes the desktop DMG as before. Tried here with stand-ins for codesign, hdiutil, plutil, ditto and
+  rsync. `tools/make_site.py` takes `-Lite-Apps-` DMGs too (preferred on the same day) and then describes both apps
+  (EXAMPLE_PAGES `lead_web`, `shows_web`, `blurb_web`). Test scenario G-31.
+
 ## 2026-12-12 - A web List shows about eight rows and scrolls in its own box
 
 - The author: "lite edition Entities should be constrained to a grid that is large enough for 5 to 8 records, any more

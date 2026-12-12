@@ -25,7 +25,12 @@
 #      the data comes from, what is not included), README.md (how to build it), Read Me First.txt
 #   5. dist/<Name>-Example-<date>.dmg; with SIGN_ID and NOTARY_PROFILE also notarized and stapled, so it opens with no
 #      question - recommended for anything posted publicly
-# tools/make_site.py puts the newest dist/<Name>-Example-*.dmg on the site's Examples page.
+# The Lite web app too (author, 2026-12-12: "a new DMG to the site for the downloadable Northwind lite web and lite
+# desktop"): when the project has a WebApp Lite folder (Generate Web App), its built app goes in beside the desktop app
+# as "<Name> Web.app", with its source ("<Name> Web Source"), and the DMG is dist/<Name>-Lite-Apps-<date>.dmg. Without
+# that folder, or with WEB_APP=no, the desktop app alone, as before (<Name>-Example-<date>.dmg). WEB_DIR=<folder> names
+# another web app folder.
+# tools/make_site.py puts the newest of them on the site's Examples page.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -88,10 +93,32 @@ ls "$source_dir"/*.fbeproj >/dev/null 2>&1 || fail "$source_dir has no .fbeproj:
 [ -f "$database" ] || fail "no database at $database"
 [ "$(head -c 15 "$database")" = "SQLite format 3" ] || fail "$database is not a SQLite database"
 
+# the Lite web app (Generate Web App): its folder, and its build as last generated
+web_dir="${WEB_DIR:-}"
+if [ -z "$web_dir" ] && [ -n "${folder:-}" ] && [ -d "$folder/WebApp Lite" ]; then web_dir="$folder/WebApp Lite"; fi
+[ "${WEB_APP:-}" = "no" ] && web_dir=""
+web_app=""
+if [ -n "$web_dir" ]; then
+    web_dir="${web_dir%/}"
+    [ -f "$web_dir/Model.json" ] && [ -f "$web_dir/Web Pages.json" ] || fail "$web_dir is not a generated web app (no Model.json / Web Pages.json)"
+    while IFS= read -r -d '' c; do
+        [ -f "$c/Contents/Resources/Web Pages.json" ] || continue
+        cmp -s "$c/Contents/Resources/Web Pages.json" "$web_dir/Web Pages.json" || continue
+        cmp -s "$c/Contents/Resources/Model.json" "$web_dir/Model.json" || continue
+        if [ -z "$web_app" ] || [ "$c" -nt "$web_app" ]; then web_app="$c"; fi
+    done < <(find "$web_dir" -maxdepth 3 -name "*.app" -type d -not -path "*.app/*" -print0 2>/dev/null)
+    [ -n "$web_app" ] || fail "the web app in $web_dir is not built as last generated: open $(cd "$web_dir" && ls -d *.fbeproj | head -1)
+in FutureBasic, build it (Command-B), then run this again (or WEB_APP=no to leave the web app out)"
+    web_built="$(ls -t "$web_app/Contents/MacOS/"* 2>/dev/null | head -1)"; [ -n "$web_built" ] || fail "$web_app has no program in Contents/MacOS - build it again"
+    newest="$(find "$web_dir" -path "*.app" -prune -o -type f \( -name "*.incl" -o -name "*.main" -o -name "*.glbl" \) -newer "$web_built" -print 2>/dev/null | head -1)"
+    [ -z "$newest" ] || fail "the web app was built before $(basename "$newest") was last changed. Build it again in FutureBasic, and run this again."
+    echo "make_example_dmg: web app  $web_app"
+fi
+
 # the generated source must carry this repository's runtime (Generate App copies it in), and the app must be built from
 # that source: otherwise the DMG ships an older app than the one this script prepares for (the database inside it)
 stale=""
-for f in "$source_dir"/*.incl "$source_dir"/*.glbl; do
+for f in "$source_dir"/*.incl "$source_dir"/*.glbl ${web_dir:+"$web_dir"/*.incl "$web_dir"/*.glbl}; do
     base="$(basename "$f")"
     [ -f "$root/src/Runtime/$base" ] || continue
     cmp -s "$f" "$root/src/Runtime/$base" || stale="$stale $base,"
@@ -111,6 +138,9 @@ day="$(date +%Y-%m-%d)"
 year="$(date +%Y)"
 out="$root/dist"
 dmg="$out/$name-Example-$day.dmg"
+volume="$name Example"
+web_name="$name Web"
+if [ -n "$web_app" ]; then dmg="$out/$name-Lite-Apps-$day.dmg"; volume="$name Lite Apps"; fi
 
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
@@ -136,14 +166,41 @@ echo "make_example_dmg: the app"
 ditto "$app" "$stage/$name.app"
 cp "$database" "$stage/$name.app/Contents/Resources/$dbname"
 point_model "$stage/$name.app/Contents/Resources/Model.json"
+
+# the web app: the same database and Model.json, under its own name; its source as the desktop's
+same_data=""
+web_bundle="$web_name"
+if [ -n "$web_app" ]; then
+    echo "make_example_dmg: the web app"
+    ditto "$web_app" "$stage/$web_name.app"
+    cp "$database" "$stage/$web_name.app/Contents/Resources/$dbname"
+    point_model "$stage/$web_name.app/Contents/Resources/Model.json"
+    web_src="$stage/$web_name Source"
+    mkdir -p "$web_src"
+    rsync -a --exclude '.DS_Store' --exclude '*.app' --exclude 'build' --exclude 'Build' --exclude 'build_temp_*' --exclude '.git' \
+        --exclude '.app.started' --exclude '.als.pid' --exclude 'nginx.pid' --exclude '*.log' "$web_dir/" "$web_src/"
+    cp "$database" "$web_src/$dbname"
+    point_model "$web_src/Model.json"
+    web_proj="$(ls -d "$web_src"/*.fbeproj | head -1)"
+    if ! grep -q "resources \"$dbname\"" "$web_proj/data.fbproj"; then
+        perl -0777 -pi -e 's/(resources "Model\.json")(\r\n|\r|\n)/$1$2resources "'"$dbname"'"$2/' "$web_proj/data.fbproj"
+        grep -q "resources \"$dbname\"" "$web_proj/data.fbproj" || fail "could not add $dbname to $web_proj/data.fbproj"
+    fi
+    # the data's folder is the app's CFBundleName (Data Model.incl DataDatabaseFound): the same name, the same data
+    desktop_bundle="$(plutil -extract CFBundleName raw -o - "$stage/$name.app/Contents/Info.plist" 2>/dev/null || echo "$name")"
+    web_bundle="$(plutil -extract CFBundleName raw -o - "$stage/$web_name.app/Contents/Info.plist" 2>/dev/null || echo "$web_name")"
+    [ "$desktop_bundle" = "$web_bundle" ] && same_data="yes"
+fi
 find "$stage" -name ".DS_Store" -delete
 
 echo "make_example_dmg: checks"
 # no folder of this Mac in a text file (the compiled program may carry build paths: reported, not refused)
-leaks="$(grep -rIlE '/Users/|\\/Users\\/' "$stage" --exclude-dir="$name.app" | sed "s|^$stage/||" || true)"   # JSON writes / as \/
+leaks="$(grep -rIlE '/Users/|\\/Users\\/' "$stage" --exclude-dir="$name.app" --exclude-dir="$web_name.app" | sed "s|^$stage/||" || true)"   # JSON writes / as \/
 [ -z "$leaks" ] || fail "these files name a folder on this Mac - take the path out and run again:
 $leaks"
-grep -rIlE '/Users/|\\/Users\\/' "$stage/$name.app/Contents/Resources" >/dev/null 2>&1 && fail "a file in the app's Resources names a folder on this Mac"
+for a in "$stage/$name.app" ${web_app:+"$stage/$web_name.app"}; do
+    grep -rIlE '/Users/|\\/Users\\/' "$a/Contents/Resources" >/dev/null 2>&1 && fail "a file in $(basename "$a")'s Resources names a folder on this Mac"
+done
 if strings "$stage/$name.app/Contents/MacOS/"* 2>/dev/null | grep -q "/Users/"; then
     echo "make_example_dmg: note - the compiled program contains a /Users/ path (FutureBasic's build path); harmless, but it shows your user name"
 fi
@@ -155,17 +212,19 @@ if [ -n "$fb_headers" ]; then
         if find "$fb_headers" -name "$base" -print -quit | grep -q .; then
             fail "$base is a FutureBasic toolbox file - it is the FB team's and stays out of the source"
         fi
-    done < <(find "$src" -name "*.incl" -print0)
+    done < <(find "$src" ${web_app:+"$stage/$web_name Source"} -name "*.incl" -print0)
 fi
 
-if [ -n "${SIGN_ID:-}" ]; then
-    echo "make_example_dmg: signing with $SIGN_ID"
-    codesign --force --deep --options runtime --timestamp --sign "$SIGN_ID" "$stage/$name.app"
-else
-    echo "make_example_dmg: signing ad hoc (no SIGN_ID: macOS asks once, the first time it is opened)"
-    codesign --force --deep --sign - "$stage/$name.app"
-fi
-codesign --verify --deep --strict "$stage/$name.app"
+for a in "$stage/$name.app" ${web_app:+"$stage/$web_name.app"}; do
+    if [ -n "${SIGN_ID:-}" ]; then
+        echo "make_example_dmg: signing $(basename "$a") with $SIGN_ID"
+        codesign --force --deep --options runtime --timestamp --sign "$SIGN_ID" "$a"
+    else
+        echo "make_example_dmg: signing $(basename "$a") ad hoc (no SIGN_ID: macOS asks once, the first time it is opened)"
+        codesign --force --deep --sign - "$a"
+    fi
+    codesign --verify --deep --strict "$a"
+done
 
 cat > "$stage/LICENSE.txt" <<EOF
 MIT License
@@ -186,6 +245,7 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER I
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 EOF
 cp "$stage/LICENSE.txt" "$src/LICENSE"
+[ -z "$web_app" ] || cp "$stage/LICENSE.txt" "$stage/$web_name Source/LICENSE"
 
 cat > "$stage/NOTICE.txt" <<EOF
 $name - an example app made with App Builder for FutureBasic
@@ -201,6 +261,7 @@ Not included: FutureBasic and its toolbox headers. They belong to the FutureBasi
 FutureBasic on your Mac (free, from brilorsoftware.com).
 EOF
 cp "$stage/NOTICE.txt" "$src/NOTICE"
+[ -z "$web_app" ] || cp "$stage/NOTICE.txt" "$stage/$web_name Source/NOTICE"
 
 cat > "$src/README.md" <<EOF
 # $name - source
@@ -241,6 +302,33 @@ The app:
    there. To start again from the original data, quit the app and delete that folder.
 
 The source ("$name Source"): open the .fbeproj in FutureBasic to build it yourself; its README.md says more.
+EOF
+if [ -n "$web_app" ]; then
+    if [ -n "$same_data" ]; then
+        data_line="It works on the same copy of the data as $name.app: a change made in one shows in the other."
+    else
+        data_line="It keeps its own copy of the data, in ~/Library/Application Support/$web_bundle/."
+    fi
+    cat >> "$stage/Read Me First.txt" <<EOF
+
+The web app ("$web_name.app"): the same Northwind data in your browser, served by the app itself.
+1. Drag "$web_name.app" onto Applications, and open it (Open Anyway, as above, the first time).
+2. It runs in the background, with no window: its icon in the menu bar has Open, which shows it in your browser
+   (or go to http://127.0.0.1:8090/ yourself). Quit, in the same menu, stops it.
+3. $data_line
+4. Only this Mac can reach it (127.0.0.1); running it on a server is in its source's README.md.
+
+The web app's source ("$web_name Source"): open the .fbeproj in FutureBasic to build it; Start.command there starts
+the build and opens the browser.
+EOF
+    cat >> "$stage/$web_name Source/README.md" <<EOF
+
+---
+In this DMG: the web app's source as App Builder generated it, with $dbname beside it and in the project's Resources
+(Model.json names it by its file name). Copyright (c) $year Imagery Business Systems, LLC. MIT License (LICENSE).
+EOF
+fi
+cat >> "$stage/Read Me First.txt" <<EOF
 
 MIT License (LICENSE.txt). Where the data comes from: NOTICE.txt.
 Made by Imagery Business Systems, LLC - https://fb.imagery-business-systems.com/
@@ -250,7 +338,7 @@ ln -s /Applications "$stage/Applications"
 mkdir -p "$out"
 rm -f "$dmg"
 echo "make_example_dmg: making $(basename "$dmg")"
-hdiutil create -volname "$name Example" -srcfolder "$stage" -ov -format UDZO "$dmg" >/dev/null
+hdiutil create -volname "$volume" -srcfolder "$stage" -ov -format UDZO "$dmg" >/dev/null
 
 if [ -n "${SIGN_ID:-}" ] && [ -n "${NOTARY_PROFILE:-}" ]; then
     echo "make_example_dmg: notarizing (a few minutes)"

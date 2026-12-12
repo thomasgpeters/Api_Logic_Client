@@ -572,6 +572,14 @@ EXAMPLE_PAGES = {
                   'Lists as a grid or as tiles; the record navigator: "Customer 6 of 91"',
                   'SQLite through the SQL Generator, business rules through LogicBank for FutureBasic',
                   'Light and dark mode with no code'],
+        # with the web app (a <Name>-Lite-Apps DMG)
+        'lead_web': 'The classic Northwind database as a native Mac app and as a web app, both written in FutureBasic and both '
+                    'made by App Builder Lite from the same database: customers, orders, products, suppliers and employees. The two '
+                    'apps, their full source and the database in one DMG. Free and open source (MIT).',
+        'blurb_web': 'The classic Northwind database as a native Mac app and as a web app, both from App Builder Lite: lists, forms '
+                     'and business rules, the source of both. Free and open source (MIT).',
+        'shows_web': ['The web app: the same pages in your browser - a page per table, its List and the Form of the row chosen, '
+                      'New, Save and Delete, the rules refusing what they should; themes, light and dark'],
     },
 }
 
@@ -620,11 +628,13 @@ def example_dmgs(out):
     clears the folder)"""
     found = {}
     # App Builder's Lite DMG (tools/make_dmg.sh) too, under LITE_DMG: never a -TEST one (it carries the TEST licence key)
-    for name, pattern in [(n, re.escape(n) + r'-Example-\d{4}-\d{2}-\d{2}\.dmg') for n, _ in EXAMPLES] + \
+    # an example's DMG: <Name>-Example-<date>.dmg (the desktop app), or <Name>-Lite-Apps-<date>.dmg (the Lite desktop and
+    # web apps, author 2026-12-12) - the newest, and on the same day the one with both apps
+    for name, pattern in [(n, re.escape(n) + r'-(?:Example|Lite-Apps)-\d{4}-\d{2}-\d{2}\.dmg') for n, _ in EXAMPLES] + \
             [(LITE_DMG, r'App-Builder-for-FutureBasic-Lite-(?:\d+(?:\.\d+)*-)?\d{4}-\d{2}-\d{2}\.dmg')]:
         for folder in (os.path.join(ROOT, 'dist'), os.path.join(out, 'downloads')):
             # the newest by its date (a release DMG carries its version before the date: -Lite-1.0-2026-12-10.dmg)
-            dmgs = sorted((f for f in os.listdir(folder) if re.fullmatch(pattern, f)), key=lambda f: f[-14:]) \
+            dmgs = sorted((f for f in os.listdir(folder) if re.fullmatch(pattern, f)), key=lambda f: (f[-14:], '-Lite-Apps-' in f)) \
                 if os.path.isdir(folder) else []
             if dmgs:
                 found[name] = os.path.join(folder, dmgs[-1])
@@ -775,21 +785,30 @@ def build(out):
             os.makedirs(os.path.join(out, 'examples', name.lower()), exist_ok=True)
             shutil.copy(os.path.join(ROOT, info['picture']), os.path.join(out, 'examples', name.lower(), 'Screenshot.png'))
             picture = ('Screenshot.png', f'{name}, the app')
+        with_web = '-Lite-Apps-' in dmg      # the Lite desktop and web apps (tools/make_example_dmg.sh)
         in_dmg = bullets([
-            f'<strong>{esc(name)}.app</strong>: the app, built and ready to open. Drag it to Applications.',
-            f'<strong>{esc(name)} Source</strong>: the FutureBasic project App Builder generated. Open it in FutureBasic (7.1 or later) and build it yourself.',
-            f'The {esc(name)} database (SQLite), inside the app and beside the source. The first time the app runs it copies the data '
-            f'to ~/Library/Application Support/{esc(name)}/, and your changes stay there.',
-            'LICENSE (MIT), NOTICE (where the data comes from), and a Read Me.'])
-        body = landing('free app with source &middot; MIT', name, info.get('lead', blurb),
+            f'<strong>{esc(name)}.app</strong>: the {"desktop " if with_web else ""}app, built and ready to open. Drag it to Applications.',
+            f'<strong>{esc(name)} Source</strong>: the FutureBasic project App Builder generated. Open it in FutureBasic (7.1 or later) and build it yourself.']
+            + ([f'<strong>{esc(name)} Web.app</strong>: the web app - the same data in your browser, served by the app itself on '
+                'this Mac (http://127.0.0.1:8090/). It runs in the background; its menu bar icon has Open and Quit.',
+                f'<strong>{esc(name)} Web Source</strong>: the web app\'s FutureBasic project, built with the Web Toolkit for FutureBasic.']
+               if with_web else [])
+            + [f'The {esc(name)} database (SQLite), inside the app{"s" if with_web else ""} and beside the source. The first time '
+               f'{"an" if with_web else "the"} app runs it copies the data to ~/Library/Application Support/{esc(name)}/, and your changes '
+               f'stay there.',
+               'LICENSE (MIT), NOTICE (where the data comes from), and a Read Me.'])
+        lead = info.get('lead_web' if with_web else 'lead', info.get('lead', blurb))
+        shows = info.get('shows', []) + (info.get('shows_web', []) if with_web else [])
+        body = landing('free apps with source &middot; MIT' if with_web else 'free app with source &middot; MIT', name, lead,
                        f'<a class="button" href="../../downloads/{dmg}">Download (DMG, {size})</a>'
                        f'<a class="button secondary" href="../../app-builder/index.html">About App Builder</a>',
                        picture,
-                       ([('What it shows', bullets(esc(t) for t in info['shows']))] if info.get('shows') else [])
+                       ([('What it shows', bullets(esc(t) for t in shows))] if shows else [])
                        + [('In the DMG', in_dmg),
-                          ('Open it', '<p>Open the DMG and drag the app to Applications. macOS may say the first time that it cannot '
-                                      'check the app: open System Settings, Privacy &amp; Security, and click Open Anyway. No part of '
-                                      'FutureBasic is in the DMG; to build the source you need FutureBasic on your Mac.</p>'),
+                          ('Open it', f'<p>Open the DMG and drag the app{"s" if with_web else ""} to Applications. macOS may say the first time that it cannot '
+                                      'check an app: open System Settings, Privacy &amp; Security, and click Open Anyway. '
+                                      + ('Open the web app, then Open in its menu bar icon\'s menu: your browser shows it. ' if with_web else '')
+                                      + 'No part of FutureBasic is in the DMG; to build the source you need FutureBasic on your Mac.</p>'),
                           ('How it was made', '<p>App Builder for FutureBasic read the database (its tables, keys and relationships) '
                                               'and wrote every window, list, form and binding, with the business rules in '
                                               '<a href="../../logicbank/index.html">LogicBank for FutureBasic</a> and the queries through the '
@@ -797,8 +816,9 @@ def build(out):
                        'Free, MIT. Made by Imagery Business Systems, LLC. <a href="../index.html">All examples</a> &middot; '
                        '<a href="../../index.html">other FutureBasic tools</a> on this site.')
         write(out, f'examples/{name.lower()}/index.html', page(name + ' example app', body, 2, blurb))
+        card_blurb = info.get('blurb_web', blurb) if with_web else blurb
         example_cards.append(f'<div class="card"><span class="tag">free &middot; MIT</span><h3><a href="examples/{name.lower()}/index.html">{esc(name)}</a></h3>'
-                             f'<p>{esc(blurb)}</p><p><a href="downloads/{dmg}">Download (DMG)</a></p></div>')
+                             f'<p>{esc(card_blurb)}</p><p><a href="downloads/{dmg}">Download (DMG)</a></p></div>')
     if example_cards:
         write(out, 'examples/index.html', page('Example apps', '<h1>Example apps</h1>\n<p class="lead">Apps App Builder for FutureBasic made, '
               'free and open source: each DMG holds the app, its FutureBasic source and its database.</p>\n'
