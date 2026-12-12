@@ -37,8 +37,9 @@ Mac users who have tried AI coding assistants. Not the FB list: no FB jargon, Fu
   for a database that is ready; say "minutes" for the app, not for preparing the data.
 - Left out on purpose: rules written as sentences with AI (built, not yet tried on a Mac).
 
-Links:
-- App Builder: https://thomasgpeters.github.io/imagery-fb-site/app-builder/index.html
+Links (author, 2026-12-12: "the posts need two links, the one to the page in the fb-site and another to the FutureBasic
+page"), in every post: App Builder's Lite page (the free download) and FutureBasic's downloads page.
+- App Builder: https://thomasgpeters.github.io/imagery-fb-site/app-builder/lite.html (the Lite edition: what it does, the free download)
 - FutureBasic (free, from Brilor Software): https://www.brilorsoftware.com/fb/pages/downloads.html
 
 Change the App Builder link to fb.imagery-business-systems.com once that name points at the site.
@@ -70,7 +71,8 @@ its database), then try it on your own data.
 
 Custom business applications from your own business data. Rapid application development, at your fingertips.
 
-[App Builder link]
+App Builder for FutureBasic (Lite, free): https://thomasgpeters.github.io/imagery-fb-site/app-builder/lite.html
+FutureBasic (free, from Brilor Software): https://www.brilorsoftware.com/fb/pages/downloads.html
 
 #CustomSoftware #BusinessApplications #RapidApplicationDevelopment #LowCode #AI #MacApps #FutureBasic
 
@@ -97,8 +99,8 @@ Free: FutureBasic, and App Builder's Lite edition.
 
 Custom business applications from your own business data. Rapid application development, at your fingertips.
 
-[App Builder link]
-[FutureBasic link]
+App Builder for FutureBasic (Lite, free): https://thomasgpeters.github.io/imagery-fb-site/app-builder/lite.html
+FutureBasic (free, from Brilor Software): https://www.brilorsoftware.com/fb/pages/downloads.html
 
 #CustomSoftware #RapidApplicationDevelopment #LearnToCode #Cocoa #macOS #AppDevelopment #FutureBasic
 
@@ -125,6 +127,7 @@ The Lite edition is free - try it this week and tell me what you built.
 
 Custom business applications from your own business data. Rapid application development, at your fingertips.
 
-[App Builder link]
+App Builder for FutureBasic (Lite, free): https://thomasgpeters.github.io/imagery-fb-site/app-builder/lite.html
+FutureBasic (free, from Brilor Software): https://www.brilorsoftware.com/fb/pages/downloads.html
 
 #CustomSoftware #BusinessApplications #RapidApplicationDevelopment #SmallBusiness #Spreadsheets #Productivity #FutureBasic
