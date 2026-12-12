@@ -59,6 +59,11 @@ A page in `Pages.json` is made of parts; every part gets XIBs of its own, so the
   `XibDatePickerElement` writes all three, with the matching `datePickerElements`. Bindings
   (`Binding Support.incl`) store `yyyy-MM-dd`, `HH:mm:ss`, `yyyy-MM-dd HH:mm:ss` through an
   en_US_POSIX formatter; a stored ISO `T` separator and a date-only value are read too.
+  A text column whose name ends in `Date` (`OrderDate`, `ship_date`; not `LastUpdate`) is recommended a
+  date picker and the `date` format too (`TypeMapTextHoldsDate`): ALS's Northwind keeps OrderDate and
+  ShippedDate as VARCHAR. A date picker cannot be empty: an empty value is shown as today, dimmed, and
+  `BindingTake…` leaves it out of the record (NULL) unless the user changed it (`BindingDateLeftEmpty`) -
+  otherwise Save wrote today over an unshipped order's ShippedDate (author, 2026-12-12).
 - **Choices:** a Dropdown is an empty `popUpButton`, filled when the app runs: a value list in
   `<Entity>FormSetUp` (`BindingFillChoices`), a lookup table's rows in `<Entity>FillLookup`
   (`BindingFillLookup`, after `AppDataLookup` answers `_appDataLookup`). Item 0 is empty (NULL);

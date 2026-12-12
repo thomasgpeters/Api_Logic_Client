@@ -719,6 +719,14 @@ binding (Binding Generator, Binding Support), both editions. The author adds to 
   - [ ] **Fixed, to test on a Mac** - "Constant can't be redefined in line 410 of Model Tags.incl: productSupplierId"
     (author, 2026-12-11, a Professional desktop app): a page part's field constants are `_<part>_<Field>`; a name made
     twice is written as a comment.
+  - [ ] **Fixed, to test on a Mac** - "in the Invoice screen, there are three (3) dates on Order: OrderDate,
+    RequiredDate & ShippedDate but not all have the Date Widget" (author, 2026-12-12): ALS's Northwind keeps OrderDate
+    and ShippedDate as VARCHAR; a text column named *Date* is now recommended a date picker and the date format. An
+    empty date is shown as today, dimmed, and stays empty on Save unless the user picks a date (it wrote today before).
+  - [ ] **Fixed, to test on a Mac** - the Professional desktop app crashed at launch in `RecordMapMake` (author,
+    2026-12-12, a crash report): the maps' tags (1400000) were over FB's limit of 1000000; now from 980000, and a map
+    that is not made leaves the page without it. Still to check: the other ranges over the limit - tiles (1100000), row
+    links (2000000), part navigators (50000000) - move under it or confirm they only go through Cocoa.
   - [ ] **Planning** - 5. The points: each row an icon, a bubble with more details, a menu of actions.
   - [ ] **Planning** - 6. Later: clustering; directions between rows; a small map on the Form.
   - [ ] **Planning** - 7. **Moving points** (author, 2026-12-10: "an entity on the map linked to an external feed from an

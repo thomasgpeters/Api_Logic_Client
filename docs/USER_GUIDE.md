@@ -190,8 +190,10 @@ Under the entity's summary is a row of three popups:
 
 - **Control**: select an attribute in the table, then choose its control. The first item,
   *Recommended: …*, goes back to the generator's choice for the column's type (DATE a date picker,
-  DATETIME and TIMESTAMP a date and time picker, TIME a time picker). You can also type a
-  control's name in the Form Control cell.
+  DATETIME and TIMESTAMP a date and time picker, TIME a time picker; a text column whose name
+  ends in *Date*, such as Northwind's OrderDate and ShippedDate, a date picker too). You can also
+  type a control's name in the Form Control cell. In the app, a date picker over an empty date
+  shows today dimmed; Save keeps the date empty unless you pick one.
 - **Form layout**: how many columns of fields the Form has. *Automatic* gives 1 column up to 10
   fields, 2 up to 24, then 3; or choose 1, 2 or 3. Generate XIBs to see it.
 - **Icon**: the SF Symbol on the entity's button in the app's navigation bar, with a preview

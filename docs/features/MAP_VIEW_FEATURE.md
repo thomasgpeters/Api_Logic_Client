@@ -74,7 +74,7 @@ A Map following a List of the same entity shows the record chosen there, not eve
   section"). The first try, a switch on every List with location columns, was reverted before it was committed.
 - **Professional only**: Lite has a page per entity and no page designer; its apps do not link MapKit.
 - The map stands **over the part's List**: the table keeps taking the records, so paging, links and the association
-  code work unchanged, and the map needs no tags in the XIB (its tags: `_recordMapTagBase` + n, from 1400000, clear of
+  code work unchanged, and the map needs no tags in the XIB (its tags: `_recordMapTagBase` + n, from 980000 (FB tags run 1 through 1000000), clear of
   the tiles' and the cards').
 - A Map following the driver by *same* mirrors the driver instead of showing one record: a map of one pin is rarely
   wanted, and the author's test is exactly that page.
