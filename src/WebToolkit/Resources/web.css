@@ -230,10 +230,12 @@ a { color: var(--fb-primary); }
 .fb-form[data-fb-columns] > .fb-check { margin: 0 0 8px calc(var(--fb-label-width) + 10px); min-height: 34px; }
 .fb-form[data-fb-columns] > fieldset.fb-radio { display: grid; grid-template-columns: var(--fb-label-width) minmax(0, 1fr); column-gap: 10px; margin: 0 0 8px; }
 .fb-form[data-fb-columns] > fieldset.fb-radio > legend { float: left; margin: 0; text-align: right; }
-/* as the desktop Form shows them: a colon after each label, numbers to the right, a read-only value as plain text */
+/* as the desktop Form shows them: a colon after each label, numbers to the right; a read-only value keeps the field's
+   frame, filled with the page's colour, so every Form looks alike, editable or not (author, 2026-12-12: "the forms
+   should present in a similar style and theme") */
 .fb-form[data-fb-columns] > .fb-field > .form-label::after { content: ":"; }
 .fb-form[data-fb-columns] input[type="number"] { text-align: right; }
-.fb-form[data-fb-columns] .form-control:disabled { opacity: 1; border-color: transparent; background: transparent; padding-left: 0; }
+.fb-form[data-fb-columns] .form-control:disabled, .fb-form[data-fb-columns] .form-select:disabled { opacity: 1; color: var(--fb-text); background-color: var(--fb-bg); cursor: default; }
 @media (max-width: 900px) { .fb-form[data-fb-columns="3"] { column-count: 2; } }
 
 /* --- buttons --- */
