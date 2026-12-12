@@ -12,10 +12,13 @@ minutes."
 **Audience:** people new to building software - small-business owners, analysts who live in spreadsheets, students,
 Mac users who have tried AI coding assistants. Not the FB list: no FB jargon, FutureBasic introduced as a language.
 
-**Video:** attach one of the line-drawing videos (the documents swirling into a digital form) natively to each post;
-LinkedIn plays an uploaded video in the feed, a link does not. Suggested order: post 1 the paper-to-digital animation
-(`Paper_to_Digital_Animation.mp4`, the site's home page), posts 2 and 3 the others in the set. A screenshot as the
-second item works where a post allows several (`docs/posts/MyNW Invoice Page.png`, `docs/brief/mac-app.png`).
+**Pictures** (author, 2026-12-12: "we need graphics, and I will use the animation for the third"), square 1200 x 1200
+(drawn at 2x), made by `tools/make_linkedin_campaign.py` (edit the script, not the files) in `docs/posts/campaign/`:
+- Post 1: `Post 1 - Empty Page.png` - snippets on the left, the whole Northwind app (a real screenshot) on the right.
+- Post 2: `Post 2 - Cocoa Climb.png` - the usual climb against a working app on day one, beside real FutureBasic from
+  the generated app's `EventHandlers.incl`.
+- Post 3: the line-drawing animation (the documents swirling into a digital form), uploaded to LinkedIn as a video,
+  not a link: LinkedIn plays an uploaded video in the feed.
 
 **Honest about what ships** (checked 2026-12-12):
 - Lite is a free download; Professional is coming soon (the site says so until payments work). The posts say the same.
