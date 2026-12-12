@@ -9,6 +9,9 @@ digital document swirl line drawing videos we have" - "help people just getting 
 imagine. Dont start with an empty page; start with your own data, your own spread sheets and have a working App in
 minutes."
 
+**Tagline** (author, 2026-12-12: "we need Custom business applications. Software based on your business data, rapid
+application development, at your fingertips"): the closing line of every post, and under the name on the graphics.
+
 **Audience:** people new to building software - small-business owners, analysts who live in spreadsheets, students,
 Mac users who have tried AI coding assistants. Not the FB list: no FB jargon, FutureBasic introduced as a language.
 
@@ -60,6 +63,8 @@ And it is yours. Every line is plain FutureBasic you can read, change and keep. 
 The Lite edition is free. Download it, and the Northwind example beside it (the app App Builder made, its source and
 its database), then try it on your own data.
 
+Custom business applications from your own business data. Rapid application development, at your fingertips.
+
 [App Builder link]
 
 #AppDevelopment #macOS #NoCode #LowCode #SmallBusiness #FutureBasic #BuildInPublic
@@ -84,6 +89,8 @@ a field here, a colour there, a new button that does exactly what your business 
 Start from a working app. Grow it into anything you can imagine.
 
 Free: FutureBasic, and App Builder's Lite edition.
+
+Custom business applications from your own business data. Rapid application development, at your fingertips.
 
 [App Builder link]
 [FutureBasic link]
@@ -110,6 +117,8 @@ Here is the path from there to a real app:
 No empty page. No weeks of setup. Your own data, in your own app, in minutes.
 
 The Lite edition is free - try it this week and tell me what you built.
+
+Custom business applications from your own business data. Rapid application development, at your fingertips.
 
 [App Builder link]
 

@@ -18,6 +18,9 @@ OUT=os.path.join(ROOT,'docs','posts','campaign')
 W=H=1200
 SANS="-apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif"
 MONO="'SF Mono', Menlo, 'DejaVu Sans Mono', monospace"
+# the campaign's line (author, 2026-12-12: "Custom business applications. Software based on your business data, rapid
+# application development, at your fingertips.")
+TAGLINE='Custom business applications from your own data. Rapid application development, at your fingertips.'
 BLUE='#2f7bf5'; SKY='#9cc3ff'; SOFT='#b9c6e4'; GREY='#7f8aa6'
 
 def data(path):
@@ -42,9 +45,10 @@ def frame(body):
 {text(196,116,'+',44,SOFT,300)}
 <image href="{data('docs/design/images/futurebasic_leaf.png')}" x="232" y="56" height="90" width="110" preserveAspectRatio="xMinYMid meet"/>
 {body}
-<line x1="70" y1="1086" x2="{W-70}" y2="1086" stroke="#ffffff" stroke-opacity="0.12"/>
-{text(70,1136,'App Builder for FutureBasic',30,'#fff',700)}
-{text(W-70,1136,'Lite edition: free',28,SKY,600,anchor='end')}
+<line x1="70" y1="1066" x2="{W-70}" y2="1066" stroke="#ffffff" stroke-opacity="0.12"/>
+{text(70,1110,'App Builder for FutureBasic',30,'#fff',700)}
+{text(W-70,1110,'Lite edition: free',28,SKY,600,anchor='end')}
+{text(70,1150,TAGLINE,21,SOFT,400)}
 </svg>
 '''
 
@@ -73,8 +77,7 @@ def post1():
     shot,h=screenshot('docs/brief/mac-app.png',520,590,610,2000,1427)
     b+=[f'<path d="M424,780 C452,780 470,780 500,780" stroke="{SKY}" stroke-width="5" fill="none" marker-end="url(#arrow)"/>',
         text(520,560,'App Builder: the whole app',24,SKY,700,extra='letter-spacing="2"'),
-        shot,
-        text(520,590+h+44,'Lists, forms, search, save, rules - native on your Mac.',24,SOFT,400)]
+        shot]
     return frame(''.join(b))
 
 def post2():
